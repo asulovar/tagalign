@@ -1,9 +1,10 @@
-//! 64-bit XOR exact anchor expansion + Zero-Allocation Flat-Slab Wavefront (WFA) micro-gap alignment
-//! + exact node-indexed haplotype mapping + calibrated MAPQ + PAF & SAM output.
+//! 64-bit XOR exact anchor expansion + Zero-Allocation 2-Piece Convex Banded Gotoh DP
+//! + exact node-indexed haplotype mapping + calibrated MAPQ + PAF & SAM output (HiFi & ONT).
 
 use crate::chain::Chain;
 use crate::dna::revcomp_ascii;
 use crate::index::TagIndex;
+use crate::seed::Preset;
 
 #[derive(Clone, Debug)]
 pub struct Alignment {
@@ -26,14 +27,71 @@ pub struct Alignment {
     pub hap_edit_dist: usize,
     /// SV-tolerant affine alignment score against the closest pangenome haplotype (used for Top-2 paralog disambiguation).
     pub hap_score: i64,
+    /// Linear reference affine alignment score (`AS:i:`).
+    pub aln_score: i32,
     pub mapq: u8,
     pub hap_id: u16,
     pub hap_start: u32,
     pub hap_end: u32,
     pub cigar: String,
+    /// Optional SAM `MD:Z:` string (populated when `--MD` is requested).
+    pub md_tag: Option<String>,
     /// Soft-clip lengths on the strand-oriented query (needed for SAM output).
     pub left_clip: usize,
     pub right_clip: usize,
+}
+
+/// Technology-specific affine Gotoh scoring & banding parameters (`S(i,j) = (i+j) - H(i,j)`).
+#[derive(Clone, Copy, Debug)]
+pub struct ScoreParams {
+    pub x_cost: i32,
+    pub goe1: i32,
+    pub ge1: i32,
+    pub goe2: i32,
+    pub ge2: i32,
+    pub tail_pad: isize,
+    pub tail_max_pad: isize,
+    pub mq60_id: f64,
+}
+
+impl ScoreParams {
+    pub fn from_preset(preset: Preset) -> Self {
+        match preset {
+            // Exact minimap2 -x map-hifi x2: match=+2, X=-8, O1=12 E1=4, O2=52 E2=2
+            Preset::Hifi => Self {
+                x_cost: DP2_X_COST,
+                goe1: DP2_GOE1,
+                ge1: DP2_GE1,
+                goe2: DP2_GOE2,
+                ge2: DP2_GE2,
+                tail_pad: 24,
+                tail_max_pad: 160,
+                mq60_id: 0.96,
+            },
+            // ONT R10.4.1 Q30 duplex: match=+2, X=-6, O1=8 E1=4, O2=48 E2=2
+            Preset::OntDuplex => Self {
+                x_cost: 8,
+                goe1: 13,
+                ge1: 5,
+                goe2: 51,
+                ge2: 3,
+                tail_pad: 32,
+                tail_max_pad: 192,
+                mq60_id: 0.94,
+            },
+            // Exact minimap2 -x map-ont: match=+2, X=-4, O1=4 E1=2, O2=24 E2=1
+            Preset::Ont => Self {
+                x_cost: 6,
+                goe1: 7,
+                ge1: 3,
+                goe2: 26,
+                ge2: 2,
+                tail_pad: 48,
+                tail_max_pad: 256,
+                mq60_id: 0.88,
+            },
+        }
+    }
 }
 
 /// Reusable per-thread scratch space for Banded Affine-Gap Gotoh DP — ZERO heap allocations!
@@ -48,6 +106,8 @@ pub struct DpScratch {
     pub rev_ops: Vec<(u8, usize)>,
     /// Use two-piece convex affine gap costs (true by default; false enables 1-piece ablation).
     pub two_piece: bool,
+    /// Preset-specific scoring and banding parameters.
+    pub score: ScoreParams,
 }
 
 impl DpScratch {
@@ -62,6 +122,7 @@ impl DpScratch {
             bt: Vec::with_capacity(262_144),
             rev_ops: Vec::with_capacity(512),
             two_piece: true,
+            score: ScoreParams::from_preset(Preset::Hifi),
         }
     }
 }
@@ -81,6 +142,8 @@ pub struct ExtendScratch {
     pub ref_slice_buf: Vec<u8>,
     /// Run post-surjection canonical left-alignment and edit-cluster polishing (true by default).
     pub polish: bool,
+    /// Compute SAM `MD:Z:` string during alignment (`--MD`).
+    pub emit_md: bool,
 }
 
 impl ExtendScratch {
@@ -98,6 +161,7 @@ impl ExtendScratch {
             lead_ops: Vec::with_capacity(64),
             ref_slice_buf: Vec::with_capacity(4096),
             polish: true,
+            emit_md: false,
         }
     }
 }
@@ -534,7 +598,13 @@ fn affine_align_global(
     }
 
     let (goe1, ge1, goe2, ge2, x_cost) = if dp.two_piece {
-        (DP2_GOE1, DP2_GE1, DP2_GOE2, DP2_GE2, DP2_X_COST)
+        (
+            dp.score.goe1,
+            dp.score.ge1,
+            dp.score.goe2,
+            dp.score.ge2,
+            dp.score.x_cost,
+        )
     } else {
         (DP_GOE, DP_GAP_EXT, DP_INF / 2, DP_GAP_EXT, DP_X_COST)
     };
@@ -899,16 +969,18 @@ fn affine_extend_tail(
     let saved_len = out_ops.len();
     let saved_last = out_ops.last().copied();
 
-    let (qu, tu, ed, ma, hit_wall) = affine_extend_tail_dp(qr, tr, z_drop, 24, dp, out_ops);
-    if hit_wall && qr.len() > 24 {
-        // Rare SV indel in tail drifted to tight band edge: rollback and re-run with wide pad=160!
+    let pad_lo = dp.score.tail_pad;
+    let pad_hi = dp.score.tail_max_pad;
+    let (qu, tu, ed, ma, hit_wall) = affine_extend_tail_dp(qr, tr, z_drop, pad_lo, dp, out_ops);
+    if hit_wall && qr.len() > pad_lo as usize {
+        // SV indel or ONT homopolymer drift touched tight band edge: rollback and widen!
         out_ops.truncate(saved_len);
         if let Some(last) = saved_last {
             if let Some(cur_last) = out_ops.last_mut() {
                 *cur_last = last;
             }
         }
-        let (qu2, tu2, ed2, ma2, _) = affine_extend_tail_dp(qr, tr, z_drop, 160, dp, out_ops);
+        let (qu2, tu2, ed2, ma2, _) = affine_extend_tail_dp(qr, tr, z_drop, pad_hi, dp, out_ops);
         return (pos + qu2, pos + tu2, fast_e + ed2, fast_m + ma2);
     }
     (pos + qu, pos + tu, fast_e + ed, fast_m + ma)
@@ -1011,7 +1083,7 @@ pub fn extend_and_format(
     } else {
         (q_aln_s, q_aln_e)
     };
-    let mapq = compute_mapq(best, second_best_score, 0.95);
+    let mapq = compute_mapq(best, second_best_score, 0.95, scratch.dp.score.mq60_id);
     let win_hap = best.dominant_hap as usize;
     let h_est = idx.graph.approx_ref_to_hap(win_hap, best.ref_start);
     let hlen = idx.graph.hap_len(win_hap);
@@ -1030,11 +1102,13 @@ pub fn extend_and_format(
         edit_dist: 0,
         hap_edit_dist: 0,
         hap_score: span as i64,
+        aln_score: span as i32,
         mapq,
         hap_id: best.dominant_hap,
         hap_start: h_est,
         hap_end: (h_est + span as u32).min(hlen),
         cigar: format!("{}M", span),
+        md_tag: None,
         left_clip: q_aln_s,
         right_clip: qlen - q_aln_e,
     })
@@ -1173,10 +1247,11 @@ fn extend_on_hap(
                 let dq = nqs - qej;
                 let dt = nts - tej;
                 let dd = dq.abs_diff(dt);
-                if dd > 30_000 {
+                if dd > 60_000 {
                     continue;
                 }
-                let cand = b_dp[j] + (leni - ov) as i64 - (dd as i64 / 4);
+                let gap_pen = ((dd.min(200) / 2) + (dd.saturating_sub(200) / 32)).min(500) as i64;
+                let cand = b_dp[j] + (leni - ov) as i64 - gap_pen;
                 if cand > best_s {
                     best_s = cand;
                     best_p = j as i32;
@@ -1185,10 +1260,11 @@ fn extend_on_hap(
                 let dq = qsi - qej;
                 let dt = tsi - tej;
                 let dd = dq.abs_diff(dt);
-                if dd > 30_000 {
+                if dd > 60_000 {
                     continue;
                 }
-                let cand = b_dp[j] + leni as i64 - (dd as i64 / 4);
+                let gap_pen = ((dd.min(200) / 2) + (dd.saturating_sub(200) / 32)).min(500) as i64;
+                let cand = b_dp[j] + leni as i64 - gap_pen;
                 if cand > best_s {
                     best_s = cand;
                     best_p = j as i32;
@@ -1361,7 +1437,7 @@ fn extend_on_hap(
     let hap_edit_dist = total_edits;
     let hap_block_len = (aln_q_end - aln_q_start).max(aln_t_end - aln_t_start).max(1);
     let hap_identity = total_matches as f64 / hap_block_len as f64;
-    let mapq = compute_mapq(best, second_best_score, hap_identity);
+    let mapq = compute_mapq(best, second_best_score, hap_identity, scratch.dp.score.mq60_id);
 
     let hap_start = win_start + aln_t_start as u32;
     let hap_end = win_start + aln_t_end as u32;
@@ -1403,10 +1479,12 @@ fn extend_on_hap(
         };
 
     // 5. Post-surjection GRCh38 CIGAR polish: coalesce dirty repeat/bubble clusters + canonical left-alignment!
+    let mut have_ref_slice = false;
     if scratch.polish && ref_e > ref_s {
         if use_ref_ops {
             idx.graph
                 .extract_hap_slice(0, ref_s, ref_e, &mut scratch.ref_slice_buf);
+            have_ref_slice = true;
             let (pm, pe) = polish_ref_ops(
                 &query[final_q_start..final_q_end],
                 &scratch.ref_slice_buf,
@@ -1436,6 +1514,23 @@ fn extend_on_hap(
     } else {
         &scratch.ops
     };
+
+    let md_tag = if scratch.emit_md {
+        let ref_slice: &[u8] = if !use_ref_ops {
+            &scratch.target_buf[aln_t_start..aln_t_end]
+        } else {
+            if !have_ref_slice {
+                idx.graph
+                    .extract_hap_slice(0, ref_s, ref_e, &mut scratch.ref_slice_buf);
+            }
+            &scratch.ref_slice_buf
+        };
+        Some(compute_md_tag(ref_slice, final_ops))
+    } else {
+        None
+    };
+
+    let aln_score = ops_affine_score(final_ops).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
 
     let (orig_qs, orig_qe) = if best.is_rev {
         (qlen - final_q_end, qlen - final_q_start)
@@ -1468,11 +1563,13 @@ fn extend_on_hap(
         edit_dist: ref_edits,
         hap_edit_dist,
         hap_score,
+        aln_score,
         mapq,
         hap_id: win_hap as u16,
         hap_start,
         hap_end,
         cigar,
+        md_tag,
         left_clip: final_q_start,
         right_clip: qlen - final_q_end,
     })
@@ -2043,7 +2140,7 @@ fn surject_to_ref(
 
 /// Calibrated MAPQ model using (best_score - second_best_score), anchor uniqueness, and identity.
 #[inline]
-fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64) -> u8 {
+fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64, mq60_id: f64) -> u8 {
     if best.score <= 0 {
         return 0;
     }
@@ -2055,10 +2152,10 @@ fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64) -> u8 {
     } else {
         ((best.score - second_best_score).max(0) as f64) / (best.score as f64)
     };
-    let mut mq = if ratio >= 0.85 && best.unique_anchors >= 4 && identity >= 0.96 {
+    let mut mq = if ratio >= 0.85 && best.unique_anchors >= 4 && identity >= mq60_id {
         60
     } else {
-        (60.0 * ratio * (identity / 0.98).clamp(0.5, 1.0)).round() as i32
+        (60.0 * ratio * (identity / (mq60_id + 0.02).min(0.99)).clamp(0.5, 1.0)).round() as i32
     };
     if best.unique_anchors < 2 {
         mq = mq.min(20);
@@ -2068,13 +2165,124 @@ fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64) -> u8 {
     mq.clamp(0, 60) as u8
 }
 
+/// Compute exact SAM v1.6 `MD:Z:` string from aligned linear reference slice and `=/X/I/D` ops.
+pub fn compute_md_tag(ref_seq: &[u8], ops: &[(u8, usize)]) -> String {
+    use std::fmt::Write;
+    let mut md = String::with_capacity(64);
+    let mut ri = 0usize;
+    let mut match_run = 0usize;
+    for &(op, len) in ops {
+        match op {
+            b'=' => {
+                match_run += len;
+                ri += len;
+            }
+            b'X' => {
+                for _ in 0..len {
+                    let _ = write!(md, "{}", match_run);
+                    match_run = 0;
+                    let rb = ref_seq.get(ri).copied().unwrap_or(b'N');
+                    md.push(rb as char);
+                    ri += 1;
+                }
+            }
+            b'D' => {
+                let _ = write!(md, "{}^", match_run);
+                match_run = 0;
+                for _ in 0..len {
+                    let rb = ref_seq.get(ri).copied().unwrap_or(b'N');
+                    md.push(rb as char);
+                    ri += 1;
+                }
+            }
+            b'I' => {}
+            _ => {}
+        }
+    }
+    let _ = write!(md, "{}", match_run);
+    md
+}
+
+/// Convert `=/X` CIGAR ops to classic `M` ops when `--cigar-m` is enabled.
+fn collapse_eqx_to_m(cigar: &str) -> String {
+    use std::fmt::Write;
+    let mut out = String::with_capacity(cigar.len());
+    let mut num = 0usize;
+    let mut pending_m = 0usize;
+    for b in cigar.bytes() {
+        if b.is_ascii_digit() {
+            num = num * 10 + (b - b'0') as usize;
+        } else {
+            if b == b'=' || b == b'X' {
+                pending_m += num;
+            } else {
+                if pending_m > 0 {
+                    let _ = write!(out, "{}M", pending_m);
+                    pending_m = 0;
+                }
+                let _ = write!(out, "{}{}", num, b as char);
+            }
+            num = 0;
+        }
+    }
+    if pending_m > 0 {
+        let _ = write!(out, "{}M", pending_m);
+    }
+    out
+}
+
+/// Build full soft-clipped CIGAR string for an `Alignment` (optionally collapsing `=/X` -> `M`).
+pub fn full_sam_cigar(aln: &Alignment, use_m_cigar: bool) -> String {
+    use std::fmt::Write;
+    let mut full = String::with_capacity(aln.cigar.len() + 16);
+    if aln.left_clip > 0 {
+        let _ = write!(full, "{}S", aln.left_clip);
+    }
+    if use_m_cigar {
+        full.push_str(&collapse_eqx_to_m(&aln.cigar));
+    } else {
+        full.push_str(&aln.cigar);
+    }
+    if aln.right_clip > 0 {
+        let _ = write!(full, "{}S", aln.right_clip);
+    }
+    full
+}
+
+/// Build a standard SAM `SA:Z:` entry (`rname,pos,strand,CIGAR,mapQ,NM;`).
+pub fn format_sa_entry(aln: &Alignment, t_name_override: Option<&str>, use_m_cigar: bool) -> String {
+    let tname = t_name_override.unwrap_or(&aln.t_name);
+    let cig = full_sam_cigar(aln, use_m_cigar);
+    format!(
+        "{},{},{},{},{},{};",
+        tname,
+        aln.t_start + 1,
+        aln.strand,
+        cig,
+        aln.mapq,
+        aln.edit_dist
+    )
+}
+
 /// Format an Alignment as a standard PAF line.
+#[allow(dead_code)]
 pub fn format_paf(aln: &Alignment, hap_name: &str, t_name_override: Option<&str>, out: &mut String) {
+    format_paf_ext(aln, hap_name, t_name_override, 'P', out);
+}
+
+/// Format an Alignment as a PAF line with explicit `tp:A:` type (`P` primary, `S` secondary/supplementary).
+pub fn format_paf_ext(
+    aln: &Alignment,
+    hap_name: &str,
+    t_name_override: Option<&str>,
+    tp: char,
+    out: &mut String,
+) {
     use std::fmt::Write;
     let tname = t_name_override.unwrap_or(&aln.t_name);
     let _ = writeln!(
         out,
-        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\ttp:A:P\tNM:i:{}\thn:i:{}\tph:Z:{}:{}-{}\tcg:Z:{}",
+        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\ttp:A:{}\tAS:i:{}\tNM:i:{}\thn:i:{}\tph:Z:{}:{}-{}\tcg:Z:{}",
         aln.q_name,
         aln.q_len,
         aln.q_start,
@@ -2087,6 +2295,8 @@ pub fn format_paf(aln: &Alignment, hap_name: &str, t_name_override: Option<&str>
         aln.num_matches,
         aln.block_len,
         aln.mapq,
+        tp,
+        aln.aln_score,
         aln.edit_dist,
         aln.hap_edit_dist,
         hap_name,
@@ -2096,45 +2306,84 @@ pub fn format_paf(aln: &Alignment, hap_name: &str, t_name_override: Option<&str>
     );
 }
 
-/// Format a standard SAM header for the reference path.
-pub fn format_sam_header(ref_name: &str, ref_len: u32) -> String {
-    format_sam_header_multi(&[(ref_name, ref_len)])
-}
-
-/// Format a standard multi-chromosome SAM header (`@SQ` for every chromosome in a WGS index).
-pub fn format_sam_header_multi(contigs: &[(&str, u32)]) -> String {
+/// Format a standard SAM header for the reference path(s), with optional `@RG` and `@PG CL:`.
+pub fn format_sam_header_with_rg(
+    contigs: &[(&str, u32)],
+    rg_line: Option<&str>,
+    cmd_line: Option<&str>,
+) -> String {
     use std::fmt::Write;
     let mut out = String::from("@HD\tVN:1.6\tSO:unsorted\n");
     for &(name, len) in contigs {
         let _ = writeln!(out, "@SQ\tSN:{}\tLN:{}", name, len);
     }
-    let _ = writeln!(
-        out,
-        "@PG\tID:tagalign\tPN:tagalign\tVN:{}",
-        env!("CARGO_PKG_VERSION")
-    );
+    if let Some(rg) = rg_line {
+        let _ = writeln!(out, "{}", rg);
+    }
+    if let Some(cl) = cmd_line {
+        let _ = writeln!(
+            out,
+            "@PG\tID:tagalign\tPN:tagalign\tVN:{}\tCL:{}",
+            env!("CARGO_PKG_VERSION"),
+            cl
+        );
+    } else {
+        let _ = writeln!(
+            out,
+            "@PG\tID:tagalign\tPN:tagalign\tVN:{}",
+            env!("CARGO_PKG_VERSION")
+        );
+    }
     out
 }
 
-/// Format an Alignment as a standard SAM line (with exact GRCh38-surjected CIGAR, NM, soft-clips, and pangenome `ph:Z:`/`hn:i:` tags).
-pub fn format_sam(
+/// Format a standard SAM header for a single reference path.
+#[allow(dead_code)]
+pub fn format_sam_header(ref_name: &str, ref_len: u32) -> String {
+    format_sam_header_with_rg(&[(ref_name, ref_len)], None, None)
+}
+
+/// Format a standard multi-chromosome SAM header (`@SQ` for every chromosome in a WGS index).
+#[allow(dead_code)]
+pub fn format_sam_header_multi(contigs: &[(&str, u32)]) -> String {
+    format_sam_header_with_rg(contigs, None, None)
+}
+
+/// Options controlling SAM record formatting.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SamFormatOpts<'a> {
+    pub rg_id: Option<&'a str>,
+    pub use_m_cigar: bool,
+}
+
+/// Format a primary, supplementary (`extra_flag = 2048`), or secondary (`extra_flag = 256`) SAM line
+/// with exact GRCh38 CIGAR, `AS:i:`, `NM:i:`, optional `MD:Z:`, `SA:Z:`, `RG:Z:`, and `ph:Z:`/`hn:i:`.
+pub fn format_sam_ext(
     aln: &Alignment,
     hap_name: &str,
     t_name_override: Option<&str>,
     read_seq: &[u8],
     read_qual: &[u8],
+    extra_flag: u16,
+    sa_tag: Option<&str>,
+    opts: SamFormatOpts<'_>,
     out: &mut String,
 ) {
     use std::fmt::Write;
     let tname = t_name_override.unwrap_or(&aln.t_name);
     let is_rev = aln.strand == '-';
-    let flag: u16 = if is_rev { 16 } else { 0 };
-    let seq_str = if is_rev {
+    let flag: u16 = extra_flag | if is_rev { 16 } else { 0 };
+    let is_secondary = (extra_flag & 256) != 0;
+    let seq_str = if is_secondary {
+        "*".to_string()
+    } else if is_rev {
         String::from_utf8(revcomp_ascii(read_seq)).unwrap()
     } else {
         String::from_utf8_lossy(read_seq).into_owned()
     };
-    let qual_str = if read_qual.len() == read_seq.len() {
+    let qual_str = if is_secondary {
+        "*".to_string()
+    } else if read_qual.len() == read_seq.len() {
         if is_rev {
             let rev_q: Vec<u8> = read_qual.iter().copied().rev().collect();
             String::from_utf8(rev_q).unwrap()
@@ -2145,18 +2394,11 @@ pub fn format_sam(
         "*".to_string()
     };
 
-    let mut full_cigar = String::with_capacity(aln.cigar.len() + 16);
-    if aln.left_clip > 0 {
-        let _ = write!(full_cigar, "{}S", aln.left_clip);
-    }
-    full_cigar.push_str(&aln.cigar);
-    if aln.right_clip > 0 {
-        let _ = write!(full_cigar, "{}S", aln.right_clip);
-    }
+    let full_cigar = full_sam_cigar(aln, opts.use_m_cigar);
 
-    let _ = writeln!(
+    let _ = write!(
         out,
-        "{}\t{}\t{}\t{}\t{}\t{}\t*\t0\t0\t{}\t{}\tNM:i:{}\thn:i:{}\tph:Z:{}:{}-{}",
+        "{}\t{}\t{}\t{}\t{}\t{}\t*\t0\t0\t{}\t{}\tAS:i:{}\tNM:i:{}\thn:i:{}\tph:Z:{}:{}-{}",
         aln.q_name,
         flag,
         tname,
@@ -2165,16 +2407,58 @@ pub fn format_sam(
         full_cigar,
         seq_str,
         qual_str,
+        aln.aln_score,
         aln.edit_dist,
         aln.hap_edit_dist,
         hap_name,
         aln.hap_start,
         aln.hap_end,
     );
+    if let Some(md) = &aln.md_tag {
+        let _ = write!(out, "\tMD:Z:{}", md);
+    }
+    if let Some(sa) = sa_tag {
+        if !sa.is_empty() {
+            let _ = write!(out, "\tSA:Z:{}", sa);
+        }
+    }
+    if let Some(rg) = opts.rg_id {
+        let _ = write!(out, "\tRG:Z:{}", rg);
+    }
+    out.push('\n');
 }
 
-/// Format an unmapped read as a standard SAM flag `4` record so BAM read counts match input FASTQ.
-pub fn format_sam_unmapped(q_name: &str, read_seq: &[u8], read_qual: &[u8], out: &mut String) {
+/// Format a primary SAM line with default options.
+#[allow(dead_code)]
+pub fn format_sam(
+    aln: &Alignment,
+    hap_name: &str,
+    t_name_override: Option<&str>,
+    read_seq: &[u8],
+    read_qual: &[u8],
+    out: &mut String,
+) {
+    format_sam_ext(
+        aln,
+        hap_name,
+        t_name_override,
+        read_seq,
+        read_qual,
+        0,
+        None,
+        SamFormatOpts::default(),
+        out,
+    );
+}
+
+/// Format an unmapped read as a standard SAM flag `4` record (with optional `RG:Z:`).
+pub fn format_sam_unmapped_rg(
+    q_name: &str,
+    read_seq: &[u8],
+    read_qual: &[u8],
+    rg_id: Option<&str>,
+    out: &mut String,
+) {
     use std::fmt::Write;
     let seq_str = if read_seq.is_empty() {
         "*".to_string()
@@ -2186,7 +2470,20 @@ pub fn format_sam_unmapped(q_name: &str, read_seq: &[u8], read_qual: &[u8], out:
     } else {
         "*".to_string()
     };
-    let _ = writeln!(out, "{}\t4\t*\t0\t0\t*\t*\t0\t0\t{}\t{}", q_name, seq_str, qual_str);
+    let _ = write!(
+        out,
+        "{}\t4\t*\t0\t0\t*\t*\t0\t0\t{}\t{}",
+        q_name, seq_str, qual_str
+    );
+    if let Some(rg) = rg_id {
+        let _ = write!(out, "\tRG:Z:{}", rg);
+    }
+    out.push('\n');
+}
+
+#[allow(dead_code)]
+pub fn format_sam_unmapped(q_name: &str, read_seq: &[u8], read_qual: &[u8], out: &mut String) {
+    format_sam_unmapped_rg(q_name, read_seq, read_qual, None, out);
 }
 
 #[cfg(test)]
@@ -2378,6 +2675,52 @@ mod tests {
             "expected intact 6320D, got {:?}",
             ops
         );
+    }
+
+    #[test]
+    fn test_compute_md_tag_sam_spec() {
+        // Ref:  A C G T A C G T A C G T (12 bp)
+        // Ops:  3= 1X 2= 3D 1I 1X 2= -> matches 3, mismatch T, matches 2, del GTA, ins ignored, mismatch C, matches 2
+        // Expected MD: "3T2^GTA0C2"
+        let r = b"ACGTACGTACGT";
+        let ops = vec![
+            (b'=', 3),
+            (b'X', 1),
+            (b'=', 2),
+            (b'D', 3),
+            (b'I', 4),
+            (b'X', 1),
+            (b'=', 2),
+        ];
+        assert_eq!(compute_md_tag(r, &ops), "3T2^GTA0C2");
+
+        // Pure exact match
+        assert_eq!(compute_md_tag(b"ACGTAC", &[(b'=', 6)]), "6");
+
+        // Adjacent mismatches at start & end
+        assert_eq!(
+            compute_md_tag(b"ACGT", &[(b'X', 2), (b'=', 1), (b'X', 1)]),
+            "0A0C1T0"
+        );
+    }
+
+    #[test]
+    fn test_ont_preset_noisy_read_alignment() {
+        let mut dp = DpScratch::new();
+        dp.score = ScoreParams::from_preset(crate::seed::Preset::Ont);
+        let mut ops = Vec::new();
+        // ~4% error rate ONT-like fragment (SNPs + 1bp/2bp indels)
+        let r = b"GCTACGTAGCTAGCTAGCATGCATGCTAGCTAGTCGATCGATCGAATTCCGGTTAACCGGTTACGTACGTGCATGCTAGCTAGTCGATCGATCGTTGCATGCTAGCTAGGCTAGCTAGCTAGCATG";
+        let mut q = r.to_vec();
+        q[15] = b'A'; // SNP
+        q[48] = b'T'; // SNP
+        q.remove(72); // 1bp del
+        q.insert(95, b'G'); // 1bp ins
+        q.insert(96, b'G'); // 2bp ins total
+        let (ed, m) = affine_align_global(&q, r, &mut dp, &mut ops).expect("ONT align failed");
+        verify_ops(&q, r, &ops);
+        assert!(ed <= 6, "unexpected edit distance {} for ONT fragment: {:?}", ed, ops);
+        assert!(m >= r.len() - 5);
     }
 }
 

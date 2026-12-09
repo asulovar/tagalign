@@ -131,19 +131,31 @@ impl TagIndex {
 
     /// Build a Sampled Move-TAG Index from a parsed `PangenomeGraph`, automatically choosing
     /// exact Prefix-Free Parsing (PFP) for large multi-haplotype pangenomes (>60 Mbp) and SA-IS for small loci.
+    #[allow(dead_code)]
     pub fn build(graph: PangenomeGraph) -> Self {
+        Self::build_with_rate(graph, TAG_SAMPLE_RATE)
+    }
+
+    /// Build a Sampled Move-TAG Index with a custom tag sampling rate (`sample_rate >= 1`).
+    pub fn build_with_rate(graph: PangenomeGraph, sample_rate: u32) -> Self {
         let total_bp = Self::total_hap_bp(&graph);
         if total_bp > PFP_AUTO_THRESHOLD_BP {
-            Self::build_pfp(graph)
+            Self::build_pfp_with_rate(graph, sample_rate)
         } else {
-            Self::build_sais(graph)
+            Self::build_sais_with_rate(graph, sample_rate)
         }
     }
 
     /// Build using exact Prefix-Free Parsing (scales to 88-466+ haplotypes in low RAM!).
+    #[allow(dead_code)]
     pub fn build_pfp(graph: PangenomeGraph) -> Self {
+        Self::build_pfp_with_rate(graph, TAG_SAMPLE_RATE)
+    }
+
+    /// Build using exact Prefix-Free Parsing with a custom tag sampling rate.
+    pub fn build_pfp_with_rate(graph: PangenomeGraph, sample_rate: u32) -> Self {
+        let sample_rate = sample_rate.max(1);
         let kmer_k = Self::choose_kmer_k(&graph);
-        let sample_rate = TAG_SAMPLE_RATE;
         eprintln!(
             "[tagalign index] Building via exact PFP across {} logical haps ({} unique graph bases, {} nodes) | kmer_k={}, sample_rate={}",
             graph.num_haps(),
@@ -182,7 +194,14 @@ impl TagIndex {
     }
 
     /// Build using direct O(N) SA-IS (fast for small loci <= 60 Mbp).
+    #[allow(dead_code)]
     pub fn build_sais(graph: PangenomeGraph) -> Self {
+        Self::build_sais_with_rate(graph, TAG_SAMPLE_RATE)
+    }
+
+    /// Build using direct O(N) SA-IS with a custom tag sampling rate.
+    pub fn build_sais_with_rate(graph: PangenomeGraph, sample_rate: u32) -> Self {
+        let sample_rate = sample_rate.max(1);
         let total_len: usize = Self::total_hap_bp(&graph) as usize;
 
         let mut text = Vec::with_capacity(total_len);
@@ -199,7 +218,6 @@ impl TagIndex {
         let n = text.len();
         let kmer_k = Self::choose_kmer_k(&graph);
         let kmer_table_len = 1usize << (2 * kmer_k);
-        let sample_rate = TAG_SAMPLE_RATE;
 
         eprintln!(
             "[tagalign index] Building via SA-IS: {} bp across {} logical haps ({} unique graph bases, {} nodes) | kmer_k={}, sample_rate={}",

@@ -410,15 +410,65 @@ impl WgsIndex {
     }
 }
 
+/// Options controlling per-read alignment emission on a chromosome shard.
+#[derive(Clone, Copy, Debug)]
+pub struct AlignOpts {
+    pub emit_supplementary: bool,
+    pub max_secondary: usize,
+}
+
+impl Default for AlignOpts {
+    fn default() -> Self {
+        Self {
+            emit_supplementary: true,
+            max_secondary: 0,
+        }
+    }
+}
+
+/// Complete alignment set for a single read against a chromosome shard.
+#[derive(Default)]
+pub struct ShardAlignResult {
+    pub primary: Option<Alignment>,
+    pub supplementaries: Vec<Alignment>,
+    pub secondaries: Vec<Alignment>,
+}
+
+#[inline]
+fn chain_fwd_span(c: &crate::chain::Chain, qlen: usize) -> (usize, usize) {
+    let qs = (c.q_start as usize).min(qlen);
+    let qe = (c.q_end as usize).min(qlen);
+    if c.is_rev {
+        (qlen.saturating_sub(qe), qlen.saturating_sub(qs))
+    } else {
+        (qs, qe)
+    }
+}
+
+#[inline]
+pub fn interval_overlap(a: (usize, usize), b: (usize, usize)) -> usize {
+    a.1.min(b.1).saturating_sub(a.0.max(b.0))
+}
+
+#[inline]
+fn max_placed_overlap(span: (usize, usize), placed: &[(usize, usize)]) -> usize {
+    let mut ov = 0usize;
+    for &p in placed {
+        ov += interval_overlap(span, p);
+    }
+    ov.min(span.1.saturating_sub(span.0))
+}
+
 /// Align a single read against a single chromosome shard (shared by `align` and `align-wgs`).
-/// Returns `(Option<Alignment>, seed_ns, chain_ns, ext_ns)`.
+/// Returns `(ShardAlignResult, seed_ns, chain_ns, ext_ns)`.
 pub fn align_read_on_shard(
     idx: &TagIndex,
     rec: &FastqRecord,
     seed_params: &SeedParams,
+    opts: AlignOpts,
     s_scratch: &mut SeedScratch,
     e_scratch: &mut ExtendScratch,
-) -> (Option<Alignment>, u64, u64, u64) {
+) -> (ShardAlignResult, u64, u64, u64) {
     use std::time::Instant;
     let qlen = rec.seq.len();
 
@@ -427,22 +477,34 @@ pub fn align_read_on_shard(
     let s_ns = ts0.elapsed().as_nanos() as u64;
 
     let tc0 = Instant::now();
-    let mut chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, 3);
-    let rev_chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, 3);
+    let max_chains_per_strand = if opts.emit_supplementary || opts.max_secondary > 0 {
+        6
+    } else {
+        3
+    };
+    let mut chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, max_chains_per_strand);
+    let rev_chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, max_chains_per_strand);
     chains.extend(rev_chains);
     chains.sort_unstable_by(|a, b| b.score.cmp(&a.score));
 
+    // Trigger opposite-strand rescue if primary is weak OR if a large unaligned read tail
+    // (>= 600 bp) might be an inverted split-read segment on the opposite strand!
+    let has_large_unaligned_tail = !chains.is_empty()
+        && opts.emit_supplementary
+        && ((chains[0].q_start as usize) >= 600
+            || qlen.saturating_sub(chains[0].q_end as usize) >= 600);
     let weak_primary = chains.is_empty()
         || (chains[0].q_end.saturating_sub(chains[0].q_start) as usize) < (qlen * 7) / 10
-        || chains[0].unique_anchors < 5;
+        || chains[0].unique_anchors < 5
+        || has_large_unaligned_tail;
     if weak_primary && rescue_other_strand(idx, seed_params, s_scratch) {
         let extra_fwd = if !s_scratch.anchors_fwd.is_empty() && chains.iter().all(|c| c.is_rev) {
-            chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, 3)
+            chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, max_chains_per_strand)
         } else {
             Vec::new()
         };
         let extra_rev = if !s_scratch.anchors_rev.is_empty() && chains.iter().all(|c| !c.is_rev) {
-            chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, 3)
+            chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, max_chains_per_strand)
         } else {
             Vec::new()
         };
@@ -453,44 +515,156 @@ pub fn align_read_on_shard(
     let c_ns = tc0.elapsed().as_nanos() as u64;
 
     if chains.is_empty() {
-        return (None, s_ns, c_ns, 0);
+        return (ShardAlignResult::default(), s_ns, c_ns, 0);
     }
 
     let te0 = Instant::now();
     let best = &chains[0];
-    let second_score = chains.get(1).map(|c| c.score).unwrap_or(0);
+    let best_span = chain_fwd_span(best, qlen);
+    let best_len = best_span.1.saturating_sub(best_span.0).max(1);
 
-    let mut winning_aln = extend_and_format(idx, &rec.name, &rec.seq, best, second_score, e_scratch);
-
-    // Top-2 Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
-    let second_full_cov = chains.len() >= 2
-        && (chains[1].q_end.saturating_sub(chains[1].q_start) as usize) * 100 >= qlen * 55;
-    if chains.len() >= 2 && (chains[1].score * 100 >= chains[0].score * 60 || second_full_cov) {
-        if let (Some(a1), Some(a2)) = (
-            winning_aln.take(),
-            extend_and_format(idx, &rec.name, &rec.seq, &chains[1], chains[0].score, e_scratch),
-        ) {
-            let s1 = a1.hap_score;
-            let s2 = a2.hap_score;
-            let (mut winner, best_s, runner_s, best_c) = if s2 > s1 {
-                (a2, s2, s1, &chains[1])
-            } else {
-                (a1, s1, s2, &chains[0])
-            };
-            let diff = (best_s - runner_s).max(0);
-            let mq_from_aln = if diff >= 300 && best_c.unique_anchors >= 4 {
-                60u8
-            } else if diff == 0 {
-                0u8
-            } else {
-                ((diff * 55) / 300).clamp(1, 55) as u8
-            };
-            winner.mapq = winner.mapq.min(mq_from_aln);
-            winning_aln = Some(winner);
+    // Find best *overlapping* competing chain for paralog MAPQ & Top-2 disambiguation
+    // (non-overlapping split-read segments must NOT depress primary MAPQ!)
+    let mut comp_idx: Option<usize> = None;
+    for (ci, c) in chains.iter().enumerate().skip(1) {
+        let sp = chain_fwd_span(c, qlen);
+        let clen = sp.1.saturating_sub(sp.0).max(1);
+        let ov = interval_overlap(best_span, sp);
+        if ov * 100 >= best_len.min(clen) * 30 {
+            comp_idx = Some(ci);
+            break;
         }
     }
+    let second_score = comp_idx.map(|ci| chains[ci].score).unwrap_or(0);
+
+    let mut winning_aln = extend_and_format(idx, &rec.name, &rec.seq, best, second_score, e_scratch);
+    let mut winning_chain_idx = 0usize;
+    let mut runner_up_aln: Option<(usize, Alignment)> = None;
+
+    // Top-2 Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
+    if let Some(ci) = comp_idx {
+        let comp = &chains[ci];
+        let comp_full_cov =
+            (comp.q_end.saturating_sub(comp.q_start) as usize) * 100 >= qlen * 55;
+        if comp.score * 100 >= best.score * 60 || comp_full_cov {
+            if let (Some(a1), Some(a2)) = (
+                winning_aln.take(),
+                extend_and_format(idx, &rec.name, &rec.seq, comp, best.score, e_scratch),
+            ) {
+                let s1 = a1.hap_score;
+                let s2 = a2.hap_score;
+                let (mut winner, loser, win_ci, lose_ci, best_s, runner_s, best_c) = if s2 > s1 {
+                    (a2, a1, ci, 0usize, s2, s1, comp)
+                } else {
+                    (a1, a2, 0usize, ci, s1, s2, best)
+                };
+                let diff = (best_s - runner_s).max(0);
+                let mq_from_aln = if diff >= 300 && best_c.unique_anchors >= 4 {
+                    60u8
+                } else if diff == 0 {
+                    0u8
+                } else {
+                    ((diff * 55) / 300).clamp(1, 55) as u8
+                };
+                winner.mapq = winner.mapq.min(mq_from_aln);
+                winning_aln = Some(winner);
+                winning_chain_idx = win_ci;
+                runner_up_aln = Some((lose_ci, loser));
+            }
+        }
+    }
+
+    let mut result = ShardAlignResult::default();
+    let Some(primary) = winning_aln else {
+        let e_ns = te0.elapsed().as_nanos() as u64;
+        return (result, s_ns, c_ns, e_ns);
+    };
+
+    let mut placed: Vec<(usize, usize)> = vec![(primary.q_start, primary.q_end)];
+    let primary_hap_score = primary.hap_score;
+
+    // Supplementary split-read alignments (flag 2048 + SA:Z:, critical for inversions, translocations, giant SVs!)
+    if opts.emit_supplementary && chains.len() >= 2 {
+        const MAX_SUPP: usize = 3;
+        for (ci, c) in chains.iter().enumerate() {
+            if ci == winning_chain_idx || result.supplementaries.len() >= MAX_SUPP {
+                continue;
+            }
+            let cspan = chain_fwd_span(c, qlen);
+            let clen = cspan.1.saturating_sub(cspan.0);
+            if clen < 350 {
+                continue;
+            }
+            if c.unique_anchors < 2 && !(c.anchors.len() >= 3 && clen >= 600) {
+                continue;
+            }
+            let ov = max_placed_overlap(cspan, &placed);
+            if ov * 5 > clen {
+                continue;
+            }
+            // Find any competing chain overlapping *this* supplementary segment for honest MAPQ
+            let mut supp_comp_score = 0i32;
+            for (oj, oc) in chains.iter().enumerate() {
+                if oj == ci || oj == winning_chain_idx {
+                    continue;
+                }
+                let ospan = chain_fwd_span(oc, qlen);
+                let olen = ospan.1.saturating_sub(ospan.0).max(1);
+                if interval_overlap(cspan, ospan) * 100 >= clen.min(olen) * 30 {
+                    supp_comp_score = supp_comp_score.max(oc.score);
+                }
+            }
+            if let Some(supp) =
+                extend_and_format(idx, &rec.name, &rec.seq, c, supp_comp_score, e_scratch)
+            {
+                let slen = supp.q_end.saturating_sub(supp.q_start);
+                let final_ov = max_placed_overlap((supp.q_start, supp.q_end), &placed);
+                if slen >= 350 && supp.aln_score >= 120 && final_ov * 5 <= slen {
+                    placed.push((supp.q_start, supp.q_end));
+                    result.supplementaries.push(supp);
+                }
+            }
+        }
+    }
+
+    // Optional secondary paralog alignments (flag 256, `--secondary N`)
+    if opts.max_secondary > 0 && chains.len() >= 2 {
+        let min_sec_hap_score = (primary_hap_score * 80) / 100;
+        let mut used_ci = vec![winning_chain_idx];
+        if let Some((lose_ci, loser)) = runner_up_aln.take() {
+            if loser.hap_score >= min_sec_hap_score && result.secondaries.len() < opts.max_secondary
+            {
+                used_ci.push(lose_ci);
+                result.secondaries.push(loser);
+            }
+        }
+        for (ci, c) in chains.iter().enumerate() {
+            if result.secondaries.len() >= opts.max_secondary {
+                break;
+            }
+            if used_ci.contains(&ci) {
+                continue;
+            }
+            let cspan = chain_fwd_span(c, qlen);
+            let clen = cspan.1.saturating_sub(cspan.0).max(1);
+            let ov_prim = interval_overlap((primary.q_start, primary.q_end), cspan);
+            if ov_prim * 100 < clen * 50 || c.score * 100 < chains[winning_chain_idx].score * 75 {
+                continue;
+            }
+            if let Some(sec) =
+                extend_and_format(idx, &rec.name, &rec.seq, c, chains[winning_chain_idx].score, e_scratch)
+            {
+                if sec.hap_score >= min_sec_hap_score {
+                    used_ci.push(ci);
+                    result.secondaries.push(sec);
+                }
+            }
+        }
+    }
+
+    result.primary = Some(primary);
     let e_ns = te0.elapsed().as_nanos() as u64;
-    (winning_aln, s_ns, c_ns, e_ns)
+    (result, s_ns, c_ns, e_ns)
 }
 
 #[cfg(test)]

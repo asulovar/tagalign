@@ -186,3 +186,268 @@ fn test_e2e_gzip_fastq_unmapped_flag4_and_corrupt_tidx() {
 
     let _ = fs::remove_dir_all(&tmp_dir);
 }
+
+fn load_fasta_seq(path: &std::path::Path) -> Vec<u8> {
+    let text = fs::read_to_string(path).unwrap();
+    let mut seq = Vec::new();
+    for line in text.lines() {
+        if !line.starts_with('>') {
+            seq.extend_from_slice(line.trim().as_bytes());
+        }
+    }
+    seq
+}
+
+fn revcomp(seq: &[u8]) -> Vec<u8> {
+    seq.iter()
+        .rev()
+        .map(|&b| match b {
+            b'A' | b'a' => b'T',
+            b'C' | b'c' => b'G',
+            b'G' | b'g' => b'C',
+            b'T' | b't' => b'A',
+            _ => b'N',
+        })
+        .collect()
+}
+
+#[test]
+fn test_gate9_ont_preset_split_reads_md_rg_cigar_m_stdin_and_tag_rate() {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let bin = bin_path();
+    let root = manifest_dir();
+    let gfa = root.join("testdata/mini_pangenome.gfa");
+    let ref_fa = root.join("testdata/mini_ref.fa");
+    let ref_seq = load_fasta_seq(&ref_fa);
+    assert!(ref_seq.len() >= 18_000, "mini_ref too short: {}", ref_seq.len());
+
+    let tmp_dir = std::env::temp_dir().join(format!("tagalign_gate9_{}", std::process::id()));
+    let _ = fs::create_dir_all(&tmp_dir);
+    let idx_r16 = tmp_dir.join("mini_r16.tidx");
+    let idx_r32 = tmp_dir.join("mini_r32.tidx");
+
+    // 1. Build default (--tag-rate 16) and compact (--tag-rate 32) indexes
+    for (rate, outp) in [("16", &idx_r16), ("32", &idx_r32)] {
+        let st = Command::new(&bin)
+            .args(["index", "--gfa"])
+            .arg(&gfa)
+            .args(["--out"])
+            .arg(outp)
+            .args(["--ref-prefix", "REF", "--tag-rate", rate])
+            .output()
+            .unwrap();
+        assert!(
+            st.status.success(),
+            "index --tag-rate {} failed: {}",
+            rate,
+            String::from_utf8_lossy(&st.stderr)
+        );
+    }
+    let sz16 = fs::metadata(&idx_r16).unwrap().len();
+    let sz32 = fs::metadata(&idx_r32).unwrap().len();
+    assert!(
+        sz32 < sz16,
+        "expected --tag-rate 32 ({} B) to be smaller than --tag-rate 16 ({} B)",
+        sz32,
+        sz16
+    );
+
+    // 2. Synthesize 4 challenging test reads:
+    //    (a) noisy_ont_read: 5,000 bp with ~3.5% deterministic SNPs + 1-2bp indels (ONT R10.4.1 profile)
+    //    (b) inv_split_read: ref[1000..3200] (+) + revcomp(ref[10000..12200]) (-) -> inverted split read!
+    //    (c) dup_split_read: ref[13500..15500] (+) + ref[1500..3500] (+) -> out-of-order tandem-dup split read!
+    //    (d) del_linear_read: ref[1500..3500] (+) + ref[13500..15500] (+) -> 10 kb collinear deletion (linear 10000D)!
+    let mut noisy_ont = Vec::with_capacity(5100);
+    for (i, &b) in ref_seq[2000..7000].iter().enumerate() {
+        if i > 100 && i < 4900 {
+            if i % 97 == 0 {
+                // 1bp deletion
+                continue;
+            }
+            if i % 113 == 0 {
+                // 1bp insertion
+                noisy_ont.push(b);
+                noisy_ont.push(b"ACGT"[(i / 113) & 3]);
+                continue;
+            }
+            if i % 53 == 0 {
+                // SNP
+                let alt = match b {
+                    b'A' => b'G',
+                    b'C' => b'T',
+                    b'G' => b'A',
+                    _ => b'C',
+                };
+                noisy_ont.push(alt);
+                continue;
+            }
+        }
+        noisy_ont.push(b);
+    }
+
+    let mut inv_split = Vec::with_capacity(4400);
+    inv_split.extend_from_slice(&ref_seq[1000..3200]);
+    inv_split.extend_from_slice(&revcomp(&ref_seq[10000..12200]));
+
+    let mut dup_split = Vec::with_capacity(4000);
+    dup_split.extend_from_slice(&ref_seq[13500..15500]);
+    dup_split.extend_from_slice(&ref_seq[1500..3500]);
+
+    let mut del_linear = Vec::with_capacity(4000);
+    del_linear.extend_from_slice(&ref_seq[1500..3500]);
+    del_linear.extend_from_slice(&ref_seq[13500..15500]);
+
+    let mut fq_buf = String::new();
+    for (name, seq) in [
+        ("noisy_ont_read", &noisy_ont),
+        ("inv_split_read", &inv_split),
+        ("dup_split_read", &dup_split),
+        ("del_linear_read", &del_linear),
+    ] {
+        let s = std::str::from_utf8(seq).unwrap();
+        let q: String = std::iter::repeat('I').take(seq.len()).collect();
+        fq_buf.push_str(&format!("@{}\n{}\n+\n{}\n", name, s, q));
+    }
+
+    // 3. Stream reads via STDIN (`--reads -`) with `-x ont --MD -R '@RG\tID:ont1\tSM:HG002\tPL:ONT'`
+    let mut child = Command::new(&bin)
+        .args([
+            "align",
+            "--index",
+            idx_r32.to_str().unwrap(),
+            "--reads",
+            "-",
+            "-x",
+            "ont",
+            "--format",
+            "sam",
+            "--MD",
+            "-R",
+            "@RG\\tID:ont1\\tSM:HG002\\tPL:ONT",
+            "-t",
+            "2",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.as_mut().unwrap().write_all(fq_buf.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(
+        out.status.success(),
+        "align -x ont stdin failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let sam = String::from_utf8(out.stdout).unwrap();
+
+    // Verify @RG header
+    assert!(
+        sam.lines().any(|l| l == "@RG\tID:ont1\tSM:HG002\tPL:ONT"),
+        "missing @RG header in SAM:\n{}",
+        sam.lines().take(10).collect::<Vec<_>>().join("\n")
+    );
+
+    let mut noisy_mapped = false;
+    let mut inv_prim = false;
+    let mut inv_supp_rev = false;
+    let mut dup_prim = false;
+    let mut dup_supp = false;
+    let mut del_linear_ok = false;
+
+    for line in sam.lines() {
+        if line.starts_with('@') || line.is_empty() {
+            continue;
+        }
+        let cols: Vec<&str> = line.split('\t').collect();
+        let qname = cols[0];
+        let flag: u16 = cols[1].parse().unwrap();
+        let pos: usize = cols[3].parse().unwrap();
+        let mapq: u8 = cols[4].parse().unwrap();
+        let cigar = cols[5];
+        assert!(cols.iter().any(|c| *c == "RG:Z:ont1"), "missing RG:Z:ont1 on {}", line);
+        assert!(cols.iter().any(|c| c.starts_with("MD:Z:")), "missing MD:Z: on {}", line);
+        assert!(cols.iter().any(|c| c.starts_with("AS:i:")), "missing AS:i: on {}", line);
+
+        match qname {
+            "noisy_ont_read" => {
+                if (flag & 2048) == 0 && (flag & 4) == 0 {
+                    noisy_mapped = true;
+                    assert!(
+                        pos >= 1950 && pos <= 2060,
+                        "noisy_ont_read placed at wrong pos {}",
+                        pos
+                    );
+                    assert!(mapq >= 30, "noisy_ont_read low mapq {}", mapq);
+                }
+            }
+            "inv_split_read" => {
+                assert!(cols.iter().any(|c| c.starts_with("SA:Z:")), "inv_split_read missing SA:Z: on {}", line);
+                if (flag & 2048) == 0 {
+                    inv_prim = true;
+                } else {
+                    inv_supp_rev = true;
+                }
+            }
+            "dup_split_read" => {
+                assert!(cols.iter().any(|c| c.starts_with("SA:Z:")), "dup_split_read missing SA:Z: on {}", line);
+                if (flag & 2048) == 0 {
+                    dup_prim = true;
+                } else {
+                    dup_supp = true;
+                }
+            }
+            "del_linear_read" => {
+                if (flag & 2048) == 0 && (cigar.contains("10000D") || cols.iter().any(|c| c.starts_with("SA:Z:"))) {
+                    del_linear_ok = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    assert!(noisy_mapped, "noisy ONT read failed to map");
+    assert!(inv_prim && inv_supp_rev, "inverted split read failed to emit primary+supplementary (prim={}, supp={})", inv_prim, inv_supp_rev);
+    assert!(dup_prim && dup_supp, "tandem-dup split read failed to emit primary+supplementary (prim={}, supp={})", dup_prim, dup_supp);
+    assert!(del_linear_ok, "10kb deletion read failed to emit 10000D or split alignment");
+
+    // 4. Verify `--cigar-m` & `--no-supplementary`
+    let fq_path = tmp_dir.join("gate9.fq");
+    fs::write(&fq_path, &fq_buf).unwrap();
+    let cm = Command::new(&bin)
+        .args([
+            "align",
+            "--index",
+            idx_r16.to_str().unwrap(),
+            "--reads",
+            fq_path.to_str().unwrap(),
+            "-x",
+            "ont-duplex",
+            "--format",
+            "sam",
+            "--cigar-m",
+            "--no-supplementary",
+            "-t",
+            "2",
+        ])
+        .output()
+        .unwrap();
+    assert!(cm.status.success());
+    let cm_sam = String::from_utf8(cm.stdout).unwrap();
+    for line in cm_sam.lines() {
+        if line.starts_with('@') || line.is_empty() {
+            continue;
+        }
+        let cols: Vec<&str> = line.split('\t').collect();
+        let flag: u16 = cols[1].parse().unwrap();
+        assert_eq!(flag & 2048, 0, "--no-supplementary still emitted flag 2048");
+        assert!(!cols.iter().any(|c| c.starts_with("SA:Z:")));
+        let cigar = cols[5];
+        assert!(cigar.contains('M'), "--cigar-m missing M op: {}", cigar);
+        assert!(!cigar.contains('=') && !cigar.contains('X'), "--cigar-m still emitted =/X: {}", cigar);
+    }
+
+    let _ = fs::remove_dir_all(&tmp_dir);
+}
+

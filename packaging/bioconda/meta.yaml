@@ -1,0 +1,50 @@
+{% set name = "tagalign" %}
+{% set version = "2.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/OWNER/tagalign/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: REPLACE_WITH_RELEASE_TARBALL_SHA256
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }} >=1.85
+    - {{ compiler('c') }}
+    - cargo-bundle-licenses
+  run:
+    - gzip
+
+script:
+  - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+  - cargo install --no-track --locked --root "${PREFIX}" --path .
+
+test:
+  commands:
+    - tagalign --version
+    - tagalign --help
+
+about:
+  home: https://github.com/OWNER/tagalign
+  license: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Graphless compressed pangenome long-read aligner for PacBio HiFi and Oxford Nanopore WGS
+  description: |
+    TagAlign is a Rust, CPU-first, graphless compressed pangenome aligner built on
+    Sampled Move-TAG indexing, exact Prefix-Free Parsing, 16-way prefetched leapfrog
+    seeding, 512-haplotype voting chaining, two-piece convex banded Gotoh extension,
+    and exact GRCh38 SAM/BAM surjection with supplementary split-read support.
+  dev_url: https://github.com/OWNER/tagalign
+
+extra:
+  recipe-maintainers:
+    - tagalign-maintainers

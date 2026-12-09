@@ -10,13 +10,13 @@ mod wgs;
 
 use crate::dna::FastqReader;
 use crate::extend::{
-    format_paf, format_sam, format_sam_header, format_sam_header_multi, format_sam_unmapped,
-    ExtendScratch,
+    format_paf_ext, format_sa_entry, format_sam_ext, format_sam_header_with_rg,
+    format_sam_unmapped_rg, Alignment, ExtendScratch, SamFormatOpts, ScoreParams,
 };
 use crate::gfa::PangenomeGraph;
-use crate::index::TagIndex;
-use crate::seed::{SeedParams, SeedScratch};
-use crate::wgs::{align_read_on_shard, WgsIndex};
+use crate::index::{TagIndex, TAG_SAMPLE_RATE};
+use crate::seed::{Preset, SeedParams, SeedScratch};
+use crate::wgs::{align_read_on_shard, interval_overlap, AlignOpts, WgsIndex};
 use rayon::prelude::*;
 use std::env;
 use std::io::{self, BufWriter, Write};
@@ -26,14 +26,19 @@ use std::time::Instant;
 
 fn print_usage() {
     eprintln!(
-        "tagalign v{} — Graphless Compressed Pangenome HiFi Aligner\n\
+        "tagalign v{} — Graphless Compressed Pangenome Long-Read Aligner (HiFi & ONT)\n\
          \n\
          Usage:\n\
-           tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--pfp|--sais] [--no-canonicalize]\n\
-           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--ref-name NAME] [--single-piece-gap] [--no-polish]\n\
+           tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--tag-rate 16] [--pfp|--sais] [--no-canonicalize]\n\
+           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N] [--ref-name NAME]\n\
            tagalign upgrade   --in <old.tidx> --out <new_v5.tidx>\n\
            tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [--window 61]\n\
-           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--single-piece-gap] [--no-polish]\n\
+           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N]\n\
+         \n\
+         Presets (-x / --preset):\n\
+           hifi               PacBio HiFi / CCS reads (default: stride 300, affine +2/-8, O1=12,E1=4,O2=52,E2=2)\n\
+           ont                Oxford Nanopore R10.4.1 simplex reads (stride 80, k_min=15, affine +2/-4, O1=4,E1=2,O2=24,E2=1)\n\
+           ont-duplex         Oxford Nanopore R10.4.1 duplex reads (stride 180, k_min=17, affine +2/-6, O1=8,E1=4,O2=48,E2=2)\n\
          \n\
          Options:\n\
            -h, --help         Show this help message and exit\n\
@@ -60,12 +65,156 @@ fn parse_usize_arg(val: &str, flag: &str) -> usize {
         .unwrap_or_else(|_| cli_err(&format!("invalid integer '{}' for {}", val, flag)))
 }
 
+fn parse_preset_arg(val: &str) -> Preset {
+    Preset::from_str(val).unwrap_or_else(|| {
+        cli_err(&format!(
+            "unsupported preset '{}' (expected 'hifi', 'ont', or 'ont-duplex')",
+            val
+        ))
+    })
+}
+
+/// Parse a minimap2-compatible `-R '@RG\tID:sample1\tSM:HG002'` read-group line.
+/// Returns `(unescaped_header_line, rg_id)`.
+fn parse_rg_arg(raw: &str) -> (String, String) {
+    let header_line = raw.replace("\\t", "\t");
+    if !header_line.starts_with("@RG\t") {
+        cli_err(&format!(
+            "invalid -R/--rg line '{}': must start with '@RG\\t'",
+            raw
+        ));
+    }
+    let mut rg_id: Option<String> = None;
+    for field in header_line.split('\t').skip(1) {
+        if let Some(id) = field.strip_prefix("ID:") {
+            if !id.is_empty() {
+                rg_id = Some(id.to_string());
+                break;
+            }
+        }
+    }
+    let id = rg_id.unwrap_or_else(|| {
+        cli_err(&format!(
+            "invalid -R/--rg line '{}': missing non-empty 'ID:' tag",
+            raw
+        ))
+    });
+    (header_line, id)
+}
+
+/// Format primary + supplementary (`flag 2048` + mutual `SA:Z:`) + secondary (`flag 256`) alignments
+/// for a single read in either SAM or PAF format.
+struct EmittedAln<'a> {
+    aln: &'a Alignment,
+    hap_name: &'a str,
+    t_ovr: Option<&'a str>,
+}
+
+fn emit_read_records(
+    primary: &EmittedAln<'_>,
+    supplementaries: &[EmittedAln<'_>],
+    secondaries: &[EmittedAln<'_>],
+    read_seq: &[u8],
+    read_qual: &[u8],
+    emit_sam: bool,
+    sam_opts: SamFormatOpts<'_>,
+    out: &mut String,
+) {
+    if !emit_sam {
+        format_paf_ext(primary.aln, primary.hap_name, primary.t_ovr, 'P', out);
+        for s in supplementaries {
+            format_paf_ext(s.aln, s.hap_name, s.t_ovr, 'S', out);
+        }
+        for s in secondaries {
+            format_paf_ext(s.aln, s.hap_name, s.t_ovr, 'S', out);
+        }
+        return;
+    }
+
+    // Build mutual SA:Z: tags across primary + supplementaries per SAM v1.6 specification.
+    if supplementaries.is_empty() {
+        format_sam_ext(
+            primary.aln,
+            primary.hap_name,
+            primary.t_ovr,
+            read_seq,
+            read_qual,
+            0,
+            None,
+            sam_opts,
+            out,
+        );
+    } else {
+        let mut entries: Vec<String> = Vec::with_capacity(1 + supplementaries.len());
+        entries.push(format_sa_entry(primary.aln, primary.t_ovr, sam_opts.use_m_cigar));
+        for s in supplementaries {
+            entries.push(format_sa_entry(s.aln, s.t_ovr, sam_opts.use_m_cigar));
+        }
+
+        // Primary record: SA:Z: lists all supplementaries
+        let mut prim_sa = String::new();
+        for e in &entries[1..] {
+            prim_sa.push_str(e);
+        }
+        format_sam_ext(
+            primary.aln,
+            primary.hap_name,
+            primary.t_ovr,
+            read_seq,
+            read_qual,
+            0,
+            Some(&prim_sa),
+            sam_opts,
+            out,
+        );
+
+        // Each supplementary record (flag 2048): SA:Z: lists primary + all other supplementaries
+        let mut supp_sa = String::new();
+        for (idx_s, s) in supplementaries.iter().enumerate() {
+            let my_i = idx_s + 1;
+            supp_sa.clear();
+            for (j, e) in entries.iter().enumerate() {
+                if j != my_i {
+                    supp_sa.push_str(e);
+                }
+            }
+            format_sam_ext(
+                s.aln,
+                s.hap_name,
+                s.t_ovr,
+                read_seq,
+                read_qual,
+                2048,
+                Some(&supp_sa),
+                sam_opts,
+                out,
+            );
+        }
+    }
+
+    // Secondary paralog records (flag 256, SEQ=*, QUAL=*)
+    for s in secondaries {
+        format_sam_ext(
+            s.aln,
+            s.hap_name,
+            s.t_ovr,
+            read_seq,
+            read_qual,
+            256,
+            None,
+            sam_opts,
+            out,
+        );
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         print_usage();
         std::process::exit(2);
     }
+    let full_cmd = args.join(" ");
 
     let res = match args[1].as_str() {
         "-h" | "--help" | "help" => {
@@ -77,10 +226,10 @@ fn main() {
             std::process::exit(0);
         }
         "index" => cmd_index(&args[2..]),
-        "align" => cmd_align(&args[2..]),
+        "align" => cmd_align(&args[2..], &full_cmd),
         "upgrade" => cmd_upgrade(&args[2..]),
         "build-wgs" => cmd_build_wgs(&args[2..]),
-        "align-wgs" => cmd_align_wgs(&args[2..]),
+        "align-wgs" => cmd_align_wgs(&args[2..], &full_cmd),
         other => {
             eprintln!("tagalign: error: unknown subcommand '{}'\n", other);
             print_usage();
@@ -144,6 +293,7 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
     let mut max_haps: Option<usize> = None;
     let mut force_mode: Option<&'static str> = None;
     let mut canonicalize = true;
+    let mut tag_rate: u32 = TAG_SAMPLE_RATE;
 
     let mut i = 0;
     while i < args.len() {
@@ -171,6 +321,14 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
                 }
                 max_haps = Some(n);
             }
+            "--tag-rate" => {
+                let v = next_arg(args, &mut i, "--tag-rate");
+                let n = parse_usize_arg(v, "--tag-rate");
+                if n == 0 || n > 128 {
+                    cli_err("--tag-rate must be between 1 and 128");
+                }
+                tag_rate = n as u32;
+            }
             "--pfp" => {
                 force_mode = Some("pfp");
             }
@@ -191,19 +349,20 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
     let t0 = Instant::now();
     let graph = PangenomeGraph::from_gfa_opts(&gfa_path, &ref_prefix, max_haps, canonicalize)?;
     eprintln!(
-        "[tagalign index] Parsed GFA ({} nodes, {} logical haps, ref={} {} bp, canonicalize={}) in {:.2}s",
+        "[tagalign index] Parsed GFA ({} nodes, {} logical haps, ref={} {} bp, canonicalize={}, tag_rate={}) in {:.2}s",
         graph.nodes.len(),
         graph.hap_names.len(),
         graph.ref_name,
         graph.ref_len,
         canonicalize,
+        tag_rate,
         t0.elapsed().as_secs_f64()
     );
 
     let idx = match force_mode {
-        Some("pfp") => TagIndex::build_pfp(graph),
-        Some("sais") => TagIndex::build_sais(graph),
-        _ => TagIndex::build(graph),
+        Some("pfp") => TagIndex::build_pfp_with_rate(graph, tag_rate),
+        Some("sais") => TagIndex::build_sais_with_rate(graph, tag_rate),
+        _ => TagIndex::build_with_rate(graph, tag_rate),
     };
     let ts = Instant::now();
     idx.save(&out_path)?;
@@ -216,15 +375,20 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
     Ok(())
 }
 
-fn cmd_align(args: &[String]) -> io::Result<()> {
+fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut idx_path: Option<PathBuf> = None;
     let mut reads_path: Option<PathBuf> = None;
     let mut threads: usize = 2;
-    let mut stride: usize = 300;
+    let mut preset = Preset::Hifi;
+    let mut stride_override: Option<usize> = None;
     let mut out_fmt = String::from("paf");
     let mut ref_name_override: Option<String> = None;
     let mut two_piece = true;
     let mut polish = true;
+    let mut emit_md = false;
+    let mut use_m_cigar = false;
+    let mut rg_raw: Option<String> = None;
+    let mut align_opts = AlignOpts::default();
 
     let mut i = 0;
     while i < args.len() {
@@ -241,19 +405,39 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
                 let v = next_arg(args, &mut i, "--reads");
                 reads_path = Some(PathBuf::from(v));
             }
+            "-x" | "--preset" => {
+                let v = next_arg(args, &mut i, "-x/--preset");
+                preset = parse_preset_arg(v);
+            }
             "-t" | "--threads" => {
                 let v = next_arg(args, &mut i, "--threads");
                 threads = parse_usize_arg(v, "--threads").max(1);
             }
             "--stride" => {
                 let v = next_arg(args, &mut i, "--stride");
-                stride = parse_usize_arg(v, "--stride").max(1);
+                stride_override = Some(parse_usize_arg(v, "--stride").max(1));
             }
             "--format" | "-f" => {
                 out_fmt = next_arg(args, &mut i, "--format").to_ascii_lowercase();
             }
             "--ref-name" => {
                 ref_name_override = Some(next_arg(args, &mut i, "--ref-name").to_string());
+            }
+            "-R" | "--rg" => {
+                rg_raw = Some(next_arg(args, &mut i, "-R/--rg").to_string());
+            }
+            "--MD" => {
+                emit_md = true;
+            }
+            "--cigar-m" => {
+                use_m_cigar = true;
+            }
+            "--no-supplementary" => {
+                align_opts.emit_supplementary = false;
+            }
+            "--secondary" => {
+                let v = next_arg(args, &mut i, "--secondary");
+                align_opts.max_secondary = parse_usize_arg(v, "--secondary");
             }
             "--single-piece-gap" => {
                 two_piece = false;
@@ -271,8 +455,14 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
     let emit_sam = match out_fmt.as_str() {
         "sam" => true,
         "paf" => false,
-        other => cli_err(&format!("unsupported --format '{}' (expected 'sam' or 'paf')", other)),
+        other => cli_err(&format!(
+            "unsupported --format '{}' (expected 'sam' or 'paf')",
+            other
+        )),
     };
+    let rg_parsed = rg_raw.as_deref().map(parse_rg_arg);
+    let rg_line = rg_parsed.as_ref().map(|(l, _)| l.as_str());
+    let rg_id = rg_parsed.as_ref().map(|(_, id)| id.as_str());
 
     rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
@@ -281,18 +471,24 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
 
     let t_load = Instant::now();
     let idx = TagIndex::load(&idx_path)?;
+    let mut seed_params = SeedParams::from_preset(preset);
+    if let Some(st) = stride_override {
+        seed_params.stride = st;
+    }
+    let score_params = ScoreParams::from_preset(preset);
+
     eprintln!(
-        "[tagalign align] Loaded mmap index ({} Sampled Move-TAG rows, k={}, {} haps) in {:.4}s",
+        "[tagalign align] Loaded mmap index ({} Move-TAG rows, k={}, rate={}, {} haps) in {:.4}s | preset={} stride={} supp={} sec={}",
         idx.rows.len(),
         idx.kmer_k,
+        idx.sample_rate,
         idx.graph.hap_names.len(),
-        t_load.elapsed().as_secs_f64()
+        t_load.elapsed().as_secs_f64(),
+        preset.as_str(),
+        seed_params.stride,
+        align_opts.emit_supplementary,
+        align_opts.max_secondary,
     );
-
-    let seed_params = SeedParams {
-        stride,
-        ..Default::default()
-    };
 
     let t_map = Instant::now();
     let mut reader = FastqReader::open(&reads_path)?;
@@ -301,17 +497,23 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
 
     let hdr_ref_name = ref_name_override.as_deref().unwrap_or(&idx.graph.ref_name);
     if emit_sam {
-        let hdr = format_sam_header(hdr_ref_name, idx.graph.ref_len);
+        let hdr = format_sam_header_with_rg(
+            &[(hdr_ref_name, idx.graph.ref_len)],
+            rg_line,
+            Some(full_cmd),
+        );
         out_w.write_all(hdr.as_bytes())?;
     }
 
     let total_reads = AtomicU64::new(0);
     let total_bases = AtomicU64::new(0);
     let mapped_reads = AtomicU64::new(0);
+    let supp_count = AtomicU64::new(0);
     let seed_ns = AtomicU64::new(0);
     let chain_ns = AtomicU64::new(0);
     let ext_ns = AtomicU64::new(0);
     let t_ovr = ref_name_override.as_deref();
+    let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
     loop {
         let batch = reader.next_batch(512)?;
@@ -325,29 +527,67 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
                 || {
                     let mut es = ExtendScratch::new();
                     es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
                     es.polish = polish;
+                    es.emit_md = emit_md;
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
                     total_reads.fetch_add(1, Ordering::Relaxed);
                     total_bases.fetch_add(rec.seq.len() as u64, Ordering::Relaxed);
-                    let (winning_aln, s_ns, c_ns, e_ns) =
-                        align_read_on_shard(&idx, rec, &seed_params, s_scratch, e_scratch);
+                    let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
+                        &idx,
+                        rec,
+                        &seed_params,
+                        align_opts,
+                        s_scratch,
+                        e_scratch,
+                    );
                     seed_ns.fetch_add(s_ns, Ordering::Relaxed);
                     chain_ns.fetch_add(c_ns, Ordering::Relaxed);
                     ext_ns.fetch_add(e_ns, Ordering::Relaxed);
 
                     let mut line = String::new();
-                    if let Some(aln) = winning_aln {
+                    if let Some(prim) = &res.primary {
                         mapped_reads.fetch_add(1, Ordering::Relaxed);
-                        let hname = &idx.graph.hap_names[aln.hap_id as usize];
-                        if emit_sam {
-                            format_sam(&aln, hname, t_ovr, &rec.seq, &rec.qual, &mut line);
-                        } else {
-                            format_paf(&aln, hname, t_ovr, &mut line);
+                        if !res.supplementaries.is_empty() {
+                            supp_count.fetch_add(res.supplementaries.len() as u64, Ordering::Relaxed);
                         }
+                        let prim_e = EmittedAln {
+                            aln: prim,
+                            hap_name: &idx.graph.hap_names[prim.hap_id as usize],
+                            t_ovr,
+                        };
+                        let supps: Vec<EmittedAln<'_>> = res
+                            .supplementaries
+                            .iter()
+                            .map(|a| EmittedAln {
+                                aln: a,
+                                hap_name: &idx.graph.hap_names[a.hap_id as usize],
+                                t_ovr,
+                            })
+                            .collect();
+                        let secs: Vec<EmittedAln<'_>> = res
+                            .secondaries
+                            .iter()
+                            .map(|a| EmittedAln {
+                                aln: a,
+                                hap_name: &idx.graph.hap_names[a.hap_id as usize],
+                                t_ovr,
+                            })
+                            .collect();
+                        emit_read_records(
+                            &prim_e,
+                            &supps,
+                            &secs,
+                            &rec.seq,
+                            &rec.qual,
+                            emit_sam,
+                            sam_opts,
+                            &mut line,
+                        );
                     } else if emit_sam {
-                        format_sam_unmapped(&rec.name, &rec.seq, &rec.qual, &mut line);
+                        format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
                     }
                     line
                 },
@@ -365,12 +605,14 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
     let wall_s = t_map.elapsed().as_secs_f64();
     let n_reads = total_reads.load(Ordering::Relaxed);
     let n_mapped = mapped_reads.load(Ordering::Relaxed);
+    let n_supp = supp_count.load(Ordering::Relaxed);
     let n_mbp = total_bases.load(Ordering::Relaxed) as f64 / 1e6;
     eprintln!(
-        "[tagalign align] Mapped {}/{} reads ({:.2} Mbp) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: seed={:.3}s chain={:.3}s extend={:.3}s",
+        "[tagalign align] Mapped {}/{} reads ({:.2} Mbp, {} supp) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: seed={:.3}s chain={:.3}s extend={:.3}s",
         n_mapped,
         n_reads,
         n_mbp,
+        n_supp,
         wall_s,
         n_mbp / wall_s.max(1e-6),
         seed_ns.load(Ordering::Relaxed) as f64 / 1e9,
@@ -410,7 +652,8 @@ fn cmd_build_wgs(args: &[String]) -> io::Result<()> {
         i += 1;
     }
 
-    let manifest_path = manifest_path.unwrap_or_else(|| cli_err("--manifest is required for build-wgs"));
+    let manifest_path =
+        manifest_path.unwrap_or_else(|| cli_err("--manifest is required for build-wgs"));
     let out_path = out_path.unwrap_or_else(|| cli_err("--out is required for build-wgs"));
     let t0 = Instant::now();
     WgsIndex::build_and_save(&manifest_path, &out_path, window_w)?;
@@ -423,14 +666,19 @@ fn cmd_build_wgs(args: &[String]) -> io::Result<()> {
     Ok(())
 }
 
-fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
+fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut wgs_path: Option<PathBuf> = None;
     let mut reads_path: Option<PathBuf> = None;
     let mut threads: usize = 2;
-    let mut stride: usize = 300;
+    let mut preset = Preset::Hifi;
+    let mut stride_override: Option<usize> = None;
     let mut out_fmt = String::from("paf");
     let mut two_piece = true;
     let mut polish = true;
+    let mut emit_md = false;
+    let mut use_m_cigar = false;
+    let mut rg_raw: Option<String> = None;
+    let mut align_opts = AlignOpts::default();
 
     let mut i = 0;
     while i < args.len() {
@@ -447,16 +695,36 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
                 let v = next_arg(args, &mut i, "--reads");
                 reads_path = Some(PathBuf::from(v));
             }
+            "-x" | "--preset" => {
+                let v = next_arg(args, &mut i, "-x/--preset");
+                preset = parse_preset_arg(v);
+            }
             "-t" | "--threads" => {
                 let v = next_arg(args, &mut i, "--threads");
                 threads = parse_usize_arg(v, "--threads").max(1);
             }
             "--stride" => {
                 let v = next_arg(args, &mut i, "--stride");
-                stride = parse_usize_arg(v, "--stride").max(1);
+                stride_override = Some(parse_usize_arg(v, "--stride").max(1));
             }
             "--format" | "-f" => {
                 out_fmt = next_arg(args, &mut i, "--format").to_ascii_lowercase();
+            }
+            "-R" | "--rg" => {
+                rg_raw = Some(next_arg(args, &mut i, "-R/--rg").to_string());
+            }
+            "--MD" => {
+                emit_md = true;
+            }
+            "--cigar-m" => {
+                use_m_cigar = true;
+            }
+            "--no-supplementary" => {
+                align_opts.emit_supplementary = false;
+            }
+            "--secondary" => {
+                let v = next_arg(args, &mut i, "--secondary");
+                align_opts.max_secondary = parse_usize_arg(v, "--secondary");
             }
             "--single-piece-gap" => {
                 two_piece = false;
@@ -474,8 +742,14 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
     let emit_sam = match out_fmt.as_str() {
         "sam" => true,
         "paf" => false,
-        other => cli_err(&format!("unsupported --format '{}' (expected 'sam' or 'paf')", other)),
+        other => cli_err(&format!(
+            "unsupported --format '{}' (expected 'sam' or 'paf')",
+            other
+        )),
     };
+    let rg_parsed = rg_raw.as_deref().map(parse_rg_arg);
+    let rg_line = rg_parsed.as_ref().map(|(l, _)| l.as_str());
+    let rg_id = rg_parsed.as_ref().map(|(_, id)| id.as_str());
 
     rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
@@ -484,21 +758,31 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
 
     let t_load = Instant::now();
     let wgs = WgsIndex::load(&wgs_path)?;
+    let mut seed_params = SeedParams::from_preset(preset);
+    if let Some(st) = stride_override {
+        seed_params.stride = st;
+    }
+    let score_params = ScoreParams::from_preset(preset);
+
     let total_rows: usize = wgs.shards.iter().map(|s| s.rows.len()).sum();
-    let total_ref_mb: f64 = wgs.shards.iter().map(|s| s.graph.ref_len as f64).sum::<f64>() / 1e6;
+    let total_ref_mb: f64 = wgs
+        .shards
+        .iter()
+        .map(|s| s.graph.ref_len as f64)
+        .sum::<f64>()
+        / 1e6;
     eprintln!(
-        "[tagalign align-wgs] Loaded {} zero-copy mmap chrom shards ({:.2} Mb ref, {} Move-TAG rows, router w={}) in {:.4}s",
+        "[tagalign align-wgs] Loaded {} zero-copy mmap chrom shards ({:.2} Mb ref, {} Move-TAG rows, router w={}) in {:.4}s | preset={} stride={} supp={} sec={}",
         wgs.shards.len(),
         total_ref_mb,
         total_rows,
         wgs.router.window_w,
-        t_load.elapsed().as_secs_f64()
+        t_load.elapsed().as_secs_f64(),
+        preset.as_str(),
+        seed_params.stride,
+        align_opts.emit_supplementary,
+        align_opts.max_secondary,
     );
-
-    let seed_params = SeedParams {
-        stride,
-        ..Default::default()
-    };
 
     let t_map = Instant::now();
     let mut reader = FastqReader::open(&reads_path)?;
@@ -512,18 +796,20 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
             .zip(wgs.shards.iter())
             .map(|(n, s)| (n.as_str(), s.graph.ref_len))
             .collect();
-        let hdr = format_sam_header_multi(&contigs);
+        let hdr = format_sam_header_with_rg(&contigs, rg_line, Some(full_cmd));
         out_w.write_all(hdr.as_bytes())?;
     }
 
     let total_reads = AtomicU64::new(0);
     let total_bases = AtomicU64::new(0);
     let mapped_reads = AtomicU64::new(0);
+    let supp_count = AtomicU64::new(0);
     let multi_routed = AtomicU64::new(0);
     let route_ns = AtomicU64::new(0);
     let seed_ns = AtomicU64::new(0);
     let chain_ns = AtomicU64::new(0);
     let ext_ns = AtomicU64::new(0);
+    let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
     loop {
         let batch = reader.next_batch(512)?;
@@ -537,7 +823,9 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
                 || {
                     let mut es = ExtendScratch::new();
                     es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
                     es.polish = polish;
+                    es.emit_md = emit_md;
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
@@ -551,14 +839,15 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
                         multi_routed.fetch_add(1, Ordering::Relaxed);
                     }
 
-                    let mut best_res: Option<(usize, crate::extend::Alignment)> = None;
-                    let mut second_hap_score = i64::MIN;
+                    let mut shard_hits: Vec<(usize, crate::wgs::ShardAlignResult)> =
+                        Vec::with_capacity(n_cands);
 
                     for &ci in &cand_chroms[..n_cands] {
-                        let (aln_opt, s_ns, c_ns, e_ns) = align_read_on_shard(
+                        let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
                             &wgs.shards[ci],
                             rec,
                             &seed_params,
+                            align_opts,
                             s_scratch,
                             e_scratch,
                         );
@@ -566,46 +855,136 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
                         chain_ns.fetch_add(c_ns, Ordering::Relaxed);
                         ext_ns.fetch_add(e_ns, Ordering::Relaxed);
 
-                        if let Some(aln) = aln_opt {
-                            match &best_res {
-                                None => best_res = Some((ci, aln)),
-                                Some((_, prev)) => {
-                                    if aln.hap_score > prev.hap_score {
-                                        second_hap_score = second_hap_score.max(prev.hap_score);
-                                        best_res = Some((ci, aln));
-                                    } else {
-                                        second_hap_score = second_hap_score.max(aln.hap_score);
-                                    }
+                        if res.primary.is_some() {
+                            shard_hits.push((ci, res));
+                        }
+                    }
+
+                    let mut line = String::new();
+                    if shard_hits.is_empty() {
+                        if emit_sam {
+                            format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
+                        }
+                        return line;
+                    }
+
+                    // Select highest-scoring chromosome shard as primary
+                    let mut win_pos = 0usize;
+                    for k in 1..shard_hits.len() {
+                        let s_cur = shard_hits[k].1.primary.as_ref().unwrap().hap_score;
+                        let s_win = shard_hits[win_pos].1.primary.as_ref().unwrap().hap_score;
+                        if s_cur > s_win {
+                            win_pos = k;
+                        }
+                    }
+                    let (win_ci, mut win_res) = shard_hits.swap_remove(win_pos);
+                    let mut primary = win_res.primary.take().unwrap();
+
+                    // Inspect runner-up chromosomes:
+                    // - Overlapping hits calibrate cross-chromosome paralog MAPQ (and optional secondaries)
+                    // - Non-overlapping hits become inter-chromosomal translocation supplementaries!
+                    let mut placed: Vec<(usize, usize)> = vec![(primary.q_start, primary.q_end)];
+                    for s in &win_res.supplementaries {
+                        placed.push((s.q_start, s.q_end));
+                    }
+                    let mut cross_supps: Vec<(usize, Alignment)> = Vec::new();
+                    let mut cross_secs: Vec<(usize, Alignment)> = Vec::new();
+                    let mut second_overlap_score = i64::MIN;
+
+                    for (ci, mut other_res) in shard_hits {
+                        if let Some(other_aln) = other_res.primary.take() {
+                            let olen = other_aln.q_end.saturating_sub(other_aln.q_start);
+                            let mut ov = 0usize;
+                            for &p in &placed {
+                                ov += interval_overlap((other_aln.q_start, other_aln.q_end), p);
+                            }
+                            if align_opts.emit_supplementary
+                                && olen >= 350
+                                && other_aln.aln_score >= 120
+                                && ov * 5 <= olen
+                                && win_res.supplementaries.len() + cross_supps.len() < 3
+                            {
+                                placed.push((other_aln.q_start, other_aln.q_end));
+                                cross_supps.push((ci, other_aln));
+                            } else {
+                                second_overlap_score = second_overlap_score.max(other_aln.hap_score);
+                                if align_opts.max_secondary > 0
+                                    && other_aln.hap_score >= (primary.hap_score * 80) / 100
+                                    && win_res.secondaries.len() + cross_secs.len()
+                                        < align_opts.max_secondary
+                                {
+                                    cross_secs.push((ci, other_aln));
                                 }
                             }
                         }
                     }
 
-                    let mut line = String::new();
-                    if let Some((win_ci, mut aln)) = best_res {
-                        // Cross-chromosome paralog MAPQ calibration when >=2 chroms aligned
-                        if second_hap_score > i64::MIN {
-                            let diff = (aln.hap_score - second_hap_score).max(0);
-                            let cross_mq = if diff >= 300 {
-                                60u8
-                            } else if diff == 0 {
-                                0u8
-                            } else {
-                                ((diff * 55) / 300).clamp(1, 55) as u8
-                            };
-                            aln.mapq = aln.mapq.min(cross_mq);
-                        }
-                        mapped_reads.fetch_add(1, Ordering::Relaxed);
-                        let cname = wgs.chrom_names[win_ci].as_str();
-                        let hname = &wgs.shards[win_ci].graph.hap_names[aln.hap_id as usize];
-                        if emit_sam {
-                            format_sam(&aln, hname, Some(cname), &rec.seq, &rec.qual, &mut line);
+                    if second_overlap_score > i64::MIN {
+                        let diff = (primary.hap_score - second_overlap_score).max(0);
+                        let cross_mq = if diff >= 300 {
+                            60u8
+                        } else if diff == 0 {
+                            0u8
                         } else {
-                            format_paf(&aln, hname, Some(cname), &mut line);
-                        }
-                    } else if emit_sam {
-                        format_sam_unmapped(&rec.name, &rec.seq, &rec.qual, &mut line);
+                            ((diff * 55) / 300).clamp(1, 55) as u8
+                        };
+                        primary.mapq = primary.mapq.min(cross_mq);
                     }
+
+                    mapped_reads.fetch_add(1, Ordering::Relaxed);
+                    let total_supps = win_res.supplementaries.len() + cross_supps.len();
+                    if total_supps > 0 {
+                        supp_count.fetch_add(total_supps as u64, Ordering::Relaxed);
+                    }
+
+                    let prim_e = EmittedAln {
+                        aln: &primary,
+                        hap_name: &wgs.shards[win_ci].graph.hap_names[primary.hap_id as usize],
+                        t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
+                    };
+                    let mut supps: Vec<EmittedAln<'_>> =
+                        Vec::with_capacity(win_res.supplementaries.len() + cross_supps.len());
+                    for a in &win_res.supplementaries {
+                        supps.push(EmittedAln {
+                            aln: a,
+                            hap_name: &wgs.shards[win_ci].graph.hap_names[a.hap_id as usize],
+                            t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
+                        });
+                    }
+                    for (ci, a) in &cross_supps {
+                        supps.push(EmittedAln {
+                            aln: a,
+                            hap_name: &wgs.shards[*ci].graph.hap_names[a.hap_id as usize],
+                            t_ovr: Some(wgs.chrom_names[*ci].as_str()),
+                        });
+                    }
+                    let mut secs: Vec<EmittedAln<'_>> =
+                        Vec::with_capacity(win_res.secondaries.len() + cross_secs.len());
+                    for a in &win_res.secondaries {
+                        secs.push(EmittedAln {
+                            aln: a,
+                            hap_name: &wgs.shards[win_ci].graph.hap_names[a.hap_id as usize],
+                            t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
+                        });
+                    }
+                    for (ci, a) in &cross_secs {
+                        secs.push(EmittedAln {
+                            aln: a,
+                            hap_name: &wgs.shards[*ci].graph.hap_names[a.hap_id as usize],
+                            t_ovr: Some(wgs.chrom_names[*ci].as_str()),
+                        });
+                    }
+
+                    emit_read_records(
+                        &prim_e,
+                        &supps,
+                        &secs,
+                        &rec.seq,
+                        &rec.qual,
+                        emit_sam,
+                        sam_opts,
+                        &mut line,
+                    );
                     line
                 },
             )
@@ -622,12 +1001,14 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
     let wall_s = t_map.elapsed().as_secs_f64();
     let n_reads = total_reads.load(Ordering::Relaxed);
     let n_mapped = mapped_reads.load(Ordering::Relaxed);
+    let n_supp = supp_count.load(Ordering::Relaxed);
     let n_mbp = total_bases.load(Ordering::Relaxed) as f64 / 1e6;
     eprintln!(
-        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, multi_chr_disambig={}) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
+        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
         n_mapped,
         n_reads,
         n_mbp,
+        n_supp,
         multi_routed.load(Ordering::Relaxed),
         wall_s,
         n_mbp / wall_s.max(1e-6),

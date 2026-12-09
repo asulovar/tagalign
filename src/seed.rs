@@ -26,21 +26,81 @@ pub struct Anchor {
     pub flags: u8,
 }
 
+/// Sequencing technology alignment preset (`-x hifi`, `-x ont`, `-x ont-duplex`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Preset {
+    Hifi,
+    Ont,
+    OntDuplex,
+}
+
+impl Preset {
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s.to_ascii_lowercase().as_str() {
+            "hifi" | "map-hifi" | "ccs" => Some(Self::Hifi),
+            "ont" | "map-ont" | "r10" | "ont-r10" => Some(Self::Ont),
+            "ont-duplex" | "duplex" | "r10-duplex" => Some(Self::OntDuplex),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Hifi => "hifi",
+            Self::Ont => "ont",
+            Self::OntDuplex => "ont-duplex",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
 pub struct SeedParams {
+    pub preset: Preset,
     pub stride: usize,
     pub min_seed_len: usize,
     pub max_walk: usize,
     pub max_multi: usize,
+    pub densify_gap: usize,
+    pub densify_step: usize,
+}
+
+impl SeedParams {
+    pub fn from_preset(preset: Preset) -> Self {
+        match preset {
+            Preset::Hifi => Self {
+                preset,
+                stride: 300,
+                min_seed_len: 19,
+                max_walk: 52,
+                max_multi: 8,
+                densify_gap: 1200,
+                densify_step: 180,
+            },
+            Preset::OntDuplex => Self {
+                preset,
+                stride: 180,
+                min_seed_len: 17,
+                max_walk: 44,
+                max_multi: 8,
+                densify_gap: 800,
+                densify_step: 120,
+            },
+            Preset::Ont => Self {
+                preset,
+                stride: 80,
+                min_seed_len: 15,
+                max_walk: 36,
+                max_multi: 12,
+                densify_gap: 350,
+                densify_step: 50,
+            },
+        }
+    }
 }
 
 impl Default for SeedParams {
     fn default() -> Self {
-        Self {
-            stride: 300,
-            min_seed_len: 19,
-            max_walk: 52,
-            max_multi: 8,
-        }
+        Self::from_preset(Preset::Hifi)
     }
 }
 
@@ -356,9 +416,13 @@ pub fn seed_read(
     crate::dna::encode_seq_into(seq_ascii, &mut scratch.enc_fwd);
     crate::dna::revcomp_encoded_into(&scratch.enc_fwd, &mut scratch.enc_rev);
 
-    // Stage 1: Quick 8-probe strand screen
+    // Stage 1: Fast strand screen (denser for ONT simplex to handle higher indel/homopolymer noise)
     scratch.probes.clear();
-    let screen_count = 8usize;
+    let screen_count = match params.preset {
+        Preset::Hifi => 8usize,
+        Preset::OntDuplex => 12usize,
+        Preset::Ont => 24usize,
+    };
     let span = qlen.saturating_sub(kmer_k + 40);
     if span > 0 {
         for i in 0..screen_count {
@@ -510,7 +574,7 @@ pub fn rescue_other_strand(
     false
 }
 
-/// Adaptive local densification: if any gap > 1200 bp lacks anchors, probe densely inside that gap ONLY!
+/// Adaptive local densification: if any gap > `params.densify_gap` lacks anchors, probe densely inside that gap ONLY!
 fn densify_if_sparse(
     idx: &TagIndex,
     enc: &[u8],
@@ -521,7 +585,9 @@ fn densify_if_sparse(
 ) {
     let qlen = enc.len();
     let kmer_k = idx.kmer_k;
-    if qlen < 1500 {
+    let gap_thresh = params.densify_gap;
+    let step = params.densify_step.max(20);
+    if qlen < gap_thresh + 200 {
         return;
     }
     let mut q_hits: Vec<usize> = anchors.iter().map(|a| a.q_pos as usize).collect();
@@ -531,20 +597,20 @@ fn densify_if_sparse(
     probes.clear();
     let mut prev = 0usize;
     for &qh in &q_hits {
-        if qh > prev + 1200 {
-            let mut p = (prev + 180).max(50);
+        if qh > prev + gap_thresh {
+            let mut p = (prev + step).max(40);
             while p + kmer_k < qh && p + kmer_k <= qlen {
                 probes.push(p);
-                p += 180;
+                p += step;
             }
         }
         prev = qh;
     }
-    if qlen > prev + 1200 {
-        let mut p = (prev + 180).max(50);
+    if qlen > prev + gap_thresh {
+        let mut p = (prev + step).max(40);
         while p + kmer_k <= qlen {
             probes.push(p);
-            p += 180;
+            p += step;
         }
     }
 

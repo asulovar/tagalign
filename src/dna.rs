@@ -107,6 +107,14 @@ impl Drop for FastqReader {
 
 impl FastqReader {
     pub fn open(path: &Path) -> io::Result<Self> {
+        if path == Path::new("-") {
+            return Ok(Self {
+                reader: BufReader::with_capacity(1 << 20, Box::new(io::stdin())),
+                child: None,
+                line_buf: Vec::with_capacity(32768),
+                saw_any_record: false,
+            });
+        }
         let mut f = File::open(path)?;
         let mut magic = [0u8; 2];
         let n = f.read(&mut magic)?;

@@ -110,7 +110,7 @@ pub fn chain_anchors(
 
     let mut used = vec![false; n];
     let mut chains: Vec<Chain> = Vec::new();
-    let num_haps = graph.hap_names.len().min(128);
+    let num_haps = graph.hap_names.len().min(crate::gfa::MAX_SUPPORTED_HAPS);
 
     for &end_idx in &order {
         if chains.len() >= max_chains {
