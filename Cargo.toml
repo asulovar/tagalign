@@ -1,0 +1,17 @@
+[package]
+name = "tagalign"
+version = "1.0.0"
+edition = "2024"
+description = "Graphless compressed pangenome WGS aligner using Sampled Move-TAG indexing, exact PFP, 16-way prefetched seeding, and two-piece convex Gotoh extension"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+
+[dependencies]
+rayon = "1.10"
+memmap2 = "0.9"
+bytemuck = { version = "1.19", features = ["derive"] }

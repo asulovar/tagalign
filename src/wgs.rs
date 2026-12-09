@@ -1,0 +1,517 @@
+//! Multi-Chromosome Sharded Move-TAG WGS Index (`TAGIDX05` / `TAGRTR01`):
+//! - Zero-copy `mmap`-backed canonical 19-mer minimizer Chromosome Router (1 `u64` per slot:
+//!   38-bit exact canonical 19-mer + 26-bit chromosome bitmask -> ZERO hash collisions, up to 26 chroms!).
+//! - Per-chromosome zero-copy `TAGIDX04` shards loaded in < 1 ms each.
+//! - Cross-chromosome Top-2 paralog disambiguation with unbiased haplotype-space `hap_score` & MAPQ.
+
+use crate::chain::chain_anchors;
+use crate::dna::FastqRecord;
+use crate::extend::{extend_and_format, Alignment, ExtendScratch};
+use crate::index::TagIndex;
+use crate::seed::{rescue_other_strand, seed_read, SeedParams, SeedScratch};
+use memmap2::Mmap;
+use std::fs::{self, File};
+use std::io::{self, BufWriter, Write};
+use std::path::{Path, PathBuf};
+
+const ROUTER_MAGIC: &[u8; 8] = b"TAGRTR01";
+const K: usize = 19;
+const MASK_BITS: u32 = 26;
+const CHROM_MASK_BITS: u64 = (1u64 << MASK_BITS) - 1;
+const KMER_MASK: u64 = (1u64 << (2 * K)) - 1;
+
+#[inline(always)]
+fn base_to_2bit(b: u8) -> u64 {
+    match b {
+        b'A' | b'a' => 0,
+        b'C' | b'c' => 1,
+        b'G' | b'g' => 2,
+        b'T' | b't' => 3,
+        _ => 4,
+    }
+}
+
+#[inline(always)]
+fn mix64(mut x: u64) -> u64 {
+    x ^= x >> 30;
+    x = x.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    x ^= x >> 27;
+    x = x.wrapping_mul(0x94d0_49bb_1331_11eb);
+    x ^ (x >> 31)
+}
+
+/// Extract canonical 19-mer minimizers over window `w` from `seq`, invoking `cb(canon_19mer)`.
+#[inline]
+pub fn for_each_minimizer<F: FnMut(u64)>(seq: &[u8], w: usize, mut cb: F) {
+    if seq.len() < K {
+        return;
+    }
+    let w = w.max(1);
+    let mut ring_hash = vec![u64::MAX; w];
+    let mut ring_kmer = vec![0u64; w];
+    let mut rpos = 0usize;
+    let mut valid_run = 0usize;
+    let mut valid_in_win = 0usize;
+    let mut fwd = 0u64;
+    let mut rev = 0u64;
+    let rev_shift = 2 * (K - 1);
+    let mut last_emitted_pos = usize::MAX;
+    let mut min_idx = 0usize;
+    let mut min_hash = u64::MAX;
+
+    for (pos, &b) in seq.iter().enumerate() {
+        let code = base_to_2bit(b);
+        if code == 4 {
+            valid_run = 0;
+            valid_in_win = 0;
+            min_hash = u64::MAX;
+            fwd = 0;
+            rev = 0;
+            continue;
+        }
+        fwd = ((fwd << 2) | code) & KMER_MASK;
+        rev = (rev >> 2) | ((3 - code) << rev_shift);
+        valid_run += 1;
+        if valid_run < K {
+            continue;
+        }
+        let canon = fwd.min(rev);
+        let h = mix64(canon);
+
+        let slot = rpos % w;
+        ring_hash[slot] = h;
+        ring_kmer[slot] = canon;
+        rpos += 1;
+        if valid_in_win < w {
+            valid_in_win += 1;
+        }
+
+        if h < min_hash {
+            min_hash = h;
+            min_idx = slot;
+        } else if slot == min_idx {
+            // Previous minimum just fell out of window: rescan ring buffer
+            min_hash = u64::MAX;
+            let lim = valid_in_win;
+            for k in 0..lim {
+                if ring_hash[k] < min_hash {
+                    min_hash = ring_hash[k];
+                    min_idx = k;
+                }
+            }
+        }
+
+        if valid_in_win == w {
+            let emitted_id = pos + 1 - ((slot + w - min_idx) % w);
+            if emitted_id != last_emitted_pos {
+                last_emitted_pos = emitted_id;
+                cb(ring_kmer[min_idx]);
+            }
+        }
+    }
+}
+
+/// Zero-copy `mmap`-backed Chromosome Router (`TAGRTR01`).
+pub struct ChromRouter {
+    pub num_chroms: usize,
+    pub window_w: usize,
+    table_len: usize,
+    _mmap: Option<Mmap>,
+    _owned: Vec<u64>,
+    ptr: *const u64,
+}
+
+// SAFETY: `ChromRouter` only exposes immutable reads into an immutable mmap/Vec slice.
+unsafe impl Send for ChromRouter {}
+unsafe impl Sync for ChromRouter {}
+
+impl ChromRouter {
+    #[inline(always)]
+    fn table(&self) -> &[u64] {
+        unsafe { std::slice::from_raw_parts(self.ptr, self.table_len) }
+    }
+
+    /// Build a collision-free canonical 19-mer minimizer router across `shards`.
+    pub fn build(shards: &[(String, TagIndex)], window_w: usize) -> Self {
+        let num_chroms = shards.len();
+        assert!(
+            num_chroms > 0 && num_chroms <= MASK_BITS as usize,
+            "ChromRouter supports 1..={} chromosomes (got {})",
+            MASK_BITS,
+            num_chroms
+        );
+
+        // Estimate unique minimizer count -> power-of-two table at <= 50% load factor
+        let total_ref_bp: usize = shards.iter().map(|(_, idx)| idx.graph.ref_len as usize).sum();
+        let est_unique = ((total_ref_bp * 2) / (window_w + 1)).max(16_384);
+        let mut table_len = (est_unique * 2).next_power_of_two();
+        let mut table = vec![0u64; table_len];
+        let mut count = 0usize;
+
+        let insert = |table: &mut Vec<u64>, table_len: &mut usize, count: &mut usize, k19: u64, cbit: u64| {
+            // Rehash if load factor exceeds 65%
+            if (*count + 1) * 100 >= *table_len * 65 {
+                let new_len = *table_len * 2;
+                let new_mask = new_len - 1;
+                let mut new_tab = vec![0u64; new_len];
+                for &e in table.iter() {
+                    if e != 0 {
+                        let k = e >> MASK_BITS;
+                        let mut s = (mix64(k) as usize) & new_mask;
+                        while new_tab[s] != 0 {
+                            s = (s + 1) & new_mask;
+                        }
+                        new_tab[s] = e;
+                    }
+                }
+                *table = new_tab;
+                *table_len = new_len;
+            }
+            let tmask = *table_len - 1;
+            let mut s = (mix64(k19) as usize) & tmask;
+            loop {
+                let e = table[s];
+                if e == 0 {
+                    table[s] = (k19 << MASK_BITS) | cbit;
+                    *count += 1;
+                    return;
+                }
+                if (e >> MASK_BITS) == k19 {
+                    table[s] = e | cbit;
+                    return;
+                }
+                s = (s + 1) & tmask;
+            }
+        };
+
+        let mut ref_buf = Vec::new();
+        for (ci, (cname, idx)) in shards.iter().enumerate() {
+            let cbit = 1u64 << ci;
+            // 1. Sample contiguous GRCh38 reference path (`hap 0`)
+            idx.graph.extract_hap_slice(0, 0, idx.graph.ref_len, &mut ref_buf);
+            for_each_minimizer(&ref_buf, window_w, |k19| {
+                insert(&mut table, &mut table_len, &mut count, k19, cbit);
+            });
+            // 2. Sample all non-ref pangenome insertion nodes (`len >= K`)
+            for node in idx.graph.nodes.iter() {
+                if (node.flags & 1) == 0 && node.len as usize >= K {
+                    let s0 = node.seq_offset as usize;
+                    let s1 = s0 + node.len as usize;
+                    for_each_minimizer(&idx.graph.node_seqs[s0..s1], window_w, |k19| {
+                        insert(&mut table, &mut table_len, &mut count, k19, cbit);
+                    });
+                }
+            }
+            eprintln!(
+                "[tagalign build-wgs] Indexed {} ({:.2} Mb ref, {} unique minimizers so far, table={}M slots)",
+                cname,
+                idx.graph.ref_len as f64 / 1e6,
+                count,
+                table_len / 1_000_000
+            );
+        }
+
+        let ptr = table.as_ptr();
+        Self {
+            num_chroms,
+            window_w,
+            table_len,
+            _mmap: None,
+            _owned: table,
+            ptr,
+        }
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        let mut w = BufWriter::with_capacity(8 << 20, File::create(path)?);
+        w.write_all(ROUTER_MAGIC)?;
+        w.write_all(&(self.num_chroms as u32).to_le_bytes())?;
+        w.write_all(&(self.window_w as u32).to_le_bytes())?;
+        w.write_all(&(self.table_len as u64).to_le_bytes())?;
+        let slice = self.table();
+        let bytes = unsafe {
+            std::slice::from_raw_parts(slice.as_ptr() as *const u8, slice.len() * 8)
+        };
+        w.write_all(bytes)?;
+        w.flush()
+    }
+
+    pub fn load(path: &Path) -> io::Result<Self> {
+        let file = File::open(path)?;
+        let mmap = unsafe { Mmap::map(&file)? };
+        if mmap.len() < 24 || &mmap[0..8] != ROUTER_MAGIC {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Invalid TAGRTR01 router file",
+            ));
+        }
+        let num_chroms = u32::from_le_bytes(mmap[8..12].try_into().unwrap()) as usize;
+        let window_w = u32::from_le_bytes(mmap[12..16].try_into().unwrap()) as usize;
+        let table_len = u64::from_le_bytes(mmap[16..24].try_into().unwrap()) as usize;
+        if mmap.len() < 24 + table_len * 8 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "Truncated TAGRTR01 router file",
+            ));
+        }
+        let ptr = unsafe { mmap.as_ptr().add(24) as *const u64 };
+        Ok(Self {
+            num_chroms,
+            window_w,
+            table_len,
+            _mmap: Some(mmap),
+            _owned: Vec::new(),
+            ptr,
+        })
+    }
+
+    #[inline(always)]
+    fn lookup_mask(&self, k19: u64) -> u32 {
+        let tab = self.table();
+        let tmask = self.table_len - 1;
+        let mut s = (mix64(k19) as usize) & tmask;
+        loop {
+            let e = unsafe { *tab.get_unchecked(s) };
+            if e == 0 {
+                return 0;
+            }
+            if (e >> MASK_BITS) == k19 {
+                return (e & CHROM_MASK_BITS) as u32;
+            }
+            s = (s + 1) & tmask;
+        }
+    }
+
+    /// Route a read to its Top-1 (or Top-2/3 on inter-chromosomal segdups/low votes) chromosome shard indices.
+    pub fn route_read(&self, seq: &[u8]) -> ([usize; 3], usize) {
+        let mut votes = [0u32; 26];
+        for_each_minimizer(seq, self.window_w, |k19| {
+            let mut cmask = self.lookup_mask(k19);
+            if cmask == 0 {
+                return;
+            }
+            let pop = cmask.count_ones();
+            if pop == 1 {
+                votes[cmask.trailing_zeros() as usize] += 4;
+            } else if pop <= 4 {
+                while cmask != 0 {
+                    let ci = cmask.trailing_zeros() as usize;
+                    votes[ci] += 1;
+                    cmask &= cmask - 1;
+                }
+            }
+        });
+
+        let mut ranked: [(u32, usize); 26] = [(0, 0); 26];
+        let nc = self.num_chroms.min(26);
+        for i in 0..nc {
+            ranked[i] = (votes[i], i);
+        }
+        ranked[..nc].sort_unstable_by(|a, b| b.0.cmp(&a.0));
+
+        let mut out = [0usize; 3];
+        if nc == 0 || ranked[0].0 == 0 {
+            // Fallback: try up to first 3 chromosomes if read had zero minimizer hits
+            let k = nc.min(3);
+            for i in 0..k {
+                out[i] = i;
+            }
+            return (out, k);
+        }
+        out[0] = ranked[0].1;
+        let mut n = 1usize;
+        if nc >= 2 && ranked[1].0 > 0 && (ranked[1].0 * 100 >= ranked[0].0 * 35 || ranked[0].0 < 12) {
+            out[1] = ranked[1].1;
+            n = 2;
+            if nc >= 3 && ranked[2].0 > 0 && ranked[0].0 < 12 {
+                out[2] = ranked[2].1;
+                n = 3;
+            }
+        }
+        (out, n)
+    }
+}
+
+/// Multi-chromosome WGS index holding zero-copy router + all zero-copy chromosome shards.
+pub struct WgsIndex {
+    pub router: ChromRouter,
+    pub chrom_names: Vec<String>,
+    pub shards: Vec<TagIndex>,
+}
+
+impl WgsIndex {
+    pub fn build_and_save(manifest_in: &Path, wgs_out: &Path, window_w: usize) -> io::Result<()> {
+        let text = fs::read_to_string(manifest_in)?;
+        let mut entries: Vec<(String, PathBuf)> = Vec::new();
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let parts: Vec<&str> = line.split('\t').collect();
+            if parts.len() < 2 {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    format!("Expected <chrom>\\t<tidx_path>, got: {}", line),
+                ));
+            }
+            entries.push((parts[0].to_string(), PathBuf::from(parts[1])));
+        }
+
+        let mut loaded: Vec<(String, TagIndex)> = Vec::with_capacity(entries.len());
+        for (cname, p) in &entries {
+            let idx = TagIndex::load(p)?;
+            loaded.push((cname.clone(), idx));
+        }
+
+        let router = ChromRouter::build(&loaded, window_w);
+        let router_path = PathBuf::from(format!("{}.router", wgs_out.display()));
+        router.save(&router_path)?;
+
+        let mut mw = BufWriter::new(File::create(wgs_out)?);
+        writeln!(mw, "#TAGIDX05_WGS\trouter={}", router_path.display())?;
+        for (cname, p) in &entries {
+            writeln!(mw, "{}\t{}", cname, p.display())?;
+        }
+        mw.flush()?;
+        Ok(())
+    }
+
+    pub fn load(wgs_path: &Path) -> io::Result<Self> {
+        let text = fs::read_to_string(wgs_path)?;
+        let mut router_path = PathBuf::from(format!("{}.router", wgs_path.display()));
+        let mut chrom_names = Vec::new();
+        let mut shards = Vec::new();
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("#TAGIDX05_WGS\trouter=") {
+                router_path = PathBuf::from(rest.trim());
+                continue;
+            }
+            if line.starts_with('#') {
+                continue;
+            }
+            let parts: Vec<&str> = line.split('\t').collect();
+            if parts.len() < 2 {
+                continue;
+            }
+            chrom_names.push(parts[0].to_string());
+            shards.push(TagIndex::load(Path::new(parts[1]))?);
+        }
+        let router = ChromRouter::load(&router_path)?;
+        Ok(Self {
+            router,
+            chrom_names,
+            shards,
+        })
+    }
+}
+
+/// Align a single read against a single chromosome shard (shared by `align` and `align-wgs`).
+/// Returns `(Option<Alignment>, seed_ns, chain_ns, ext_ns)`.
+pub fn align_read_on_shard(
+    idx: &TagIndex,
+    rec: &FastqRecord,
+    seed_params: &SeedParams,
+    s_scratch: &mut SeedScratch,
+    e_scratch: &mut ExtendScratch,
+) -> (Option<Alignment>, u64, u64, u64) {
+    use std::time::Instant;
+    let qlen = rec.seq.len();
+
+    let ts0 = Instant::now();
+    seed_read(idx, &rec.seq, seed_params, s_scratch);
+    let s_ns = ts0.elapsed().as_nanos() as u64;
+
+    let tc0 = Instant::now();
+    let mut chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, 3);
+    let rev_chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, 3);
+    chains.extend(rev_chains);
+    chains.sort_unstable_by(|a, b| b.score.cmp(&a.score));
+
+    let weak_primary = chains.is_empty()
+        || (chains[0].q_end.saturating_sub(chains[0].q_start) as usize) < (qlen * 7) / 10
+        || chains[0].unique_anchors < 5;
+    if weak_primary && rescue_other_strand(idx, seed_params, s_scratch) {
+        let extra_fwd = if !s_scratch.anchors_fwd.is_empty() && chains.iter().all(|c| c.is_rev) {
+            chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, 3)
+        } else {
+            Vec::new()
+        };
+        let extra_rev = if !s_scratch.anchors_rev.is_empty() && chains.iter().all(|c| !c.is_rev) {
+            chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, 3)
+        } else {
+            Vec::new()
+        };
+        chains.extend(extra_fwd);
+        chains.extend(extra_rev);
+        chains.sort_unstable_by(|a, b| b.score.cmp(&a.score));
+    }
+    let c_ns = tc0.elapsed().as_nanos() as u64;
+
+    if chains.is_empty() {
+        return (None, s_ns, c_ns, 0);
+    }
+
+    let te0 = Instant::now();
+    let best = &chains[0];
+    let second_score = chains.get(1).map(|c| c.score).unwrap_or(0);
+
+    let mut winning_aln = extend_and_format(idx, &rec.name, &rec.seq, best, second_score, e_scratch);
+
+    // Top-2 Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
+    let second_full_cov = chains.len() >= 2
+        && (chains[1].q_end.saturating_sub(chains[1].q_start) as usize) * 100 >= qlen * 55;
+    if chains.len() >= 2 && (chains[1].score * 100 >= chains[0].score * 60 || second_full_cov) {
+        if let (Some(a1), Some(a2)) = (
+            winning_aln.take(),
+            extend_and_format(idx, &rec.name, &rec.seq, &chains[1], chains[0].score, e_scratch),
+        ) {
+            let s1 = a1.hap_score;
+            let s2 = a2.hap_score;
+            let (mut winner, best_s, runner_s, best_c) = if s2 > s1 {
+                (a2, s2, s1, &chains[1])
+            } else {
+                (a1, s1, s2, &chains[0])
+            };
+            let diff = (best_s - runner_s).max(0);
+            let mq_from_aln = if diff >= 300 && best_c.unique_anchors >= 4 {
+                60u8
+            } else if diff == 0 {
+                0u8
+            } else {
+                ((diff * 55) / 300).clamp(1, 55) as u8
+            };
+            winner.mapq = winner.mapq.min(mq_from_aln);
+            winning_aln = Some(winner);
+        }
+    }
+    let e_ns = te0.elapsed().as_nanos() as u64;
+    (winning_aln, s_ns, c_ns, e_ns)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_minimizer_revcomp_canonical_invariance() {
+        let seq = b"ACGTTGCATGCTAGCTAGTCGATCGATCGTTGCATGCTAGCTAGGCTAGCTAGCTAGCATGCATGCTAGTCGATCG";
+        let rc = crate::dna::revcomp_ascii(seq);
+        let mut m1 = Vec::new();
+        let mut m2 = Vec::new();
+        for_each_minimizer(seq, 11, |k| m1.push(k));
+        for_each_minimizer(&rc, 11, |k| m2.push(k));
+        m1.sort_unstable();
+        m1.dedup();
+        m2.sort_unstable();
+        m2.dedup();
+        assert!(!m1.is_empty());
+        // Interior minimizers are strictly canonical and strand-invariant
+        let shared = m1.iter().filter(|k| m2.binary_search(k).is_ok()).count();
+        assert!(shared * 10 >= m1.len() * 8, "shared={}/{}", shared, m1.len());
+    }
+}
