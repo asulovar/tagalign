@@ -1,148 +1,118 @@
 # TagAlign
 
-**Graphless Compressed Pangenome Alignment of PacBio HiFi Long Reads at Linear-Reference Speed**
+**Fast, Graphless Pangenome Alignment of PacBio HiFi Reads with a Sampled Move-TAG Index**
 
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-blue.svg)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Rust](https://img.shields.io/badge/Rust-2024%20Edition-orange.svg)](Cargo.toml)
 
-`tagalign` is a CPU-first Rust aligner that eliminates explicit variation-graph traversal during pangenome seeding and chaining. By compressing canonicalized HPRC pangenome haplotypes into a zero-copy `mmap`-backed **Sampled Move-TAG index** built via exact Prefix-Free Parsing (PFP), `tagalign` aligns PacBio HiFi reads against **88 human haplotypes 31–38× faster than `vg giraffe -b hifi`** and **13–16.5× faster than `minimap2 -x map-hifi`** while using **58% less RAM than `vg giraffe`**, loading its index in **0.3 ms**, and ranking **#1 on NIST GIAB `v5.0q` (T2T-Q100) structural variants** and **#1 on GIAB v4.2.1 euchromatic SNPs**.
+`tagalign` is a CPU-first Rust aligner for **PacBio HiFi (`Q30+`) long reads** against HPRC pangenome variation graphs (GFA v1.1). Building on Move structures (Nishimoto & Tabei; Movi), Prefix-Free Parsing (Boucher et al.), and pangenome tag arrays (Eskandar, Paten & Sirén), `tagalign` fuses each BWT LF-step and sampled pangenome locus tag into a 16-byte cache-aligned row (`TAGIDX05`), eliminating graph traversal during seeding and chaining and emitting standard **`GRCh38` SAM/BAM** output compatible with `samtools`, `bcftools`, `DeepVariant`, and `Sniffles2`.
 
 ---
 
-## Key Algorithmic Innovations
+## Highlights & Honest Scope
 
-1. **HPRC Contig & Node Orientation Canonicalization (`src/gfa.rs`):** Aligns reverse-assembled HPRC contigs and non-reference bubble nodes to the `GRCh38` forward frame prior to indexing, cutting Move-TAG runs by **45%**, PFP dictionary size by **39%**, build peak RAM by **40%**, and disk footprint by **28%** (`94.7 bp/run` mean BWT run length across 88 `chr20` haplotypes).
-2. **Exact Prefix-Free Parsing (PFP) with Bulk Emission & Acrocentric Poly-`N` Guard (`src/pfp.rs`):** Streams compressed BWT runs directly into the Move-TAG table with `0 / 3,036` unit diffs and `0 / 6,669` alignment diffs vs exact SA-IS, plus an $O(1)$ guard for multi-megabase acrocentric poly-`N` tracts (`chr13/14/15/21/22`).
-3. **16-Byte Cache-Aligned Sampled Move-TAG + Zero-Copy `TAGIDX04`/`TAGIDX05` `mmap` (`src/index.rs`, `src/wgs.rs`):** Fits 4 Move-TAG rows per 64-byte L1 cache line paired with an $11$-mer direct prefix jump table and flattened CSR haplotype walks (`0.3–0.4 ms` index load). Multi-chromosome WGS (`TAGIDX05`) uses a zero-copy collision-free 38-bit canonical 19-mer minimizer router (`TAGRTR01`, 1 `u64`/slot, up to 26 chromosomes).
-4. **16-Way Prefetched Leapfrog Seeding & Haplotype-Voting Chaining (`src/seed.rs`, `src/chain.rs`):** Interleaves 16 concurrent Move-TAG probes with `_mm_prefetch`, chains in direct topological coordinates, votes closest indexed haplotypes via `u128` node bitmasks, and performs coverage-triggered Top-2 paralog disambiguation.
-5. **Two-Piece Convex Banded Gotoh DP, Giant-SV Split & Exact `GRCh38` Surjection (`src/extend.rs`):** Zero-allocation two-piece convex affine Gotoh (`+2/-8`, $O_1=12, E_1=4$, $O_2=52, E_2=2$), `<15 µs` giant (`>2 kb`) SV split alignment, Z-drop semi-global tails, and exact graph-guided `GRCh38` surjection with canonical repeat left-alignment (`0` base-by-base audit errors across `37,882` reads / `547.8 Mbp`). Emits standard `SAM`/`BAM` with pangenome provenance tags (`ph:Z:` haplotype name, `hn:i:` haplotype edit distance).
+- **Zero graph traversal during seeding & chaining:** 16-byte `MoveTagRow` (4 rows/cache line), 16-way prefetched leapfrog seeding (x86-64 `_mm_prefetch`; portable fallback on other CPUs), and 512-bit (`[u64; 8]`) haplotype-voting sparse chaining (supporting up to **512 haplotypes** per shard, covering HPRC Release 2's 464 haplotypes).
+- **Pre-indexing orientation canonicalization (`--no-canonicalize` to ablate):** Aligns reverse-assembled HPRC contigs and predominantly reversed bubble nodes to the `GRCh38` forward frame, reducing 88-hap `chr20` Move-TAG rows by **45.3%**, disk index size by **28.4%** (`2.69 → 1.93 GB`), and build RAM by **39.6%** (`6.97 → 4.21 GiB`).
+- **Two-piece convex banded Gotoh DP & exact `GRCh38` surjection:** Zero-alloc two-piece convex Gotoh (`+2/-8`, $O_1=12, E_1=4$, $O_2=52, E_2=2$; `--single-piece-gap` to ablate), giant-SV split alignment, canonical left-alignment polish (`--no-polish` to ablate), native plain and `.fastq.gz` input, SAM flag `4` emission for unmapped reads, and 64-bit FNV-1a `.tidx` integrity checksum validation.
+- **Current scope & limitations:** HiFi-only; emits **one primary alignment per read** (no secondary/supplementary split records yet); no `MD` or read-group (`RG`) tags yet; multi-chromosome routing (`align-wgs`) evaluates up to the top 2 candidate chromosomes; evaluated empirically up to 3 HPRC v1.1 chromosomes (`chr20–22`, `4.88 GB` total index; a full 24-chromosome human index scales linearly to `~93 GB` and has not yet been built or benchmarked end-to-end).
 
 ---
 
-## Headline Benchmarks (2 CPU Threads, Strict Leave-One-Out)
+## Verified Benchmark Summary (`2` CPU Threads, All Raw Logs in [`benchmarks/`](benchmarks/))
 
-### Real Clinical-Depth NIST GIAB `HG002` PacBio Sequel II HiFi (`chr20:15M–27M`, `24,637` reads, `349.34 Mbp`, `29.1×`, 88 HPRC haps, 0 `HG002` walks)
+### Real NIST GIAB `HG002` PacBio Sequel II HiFi (`chr20:15M–27M`, `24,637` reads, `349.34 Mbp`, `29.1×` local depth, 88-hap `chr20`)
 
-| Aligner | Indexed Haps | Wall Time (2t) | Speedup vs Giraffe | Peak RAM | GIAB v4.2.1 Euchrom. SNP F1 | GIAB v4.2.1 All SNP F1 | GIAB v4.2.1 Indel F1 | GIAB `v5.0q` T2T SV F1 (`>=50 bp`) |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `vg giraffe -b hifi` (v1.79.0) | 88 | 931.42 s | 1.0× | 2,901 MB | 99.771% | 98.894% | 92.319% | 72.38% *(17 FP)* |
-| `minimap2 -x map-hifi` (v2.26) | 1 | 406.56 s | 2.3× | 2,018 MB | 99.837% | **99.150%** | **93.633%** | 78.82% *(6 FP)* |
-| **`tagalign` v1.0** | **88** | **24.70 s** *(30.44 s cold)* | **37.7×** *(30.6× cold)* | **1,218 MB** | **99.864%** | 99.120% | 93.232% | **79.21%** *(5 FP)* |
+| Aligner | Haps | End-to-End Time (2t) | Peak RAM | GIAB v4.2.1 SNPs (`15–27M`) TP / FP / FN (F1) | GIAB v4.2.1 Indels (`15–27M`) TP / FP / FN (F1) | GIAB `v5.0q` SVs (`>=50 bp`, default Truvari) |
+| :--- | :---: | ---: | ---: | :---: | :---: | :---: |
+| `vg giraffe -b hifi` (v1.79.0) | 88 | 931.42 s | 2,901 MB | 14,532 / 62 / 263 (98.89%) | 1,959 / 130 / 196 (92.32%) | 76 TP / 17 FP (72.38%) |
+| `minimap2 -x map-hifi` (v2.26) | 1 | 406.56 s | 2,018 MB | 14,749 / 207 / 46 (99.15%) | 2,044 / 167 / 111 (93.63%) | 80 TP / 6 FP (78.82%) |
+| **`tagalign` v1.0** | **88** | **30.44 s cold / 24.70 s warm** | **1,218 MB** | 14,701 / 167 / 94 (99.12%) | 2,032 / 172 / 123 (93.23%) | **80 TP / 5 FP (79.21%)** |
 
-### Controlled Leave-One-Out (MHC & Full `chr20`)
+### Path-Removed Leave-One-Out (All Tools Writing Full SAM, `2` Threads)
 
-| Benchmark (`~100 Mbp` HiFi, 2t) | Aligner | Wall Time | Peak RAM | Acc@250bp | MAPQ=60 FP% ↓ |
+| Benchmark (`~100 Mbp` simulated HiFi) | Aligner | Wall Time | Peak RAM | Acc@250bp | MAPQ=60 Wrong (Rate) ↓ |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| **Tier 1: MHC** (`4.8 Mb`, 8 haps, held-out `HG002`) | `vg giraffe -b hifi` | 80.33 s | 1,965 MB | 97.81% | 1.434% |
-| | `minimap2 -x map-hifi` | 37.92 s | 1,120 MB | 97.32% | 1.883% |
-| | **`tagalign` v1.0** | **11.39 s** *(7.1×)* | **136 MB** | **99.06%** | **0.519%** |
-| **Tier 2: Full `chr20`** (`64.4 Mb`, 88 haps, held-out `HG00438`) | `vg giraffe -b hifi` | 75.31 s | 2,531 MB | **98.39%** | 0.134% |
-| | `minimap2 -x map-hifi` | 53.65 s | **1,224 MB** | 98.25% | 0.382% |
-| | **`tagalign` v1.0** | **7.16 s** *(10.5×)* | 1,351 MB | 98.31% | **0.110%** |
+| **Tier 1: MHC** (`4.8 Mb`, 8 haps, held-out `HG002`) | `vg giraffe -b hifi` | 80.33 s | 1,965 MB | 97.81% | 85 / 5,928 (1.434%) |
+| | `minimap2 -x map-hifi` | 37.92 s | 1,120 MB | 97.32% | 124 / 6,587 (1.883%) |
+| | **`tagalign` v1.0** | **11.39 s** *(7.1×)* | **136 MB** | **99.06%** | **33 / 6,363 (0.519%)** |
+| **Tier 2: Full `chr20`** (`64.4 Mb`, 88 haps, held-out `HG00438`) | `vg giraffe -b hifi` | 75.31 s | 2,531 MB | 98.39% | 8 / 5,994 (0.134%) |
+| | `minimap2 -x map-hifi` | 53.65 s | **1,224 MB** | 98.25% | 25 / 6,547 (0.382%) |
+| | **`tagalign` v1.0** | **7.16 s** *(10.5×)* | 1,351 MB | 98.31% | **7 / 6,380 (0.110%)** |
 
-### Multi-Chromosome Whole-Genome Scaling (`TAGIDX05` on HPRC `chr20 + chr21 + chr22`)
+### Multi-Chromosome Evaluation (`chr20 + chr21 + chr22`, `161.97 Mb`, 88–90 HPRC v1.1 haps)
 
-- **Sublinear Haplotype Scaling (HPRC `chr21`, `H = 1 → 90`):** Expanding `68.3×` in raw haplotype sequence (`46.7 Mbp → 3,188.1 Mbp`) grows Move-TAG rows by only **`1.95×`** (`26.53M → 51.64M`) and disk size by **`2.82×`** (`570 MB → 1.60 GB`), while mean BWT run length jumps **`35.1×`** (`1.76 → 61.74 bp/run`).
-- **3-Chromosome `TAGIDX05` WGS Validation (`chr20 + chr21 + chr22`, `161.97 Mb` ref, `147.4M` Move-TAG rows, 88–90 haps):**
-  - `build-wgs` router (`TAGRTR01`, `134.2 MB`, `3.65M` collision-free canonical 19-mer minimizers): **`4.92 s`** (`543 MB` peak RAM).
-  - Zero-copy `mmap` load of all 3 chromosome shards + router: **`1.0 ms`**.
-  - Alignment of `9,000` shuffled real GIAB `HG002` HiFi reads (`127.42 Mbp`, 0 `HG002` walks): **`100.00%` (`9,000/9,000`) chromosome routing accuracy**, **`99.944%` (`8,995/9,000`) exact coordinate accuracy (`<=500 bp`)**, **`10.91 s` warm / `16.02 s` cold** on 2 threads (`11.68 Mbp/s` warm, **`1.96×` parallel speedup** over 1t `21.38 s`), **`2.83 GB` peak RSS**.
-  - **Projected 30× Human WGS (`90 Gbp`) on 32 vCPUs** (at 85% parallel efficiency): **`9.4 min` warm (`13.9 min` cold)** vs `2.1 hr` (`minimap2`) and `4.8 hr` (`vg giraffe`).
+- **Sublinear Haplotype Scaling (`chr21`, $H = 1 \rightarrow 90$):** `68.3×` more sequence (`46.7 → 3,188.1 Mbp`) grows Move-TAG rows `1.95×` (`26.53M → 51.64M`) and disk size `2.82×` (`0.57 → 1.60 GB`), while mean row span rises `35.1×` (`1.76 → 61.74 bp/row`).
+- **3-Chromosome `align-wgs` (`9,000` real `HG002` reads from `chr20/21/22`):** `4.88 GB` shards + `134.2 MB` router (`build-wgs` in `4.92 s`), **`100.0%` (`9,000/9,000`)** chromosome routing agreement and `99.944%` (`8,995/9,000`) `<=500 bp` coordinate concordance vs `pbmm2`; **`5.96 Mbp/s`** (1t warm), **`7.96 Mbp/s`** (2t cold), and **`11.68 Mbp/s`** (2t warm, `1.96×` 1→2t scaling) at `2.83 GB` peak RSS.
 
 ---
 
-## Installation
+## Installation & 10-Second Smoke Test
 
-Requires Rust (`cargo`, 2024 edition / `rustc >= 1.85`):
+Requires Rust (`rustc >= 1.85` / 2024 edition) and `gzip` on `PATH` for `.fastq.gz` input:
 
 ```bash
 git clone <repository-url> tagalign
 cd tagalign
-cargo test --release
-cargo build --release
-# Binary is at ./target/release/tagalign
+cargo test --release      # Runs all 9 unit tests + end-to-end CLI tests on bundled testdata/
+cargo build --release     # Binary at ./target/release/tagalign
+
+# Quick end-to-end smoke test & base-by-base SAM audit on bundled testdata/:
+./target/release/tagalign index --gfa testdata/mini_pangenome.gfa --out /tmp/mini.tidx --ref-prefix REF
+./target/release/tagalign align --index /tmp/mini.tidx --reads testdata/mini_reads.fastq.gz --format sam -t 2 > /tmp/mini.sam
+python3 bench/audit_sam.py --sam /tmp/mini.sam --ref testdata/mini_ref.fa
 ```
 
 ---
 
-## Quick Start & CLI Reference
+## Obtaining an HPRC Chromosome GFA & Building an Index
+
+HPRC v1.1 per-chromosome graphs are distributed as `.vg` files and convert directly to GFA with `vg convert -f`:
+
+```bash
+# Example: build an 90-haplotype HPRC v1.1 chr21 index
+curl -sLO https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.chroms/chr21.vg
+vg convert -f chr21.vg > chr21.gfa
+./target/release/tagalign index --gfa chr21.gfa --out chr21.tidx --ref-prefix GRCh38 --pfp
+
+# Align plain or gzipped HiFi reads to GRCh38 BAM
+./target/release/tagalign align \
+  --index chr21.tidx --reads hg002_hifi.fastq.gz \
+  --format sam --ref-name chr21 -t 16 \
+  | samtools sort -@ 16 -o hg002.chr21.bam -
+```
+
+---
+
+## CLI Reference
 
 ```text
-tagalign v1.0.0 — Graphless Compressed Pangenome Aligner
+tagalign v1.0.0 — Graphless Compressed Pangenome HiFi Aligner
 
 Usage:
-  tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--pfp|--sais]
-  tagalign align     --index <in.tidx> --reads <in.fastq> [-t <threads>] [--stride 300] [--format paf|sam] [--ref-name NAME]
-  tagalign upgrade   --in <old.tidx> --out <new_v4.tidx>
+  tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--pfp|--sais] [--no-canonicalize]
+  tagalign align     --index <in.tidx> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--ref-name NAME] [--single-piece-gap] [--no-polish]
+  tagalign upgrade   --in <old.tidx> --out <new_v5.tidx>
   tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [--window 61]
-  tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq> [-t <threads>] [--stride 300] [--format paf|sam]
-```
+  tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--single-piece-gap] [--no-polish]
 
-### Single-Chromosome Indexing & Alignment
-```bash
-# 1. Build a zero-copy TAGIDX04 pangenome index directly from an HPRC GFA
-./target/release/tagalign index \
-  --gfa chr20.gfa \
-  --out chr20_h88.tidx \
-  --ref-prefix GRCh38 \
-  --pfp
-
-# 2. Align PacBio HiFi reads and stream directly into a sorted GRCh38 BAM
-./target/release/tagalign align \
-  --index chr20_h88.tidx \
-  --reads hg002_hifi.fastq \
-  --format sam --ref-name chr20 -t 16 \
-  | samtools sort -@ 16 -o hg002.chr20.bam -
-```
-
-### Multi-Chromosome Whole-Genome (`TAGIDX05`) Indexing & Alignment
-```bash
-# 1. Prepare a two-column TSV manifest: <chrom_name>\t<path/to/chrom.tidx>
-printf "chr20\tchr20.tidx\nchr21\tchr21.tidx\nchr22\tchr22.tidx\n" > chroms.tsv
-
-# 2. Build the zero-copy collision-free 19-mer minimizer router (TAGRTR01 + TAGIDX05)
-./target/release/tagalign build-wgs \
-  --manifest chroms.tsv \
-  --out hprc_wgs.wgs \
-  --window 61
-
-# 3. Align mixed whole-genome HiFi reads with automatic Top-2 cross-chromosome paralog disambiguation
-./target/release/tagalign align-wgs \
-  --wgs hprc_wgs.wgs \
-  --reads hg002_wgs_hifi.fastq \
-  --format sam -t 32 \
-  | samtools sort -@ 32 -o hg002.wgs.bam -
-```
-
-### One-Command Full 24-Chromosome 30× Human WGS Cloud Run
-On any 32+ vCPU Linux CPU instance (128 GB RAM, 250 GB NVMe, e.g., AWS `c7i.8xlarge` / GCP `c3-standard-44`, **no GPU required**):
-```bash
-bash scripts/run_full_wgs_cloud.sh /mnt/nvme/tagalign_wgs 32
+Options:
+  -h, --help         Show this help message and exit
+  -V, --version      Show version and exit
 ```
 
 ---
 
-## Repository Structure
+## Reproducing Figures & Benchmarks
 
-- `src/` — Pure Rust implementation:
-  - `gfa.rs` — HPRC GFA v1.1 parser, contig & bubble orientation canonicalizer, flattened CSR graph
-  - `pfp.rs` / `sais.rs` — Exact Prefix-Free Parsing with locus-unique bulk emission & acrocentric poly-`N` guard; SA-IS engine
-  - `index.rs` — 16-byte `MoveTagRow`, $k$-mer prefix jump table, zero-copy `TAGIDX04` `mmap` format
-  - `wgs.rs` — Multi-chromosome `TAGIDX05` / `TAGRTR01` collision-free minimizer router & cross-chrom disambiguation
-  - `seed.rs` / `chain.rs` — 16-way prefetched leapfrog seeding & `u128` haplotype-voting SV-aware sparse chainer
-  - `extend.rs` — Zero-alloc 2-piece convex banded Gotoh DP, giant-SV split alignment, exact `GRCh38` surjection & canonical polish
-- `bench/` — Reproducible leave-one-out HiFi simulator (`simulate_hifi.py`), alignment evaluator (`eval_alignments.py`), and GIAB v4.2.1 evaluation harness (`eval_giab_chr20.py`)
-- `scripts/` — Publication figure generator (`make_figures.py`) and 24-chromosome cloud WGS bootstrap (`run_full_wgs_cloud.sh`)
-- `docs/` — Complete manuscript draft (`docs/manuscript.md`), architecture notes (`docs/architecture.md`), and all 5 publication figures (`docs/figures/fig1..5.{png,svg}`)
-
----
-
-## Reproducing Manuscript Figures
+All raw benchmark logs and summary JSONs are committed in [`benchmarks/`](benchmarks/):
 
 ```bash
+# Regenerate all 5 manuscript figures (300-DPI PNG + SVG) directly from benchmarks/
 python3 scripts/make_figures.py
-# Regenerates 300-DPI PNG and vector SVG figures in docs/figures/
 ```
+
+Driver scripts for each evaluation tier live in [`bench/`](bench/) (`run_bench.py`, `run_tier2_bench.py`, `run_tier3_giab.sh`, `run_tier4_multichr.sh`, `audit_sam.py`), and a 24-chromosome cloud bootstrap script is provided at [`scripts/run_full_wgs_cloud.sh`](scripts/run_full_wgs_cloud.sh) (experimental — not yet executed across all 24 chromosomes).
 
 ---
 

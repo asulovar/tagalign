@@ -162,24 +162,26 @@ pub fn chain_anchors(
             continue;
         }
 
-        // True closest-haplotype selection using 128-bit `hap_mask`!
+        // True closest-haplotype selection using 512-bit `hap_mask`!
         // Weight each anchor inversely by `hap_count` (variant/bubble alleles carry much stronger signal
         // than universally shared backbone nodes!).
-        let mut hap_votes = [0u32; 128];
+        let mut hap_votes = [0u32; crate::gfa::MAX_SUPPORTED_HAPS];
         let mut uniq_cnt = 0u32;
+        let vote_scale = if num_haps > 128 { 512u32 } else { 128u32 };
         for a in &chain_anchors {
             if a.multiplicity == 1 {
                 uniq_cnt += 1;
             }
             let meta = unsafe { graph.nodes.get_unchecked(a.node_idx as usize) };
             let hc = meta.hap_count.max(1) as u32;
-            // Allele specificity weight: 100 for private/rare, ~12 for shared across 8 haps
+            // Allele specificity weight: high for private/rare alleles, 1 for universally shared backbone
             let w = if (hc as usize) < num_haps {
-                (128 / hc).max(8)
+                (vote_scale / hc).max(8)
             } else {
                 1 // universally shared node still keeps valid haplotypes in play
             };
-            for word in 0..2 {
+            let words_needed = (num_haps + 63) / 64;
+            for word in 0..words_needed.min(crate::gfa::MAX_HAP_MASK_WORDS) {
                 let mut m = meta.hap_mask[word];
                 let base_h = word * 64;
                 while m != 0 {

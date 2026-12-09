@@ -10,7 +10,8 @@ mod wgs;
 
 use crate::dna::FastqReader;
 use crate::extend::{
-    format_paf, format_sam, format_sam_header, format_sam_header_multi, ExtendScratch,
+    format_paf, format_sam, format_sam_header, format_sam_header_multi, format_sam_unmapped,
+    ExtendScratch,
 };
 use crate::gfa::PangenomeGraph;
 use crate::index::TagIndex;
@@ -25,35 +26,71 @@ use std::time::Instant;
 
 fn print_usage() {
     eprintln!(
-        "tagalign v{} — Graphless Compressed Pangenome Aligner\n\
+        "tagalign v{} — Graphless Compressed Pangenome HiFi Aligner\n\
          \n\
          Usage:\n\
-           tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--pfp|--sais]\n\
-           tagalign align     --index <in.tidx> --reads <in.fastq> [-t <threads>] [--stride 300] [--format paf|sam] [--ref-name NAME]\n\
-           tagalign upgrade   --in <old.tidx> --out <new_v4.tidx>\n\
+           tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--pfp|--sais] [--no-canonicalize]\n\
+           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--ref-name NAME] [--single-piece-gap] [--no-polish]\n\
+           tagalign upgrade   --in <old.tidx> --out <new_v5.tidx>\n\
            tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [--window 61]\n\
-           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq> [-t <threads>] [--stride 300] [--format paf|sam]\n",
+           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]> [-t <threads>] [--stride 300] [--format paf|sam] [--single-piece-gap] [--no-polish]\n\
+         \n\
+         Options:\n\
+           -h, --help         Show this help message and exit\n\
+           -V, --version      Show version and exit",
         env!("CARGO_PKG_VERSION")
     );
 }
 
-fn main() -> io::Result<()> {
+fn cli_err(msg: &str) -> ! {
+    eprintln!("tagalign: error: {}", msg);
+    std::process::exit(2);
+}
+
+fn next_arg<'a>(args: &'a [String], i: &mut usize, flag: &str) -> &'a str {
+    *i += 1;
+    if *i >= args.len() {
+        cli_err(&format!("missing value for {}", flag));
+    }
+    &args[*i]
+}
+
+fn parse_usize_arg(val: &str, flag: &str) -> usize {
+    val.parse::<usize>()
+        .unwrap_or_else(|_| cli_err(&format!("invalid integer '{}' for {}", val, flag)))
+}
+
+fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         print_usage();
-        std::process::exit(1);
+        std::process::exit(2);
     }
 
-    match args[1].as_str() {
+    let res = match args[1].as_str() {
+        "-h" | "--help" | "help" => {
+            print_usage();
+            std::process::exit(0);
+        }
+        "-V" | "--version" => {
+            println!("tagalign {}", env!("CARGO_PKG_VERSION"));
+            std::process::exit(0);
+        }
         "index" => cmd_index(&args[2..]),
         "align" => cmd_align(&args[2..]),
         "upgrade" => cmd_upgrade(&args[2..]),
         "build-wgs" => cmd_build_wgs(&args[2..]),
         "align-wgs" => cmd_align_wgs(&args[2..]),
-        _ => {
+        other => {
+            eprintln!("tagalign: error: unknown subcommand '{}'\n", other);
             print_usage();
-            std::process::exit(1);
+            std::process::exit(2);
         }
+    };
+
+    if let Err(e) = res {
+        eprintln!("tagalign: error: {}", e);
+        std::process::exit(1);
     }
 }
 
@@ -63,23 +100,24 @@ fn cmd_upgrade(args: &[String]) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-h" | "--help" => {
+                print_usage();
+                std::process::exit(0);
+            }
             "--in" | "-i" => {
-                i += 1;
-                in_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--in");
+                in_path = Some(PathBuf::from(v));
             }
             "--out" | "-o" => {
-                i += 1;
-                out_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--out");
+                out_path = Some(PathBuf::from(v));
             }
-            other => {
-                eprintln!("Unknown argument: {}", other);
-                std::process::exit(1);
-            }
+            other => cli_err(&format!("unknown argument '{}' for upgrade", other)),
         }
         i += 1;
     }
-    let in_path = in_path.expect("--in is required");
-    let out_path = out_path.expect("--out is required");
+    let in_path = in_path.unwrap_or_else(|| cli_err("--in is required for upgrade"));
+    let out_path = out_path.unwrap_or_else(|| cli_err("--out is required for upgrade"));
     let t0 = Instant::now();
     let idx = TagIndex::load(&in_path)?;
     eprintln!(
@@ -92,7 +130,7 @@ fn cmd_upgrade(args: &[String]) -> io::Result<()> {
     let ts = Instant::now();
     idx.save(&out_path)?;
     eprintln!(
-        "[tagalign upgrade] Saved zero-copy TAGIDX04 {} in {:.2}s",
+        "[tagalign upgrade] Saved zero-copy TAGIDX05 {} in {:.2}s",
         out_path.display(),
         ts.elapsed().as_secs_f64()
     );
@@ -105,25 +143,33 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
     let mut ref_prefix = String::from("GRCh38");
     let mut max_haps: Option<usize> = None;
     let mut force_mode: Option<&'static str> = None;
+    let mut canonicalize = true;
 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-h" | "--help" => {
+                print_usage();
+                std::process::exit(0);
+            }
             "--gfa" | "-g" => {
-                i += 1;
-                gfa_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--gfa");
+                gfa_path = Some(PathBuf::from(v));
             }
             "--out" | "-o" => {
-                i += 1;
-                out_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--out");
+                out_path = Some(PathBuf::from(v));
             }
             "--ref-prefix" => {
-                i += 1;
-                ref_prefix = args[i].clone();
+                ref_prefix = next_arg(args, &mut i, "--ref-prefix").to_string();
             }
             "--max-haps" => {
-                i += 1;
-                max_haps = Some(args[i].parse().expect("valid --max-haps integer"));
+                let v = next_arg(args, &mut i, "--max-haps");
+                let n = parse_usize_arg(v, "--max-haps");
+                if n == 0 {
+                    cli_err("--max-haps must be >= 1");
+                }
+                max_haps = Some(n);
             }
             "--pfp" => {
                 force_mode = Some("pfp");
@@ -131,25 +177,26 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
             "--sais" => {
                 force_mode = Some("sais");
             }
-            other => {
-                eprintln!("Unknown argument: {}", other);
-                std::process::exit(1);
+            "--no-canonicalize" => {
+                canonicalize = false;
             }
+            other => cli_err(&format!("unknown argument '{}' for index", other)),
         }
         i += 1;
     }
 
-    let gfa_path = gfa_path.expect("--gfa is required");
-    let out_path = out_path.expect("--out is required");
+    let gfa_path = gfa_path.unwrap_or_else(|| cli_err("--gfa is required for index"));
+    let out_path = out_path.unwrap_or_else(|| cli_err("--out is required for index"));
 
     let t0 = Instant::now();
-    let graph = PangenomeGraph::from_gfa(&gfa_path, &ref_prefix, max_haps)?;
+    let graph = PangenomeGraph::from_gfa_opts(&gfa_path, &ref_prefix, max_haps, canonicalize)?;
     eprintln!(
-        "[tagalign index] Parsed GFA ({} nodes, {} logical haps, ref={} {} bp) in {:.2}s",
+        "[tagalign index] Parsed GFA ({} nodes, {} logical haps, ref={} {} bp, canonicalize={}) in {:.2}s",
         graph.nodes.len(),
         graph.hap_names.len(),
         graph.ref_name,
         graph.ref_len,
+        canonicalize,
         t0.elapsed().as_secs_f64()
     );
 
@@ -176,50 +223,61 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
     let mut stride: usize = 300;
     let mut out_fmt = String::from("paf");
     let mut ref_name_override: Option<String> = None;
+    let mut two_piece = true;
+    let mut polish = true;
 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-h" | "--help" => {
+                print_usage();
+                std::process::exit(0);
+            }
             "--index" | "-i" => {
-                i += 1;
-                idx_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--index");
+                idx_path = Some(PathBuf::from(v));
             }
             "--reads" | "-r" => {
-                i += 1;
-                reads_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--reads");
+                reads_path = Some(PathBuf::from(v));
             }
             "-t" | "--threads" => {
-                i += 1;
-                threads = args[i].parse().expect("valid thread count");
+                let v = next_arg(args, &mut i, "--threads");
+                threads = parse_usize_arg(v, "--threads").max(1);
             }
             "--stride" => {
-                i += 1;
-                stride = args[i].parse().expect("valid stride");
+                let v = next_arg(args, &mut i, "--stride");
+                stride = parse_usize_arg(v, "--stride").max(1);
             }
             "--format" | "-f" => {
-                i += 1;
-                out_fmt = args[i].to_ascii_lowercase();
+                out_fmt = next_arg(args, &mut i, "--format").to_ascii_lowercase();
             }
             "--ref-name" => {
-                i += 1;
-                ref_name_override = Some(args[i].clone());
+                ref_name_override = Some(next_arg(args, &mut i, "--ref-name").to_string());
             }
-            other => {
-                eprintln!("Unknown argument: {}", other);
-                std::process::exit(1);
+            "--single-piece-gap" => {
+                two_piece = false;
             }
+            "--no-polish" => {
+                polish = false;
+            }
+            other => cli_err(&format!("unknown argument '{}' for align", other)),
         }
         i += 1;
     }
 
-    let idx_path = idx_path.expect("--index is required");
-    let reads_path = reads_path.expect("--reads is required");
-    let emit_sam = out_fmt == "sam";
+    let idx_path = idx_path.unwrap_or_else(|| cli_err("--index is required for align"));
+    let reads_path = reads_path.unwrap_or_else(|| cli_err("--reads is required for align"));
+    let emit_sam = match out_fmt.as_str() {
+        "sam" => true,
+        "paf" => false,
+        other => cli_err(&format!("unsupported --format '{}' (expected 'sam' or 'paf')", other)),
+    };
 
     rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
         .build_global()
-        .expect("build rayon threadpool");
+        .map_err(|e| io::Error::new(io::ErrorKind::Other, format!("thread pool error: {}", e)))?;
 
     let t_load = Instant::now();
     let idx = TagIndex::load(&idx_path)?;
@@ -264,7 +322,12 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
         let outputs: Vec<String> = batch
             .par_iter()
             .map_init(
-                || (SeedScratch::new(), ExtendScratch::new()),
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.polish = polish;
+                    (SeedScratch::new(), es)
+                },
                 |(s_scratch, e_scratch), rec| {
                     total_reads.fetch_add(1, Ordering::Relaxed);
                     total_bases.fetch_add(rec.seq.len() as u64, Ordering::Relaxed);
@@ -283,6 +346,8 @@ fn cmd_align(args: &[String]) -> io::Result<()> {
                         } else {
                             format_paf(&aln, hname, t_ovr, &mut line);
                         }
+                    } else if emit_sam {
+                        format_sam_unmapped(&rec.name, &rec.seq, &rec.qual, &mut line);
                     }
                     line
                 },
@@ -324,28 +389,29 @@ fn cmd_build_wgs(args: &[String]) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-h" | "--help" => {
+                print_usage();
+                std::process::exit(0);
+            }
             "--manifest" | "-m" => {
-                i += 1;
-                manifest_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--manifest");
+                manifest_path = Some(PathBuf::from(v));
             }
             "--out" | "-o" => {
-                i += 1;
-                out_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--out");
+                out_path = Some(PathBuf::from(v));
             }
             "--window" | "-w" => {
-                i += 1;
-                window_w = args[i].parse().expect("valid --window integer");
+                let v = next_arg(args, &mut i, "--window");
+                window_w = parse_usize_arg(v, "--window").max(1);
             }
-            other => {
-                eprintln!("Unknown argument: {}", other);
-                std::process::exit(1);
-            }
+            other => cli_err(&format!("unknown argument '{}' for build-wgs", other)),
         }
         i += 1;
     }
 
-    let manifest_path = manifest_path.expect("--manifest is required");
-    let out_path = out_path.expect("--out is required");
+    let manifest_path = manifest_path.unwrap_or_else(|| cli_err("--manifest is required for build-wgs"));
+    let out_path = out_path.unwrap_or_else(|| cli_err("--out is required for build-wgs"));
     let t0 = Instant::now();
     WgsIndex::build_and_save(&manifest_path, &out_path, window_w)?;
     eprintln!(
@@ -363,46 +429,58 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
     let mut threads: usize = 2;
     let mut stride: usize = 300;
     let mut out_fmt = String::from("paf");
+    let mut two_piece = true;
+    let mut polish = true;
 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-h" | "--help" => {
+                print_usage();
+                std::process::exit(0);
+            }
             "--wgs" | "-w" => {
-                i += 1;
-                wgs_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--wgs");
+                wgs_path = Some(PathBuf::from(v));
             }
             "--reads" | "-r" => {
-                i += 1;
-                reads_path = Some(PathBuf::from(&args[i]));
+                let v = next_arg(args, &mut i, "--reads");
+                reads_path = Some(PathBuf::from(v));
             }
             "-t" | "--threads" => {
-                i += 1;
-                threads = args[i].parse().expect("valid thread count");
+                let v = next_arg(args, &mut i, "--threads");
+                threads = parse_usize_arg(v, "--threads").max(1);
             }
             "--stride" => {
-                i += 1;
-                stride = args[i].parse().expect("valid stride");
+                let v = next_arg(args, &mut i, "--stride");
+                stride = parse_usize_arg(v, "--stride").max(1);
             }
             "--format" | "-f" => {
-                i += 1;
-                out_fmt = args[i].to_ascii_lowercase();
+                out_fmt = next_arg(args, &mut i, "--format").to_ascii_lowercase();
             }
-            other => {
-                eprintln!("Unknown argument: {}", other);
-                std::process::exit(1);
+            "--single-piece-gap" => {
+                two_piece = false;
             }
+            "--no-polish" => {
+                polish = false;
+            }
+            other => cli_err(&format!("unknown argument '{}' for align-wgs", other)),
         }
         i += 1;
     }
 
-    let wgs_path = wgs_path.expect("--wgs is required");
-    let reads_path = reads_path.expect("--reads is required");
-    let emit_sam = out_fmt == "sam";
+    let wgs_path = wgs_path.unwrap_or_else(|| cli_err("--wgs is required for align-wgs"));
+    let reads_path = reads_path.unwrap_or_else(|| cli_err("--reads is required for align-wgs"));
+    let emit_sam = match out_fmt.as_str() {
+        "sam" => true,
+        "paf" => false,
+        other => cli_err(&format!("unsupported --format '{}' (expected 'sam' or 'paf')", other)),
+    };
 
     rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
         .build_global()
-        .expect("build rayon threadpool");
+        .map_err(|e| io::Error::new(io::ErrorKind::Other, format!("thread pool error: {}", e)))?;
 
     let t_load = Instant::now();
     let wgs = WgsIndex::load(&wgs_path)?;
@@ -456,7 +534,12 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
         let outputs: Vec<String> = batch
             .par_iter()
             .map_init(
-                || (SeedScratch::new(), ExtendScratch::new()),
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.polish = polish;
+                    (SeedScratch::new(), es)
+                },
                 |(s_scratch, e_scratch), rec| {
                     total_reads.fetch_add(1, Ordering::Relaxed);
                     total_bases.fetch_add(rec.seq.len() as u64, Ordering::Relaxed);
@@ -520,6 +603,8 @@ fn cmd_align_wgs(args: &[String]) -> io::Result<()> {
                         } else {
                             format_paf(&aln, hname, Some(cname), &mut line);
                         }
+                    } else if emit_sam {
+                        format_sam_unmapped(&rec.name, &rec.seq, &rec.qual, &mut line);
                     }
                     line
                 },

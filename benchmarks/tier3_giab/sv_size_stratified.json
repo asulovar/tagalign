@@ -1,0 +1,68 @@
+{
+  "tagalign": {
+    "50-100bp": {
+      "TP": 24,
+      "total": 31,
+      "recall_pct": 77.42
+    },
+    "100-500bp": {
+      "TP": 39,
+      "total": 61,
+      "recall_pct": 63.93
+    },
+    "500bp-2kb": {
+      "TP": 14,
+      "total": 21,
+      "recall_pct": 66.67
+    },
+    ">=2kb": {
+      "TP": 3,
+      "total": 4,
+      "recall_pct": 75.0
+    }
+  },
+  "minimap2": {
+    "50-100bp": {
+      "TP": 23,
+      "total": 31,
+      "recall_pct": 74.19
+    },
+    "100-500bp": {
+      "TP": 39,
+      "total": 61,
+      "recall_pct": 63.93
+    },
+    "500bp-2kb": {
+      "TP": 14,
+      "total": 21,
+      "recall_pct": 66.67
+    },
+    ">=2kb": {
+      "TP": 4,
+      "total": 4,
+      "recall_pct": 100.0
+    }
+  },
+  "vg_giraffe": {
+    "50-100bp": {
+      "TP": 19,
+      "total": 31,
+      "recall_pct": 61.29
+    },
+    "100-500bp": {
+      "TP": 41,
+      "total": 61,
+      "recall_pct": 67.21
+    },
+    "500bp-2kb": {
+      "TP": 14,
+      "total": 21,
+      "recall_pct": 66.67
+    },
+    ">=2kb": {
+      "TP": 2,
+      "total": 4,
+      "recall_pct": 50.0
+    }
+  }
+}

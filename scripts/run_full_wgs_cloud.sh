@@ -73,7 +73,7 @@ done
 /usr/bin/time -v "$TAGALIGN" build-wgs \
   --manifest "$MANIFEST" \
   --out "$WORKDIR/tidx/hprc_grch38_88hap.wgs" \
-  --window 81 2> "$WORKDIR/logs/build_wgs.log"
+  --window 61 2> "$WORKDIR/logs/build_wgs.log"
 
 echo "=== [4/5] Fetching 30x Real NIST GIAB HG002 PacBio Sequel II HiFi WGS Reads ==="
 if [[ ! -f "$WORKDIR/reads/hg002_hifi_30x.fastq" ]]; then

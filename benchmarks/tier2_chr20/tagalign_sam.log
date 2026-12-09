@@ -1,0 +1,25 @@
+[tagalign align] Loaded mmap index (56817558 Sampled Move-TAG rows, k=11, 88 haps) in 0.0004s
+[tagalign align] Mapped 6576/6576 reads (98.50 Mbp) in 7.127s (13.82 Mbp/s wall) | stage CPU: seed=2.716s chain=0.213s extend=6.783s
+	Command being timed: "./target/release/tagalign align --index results/tier2_chr20/work/chr20_h88_v4.tidx --reads data/tier2_chr20/hifi_loo.fastq --format sam -t 2"
+	User time (seconds): 9.55
+	System time (seconds): 2.02
+	Percent of CPU this job got: 161%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.16
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1350776
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 9
+	Minor (reclaiming a frame) page faults: 77636
+	Voluntary context switches: 74
+	Involuntary context switches: 125
+	Swaps: 0
+	File system inputs: 429088
+	File system outputs: 389736
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

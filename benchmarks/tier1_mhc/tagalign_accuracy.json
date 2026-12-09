@@ -1,0 +1,13 @@
+{
+  "total_reads": 6669,
+  "mapped_reads": 6669,
+  "mapped_pct": 100.0,
+  "acc_50bp_pct": 98.456,
+  "acc_250bp_pct": 99.055,
+  "acc_ov50_pct": 99.1,
+  "mapq60_reads": 6363,
+  "mapq60_wrong": 33,
+  "mapq60_fp_pct": 0.5186,
+  "clipped_bases_pct": 1.091,
+  "unmapped_bases_pct": 0.0
+}

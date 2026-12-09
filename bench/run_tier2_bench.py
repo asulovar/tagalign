@@ -54,7 +54,7 @@ def main():
     ap.add_argument("--data-dir", type=Path, default=Path("data/tier2_chr20"))
     ap.add_argument("--results-dir", type=Path, default=Path("results/tier2_chr20"))
     ap.add_argument("--threads", type=int, default=2)
-    ap.add_argument("--max-haps", type=int, default=16, help="Haplotypes for tagalign SA-IS index (fits in 7.8 GB VM)")
+    ap.add_argument("--max-haps", type=int, default=88, help="Haplotypes for tagalign PFP index (default: all 88 non-HG00438 haps)")
     args = ap.parse_args()
 
     args.results_dir.mkdir(parents=True, exist_ok=True)
@@ -142,16 +142,19 @@ def main():
     print(f"[3/3] Benchmarking tagalign (max_haps={args.max_haps}, chr20 LOO GFA)...", flush=True)
     ta_bin = Path("target/release/tagalign")
     ta_idx = work / f"chr20_loo_h{args.max_haps}.tidx"
-    ta_paf = work / f"tagalign_h{args.max_haps}.paf"
+    ta_sam = work / f"tagalign_h{args.max_haps}.sam"
     ta_idx_stats = run_timed([
         str(ta_bin), "index", "--gfa", str(gfa), "--out", str(ta_idx),
-        "--ref-prefix", "GRCh38", "--max-haps", str(args.max_haps),
+        "--ref-prefix", "GRCh38", "--max-haps", str(args.max_haps), "--pfp",
     ])
     ta_map_stats = run_timed(
-        [str(ta_bin), "align", "--index", str(ta_idx), "--reads", str(reads_fq), "-t", str(args.threads)],
-        stdout_path=ta_paf,
+        [
+            str(ta_bin), "align", "--index", str(ta_idx), "--reads", str(reads_fq),
+            "--format", "sam", "-t", str(args.threads),
+        ],
+        stdout_path=ta_sam,
     )
-    ta_acc = evaluate(truth, load_paf_primary(ta_paf))
+    ta_acc = evaluate(truth, load_sam_primary(ta_sam))
     report["tools"][f"tagalign_h{args.max_haps}"] = {
         "index": {**ta_idx_stats, "size_mb": round(total_bytes([ta_idx]) / 1e6, 2)},
         "map": {

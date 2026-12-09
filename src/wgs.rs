@@ -1,7 +1,7 @@
 //! Multi-Chromosome Sharded Move-TAG WGS Index (`TAGIDX05` / `TAGRTR01`):
 //! - Zero-copy `mmap`-backed canonical 19-mer minimizer Chromosome Router (1 `u64` per slot:
 //!   38-bit exact canonical 19-mer + 26-bit chromosome bitmask -> ZERO hash collisions, up to 26 chroms!).
-//! - Per-chromosome zero-copy `TAGIDX04` shards loaded in < 1 ms each.
+//! - Per-chromosome zero-copy `TAGIDX05`/`TAGIDX04` shards loaded in < 1 ms each.
 //! - Cross-chromosome Top-2 paralog disambiguation with unbiased haplotype-space `hap_score` & MAPQ.
 
 use crate::chain::chain_anchors;

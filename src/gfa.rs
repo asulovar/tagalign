@@ -1,14 +1,34 @@
 //! GFA pangenome parser with logical-haplotype grouping (handling multi-contig HPRC walks),
-//! topological node ordering, 128-haplotype bitmasks, and exact reference projection.
+//! topological node ordering, 512-haplotype bitmasks (covering HPRC Release 2), and exact reference projection.
 
 use crate::index::PodBuf;
 use bytemuck::{Pod, Zeroable};
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{self, BufRead, BufReader};
 use std::path::Path;
 
-/// Per-node compact metadata (sorted in topological reference order).
+/// Number of `u64` words in each node's haplotype membership bitmask (8 * 64 = 512 haplotypes).
+pub const MAX_HAP_MASK_WORDS: usize = 8;
+/// Maximum number of logical haplotypes supported per index (covers HPRC Release 2's 464 haplotypes).
+pub const MAX_SUPPORTED_HAPS: usize = MAX_HAP_MASK_WORDS * 64;
+
+/// Legacy `TAGIDX04` node metadata (128-haplotype bitmask), kept for backwards-compatible loading.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, Pod, Zeroable)]
+pub struct NodeMetaV4 {
+    pub seq_offset: u32,
+    pub len: u32,
+    pub ref_pos: u32,
+    pub rep_hap: u16,
+    pub flags: u16,
+    pub rep_hap_pos: u32,
+    pub hap_count: u16,
+    pub _pad: u16,
+    pub hap_mask: [u64; 2],
+}
+
+/// Per-node compact metadata (sorted in topological reference order, 88 bytes, 512-haplotype bitmask).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, Pod, Zeroable)]
 pub struct NodeMeta {
@@ -27,8 +47,28 @@ pub struct NodeMeta {
     /// Number of logical haplotypes traversing this node.
     pub hap_count: u16,
     pub _pad: u16,
-    /// Bitmask of logical haplotypes (0..128) traversing this node!
-    pub hap_mask: [u64; 2],
+    /// Bitmask of logical haplotypes (0..512) traversing this node!
+    pub hap_mask: [u64; MAX_HAP_MASK_WORDS],
+}
+
+impl From<NodeMetaV4> for NodeMeta {
+    #[inline]
+    fn from(v: NodeMetaV4) -> Self {
+        let mut hap_mask = [0u64; MAX_HAP_MASK_WORDS];
+        hap_mask[0] = v.hap_mask[0];
+        hap_mask[1] = v.hap_mask[1];
+        Self {
+            seq_offset: v.seq_offset,
+            len: v.len,
+            ref_pos: v.ref_pos,
+            rep_hap: v.rep_hap,
+            flags: v.flags,
+            rep_hap_pos: v.rep_hap_pos,
+            hap_count: v.hap_count,
+            _pad: v._pad,
+            hap_mask,
+        }
+    }
 }
 
 /// Sparse checkpoint mapping linear `ref_pos` -> `hap_pos` on a haplotype (8 bytes).
@@ -39,7 +79,7 @@ pub struct RefHapCkpt {
     pub hap_pos: u32,
 }
 
-/// Parsed pangenome graph backed by zero-copy mmap-capable `PodBuf`s (`.tidx` v0.4).
+/// Parsed pangenome graph backed by zero-copy mmap-capable `PodBuf`s.
 pub struct PangenomeGraph {
     pub ref_name: String,
     pub ref_len: u32,
@@ -64,10 +104,21 @@ pub struct PangenomeGraph {
 }
 
 impl PangenomeGraph {
+    /// Parse a GFA with default contig/node orientation canonicalization enabled.
+    #[allow(dead_code)]
+    pub fn from_gfa(path: &Path, ref_prefix: &str, max_haps: Option<usize>) -> io::Result<Self> {
+        Self::from_gfa_opts(path, ref_prefix, max_haps, true)
+    }
+
     /// Parse a GFA (S, P, W lines), group multi-contig `W` lines by logical haplotype (`sample#hap_idx`),
-    /// assign reference coordinates to all nodes (including non-ref bubbles), and sort nodes
-    /// in topological reference order so `pan_tag = seq_offset + node_off` is monotonic.
-    pub fn from_gfa(path: &Path, ref_prefix: &str, max_haps: Option<usize>) -> std::io::Result<Self> {
+    /// optionally canonicalize reverse-oriented contigs and bubble nodes to the reference frame,
+    /// assign reference coordinates to all nodes, and sort nodes in topological reference order.
+    pub fn from_gfa_opts(
+        path: &Path,
+        ref_prefix: &str,
+        max_haps: Option<usize>,
+        canonicalize: bool,
+    ) -> io::Result<Self> {
         let f = File::open(path)?;
         let reader = BufReader::with_capacity(8 << 20, f);
 
@@ -187,6 +238,18 @@ impl PangenomeGraph {
             }
         }
         let ref_len = ref_pos;
+        if ordered_haps.len() > MAX_SUPPORTED_HAPS {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!(
+                    "GFA contains {} logical haplotypes, exceeding TagAlign's maximum of {} (use --max-haps {} to cap)",
+                    ordered_haps.len(),
+                    MAX_SUPPORTED_HAPS,
+                    MAX_SUPPORTED_HAPS
+                ),
+            ));
+        }
+
         let ref_name = ordered_haps[0].0.clone();
 
         // Canonicalize reverse-assembled HPRC contigs (e.g., 51.5% of chr20 W-lines!) to forward
@@ -194,24 +257,26 @@ impl PangenomeGraph {
         // ~2x smaller pangenome RLBWT and eliminates spurious reverse-contig strand flips.
         let mut canon_contigs = 0usize;
         for (_, frags) in ordered_haps.iter_mut().skip(1) {
-            for steps in frags.iter_mut() {
-                let mut fwd_ref = 0usize;
-                let mut rev_ref = 0usize;
-                for &(nid, is_rev) in steps.iter() {
-                    if let Some(&(_, ref_is_rev)) = ref_node_info.get(&nid) {
-                        if is_rev == ref_is_rev {
-                            fwd_ref += 1;
-                        } else {
-                            rev_ref += 1;
+            if canonicalize {
+                for steps in frags.iter_mut() {
+                    let mut fwd_ref = 0usize;
+                    let mut rev_ref = 0usize;
+                    for &(nid, is_rev) in steps.iter() {
+                        if let Some(&(_, ref_is_rev)) = ref_node_info.get(&nid) {
+                            if is_rev == ref_is_rev {
+                                fwd_ref += 1;
+                            } else {
+                                rev_ref += 1;
+                            }
                         }
                     }
-                }
-                if rev_ref > fwd_ref {
-                    steps.reverse();
-                    for (_, is_rev) in steps.iter_mut() {
-                        *is_rev = !*is_rev;
+                    if rev_ref > fwd_ref {
+                        steps.reverse();
+                        for (_, is_rev) in steps.iter_mut() {
+                            *is_rev = !*is_rev;
+                        }
+                        canon_contigs += 1;
                     }
-                    canon_contigs += 1;
                 }
             }
             // Sort each haplotype's multi-contig fragments by their first reference anchor
@@ -223,14 +288,14 @@ impl PangenomeGraph {
             });
         }
 
-        // Collect used nodes and canonicalize non-reference nodes that are predominantly traversed in reverse
+        // Collect used nodes and optionally canonicalize non-reference nodes traversed predominantly in reverse
         let mut used_orig: HashMap<u64, ()> = HashMap::with_capacity(raw_nodes.len());
         let mut nonref_orient: HashMap<u64, (u32, u32)> = HashMap::new();
         for (_, frags) in &ordered_haps {
             for steps in frags {
                 for &(nid, is_rev) in steps {
                     used_orig.insert(nid, ());
-                    if !ref_node_info.contains_key(&nid) {
+                    if canonicalize && !ref_node_info.contains_key(&nid) {
                         let e = nonref_orient.entry(nid).or_insert((0, 0));
                         if is_rev {
                             e.1 += 1;
@@ -242,31 +307,33 @@ impl PangenomeGraph {
             }
         }
         let mut flipped_nodes: std::collections::HashSet<u64> = std::collections::HashSet::new();
-        for (nid, (fc, rc)) in nonref_orient {
-            if rc > fc {
-                if let Some(seq) = raw_nodes.get_mut(&nid) {
-                    *seq = crate::dna::revcomp_ascii(seq);
-                    flipped_nodes.insert(nid);
+        if canonicalize {
+            for (nid, (fc, rc)) in nonref_orient {
+                if rc > fc {
+                    if let Some(seq) = raw_nodes.get_mut(&nid) {
+                        *seq = crate::dna::revcomp_ascii(seq);
+                        flipped_nodes.insert(nid);
+                    }
                 }
             }
-        }
-        if !flipped_nodes.is_empty() {
-            for (_, frags) in ordered_haps.iter_mut().skip(1) {
-                for steps in frags.iter_mut() {
-                    for (nid, is_rev) in steps.iter_mut() {
-                        if flipped_nodes.contains(nid) {
-                            *is_rev = !*is_rev;
+            if !flipped_nodes.is_empty() {
+                for (_, frags) in ordered_haps.iter_mut().skip(1) {
+                    for steps in frags.iter_mut() {
+                        for (nid, is_rev) in steps.iter_mut() {
+                            if flipped_nodes.contains(nid) {
+                                *is_rev = !*is_rev;
+                            }
                         }
                     }
                 }
             }
-        }
-        if canon_contigs > 0 || !flipped_nodes.is_empty() {
-            eprintln!(
-                "[tagalign gfa] Canonicalized {} reverse-assembled contigs and {} non-ref nodes to forward orientation",
-                canon_contigs,
-                flipped_nodes.len()
-            );
+            if canon_contigs > 0 || !flipped_nodes.is_empty() {
+                eprintln!(
+                    "[tagalign gfa] Canonicalized {} reverse-assembled contigs and {} non-ref nodes to forward orientation",
+                    canon_contigs,
+                    flipped_nodes.len()
+                );
+            }
         }
 
         // Step 2: Propagate interpolated ref_pos to non-reference bubble nodes.
@@ -354,7 +421,7 @@ impl PangenomeGraph {
                 rep_hap_pos: 0,
                 hap_count: 0,
                 _pad: 0,
-                hap_mask: [0u64; 2],
+                hap_mask: [0u64; MAX_HAP_MASK_WORDS],
             });
         }
         drop(raw_nodes);
@@ -394,14 +461,10 @@ impl PangenomeGraph {
                         meta.rep_hap = h_idx as u16;
                         meta.rep_hap_pos = hpos;
                     }
-                    if h_idx < 128 {
-                        let word = h_idx >> 6;
-                        let bit = 1u64 << (h_idx & 63);
-                        if (meta.hap_mask[word] & bit) == 0 {
-                            meta.hap_mask[word] |= bit;
-                            meta.hap_count = meta.hap_count.saturating_add(1);
-                        }
-                    } else {
+                    let word = h_idx >> 6;
+                    let bit = 1u64 << (h_idx & 63);
+                    if (meta.hap_mask[word] & bit) == 0 {
+                        meta.hap_mask[word] |= bit;
                         meta.hap_count = meta.hap_count.saturating_add(1);
                     }
                     if (meta.flags & 1) != 0

@@ -100,7 +100,7 @@ def main():
     truth_out = DATA / "hifi_loo_truth.tsv"
     ref_out = DATA / "ref_grch38.fa"
     if not fq_out.exists():
-        print("Simulating ~1.25x diploid HiFi reads (~150 Mbp) from held-out HG00438...")
+        print("Simulating 1.25x HiFi reads (~98.5 Mbp across assembled HG00438 contigs)...")
         subprocess.run(
             [
                 "python3",

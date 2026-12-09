@@ -1,8 +1,4 @@
-//! DNA alphabet encoding, reverse complement, and fast FASTQ streaming reader.
-
-use std::fs::File;
-use std::io::{BufRead, BufReader};
-use std::path::Path;
+//! DNA alphabet encoding, reverse complement, and streaming FASTQ reader (plain + gzip).
 
 /// Alphabet size: 0=EOF (unique smallest sentinel), 1=haplotype separator, 2='A', 3='C', 4='G', 5='T', 6='N'
 pub const ALPHABET_SIZE: usize = 7;
@@ -87,22 +83,74 @@ pub struct FastqRecord {
     pub qual: Vec<u8>,
 }
 
-/// Simple, fast FASTQ reader supporting plain FASTQ files.
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, Read};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+
+/// FASTQ reader supporting both plain-text and gzip-compressed (`.fq.gz` / `.fastq.gz`) files.
 pub struct FastqReader {
-    reader: BufReader<File>,
+    reader: BufReader<Box<dyn Read>>,
+    child: Option<Child>,
     line_buf: Vec<u8>,
+    saw_any_record: bool,
+}
+
+impl Drop for FastqReader {
+    fn drop(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
 }
 
 impl FastqReader {
-    pub fn open(path: &Path) -> std::io::Result<Self> {
-        let f = File::open(path)?;
-        Ok(Self {
-            reader: BufReader::with_capacity(1 << 20, f),
-            line_buf: Vec::with_capacity(32768),
-        })
+    pub fn open(path: &Path) -> io::Result<Self> {
+        let mut f = File::open(path)?;
+        let mut magic = [0u8; 2];
+        let n = f.read(&mut magic)?;
+        if n >= 2 && magic == [0x1f, 0x8b] {
+            drop(f);
+            let mut child = Command::new("gzip")
+                .arg("-dc")
+                .arg(path)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .map_err(|e| {
+                    io::Error::new(
+                        e.kind(),
+                        format!(
+                            "Input '{}' is gzip-compressed, but failed to spawn `gzip -dc`: {}",
+                            path.display(),
+                            e
+                        ),
+                    )
+                })?;
+            let stdout = child.stdout.take().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::Other, "Failed to capture gzip stdout")
+            })?;
+            Ok(Self {
+                reader: BufReader::with_capacity(1 << 20, Box::new(stdout)),
+                child: Some(child),
+                line_buf: Vec::with_capacity(32768),
+                saw_any_record: false,
+            })
+        } else {
+            // Re-open plain FASTQ from byte 0
+            drop(f);
+            let f2 = File::open(path)?;
+            Ok(Self {
+                reader: BufReader::with_capacity(1 << 20, Box::new(f2)),
+                child: None,
+                line_buf: Vec::with_capacity(32768),
+                saw_any_record: false,
+            })
+        }
     }
 
-    pub fn next_batch(&mut self, max_records: usize) -> std::io::Result<Vec<FastqRecord>> {
+    pub fn next_batch(&mut self, max_records: usize) -> io::Result<Vec<FastqRecord>> {
         let mut batch = Vec::with_capacity(max_records);
         while batch.len() < max_records {
             self.line_buf.clear();
@@ -110,13 +158,21 @@ impl FastqReader {
             if n == 0 {
                 break;
             }
-            // Strip leading '@' and trailing whitespace, take first token as read name
             let name_bytes = trim_eol(&self.line_buf);
-            let name_slice = if name_bytes.first() == Some(&b'@') {
-                &name_bytes[1..]
-            } else {
-                name_bytes
-            };
+            if name_bytes.is_empty() {
+                continue;
+            }
+            if name_bytes[0] != b'@' {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "Invalid FASTQ header (expected '@' prefix, got byte 0x{:02x})",
+                        name_bytes[0]
+                    ),
+                ));
+            }
+            self.saw_any_record = true;
+            let name_slice = &name_bytes[1..];
             let end = name_slice
                 .iter()
                 .position(|&b| b == b' ' || b == b'\t')
@@ -125,19 +181,49 @@ impl FastqReader {
 
             // Line 2: sequence
             self.line_buf.clear();
-            self.reader.read_until(b'\n', &mut self.line_buf)?;
+            let n2 = self.reader.read_until(b'\n', &mut self.line_buf)?;
+            if n2 == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    format!("Truncated FASTQ record '{}' (missing sequence line)", name),
+                ));
+            }
             let seq = trim_eol(&self.line_buf).to_ascii_uppercase();
 
             // Line 3: '+'
             self.line_buf.clear();
-            self.reader.read_until(b'\n', &mut self.line_buf)?;
+            let n3 = self.reader.read_until(b'\n', &mut self.line_buf)?;
+            if n3 == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    format!("Truncated FASTQ record '{}' (missing '+' separator)", name),
+                ));
+            }
 
             // Line 4: qual
             self.line_buf.clear();
-            self.reader.read_until(b'\n', &mut self.line_buf)?;
+            let n4 = self.reader.read_until(b'\n', &mut self.line_buf)?;
+            if n4 == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    format!("Truncated FASTQ record '{}' (missing quality line)", name),
+                ));
+            }
             let qual = trim_eol(&self.line_buf).to_vec();
 
             batch.push(FastqRecord { name, seq, qual });
+        }
+        // Check gzip child exit status on EOF
+        if batch.is_empty() {
+            if let Some(mut child) = self.child.take() {
+                let status = child.wait()?;
+                if !status.success() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        format!("gzip decompression failed with status {}", status),
+                    ));
+                }
+            }
         }
         Ok(batch)
     }

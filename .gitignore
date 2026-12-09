@@ -38,3 +38,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Allow small bundled test data and compact verified benchmark summaries/logs
+!testdata/
+!testdata/**
+!benchmarks/
+!benchmarks/**

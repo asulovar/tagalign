@@ -1,4 +1,4 @@
-//! Leapfrog Stride Seeder (v0.3) with 16-way batched software prefetching,
+//! Leapfrog Stride Seeder (v1.0) with 16-way batched software prefetching,
 //! adaptive k-mer prefix jump, fast strand screening + rescue, and adaptive gap densification.
 
 use crate::index::{KmerInterval, TagIndex};

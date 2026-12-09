@@ -1,0 +1,110 @@
+{
+  "alignment_stats": {
+    "tagalign": {
+      "total_reads": 24637,
+      "mapped_reads": 24637,
+      "mapped_pct": 100.0,
+      "mapq20_pct": 95.937,
+      "mapq60_pct": 85.546,
+      "clipped_pct": 5.491,
+      "mean_divergence_pct": 1.563
+    },
+    "minimap2": {
+      "total_reads": 24637,
+      "mapped_reads": 24637,
+      "mapped_pct": 100.0,
+      "mapq20_pct": 89.418,
+      "mapq60_pct": 88.383,
+      "clipped_pct": 0.408,
+      "mean_divergence_pct": 1.559
+    },
+    "vg_giraffe": {
+      "total_reads": 24637,
+      "mapped_reads": 24611,
+      "mapped_pct": 99.894,
+      "mapq20_pct": 87.011,
+      "mapq60_pct": 82.25,
+      "clipped_pct": 0.391,
+      "mean_divergence_pct": 0.0
+    }
+  },
+  "concordance": {
+    "tagalign_vs_vg_giraffe": {
+      "shared_mapped": 24611,
+      "agree_250bp_pct": 87.993,
+      "agree_ov50_pct": 88.676,
+      "both_mq20": 21398,
+      "agree_mq20_pct": 99.537
+    },
+    "tagalign_vs_minimap2": {
+      "shared_mapped": 24637,
+      "agree_250bp_pct": 87.977,
+      "agree_ov50_pct": 88.659,
+      "both_mq20": 21604,
+      "agree_mq20_pct": 99.199
+    },
+    "vg_giraffe_vs_minimap2": {
+      "shared_mapped": 24611,
+      "agree_250bp_pct": 89.318,
+      "agree_ov50_pct": 92.39,
+      "both_mq20": 21330,
+      "agree_mq20_pct": 99.986
+    }
+  },
+  "giab_v4_2_1_variants": {
+    "tagalign": {
+      "snps": {
+        "TP": 14701,
+        "FP": 167,
+        "FN": 94,
+        "precision_pct": 98.877,
+        "recall_pct": 99.365,
+        "f1_pct": 99.12
+      },
+      "indels": {
+        "TP": 2032,
+        "FP": 172,
+        "FN": 123,
+        "precision_pct": 92.196,
+        "recall_pct": 94.292,
+        "f1_pct": 93.232
+      }
+    },
+    "minimap2": {
+      "snps": {
+        "TP": 14749,
+        "FP": 207,
+        "FN": 46,
+        "precision_pct": 98.616,
+        "recall_pct": 99.689,
+        "f1_pct": 99.15
+      },
+      "indels": {
+        "TP": 2044,
+        "FP": 167,
+        "FN": 111,
+        "precision_pct": 92.447,
+        "recall_pct": 94.849,
+        "f1_pct": 93.633
+      }
+    },
+    "vg_giraffe": {
+      "snps": {
+        "TP": 14532,
+        "FP": 62,
+        "FN": 263,
+        "precision_pct": 99.575,
+        "recall_pct": 98.222,
+        "f1_pct": 98.894
+      },
+      "indels": {
+        "TP": 1959,
+        "FP": 130,
+        "FN": 196,
+        "precision_pct": 93.777,
+        "recall_pct": 90.905,
+        "f1_pct": 92.319
+      }
+    }
+  }
+}

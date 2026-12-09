@@ -1,11 +1,11 @@
-//! Sampled Move-TAG Index (v0.3):
-//!   - Pure RLBWT Move rows (not split at unsampled bases -> ~3x smaller & scales to 88-466+ haps!)
-//!   - Node-boundary-safe sampled tags (`local_off % TAG_SAMPLE_RATE == 0`, guaranteeing 0..S-1 LF locate!)
-//!   - Adaptive k-mer prefix jump table (`k=10` for <=10M runs, `k=11` for >10M runs)
-//!   - Zero-copy `memmap2` loading (< 5 ms startup even on multi-GB indexes!)
+//! Sampled Move-TAG Index (v1.0):
+//!   - Run-length Move-TAG rows (16 bytes/row, 4 rows per 64-byte cache line)
+//!   - Node-boundary-safe sampled tags (`local_off % TAG_SAMPLE_RATE == 0`, guaranteeing 0..S-1 LF locate)
+//!   - Adaptive k-mer prefix jump table (`k=10` for <20 Mbp unique graph bases, `k=11` for >=20 Mbp)
+//!   - Zero-copy `memmap2` loading with integrity checksum & structural bounds validation (`TAGIDX05`)
 
 use crate::dna::{ALPHABET_SIZE, SYM_EOF, SYM_SEP};
-use crate::gfa::{NodeMeta, PangenomeGraph, RefHapCkpt};
+use crate::gfa::{NodeMeta, NodeMetaV4, PangenomeGraph, RefHapCkpt};
 use crate::pfp::{build_pfp_runs, build_pfp_runs_with_mod, PfpRawRun};
 use crate::sais::build_sa_u8;
 use bytemuck::{cast_slice, cast_slice_mut, Pod, Zeroable};
@@ -20,6 +20,7 @@ use std::sync::Arc;
 
 const TIDX_MAGIC_V3: &[u8; 8] = b"TAGIDX03";
 const TIDX_MAGIC_V4: &[u8; 8] = b"TAGIDX04";
+const TIDX_MAGIC_V5: &[u8; 8] = b"TAGIDX05";
 pub const TAG_SAMPLE_RATE: u32 = 16;
 pub const CKPT_SHIFT: usize = 6; // 1 checkpoint per 64 runs
 pub const CKPT_BLOCK: usize = 1usize << CKPT_SHIFT;
@@ -745,12 +746,98 @@ impl TagIndex {
         !out.is_empty()
     }
 
-    /// Save binary `.tidx` (v0.4 `TAGIDX04`) with ALL 9 big graph + index arrays 16-byte aligned
-    /// for 100% zero-copy `mmap` loading (< 5 ms startup even for multi-GB 88-hap indexes!).
+    /// Compute a fast FNV-1a 64-bit integrity digest over header metadata, section lengths,
+    /// and boundary bytes (first/last 64 bytes of each section) to detect truncation or corruption
+    /// without forcing eager page-in of multi-GB mmap payloads.
+    fn compute_integrity_checksum(&self) -> u64 {
+        let mut h = 0xcbf2_9ce4_8422_2325u64;
+        fn mix_bytes(h: &mut u64, data: &[u8]) {
+            for &b in data {
+                *h ^= b as u64;
+                *h = h.wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        fn mix_pod_edges<T: Pod>(h: &mut u64, s: &[T]) {
+            let bytes = cast_slice(s);
+            mix_bytes(h, &(s.len() as u64).to_le_bytes());
+            if bytes.len() <= 128 {
+                mix_bytes(h, bytes);
+            } else {
+                mix_bytes(h, &bytes[..64]);
+                mix_bytes(h, &bytes[bytes.len() - 64..]);
+            }
+        }
+        mix_bytes(&mut h, TIDX_MAGIC_V5);
+        mix_bytes(&mut h, &(self.kmer_k as u32).to_le_bytes());
+        mix_bytes(&mut h, &self.sample_rate.to_le_bytes());
+        mix_bytes(&mut h, self.graph.ref_name.as_bytes());
+        mix_bytes(&mut h, &self.graph.ref_len.to_le_bytes());
+        mix_bytes(&mut h, &(self.graph.hap_names.len() as u64).to_le_bytes());
+        mix_pod_edges(&mut h, &self.graph.hap_walk_starts);
+        mix_pod_edges(&mut h, &self.graph.hap_offset_starts);
+        mix_pod_edges(&mut h, &self.graph.hap_ckpt_starts);
+        mix_pod_edges(&mut h, &self.graph.nodes);
+        mix_pod_edges(&mut h, &self.graph.node_seqs);
+        mix_pod_edges(&mut h, &self.graph.hap_walk_data);
+        mix_pod_edges(&mut h, &self.graph.hap_offset_data);
+        mix_pod_edges(&mut h, &self.graph.hap_ckpt_data);
+        mix_pod_edges(&mut h, &self.rows);
+        mix_pod_edges(&mut h, &self.kmer_table);
+        mix_pod_edges(&mut h, &self.next_char_run);
+        mix_pod_edges(&mut h, &self.prev_char_run);
+        h
+    }
+
+    fn validate_structure(&self) -> std::io::Result<()> {
+        use std::io::{Error, ErrorKind};
+        let bad = |msg: &str| Error::new(ErrorKind::InvalidData, format!("Corrupted .tidx: {}", msg));
+        if self.kmer_k == 0 || self.kmer_k > 14 {
+            return Err(bad("invalid kmer_k"));
+        }
+        let expected_kmer = 1usize << (2 * self.kmer_k);
+        if self.kmer_table.len() != expected_kmer {
+            return Err(bad("kmer_table length does not match 4^kmer_k"));
+        }
+        if self.rows.is_empty() {
+            return Err(bad("empty Move-TAG row table"));
+        }
+        let expected_blocks = (self.rows.len() + CKPT_BLOCK - 1) / CKPT_BLOCK;
+        if self.next_char_run.len() != expected_blocks || self.prev_char_run.len() != expected_blocks {
+            return Err(bad("checkpoint block count mismatch"));
+        }
+        let nh = self.graph.hap_names.len();
+        if nh == 0 || nh > crate::gfa::MAX_SUPPORTED_HAPS {
+            return Err(bad("invalid haplotype count"));
+        }
+        if self.graph.hap_walk_starts.len() != nh + 1
+            || self.graph.hap_offset_starts.len() != nh + 1
+            || self.graph.hap_ckpt_starts.len() != nh + 1
+        {
+            return Err(bad("CSR haplotype start table length mismatch"));
+        }
+        for (starts, data_len, label) in [
+            (&self.graph.hap_walk_starts, self.graph.hap_walk_data.len(), "hap_walk"),
+            (&self.graph.hap_offset_starts, self.graph.hap_offset_data.len(), "hap_offset"),
+            (&self.graph.hap_ckpt_starts, self.graph.hap_ckpt_data.len(), "hap_ckpt"),
+        ] {
+            for w in starts.windows(2) {
+                if w[0] > w[1] {
+                    return Err(bad(&format!("non-monotonic {} CSR starts", label)));
+                }
+            }
+            if (*starts.last().unwrap_or(&0) as usize) > data_len {
+                return Err(bad(&format!("{} CSR end exceeds payload length", label)));
+            }
+        }
+        Ok(())
+    }
+
+    /// Save binary `.tidx` (`TAGIDX05`, 512-haplotype NodeMeta, 16-byte aligned zero-copy mmap
+    /// sections, plus 64-bit FNV-1a integrity trailer).
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         let f = File::create(path)?;
         let mut w = BufWriter::with_capacity(8 << 20, f);
-        w.write_all(TIDX_MAGIC_V4)?;
+        w.write_all(TIDX_MAGIC_V5)?;
         w.write_all(&(self.kmer_k as u32).to_le_bytes())?;
         w.write_all(&self.sample_rate.to_le_bytes())?;
 
@@ -775,11 +862,13 @@ impl TagIndex {
         write_aligned_pod(&mut w, &self.kmer_table)?;
         write_aligned_pod(&mut w, &self.next_char_run)?;
         write_aligned_pod(&mut w, &self.prev_char_run)?;
+        let cksum = self.compute_integrity_checksum();
+        w.write_all(&cksum.to_le_bytes())?;
         w.flush()?;
         Ok(())
     }
 
-    /// Zero-copy `memmap2` load of `.tidx` v0.4 (`TAGIDX04`, <5 ms startup!) or legacy v0.3 (`TAGIDX03`).
+    /// Zero-copy `memmap2` load of `.tidx` (`TAGIDX05` with integrity checksum, legacy `TAGIDX04`, or `TAGIDX03`).
     pub fn load(path: &Path) -> std::io::Result<Self> {
         let mut f = File::open(path)?;
         let mut magic = [0u8; 8];
@@ -787,7 +876,8 @@ impl TagIndex {
         let mut b4 = [0u8; 4];
         let mut b8 = [0u8; 8];
 
-        if &magic == TIDX_MAGIC_V4 {
+        if &magic == TIDX_MAGIC_V5 || &magic == TIDX_MAGIC_V4 {
+            let is_v5 = &magic == TIDX_MAGIC_V5;
             f.read_exact(&mut b4)?;
             let kmer_k = u32::from_le_bytes(b4) as usize;
             f.read_exact(&mut b4)?;
@@ -798,6 +888,12 @@ impl TagIndex {
             let ref_len = u32::from_le_bytes(b4);
             f.read_exact(&mut b8)?;
             let num_haps = u64::from_le_bytes(b8) as usize;
+            if num_haps == 0 || num_haps > crate::gfa::MAX_SUPPORTED_HAPS {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    format!("Corrupted .tidx: invalid num_haps={}", num_haps),
+                ));
+            }
             let mut hap_names = Vec::with_capacity(num_haps);
             for _ in 0..num_haps {
                 hap_names.push(read_str(&mut f)?);
@@ -809,7 +905,12 @@ impl TagIndex {
             let mmap = Arc::new(unsafe { Mmap::map(&f)? });
             let mut pos = f.stream_position()? as usize;
 
-            let nodes: PodBuf<NodeMeta> = map_aligned_pod(&mmap, &mut pos)?;
+            let nodes: PodBuf<NodeMeta> = if is_v5 {
+                map_aligned_pod(&mmap, &mut pos)?
+            } else {
+                let legacy: PodBuf<NodeMetaV4> = map_aligned_pod(&mmap, &mut pos)?;
+                PodBuf::Owned(legacy.iter().copied().map(NodeMeta::from).collect())
+            };
             let node_seqs: PodBuf<u8> = map_aligned_pod(&mmap, &mut pos)?;
             let hap_walk_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
             let hap_offset_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
@@ -819,7 +920,7 @@ impl TagIndex {
             let next_char_run: PodBuf<[u32; 4]> = map_aligned_pod(&mmap, &mut pos)?;
             let prev_char_run: PodBuf<[u32; 4]> = map_aligned_pod(&mmap, &mut pos)?;
 
-            return Ok(Self {
+            let idx = Self {
                 graph: PangenomeGraph {
                     ref_name,
                     ref_len,
@@ -839,13 +940,34 @@ impl TagIndex {
                 kmer_table,
                 next_char_run,
                 prev_char_run,
-            });
+            };
+            idx.validate_structure()?;
+            if is_v5 {
+                if pos + 8 != mmap.len() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "Corrupted .tidx: file size mismatch / missing integrity checksum",
+                    ));
+                }
+                let stored = u64::from_le_bytes(mmap[pos..pos + 8].try_into().unwrap());
+                let actual = idx.compute_integrity_checksum();
+                if stored != actual {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!(
+                            "Corrupted .tidx: integrity checksum mismatch (expected 0x{:016x}, got 0x{:016x})",
+                            stored, actual
+                        ),
+                    ));
+                }
+            }
+            return Ok(idx);
         }
 
         if &magic != TIDX_MAGIC_V3 {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                "Invalid .tidx magic header (expected TAGIDX04 or TAGIDX03)",
+                "Invalid .tidx magic header (expected TAGIDX05, TAGIDX04, or TAGIDX03)",
             ));
         }
 
@@ -858,11 +980,18 @@ impl TagIndex {
         let ref_name = read_str(&mut f)?;
         f.read_exact(&mut b4)?;
         let ref_len = u32::from_le_bytes(b4);
-        let nodes: Vec<NodeMeta> = read_pod_vec(&mut f)?;
+        let legacy_nodes: Vec<NodeMetaV4> = read_pod_vec(&mut f)?;
+        let nodes: Vec<NodeMeta> = legacy_nodes.into_iter().map(NodeMeta::from).collect();
         let node_seqs: Vec<u8> = read_pod_vec(&mut f)?;
 
         f.read_exact(&mut b8)?;
         let num_haps = u64::from_le_bytes(b8) as usize;
+        if num_haps == 0 || num_haps > crate::gfa::MAX_SUPPORTED_HAPS {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("Corrupted legacy .tidx: invalid num_haps={}", num_haps),
+            ));
+        }
         let mut hap_names = Vec::with_capacity(num_haps);
         let mut hap_walk_data = Vec::new();
         let mut hap_walk_starts = Vec::with_capacity(num_haps + 1);
@@ -911,7 +1040,7 @@ impl TagIndex {
             graph.rebuild_ckpts();
         }
 
-        Ok(Self {
+        let idx = Self {
             graph,
             kmer_k,
             sample_rate,
@@ -919,7 +1048,9 @@ impl TagIndex {
             kmer_table,
             next_char_run,
             prev_char_run,
-        })
+        };
+        idx.validate_structure()?;
+        Ok(idx)
     }
 }
 
@@ -960,9 +1091,20 @@ fn read_str<R: Read>(r: &mut R) -> std::io::Result<String> {
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
     let len = u64::from_le_bytes(b8) as usize;
+    if len > 16 * 1024 * 1024 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "Corrupted .tidx: unreasonable string length",
+        ));
+    }
     let mut buf = vec![0u8; len];
     r.read_exact(&mut buf)?;
-    Ok(String::from_utf8(buf).expect("valid utf8"))
+    String::from_utf8(buf).map_err(|e| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("Corrupted .tidx: invalid UTF-8 string ({})", e),
+        )
+    })
 }
 
 fn write_pod_vec<W: Write, T: Pod>(w: &mut W, v: &[T]) -> std::io::Result<()> {
@@ -974,6 +1116,15 @@ fn read_pod_vec<R: Read, T: Pod + Zeroable>(r: &mut R) -> std::io::Result<Vec<T>
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
     let len = u64::from_le_bytes(b8) as usize;
+    let byte_len = len.checked_mul(std::mem::size_of::<T>()).ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "Corrupted .tidx: vector size overflow")
+    })?;
+    if byte_len > 2 * 1024 * 1024 * 1024 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "Corrupted .tidx: unreasonable header vector length",
+        ));
+    }
     let mut v = vec![T::zeroed(); len];
     r.read_exact(cast_slice_mut(&mut v))?;
     Ok(v)
@@ -992,20 +1143,32 @@ fn write_aligned_pod<W: Write + Seek, T: Pod>(w: &mut W, v: &[T]) -> std::io::Re
 
 fn map_aligned_pod<T: Pod>(mmap: &Arc<Mmap>, pos: &mut usize) -> std::io::Result<PodBuf<T>> {
     let bytes = &mmap[..];
-    if *pos + 8 > bytes.len() {
+    if pos.checked_add(8).map_or(true, |end| end > bytes.len()) {
         return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "truncated .tidx"));
     }
     let len = u64::from_le_bytes(bytes[*pos..*pos + 8].try_into().unwrap()) as usize;
     *pos += 8;
     let pad = (16 - (*pos & 15)) & 15;
-    *pos += pad;
-    let byte_len = len * std::mem::size_of::<T>();
-    if *pos + byte_len > bytes.len() {
+    *pos = pos.checked_add(pad).ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "corrupted .tidx offset overflow")
+    })?;
+    let byte_len = len.checked_mul(std::mem::size_of::<T>()).ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "corrupted .tidx payload overflow")
+    })?;
+    let end = pos.checked_add(byte_len).ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "corrupted .tidx payload overflow")
+    })?;
+    if end > bytes.len() {
         return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "truncated .tidx payload"));
     }
     let ptr = unsafe { bytes.as_ptr().add(*pos) as *const T };
-    debug_assert_eq!((ptr as usize) % std::mem::align_of::<T>(), 0);
-    *pos += byte_len;
+    if (ptr as usize) % std::mem::align_of::<T>() != 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "corrupted .tidx: misaligned mmap section",
+        ));
+    }
+    *pos = end;
     Ok(PodBuf::Mapped {
         _mmap: Arc::clone(mmap),
         ptr,

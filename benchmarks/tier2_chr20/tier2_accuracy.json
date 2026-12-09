@@ -1,0 +1,41 @@
+{
+  "tagalign": {
+    "total_reads": 6576,
+    "mapped_reads": 6576,
+    "mapped_pct": 100.0,
+    "acc_50bp_pct": 86.283,
+    "acc_250bp_pct": 98.312,
+    "acc_ov50_pct": 99.27,
+    "mapq60_reads": 6380,
+    "mapq60_wrong": 7,
+    "mapq60_fp_pct": 0.1097,
+    "clipped_bases_pct": 0.25,
+    "unmapped_bases_pct": 0.0
+  },
+  "minimap2": {
+    "total_reads": 6576,
+    "mapped_reads": 6576,
+    "mapped_pct": 100.0,
+    "acc_50bp_pct": 86.025,
+    "acc_250bp_pct": 98.251,
+    "acc_ov50_pct": 99.27,
+    "mapq60_reads": 6547,
+    "mapq60_wrong": 25,
+    "mapq60_fp_pct": 0.3819,
+    "clipped_bases_pct": 0.234,
+    "unmapped_bases_pct": 0.0
+  },
+  "vg_giraffe": {
+    "total_reads": 6576,
+    "mapped_reads": 6555,
+    "mapped_pct": 99.681,
+    "acc_50bp_pct": 86.359,
+    "acc_250bp_pct": 98.388,
+    "acc_ov50_pct": 99.361,
+    "mapq60_reads": 5994,
+    "mapq60_wrong": 8,
+    "mapq60_fp_pct": 0.1335,
+    "clipped_bases_pct": 0.091,
+    "unmapped_bases_pct": 0.305
+  }
+}

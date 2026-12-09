@@ -46,6 +46,8 @@ pub struct DpScratch {
     pub cur_f2: Vec<i32>,
     pub bt: Vec<u8>,
     pub rev_ops: Vec<(u8, usize)>,
+    /// Use two-piece convex affine gap costs (true by default; false enables 1-piece ablation).
+    pub two_piece: bool,
 }
 
 impl DpScratch {
@@ -59,6 +61,7 @@ impl DpScratch {
             cur_f2: Vec::with_capacity(4096),
             bt: Vec::with_capacity(262_144),
             rev_ops: Vec::with_capacity(512),
+            two_piece: true,
         }
     }
 }
@@ -76,6 +79,8 @@ pub struct ExtendScratch {
     pub ref_ops: Vec<(u8, usize)>,
     pub lead_ops: Vec<(u8, usize)>,
     pub ref_slice_buf: Vec<u8>,
+    /// Run post-surjection canonical left-alignment and edit-cluster polishing (true by default).
+    pub polish: bool,
 }
 
 impl ExtendScratch {
@@ -92,6 +97,7 @@ impl ExtendScratch {
             ref_ops: Vec::with_capacity(512),
             lead_ops: Vec::with_capacity(64),
             ref_slice_buf: Vec::with_capacity(4096),
+            polish: true,
         }
     }
 }
@@ -527,6 +533,12 @@ fn affine_align_global(
         dp.bt.resize(need_bt, 0);
     }
 
+    let (goe1, ge1, goe2, ge2, x_cost) = if dp.two_piece {
+        (DP2_GOE1, DP2_GE1, DP2_GOE2, DP2_GE2, DP2_X_COST)
+    } else {
+        (DP_GOE, DP_GAP_EXT, DP_INF / 2, DP_GAP_EXT, DP_X_COST)
+    };
+
     // Row i = 0 (2-piece deletion open/extend)
     let hi0 = (shift_hi.min(n as isize)) as usize;
     dp.prev_h[0] = 0;
@@ -534,8 +546,8 @@ fn affine_align_global(
     dp.prev_f2[0] = DP_INF;
     dp.bt[(-shift_lo) as usize] = 0;
     for j in 1..=hi0 {
-        let e1 = DP2_GOE1 + (j as i32 - 1) * DP2_GE1;
-        let e2 = DP2_GOE2 + (j as i32 - 1) * DP2_GE2;
+        let e1 = goe1 + (j as i32 - 1) * ge1;
+        let e2 = goe2 + (j as i32 - 1) * ge2;
         let (h0, bh0) = if e1 <= e2 { (e1, 1u8) } else { (e2, 3u8) };
         dp.prev_h[j] = h0;
         dp.prev_f[j] = DP_INF;
@@ -563,16 +575,16 @@ fn affine_align_global(
             let pf1_j = unsafe { *dp.prev_f.get_unchecked(j) };
             let pf2_j = unsafe { *dp.prev_f2.get_unchecked(j) };
 
-            let open_f1 = ph_j + DP2_GOE1;
-            let ext_f1 = pf1_j + DP2_GE1;
+            let open_f1 = ph_j + goe1;
+            let ext_f1 = pf1_j + ge1;
             let (f1_val, bt_f1) = if ext_f1 <= open_f1 {
                 (ext_f1, 16u8)
             } else {
                 (open_f1, 0u8)
             };
 
-            let open_f2 = ph_j + DP2_GOE2;
-            let ext_f2 = pf2_j + DP2_GE2;
+            let open_f2 = ph_j + goe2;
+            let ext_f2 = pf2_j + ge2;
             let (f2_val, bt_f2) = if ext_f2 <= open_f2 {
                 (ext_f2, 64u8)
             } else {
@@ -583,8 +595,8 @@ fn affine_align_global(
             let bt_e2;
             if j > lo_i {
                 let ch_jm1 = unsafe { *dp.cur_h.get_unchecked(j - 1) };
-                let open_e1 = ch_jm1 + DP2_GOE1;
-                let ext_e1 = e1_val + DP2_GE1;
+                let open_e1 = ch_jm1 + goe1;
+                let ext_e1 = e1_val + ge1;
                 if ext_e1 <= open_e1 {
                     e1_val = ext_e1;
                     bt_e1 = 8u8;
@@ -593,8 +605,8 @@ fn affine_align_global(
                     bt_e1 = 0u8;
                 }
 
-                let open_e2 = ch_jm1 + DP2_GOE2;
-                let ext_e2 = e2_val + DP2_GE2;
+                let open_e2 = ch_jm1 + goe2;
+                let ext_e2 = e2_val + ge2;
                 if ext_e2 <= open_e2 {
                     e2_val = ext_e2;
                     bt_e2 = 32u8;
@@ -613,7 +625,7 @@ fn affine_align_global(
                 let cost = if qi == unsafe { *rm.get_unchecked(j - 1) } {
                     0
                 } else {
-                    DP2_X_COST
+                    x_cost
                 };
                 (unsafe { *dp.prev_h.get_unchecked(j - 1) }) + cost
             } else {
@@ -1391,7 +1403,7 @@ fn extend_on_hap(
         };
 
     // 5. Post-surjection GRCh38 CIGAR polish: coalesce dirty repeat/bubble clusters + canonical left-alignment!
-    if ref_e > ref_s {
+    if scratch.polish && ref_e > ref_s {
         if use_ref_ops {
             idx.graph
                 .extract_hap_slice(0, ref_s, ref_e, &mut scratch.ref_slice_buf);
@@ -2159,6 +2171,22 @@ pub fn format_sam(
         aln.hap_start,
         aln.hap_end,
     );
+}
+
+/// Format an unmapped read as a standard SAM flag `4` record so BAM read counts match input FASTQ.
+pub fn format_sam_unmapped(q_name: &str, read_seq: &[u8], read_qual: &[u8], out: &mut String) {
+    use std::fmt::Write;
+    let seq_str = if read_seq.is_empty() {
+        "*".to_string()
+    } else {
+        String::from_utf8_lossy(read_seq).into_owned()
+    };
+    let qual_str = if !read_seq.is_empty() && read_qual.len() == read_seq.len() {
+        String::from_utf8_lossy(read_qual).into_owned()
+    } else {
+        "*".to_string()
+    };
+    let _ = writeln!(out, "{}\t4\t*\t0\t0\t*\t*\t0\t0\t{}\t{}", q_name, seq_str, qual_str);
 }
 
 #[cfg(test)]
