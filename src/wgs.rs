@@ -239,6 +239,8 @@ impl ChromRouter {
     pub fn load(path: &Path) -> io::Result<Self> {
         let file = File::open(path)?;
         let mmap = unsafe { Mmap::map(&file)? };
+        #[cfg(unix)]
+        let _ = mmap.advise(memmap2::Advice::WillNeed);
         if mmap.len() < 24 || &mmap[0..8] != ROUTER_MAGIC {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,

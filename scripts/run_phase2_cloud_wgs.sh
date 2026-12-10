@@ -262,17 +262,19 @@ run_one_tool() {
   local bam="$WORK_DIR/bams/${ds}_${tool}.bam"
   echo ">>> [${ds} / ${tool}] Aligning full 30x WGS at $(date -u)..."
   if [[ ! -f "${bam}.bai" ]]; then
+    local t_e2e_start
+    t_e2e_start=$(date +%s)
     if [[ "$tool" == "tagalign" ]]; then
       /usr/bin/time -v "$TAGALIGN" align-wgs \
         --wgs "$WGS_IDX" --reads "$fq" -x "$ta_preset" --format sam --MD \
         -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" \
         2> "$OUT_DIR/${ds}_tagalign.time.log" \
-        | samtools sort -@ 16 -m 2G -o "$bam" -
+        | samtools sort -@ 16 -m 2G -l 1 -o "$bam" -
     elif [[ "$tool" == "minimap2" ]]; then
       /usr/bin/time -v "$MINIMAP2" -ax "$mm_preset" --MD -Y \
         -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" "$mm_idx" "$fq" \
         2> "$OUT_DIR/${ds}_minimap2.time.log" \
-        | samtools sort -@ 16 -m 2G -o "$bam" -
+        | samtools sort -@ 16 -m 2G -l 1 -o "$bam" -
     elif [[ "$tool" == "vg_giraffe" ]]; then
       /usr/bin/time -v "$VG" giraffe \
         -Z "$WORK_DIR/shards/hprc_wgs.gbz" \
@@ -284,9 +286,13 @@ run_one_tool() {
         2> "$OUT_DIR/${ds}_vg_giraffe.time.log" \
         | sed 's/GRCh38#0#//g' \
         | samtools addreplacerg -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
-        | samtools sort -@ 16 -m 2G -o "$bam" -
+        | samtools sort -@ 16 -m 2G -l 1 -o "$bam" -
     fi
     samtools index -@ 16 "$bam"
+    local t_e2e_end
+    t_e2e_end=$(date +%s)
+    echo "$((t_e2e_end - t_e2e_start))" > "$OUT_DIR/${ds}_${tool}.e2e_sec.txt"
+    echo ">>> [${ds} / ${tool}] End-to-end align+sort+index finished in $((t_e2e_end - t_e2e_start))s"
     samtools flagstat -@ 16 "$bam" > "$OUT_DIR/${ds}_${tool}.flagstat.txt"
   fi
 

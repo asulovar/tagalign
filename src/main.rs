@@ -21,8 +21,72 @@ use rayon::prelude::*;
 use std::env;
 use std::io::{self, BufWriter, Write};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc;
+use std::thread;
 use std::time::Instant;
+
+const PIPELINE_BATCH_SIZE: usize = 2048;
+const PIPELINE_QUEUE_DEPTH: usize = 4;
+
+struct ReadStat {
+    bases: u64,
+    mapped: u64,
+    supps: u64,
+    multi_routed: u64,
+    route_ns: u64,
+    seed_ns: u64,
+    chain_ns: u64,
+    ext_ns: u64,
+}
+
+fn spawn_fastq_reader(
+    mut reader: FastqReader,
+) -> (
+    mpsc::Receiver<io::Result<Vec<crate::dna::FastqRecord>>>,
+    thread::JoinHandle<()>,
+) {
+    let (tx, rx) = mpsc::sync_channel(PIPELINE_QUEUE_DEPTH);
+    let handle = thread::spawn(move || loop {
+        match reader.next_batch(PIPELINE_BATCH_SIZE) {
+            Ok(batch) if batch.is_empty() => break,
+            Ok(batch) => {
+                if tx.send(Ok(batch)).is_err() {
+                    break;
+                }
+            }
+            Err(e) => {
+                let _ = tx.send(Err(e));
+                break;
+            }
+        }
+    });
+    (rx, handle)
+}
+
+fn spawn_stdout_writer(
+    header: Option<String>,
+) -> (
+    mpsc::SyncSender<Vec<String>>,
+    thread::JoinHandle<io::Result<()>>,
+) {
+    let (tx, rx) = mpsc::sync_channel::<Vec<String>>(PIPELINE_QUEUE_DEPTH);
+    let handle = thread::spawn(move || -> io::Result<()> {
+        let stdout = io::stdout();
+        let mut out_w = BufWriter::with_capacity(16 << 20, stdout.lock());
+        if let Some(hdr) = header {
+            out_w.write_all(hdr.as_bytes())?;
+        }
+        for batch in rx {
+            for s in batch {
+                if !s.is_empty() {
+                    out_w.write_all(s.as_bytes())?;
+                }
+            }
+        }
+        out_w.flush()
+    });
+    (tx, handle)
+}
 
 fn print_usage() {
     eprintln!(
@@ -491,37 +555,34 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     );
 
     let t_map = Instant::now();
-    let mut reader = FastqReader::open(&reads_path)?;
-    let stdout = io::stdout();
-    let mut out_w = BufWriter::with_capacity(4 << 20, stdout.lock());
-
+    let reader = FastqReader::open(&reads_path)?;
     let hdr_ref_name = ref_name_override.as_deref().unwrap_or(&idx.graph.ref_name);
-    if emit_sam {
-        let hdr = format_sam_header_with_rg(
+    let header = if emit_sam {
+        Some(format_sam_header_with_rg(
             &[(hdr_ref_name, idx.graph.ref_len)],
             rg_line,
             Some(full_cmd),
-        );
-        out_w.write_all(hdr.as_bytes())?;
-    }
+        ))
+    } else {
+        None
+    };
 
-    let total_reads = AtomicU64::new(0);
-    let total_bases = AtomicU64::new(0);
-    let mapped_reads = AtomicU64::new(0);
-    let supp_count = AtomicU64::new(0);
-    let seed_ns = AtomicU64::new(0);
-    let chain_ns = AtomicU64::new(0);
-    let ext_ns = AtomicU64::new(0);
+    let (rx_batches, reader_handle) = spawn_fastq_reader(reader);
+    let (tx_out, writer_handle) = spawn_stdout_writer(header);
+
+    let mut total_reads = 0u64;
+    let mut total_bases = 0u64;
+    let mut mapped_reads = 0u64;
+    let mut supp_count = 0u64;
+    let mut seed_ns = 0u64;
+    let mut chain_ns = 0u64;
+    let mut ext_ns = 0u64;
     let t_ovr = ref_name_override.as_deref();
     let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
-    loop {
-        let batch = reader.next_batch(512)?;
-        if batch.is_empty() {
-            break;
-        }
-
-        let outputs: Vec<String> = batch
+    for batch_res in rx_batches {
+        let batch = batch_res?;
+        let batch_out: Vec<(String, ReadStat)> = batch
             .par_iter()
             .map_init(
                 || {
@@ -533,8 +594,6 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
-                    total_reads.fetch_add(1, Ordering::Relaxed);
-                    total_bases.fetch_add(rec.seq.len() as u64, Ordering::Relaxed);
                     let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
                         &idx,
                         rec,
@@ -543,16 +602,9 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                         s_scratch,
                         e_scratch,
                     );
-                    seed_ns.fetch_add(s_ns, Ordering::Relaxed);
-                    chain_ns.fetch_add(c_ns, Ordering::Relaxed);
-                    ext_ns.fetch_add(e_ns, Ordering::Relaxed);
 
                     let mut line = String::new();
-                    if let Some(prim) = &res.primary {
-                        mapped_reads.fetch_add(1, Ordering::Relaxed);
-                        if !res.supplementaries.is_empty() {
-                            supp_count.fetch_add(res.supplementaries.len() as u64, Ordering::Relaxed);
-                        }
+                    let (mapped, supps_n) = if let Some(prim) = &res.primary {
                         let prim_e = EmittedAln {
                             aln: prim,
                             hap_name: &idx.graph.hap_names[prim.hap_id as usize],
@@ -586,38 +638,64 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                             sam_opts,
                             &mut line,
                         );
-                    } else if emit_sam {
-                        format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
-                    }
-                    line
+                        (1u64, res.supplementaries.len() as u64)
+                    } else {
+                        if emit_sam {
+                            format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
+                        }
+                        (0u64, 0u64)
+                    };
+                    (
+                        line,
+                        ReadStat {
+                            bases: rec.seq.len() as u64,
+                            mapped,
+                            supps: supps_n,
+                            multi_routed: 0,
+                            route_ns: 0,
+                            seed_ns: s_ns,
+                            chain_ns: c_ns,
+                            ext_ns: e_ns,
+                        },
+                    )
                 },
             )
             .collect();
 
-        for s in outputs {
-            if !s.is_empty() {
-                out_w.write_all(s.as_bytes())?;
-            }
+        let mut lines = Vec::with_capacity(batch_out.len());
+        for (line, st) in batch_out {
+            total_reads += 1;
+            total_bases += st.bases;
+            mapped_reads += st.mapped;
+            supp_count += st.supps;
+            seed_ns += st.seed_ns;
+            chain_ns += st.chain_ns;
+            ext_ns += st.ext_ns;
+            lines.push(line);
+        }
+        if tx_out.send(lines).is_err() {
+            break;
         }
     }
-    out_w.flush()?;
+    drop(tx_out);
+    let _ = reader_handle.join();
+    writer_handle
+        .join()
+        .map_err(|_| io::Error::new(io::ErrorKind::Other, "stdout writer thread panicked"))??;
 
     let wall_s = t_map.elapsed().as_secs_f64();
-    let n_reads = total_reads.load(Ordering::Relaxed);
-    let n_mapped = mapped_reads.load(Ordering::Relaxed);
-    let n_supp = supp_count.load(Ordering::Relaxed);
-    let n_mbp = total_bases.load(Ordering::Relaxed) as f64 / 1e6;
+    let n_mbp = total_bases as f64 / 1e6;
     eprintln!(
         "[tagalign align] Mapped {}/{} reads ({:.2} Mbp, {} supp) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: seed={:.3}s chain={:.3}s extend={:.3}s",
-        n_mapped,
-        n_reads,
+        mapped_reads,
+        total_reads,
         n_mbp,
-        n_supp,
+        supp_count,
         wall_s,
         n_mbp / wall_s.max(1e-6),
-        seed_ns.load(Ordering::Relaxed) as f64 / 1e9,
-        chain_ns.load(Ordering::Relaxed) as f64 / 1e9,
-        ext_ns.load(Ordering::Relaxed) as f64 / 1e9,
+        seed_ns as f64 / 1e9,
+        chain_ns as f64 / 1e9,
+        ext_ns as f64 / 1e9,
     );
 
     Ok(())
@@ -785,39 +863,36 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     );
 
     let t_map = Instant::now();
-    let mut reader = FastqReader::open(&reads_path)?;
-    let stdout = io::stdout();
-    let mut out_w = BufWriter::with_capacity(4 << 20, stdout.lock());
-
-    if emit_sam {
+    let reader = FastqReader::open(&reads_path)?;
+    let header = if emit_sam {
         let contigs: Vec<(&str, u32)> = wgs
             .chrom_names
             .iter()
             .zip(wgs.shards.iter())
             .map(|(n, s)| (n.as_str(), s.graph.ref_len))
             .collect();
-        let hdr = format_sam_header_with_rg(&contigs, rg_line, Some(full_cmd));
-        out_w.write_all(hdr.as_bytes())?;
-    }
+        Some(format_sam_header_with_rg(&contigs, rg_line, Some(full_cmd)))
+    } else {
+        None
+    };
 
-    let total_reads = AtomicU64::new(0);
-    let total_bases = AtomicU64::new(0);
-    let mapped_reads = AtomicU64::new(0);
-    let supp_count = AtomicU64::new(0);
-    let multi_routed = AtomicU64::new(0);
-    let route_ns = AtomicU64::new(0);
-    let seed_ns = AtomicU64::new(0);
-    let chain_ns = AtomicU64::new(0);
-    let ext_ns = AtomicU64::new(0);
+    let (rx_batches, reader_handle) = spawn_fastq_reader(reader);
+    let (tx_out, writer_handle) = spawn_stdout_writer(header);
+
+    let mut total_reads = 0u64;
+    let mut total_bases = 0u64;
+    let mut mapped_reads = 0u64;
+    let mut supp_count = 0u64;
+    let mut multi_routed = 0u64;
+    let mut route_ns = 0u64;
+    let mut seed_ns = 0u64;
+    let mut chain_ns = 0u64;
+    let mut ext_ns = 0u64;
     let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
-    loop {
-        let batch = reader.next_batch(512)?;
-        if batch.is_empty() {
-            break;
-        }
-
-        let outputs: Vec<String> = batch
+    for batch_res in rx_batches {
+        let batch = batch_res?;
+        let batch_out: Vec<(String, ReadStat)> = batch
             .par_iter()
             .map_init(
                 || {
@@ -829,18 +904,16 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
-                    total_reads.fetch_add(1, Ordering::Relaxed);
-                    total_bases.fetch_add(rec.seq.len() as u64, Ordering::Relaxed);
-
                     let tr0 = Instant::now();
                     let (cand_chroms, n_cands) = wgs.router.route_read(&rec.seq);
-                    route_ns.fetch_add(tr0.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                    if n_cands > 1 {
-                        multi_routed.fetch_add(1, Ordering::Relaxed);
-                    }
+                    let r_ns = tr0.elapsed().as_nanos() as u64;
+                    let is_multi = if n_cands > 1 { 1u64 } else { 0u64 };
 
                     let mut shard_hits: Vec<(usize, crate::wgs::ShardAlignResult)> =
                         Vec::with_capacity(n_cands);
+                    let mut s_ns_sum = 0u64;
+                    let mut c_ns_sum = 0u64;
+                    let mut e_ns_sum = 0u64;
 
                     for &ci in &cand_chroms[..n_cands] {
                         let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
@@ -851,9 +924,9 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                             s_scratch,
                             e_scratch,
                         );
-                        seed_ns.fetch_add(s_ns, Ordering::Relaxed);
-                        chain_ns.fetch_add(c_ns, Ordering::Relaxed);
-                        ext_ns.fetch_add(e_ns, Ordering::Relaxed);
+                        s_ns_sum += s_ns;
+                        c_ns_sum += c_ns;
+                        e_ns_sum += e_ns;
 
                         if res.primary.is_some() {
                             shard_hits.push((ci, res));
@@ -865,7 +938,19 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         if emit_sam {
                             format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
                         }
-                        return line;
+                        return (
+                            line,
+                            ReadStat {
+                                bases: rec.seq.len() as u64,
+                                mapped: 0,
+                                supps: 0,
+                                multi_routed: is_multi,
+                                route_ns: r_ns,
+                                seed_ns: s_ns_sum,
+                                chain_ns: c_ns_sum,
+                                ext_ns: e_ns_sum,
+                            },
+                        );
                     }
 
                     // Select highest-scoring chromosome shard as primary
@@ -931,11 +1016,7 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         primary.mapq = primary.mapq.min(cross_mq);
                     }
 
-                    mapped_reads.fetch_add(1, Ordering::Relaxed);
-                    let total_supps = win_res.supplementaries.len() + cross_supps.len();
-                    if total_supps > 0 {
-                        supp_count.fetch_add(total_supps as u64, Ordering::Relaxed);
-                    }
+                    let total_supps = (win_res.supplementaries.len() + cross_supps.len()) as u64;
 
                     let prim_e = EmittedAln {
                         aln: &primary,
@@ -985,37 +1066,61 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         sam_opts,
                         &mut line,
                     );
-                    line
+                    (
+                        line,
+                        ReadStat {
+                            bases: rec.seq.len() as u64,
+                            mapped: 1,
+                            supps: total_supps,
+                            multi_routed: is_multi,
+                            route_ns: r_ns,
+                            seed_ns: s_ns_sum,
+                            chain_ns: c_ns_sum,
+                            ext_ns: e_ns_sum,
+                        },
+                    )
                 },
             )
             .collect();
 
-        for s in outputs {
-            if !s.is_empty() {
-                out_w.write_all(s.as_bytes())?;
-            }
+        let mut lines = Vec::with_capacity(batch_out.len());
+        for (line, st) in batch_out {
+            total_reads += 1;
+            total_bases += st.bases;
+            mapped_reads += st.mapped;
+            supp_count += st.supps;
+            multi_routed += st.multi_routed;
+            route_ns += st.route_ns;
+            seed_ns += st.seed_ns;
+            chain_ns += st.chain_ns;
+            ext_ns += st.ext_ns;
+            lines.push(line);
+        }
+        if tx_out.send(lines).is_err() {
+            break;
         }
     }
-    out_w.flush()?;
+    drop(tx_out);
+    let _ = reader_handle.join();
+    writer_handle
+        .join()
+        .map_err(|_| io::Error::new(io::ErrorKind::Other, "stdout writer thread panicked"))??;
 
     let wall_s = t_map.elapsed().as_secs_f64();
-    let n_reads = total_reads.load(Ordering::Relaxed);
-    let n_mapped = mapped_reads.load(Ordering::Relaxed);
-    let n_supp = supp_count.load(Ordering::Relaxed);
-    let n_mbp = total_bases.load(Ordering::Relaxed) as f64 / 1e6;
+    let n_mbp = total_bases as f64 / 1e6;
     eprintln!(
         "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
-        n_mapped,
-        n_reads,
+        mapped_reads,
+        total_reads,
         n_mbp,
-        n_supp,
-        multi_routed.load(Ordering::Relaxed),
+        supp_count,
+        multi_routed,
         wall_s,
         n_mbp / wall_s.max(1e-6),
-        route_ns.load(Ordering::Relaxed) as f64 / 1e9,
-        seed_ns.load(Ordering::Relaxed) as f64 / 1e9,
-        chain_ns.load(Ordering::Relaxed) as f64 / 1e9,
-        ext_ns.load(Ordering::Relaxed) as f64 / 1e9,
+        route_ns as f64 / 1e9,
+        seed_ns as f64 / 1e9,
+        chain_ns as f64 / 1e9,
+        ext_ns as f64 / 1e9,
     );
 
     Ok(())

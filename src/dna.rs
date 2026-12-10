@@ -88,9 +88,9 @@ use std::io::{self, BufRead, BufReader, Read};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
-/// FASTQ reader supporting both plain-text and gzip-compressed (`.fq.gz` / `.fastq.gz`) files.
+/// FASTQ reader supporting both plain-text and gzip/bgzip-compressed (`.fq.gz` / `.fastq.gz`) files.
 pub struct FastqReader {
-    reader: BufReader<Box<dyn Read>>,
+    reader: BufReader<Box<dyn Read + Send>>,
     child: Option<Child>,
     line_buf: Vec<u8>,
     saw_any_record: bool,
@@ -105,11 +105,51 @@ impl Drop for FastqReader {
     }
 }
 
+fn spawn_gz_decompressor(path: &Path) -> io::Result<Child> {
+    // Prefer parallel BGZF/gzip decompressors (`bgzip -dc -@ 8`, then `pigz -dc -p 8`)
+    // so 32+ alignment threads are never starved by single-threaded gzip decoding.
+    for (bin, args) in [
+        ("bgzip", &["-dc", "-@", "8"][..]),
+        ("pigz", &["-dc", "-p", "8"][..]),
+        ("gzip", &["-dc"][..]),
+    ] {
+        match Command::new(bin)
+            .args(args)
+            .arg(path)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+        {
+            Ok(child) => return Ok(child),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+            Err(e) => {
+                return Err(io::Error::new(
+                    e.kind(),
+                    format!(
+                        "Input '{}' is gzip-compressed, but failed to spawn `{}`: {}",
+                        path.display(),
+                        bin,
+                        e
+                    ),
+                ));
+            }
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::NotFound,
+        format!(
+            "Input '{}' is gzip-compressed, but none of `bgzip`, `pigz`, or `gzip` were found in PATH",
+            path.display()
+        ),
+    ))
+}
+
 impl FastqReader {
     pub fn open(path: &Path) -> io::Result<Self> {
+        const BUF_CAP: usize = 8 << 20; // 8 MiB read buffer for high-throughput WGS streaming
         if path == Path::new("-") {
             return Ok(Self {
-                reader: BufReader::with_capacity(1 << 20, Box::new(io::stdin())),
+                reader: BufReader::with_capacity(BUF_CAP, Box::new(io::stdin())),
                 child: None,
                 line_buf: Vec::with_capacity(32768),
                 saw_any_record: false,
@@ -120,27 +160,12 @@ impl FastqReader {
         let n = f.read(&mut magic)?;
         if n >= 2 && magic == [0x1f, 0x8b] {
             drop(f);
-            let mut child = Command::new("gzip")
-                .arg("-dc")
-                .arg(path)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .spawn()
-                .map_err(|e| {
-                    io::Error::new(
-                        e.kind(),
-                        format!(
-                            "Input '{}' is gzip-compressed, but failed to spawn `gzip -dc`: {}",
-                            path.display(),
-                            e
-                        ),
-                    )
-                })?;
+            let mut child = spawn_gz_decompressor(path)?;
             let stdout = child.stdout.take().ok_or_else(|| {
-                io::Error::new(io::ErrorKind::Other, "Failed to capture gzip stdout")
+                io::Error::new(io::ErrorKind::Other, "Failed to capture decompressor stdout")
             })?;
             Ok(Self {
-                reader: BufReader::with_capacity(1 << 20, Box::new(stdout)),
+                reader: BufReader::with_capacity(BUF_CAP, Box::new(stdout)),
                 child: Some(child),
                 line_buf: Vec::with_capacity(32768),
                 saw_any_record: false,
@@ -150,7 +175,7 @@ impl FastqReader {
             drop(f);
             let f2 = File::open(path)?;
             Ok(Self {
-                reader: BufReader::with_capacity(1 << 20, Box::new(f2)),
+                reader: BufReader::with_capacity(BUF_CAP, Box::new(f2)),
                 child: None,
                 line_buf: Vec::with_capacity(32768),
                 saw_any_record: false,

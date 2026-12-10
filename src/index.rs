@@ -921,6 +921,8 @@ impl TagIndex {
             let hap_ckpt_starts: Vec<u64> = read_pod_vec(&mut f)?;
 
             let mmap = Arc::new(unsafe { Mmap::map(&f)? });
+            #[cfg(unix)]
+            let _ = mmap.advise(memmap2::Advice::WillNeed);
             let mut pos = f.stream_position()? as usize;
 
             let nodes: PodBuf<NodeMeta> = if is_v5 {
