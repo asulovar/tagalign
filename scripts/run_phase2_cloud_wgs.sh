@@ -200,100 +200,110 @@ for c in "${CHROMS[@]}"; do
 done
 
 WGS_IDX="$WORK_DIR/shards/hprc_v1.1_wgs.wgs"
-/usr/bin/time -v "$TAGALIGN" build-wgs --manifest "$MANIFEST" --out "$WGS_IDX" --window 61 \
-  2> "$OUT_DIR/build_wgs_router.time.log"
+if [[ ! -f "${WGS_IDX}.router" ]]; then
+  /usr/bin/time -v "$TAGALIGN" build-wgs --manifest "$MANIFEST" --out "$WGS_IDX" --window 61 \
+    2> "$OUT_DIR/build_wgs_router.time.log"
+fi
 
 # Prebuild minimap2 WGS indexes (map-hifi + lr:hq)
-/usr/bin/time -v "$MINIMAP2" -x map-hifi -d "$WORK_DIR/ref/GRCh38.hifi.mmi" -t "$THREADS" "$REF_FA" \
-  2> "$OUT_DIR/minimap2_index_hifi.time.log"
-/usr/bin/time -v "$MINIMAP2" -x lr:hq -d "$WORK_DIR/ref/GRCh38.lrhq.mmi" -t "$THREADS" "$REF_FA" \
-  2> "$OUT_DIR/minimap2_index_lrhq.time.log"
+if [[ ! -f "$WORK_DIR/ref/GRCh38.hifi.mmi" ]]; then
+  /usr/bin/time -v "$MINIMAP2" -x map-hifi -d "$WORK_DIR/ref/GRCh38.hifi.mmi" -t "$THREADS" "$REF_FA" \
+    2> "$OUT_DIR/minimap2_index_hifi.time.log"
+fi
+if [[ ! -f "$WORK_DIR/ref/GRCh38.lrhq.mmi" ]]; then
+  /usr/bin/time -v "$MINIMAP2" -x lr:hq -d "$WORK_DIR/ref/GRCh38.lrhq.mmi" -t "$THREADS" "$REF_FA" \
+    2> "$OUT_DIR/minimap2_index_lrhq.time.log"
+fi
 
-# Download official HPRC v1.1 whole-genome GBZ + build lr-giraffe index (if not skipped)
+# Download official HPRC v1.1 whole-genome GBZ + prebuilt .dist & build lr-giraffe minimizer+zipcodes
 if [[ "$SKIP_VG" -eq 0 && ! -f "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" ]]; then
-  curl -sfL "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.gbz" \
-    -o "$WORK_DIR/shards/hprc_wgs.gbz"
-  /usr/bin/time -v "$VG" autoindex --workflow lr-giraffe -g "$WORK_DIR/shards/hprc_wgs.gbz" \
-    -p "$WORK_DIR/shards/hprc_wgs" -t "$THREADS" 2> "$OUT_DIR/vg_autoindex_wgs.time.log"
+  HPRC_ROOT="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
+  [[ -f "$WORK_DIR/shards/hprc_wgs.gbz" ]] || curl -fL --retry 5 --retry-delay 5 "${HPRC_ROOT}/hprc-v1.1-mc-grch38.gbz" -o "$WORK_DIR/shards/hprc_wgs.gbz"
+  [[ -f "$WORK_DIR/shards/hprc_wgs.dist" ]] || curl -fL --retry 5 --retry-delay 5 "${HPRC_ROOT}/hprc-v1.1-mc-grch38.dist" -o "$WORK_DIR/shards/hprc_wgs.dist"
+  "$VG" paths -L -x "$WORK_DIR/shards/hprc_wgs.gbz" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$WORK_DIR/shards/vg_ref_paths.txt"
+  /usr/bin/time -v "$VG" minimizer -t "$THREADS" \
+    -d "$WORK_DIR/shards/hprc_wgs.dist" \
+    -o "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
+    -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
+    -k 31 -w 50 "$WORK_DIR/shards/hprc_wgs.gbz" \
+    2> "$OUT_DIR/vg_minimizer_wgs.time.log"
+fi
+if [[ "$SKIP_VG" -eq 0 && ! -f "$WORK_DIR/shards/vg_ref_paths.txt" ]]; then
+  "$VG" paths -L -x "$WORK_DIR/shards/hprc_wgs.gbz" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$WORK_DIR/shards/vg_ref_paths.txt"
 fi
 
 # ------------------------------------------------------------------------------
 # 4. Download Full 30x WGS Reads (HG002 HiFi, HG002 ONT R10.4.1 SUP, HG005 HiFi)
 # ------------------------------------------------------------------------------
-echo "[Step 4/7] Downloading full 30x WGS read sets..."
+echo "[Step 4/7] Downloading full 30x WGS read sets (parallel bgzip)..."
 # HG002 30x PacBio HiFi
 if [[ ! -f "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" ]]; then
-  curl -sfL "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/HG002.SequelII.merged_15kb_20kb.pbmm2.GRCh38.haplotag.10x.bam" \
-    | samtools view -@ "$THREADS" -F 2308 -s 42.60 -u - \
-    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
+  curl -fL --retry 5 --retry-delay 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/HG002.SequelII.merged_15kb_20kb.pbmm2.GRCh38.haplotag.10x.bam" \
+    | samtools view -@ 16 -F 2308 -s 42.60 -u - \
+    | samtools fastq -@ 8 - | bgzip -@ 16 -l 1 > "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz.tmp"
+  mv "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz.tmp" "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
 fi
-# HG002 30x ONT R10.4.1 SUP (from GCS gs://deepvariant -> fast inside GCP!)
+# HG002 30x ONT R10.4.1 SUP (direct GCS -> 10-20 Gbps inside GCP!)
 if [[ ! -f "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" ]]; then
-  curl -sfL "https://storage.googleapis.com/deepvariant/ont-case-study-testdata/HG002_R104_sup_merged.50x.bam" \
-    | samtools view -@ "$THREADS" -F 2308 -s 42.60 -u - \
-    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg002_ont_30x.fastq.gz"
+  (gcloud storage cat "gs://deepvariant/ont-case-study-testdata/HG002_R104_sup_merged.50x.bam" \
+    || curl -fL --retry 5 --retry-delay 5 "https://storage.googleapis.com/deepvariant/ont-case-study-testdata/HG002_R104_sup_merged.50x.bam") \
+    | samtools view -@ 16 -F 2308 -s 42.60 -u - \
+    | samtools fastq -@ 8 - | bgzip -@ 16 -l 1 > "$WORK_DIR/reads/hg002_ont_30x.fastq.gz.tmp"
+  mv "$WORK_DIR/reads/hg002_ont_30x.fastq.gz.tmp" "$WORK_DIR/reads/hg002_ont_30x.fastq.gz"
 fi
 # HG005 30x PacBio HiFi
 if [[ ! -f "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" ]]; then
-  curl -sfL "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/ChineseTrio/HG005_NA24631_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/GIAB_5mC_CpG/HG005.GRCh38.deepvariant.haplotagged.bam" \
-    | samtools view -@ "$THREADS" -F 2308 -s 42.55 -u - \
-    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz"
+  curl -fL --retry 5 --retry-delay 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/ChineseTrio/HG005_NA24631_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/GIAB_5mC_CpG/HG005.GRCh38.deepvariant.haplotagged.bam" \
+    | samtools view -@ 16 -F 2308 -s 42.55 -u - \
+    | samtools fastq -@ 8 - | bgzip -@ 16 -l 1 > "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz.tmp"
+  mv "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz.tmp" "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz"
 fi
 
 # ------------------------------------------------------------------------------
 # 5. Full 24-Chromosome WGS Alignments + DeepVariant + hap.py + Sniffles2/Truvari
 # ------------------------------------------------------------------------------
-run_dataset() {
-  local ds="$1"        # hg002_hifi | hg002_ont | hg005_hifi
-  local fq="$2"
-  local ta_preset="$3" # hifi | ont
-  local mm_idx="$4"
-  local mm_preset="$5" # map-hifi | lr:hq
-  local vg_preset="$6" # hifi | r10
-  local dv_model="$7"  # PACBIO | ONT_R104
-  local truth_vcf="$8"
-  local truth_bed="$9"
-  local sm="${10}"
-  local pl="${11}"
-
-  echo "================ Running Full WGS Dataset: $ds ================"
-
-  # 5a. TagAlign v2.0.0 WGS
-  /usr/bin/time -v "$TAGALIGN" align-wgs \
-    --wgs "$WGS_IDX" --reads "$fq" -x "$ta_preset" --format sam --MD \
-    -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" \
-    2> "$OUT_DIR/${ds}_tagalign.time.log" \
-    | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_tagalign.bam" -
-  samtools index -@ 16 "$WORK_DIR/bams/${ds}_tagalign.bam"
-
-  # 5b. minimap2 v2.31 WGS
-  /usr/bin/time -v "$MINIMAP2" -ax "$mm_preset" --MD -Y \
-    -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" "$mm_idx" "$fq" \
-    2> "$OUT_DIR/${ds}_minimap2.time.log" \
-    | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_minimap2.bam" -
-  samtools index -@ 16 "$WORK_DIR/bams/${ds}_minimap2.bam"
-
-  local tools=("tagalign" "minimap2")
-  # 5c. vg giraffe v1.79.0 WGS
-  if [[ "$SKIP_VG" -eq 0 ]]; then
-    /usr/bin/time -v "$VG" giraffe \
-      -Z "$WORK_DIR/shards/hprc_wgs.gbz" \
-      -d "$WORK_DIR/shards/hprc_wgs.dist" \
-      -m "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
-      -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
-      -b "$vg_preset" -f "$fq" -o sam --named-coordinates -t "$THREADS" \
-      2> "$OUT_DIR/${ds}_vg_giraffe.time.log" \
-      | sed 's/GRCh38#0#//g' \
-      | samtools addreplacerg -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
-      | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_vg_giraffe.bam" -
-    samtools index -@ 16 "$WORK_DIR/bams/${ds}_vg_giraffe.bam"
-    tools+=("vg_giraffe")
+run_one_tool() {
+  local ds="$1" fq="$2" tool="$3" ta_preset="$4" mm_idx="$5" mm_preset="$6" vg_preset="$7" dv_model="$8" truth_vcf="$9" truth_bed="${10}" sm="${11}" pl="${12}"
+  local done_flag="$OUT_DIR/${ds}_${tool}.done"
+  if [[ -f "$done_flag" ]]; then
+    echo ">>> Skipping already completed ${ds} / ${tool}"
+    return 0
   fi
 
-  # 5d. Google DeepVariant 1.8.0 + Illumina hap.py v0.3.12 (with GIAB v3.5 Stratifications!)
-  for tool in "${tools[@]}"; do
-    local bam="$WORK_DIR/bams/${ds}_${tool}.bam"
-    local dv_vcf="$WORK_DIR/dv/${ds}_${tool}.vcf.gz"
+  local bam="$WORK_DIR/bams/${ds}_${tool}.bam"
+  echo ">>> [${ds} / ${tool}] Aligning full 30x WGS at $(date -u)..."
+  if [[ ! -f "${bam}.bai" ]]; then
+    if [[ "$tool" == "tagalign" ]]; then
+      /usr/bin/time -v "$TAGALIGN" align-wgs \
+        --wgs "$WGS_IDX" --reads "$fq" -x "$ta_preset" --format sam --MD \
+        -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" \
+        2> "$OUT_DIR/${ds}_tagalign.time.log" \
+        | samtools sort -@ 16 -m 2G -o "$bam" -
+    elif [[ "$tool" == "minimap2" ]]; then
+      /usr/bin/time -v "$MINIMAP2" -ax "$mm_preset" --MD -Y \
+        -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" "$mm_idx" "$fq" \
+        2> "$OUT_DIR/${ds}_minimap2.time.log" \
+        | samtools sort -@ 16 -m 2G -o "$bam" -
+    elif [[ "$tool" == "vg_giraffe" ]]; then
+      /usr/bin/time -v "$VG" giraffe \
+        -Z "$WORK_DIR/shards/hprc_wgs.gbz" \
+        -d "$WORK_DIR/shards/hprc_wgs.dist" \
+        -m "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
+        -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
+        --ref-paths "$WORK_DIR/shards/vg_ref_paths.txt" \
+        -b "$vg_preset" -f "$fq" -o sam --named-coordinates -t "$THREADS" \
+        2> "$OUT_DIR/${ds}_vg_giraffe.time.log" \
+        | sed 's/GRCh38#0#//g' \
+        | samtools addreplacerg -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
+        | samtools sort -@ 16 -m 2G -o "$bam" -
+    fi
+    samtools index -@ 16 "$bam"
+    samtools flagstat -@ 16 "$bam" > "$OUT_DIR/${ds}_${tool}.flagstat.txt"
+  fi
+
+  echo ">>> [${ds} / ${tool}] Running Google DeepVariant 1.8.0 (${dv_model})..."
+  local dv_vcf="$WORK_DIR/dv/${ds}_${tool}.vcf.gz"
+  if [[ ! -f "$dv_vcf" ]]; then
     docker run --rm \
       -v "$WORK_DIR/ref:/ref:ro" \
       -v "$WORK_DIR/bams:/bams:ro" \
@@ -305,41 +315,59 @@ run_dataset() {
         --reads="/bams/${ds}_${tool}.bam" \
         --output_vcf="/dv/${ds}_${tool}.vcf.gz" \
         --num_shards="$THREADS"
+  fi
 
-    docker run --rm \
-      -v "$WORK_DIR/ref:/ref:ro" \
-      -v "$WORK_DIR/truth:/truth:ro" \
-      -v "$WORK_DIR/strat:/strat:ro" \
-      -v "$WORK_DIR/dv:/dv:ro" \
-      -v "$WORK_DIR/happy:/happy" \
-      jmcdani20/hap.py:v0.3.12 \
-      /opt/hap.py/bin/hap.py \
-        "/truth/$(basename "$truth_vcf")" \
-        "/dv/${ds}_${tool}.vcf.gz" \
-        -f "/truth/$(basename "$truth_bed")" \
-        -r /ref/GRCh38.fa \
-        --stratification /strat/wgs_strat.tsv \
-        --pass-only --no-decompose --no-leftshift \
-        --engine=vcfeval --threads "$THREADS" \
-        -o "/happy/${ds}_${tool}"
+  echo ">>> [${ds} / ${tool}] Running Illumina hap.py v0.3.12 (GIAB v3.5 Stratifications)..."
+  docker run --rm \
+    -v "$WORK_DIR/ref:/ref:ro" \
+    -v "$WORK_DIR/truth:/truth:ro" \
+    -v "$WORK_DIR/strat:/strat:ro" \
+    -v "$WORK_DIR/dv:/dv:ro" \
+    -v "$WORK_DIR/happy:/happy" \
+    jmcdani20/hap.py:v0.3.12 \
+    /opt/hap.py/bin/hap.py \
+      "/truth/$(basename "$truth_vcf")" \
+      "/dv/${ds}_${tool}.vcf.gz" \
+      -f "/truth/$(basename "$truth_bed")" \
+      -r /ref/GRCh38.fa \
+      --stratification /strat/wgs_strat.tsv \
+      --pass-only --no-decompose --no-leftshift \
+      --engine=vcfeval --threads "$THREADS" \
+      -o "/happy/${ds}_${tool}"
 
-    cp "$WORK_DIR/happy/${ds}_${tool}.summary.csv" "$OUT_DIR/"
-    cp "$WORK_DIR/happy/${ds}_${tool}.extended.csv" "$OUT_DIR/"
+  cp "$WORK_DIR/happy/${ds}_${tool}.summary.csv" "$OUT_DIR/"
+  cp "$WORK_DIR/happy/${ds}_${tool}.extended.csv" "$OUT_DIR/"
 
-    # Sniffles2 + Truvari for HG002 datasets
-    if [[ "$sm" == "HG002" ]]; then
-      sniffles --input "$bam" --vcf "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
-        --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
-      rm -rf "$WORK_DIR/sv/truvari_${ds}_${tool}"
-      truvari bench \
-        -b "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz" \
-        -c "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
-        -f "$REF_FA" \
-        --includebed "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed" \
-        -o "$WORK_DIR/sv/truvari_${ds}_${tool}" --passonly
-      cp "$WORK_DIR/sv/truvari_${ds}_${tool}/summary.json" "$OUT_DIR/truvari_${ds}_${tool}.json"
-    fi
-  done
+  if [[ "$sm" == "HG002" ]]; then
+    echo ">>> [${ds} / ${tool}] Running Sniffles2 + Truvari..."
+    sniffles --input "$bam" --vcf "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
+      --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
+    rm -rf "$WORK_DIR/sv/truvari_${ds}_${tool}"
+    truvari bench \
+      -b "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz" \
+      -c "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
+      -f "$REF_FA" \
+      --includebed "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed" \
+      -o "$WORK_DIR/sv/truvari_${ds}_${tool}" --passonly
+    cp "$WORK_DIR/sv/truvari_${ds}_${tool}/summary.json" "$OUT_DIR/truvari_${ds}_${tool}.json"
+  fi
+
+  # Clean up giant temporary BAM so peak disk stays < 450 GB, mark done, and sync checkpoint to GCS!
+  rm -f "$bam" "${bam}.bai"
+  touch "$done_flag"
+  if [[ -n "$GCS_OUT" ]]; then
+    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+  fi
+}
+
+run_dataset() {
+  local ds="$1" fq="$2" ta_preset="$3" mm_idx="$4" mm_preset="$5" vg_preset="$6" dv_model="$7" truth_vcf="$8" truth_bed="$9" sm="${10}" pl="${11}"
+  echo "================ Running Full WGS Dataset: $ds ================"
+  run_one_tool "$ds" "$fq" "tagalign" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
+  run_one_tool "$ds" "$fq" "minimap2" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
+  if [[ "$SKIP_VG" -eq 0 ]]; then
+    run_one_tool "$ds" "$fq" "vg_giraffe" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
+  fi
 }
 
 run_dataset hg002_hifi "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" hifi \
