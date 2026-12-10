@@ -79,6 +79,7 @@ pub fn revcomp_encoded_into(enc: &[u8], out: &mut Vec<u8>) {
 #[derive(Clone, Debug)]
 pub struct FastqRecord {
     pub name: String,
+    pub comment: Option<String>,
     pub seq: Vec<u8>,
     pub qual: Vec<u8>,
 }
@@ -211,6 +212,21 @@ impl FastqReader {
                 .position(|&b| b == b' ' || b == b'\t')
                 .unwrap_or(name_slice.len());
             let name = String::from_utf8_lossy(&name_slice[..end]).into_owned();
+            let comment = if end < name_slice.len() {
+                let mut cstart = end + 1;
+                while cstart < name_slice.len()
+                    && (name_slice[cstart] == b' ' || name_slice[cstart] == b'\t')
+                {
+                    cstart += 1;
+                }
+                if cstart < name_slice.len() {
+                    Some(String::from_utf8_lossy(&name_slice[cstart..]).into_owned())
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
 
             // Line 2: sequence
             self.line_buf.clear();
@@ -244,7 +260,12 @@ impl FastqReader {
             }
             let qual = trim_eol(&self.line_buf).to_vec();
 
-            batch.push(FastqRecord { name, seq, qual });
+            batch.push(FastqRecord {
+                name,
+                comment,
+                seq,
+                qual,
+            });
         }
         // Check gzip child exit status on EOF
         if batch.is_empty() {

@@ -448,6 +448,65 @@ fn test_gate9_ont_preset_split_reads_md_rg_cigar_m_stdin_and_tag_rate() {
         assert!(!cigar.contains('=') && !cigar.contains('X'), "--cigar-m still emitted =/X: {}", cigar);
     }
 
+    // 5. Verify `-y` / `--copy-comment` preserves PacBio/ONT `MM:Z:` & `ML:B:` base-modification tags
+    //    on mapped AND unmapped reads while filtering out non-SAM comment text.
+    let mod_fq = tmp_dir.join("mod_tags.fq");
+    let mapped_seq = std::str::from_utf8(&ref_seq[2000..4500]).unwrap();
+    let mapped_q: String = std::iter::repeat('I').take(mapped_seq.len()).collect();
+    let unmapped_seq = "A".repeat(200);
+    let unmapped_q = "I".repeat(200);
+    let mod_fq_text = format!(
+        "@mod_mapped\tMM:Z:C+m?,0,2;\tML:B:C,250,12\tnot_a_sam_tag\n{}\n+\n{}\n\
+         @mod_unmapped\tMM:Z:A+a.,1,0;\tML:B:C,180,220\n{}\n+\n{}\n",
+        mapped_seq, mapped_q, unmapped_seq, unmapped_q
+    );
+    fs::write(&mod_fq, mod_fq_text).unwrap();
+    let mod_out = Command::new(&bin)
+        .args([
+            "align",
+            "--index",
+            idx_r16.to_str().unwrap(),
+            "--reads",
+            mod_fq.to_str().unwrap(),
+            "-x",
+            "hifi",
+            "--format",
+            "sam",
+            "-y",
+            "-t",
+            "2",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        mod_out.status.success(),
+        "-y alignment failed: {}",
+        String::from_utf8_lossy(&mod_out.stderr)
+    );
+    let mod_sam = String::from_utf8(mod_out.stdout).unwrap();
+    let mut saw_mapped_mod = false;
+    let mut saw_unmapped_mod = false;
+    for line in mod_sam.lines() {
+        if line.starts_with('@') || line.is_empty() {
+            continue;
+        }
+        assert!(
+            !line.contains("not_a_sam_tag"),
+            "non-SAM comment token leaked into SAM line: {}",
+            line
+        );
+        let cols: Vec<&str> = line.split('\t').collect();
+        if cols[0] == "mod_mapped" {
+            assert!(cols.contains(&"MM:Z:C+m?,0,2;"), "missing MM:Z on mapped read: {}", line);
+            assert!(cols.contains(&"ML:B:C,250,12"), "missing ML:B on mapped read: {}", line);
+            saw_mapped_mod = true;
+        } else if cols[0] == "mod_unmapped" {
+            assert!(cols.contains(&"MM:Z:A+a.,1,0;"), "missing MM:Z on unmapped read: {}", line);
+            assert!(cols.contains(&"ML:B:C,180,220"), "missing ML:B on unmapped read: {}", line);
+            saw_unmapped_mod = true;
+        }
+    }
+    assert!(saw_mapped_mod && saw_unmapped_mod, "missing mod records in -y SAM output");
+
     let _ = fs::remove_dir_all(&tmp_dir);
 }
-

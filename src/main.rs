@@ -94,10 +94,10 @@ fn print_usage() {
          \n\
          Usage:\n\
            tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--tag-rate 16] [--pfp|--sais] [--no-canonicalize]\n\
-           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N] [--ref-name NAME]\n\
+           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-y] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N] [--ref-name NAME]\n\
            tagalign upgrade   --in <old.tidx> --out <new_v5.tidx>\n\
            tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [--window 61]\n\
-           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N]\n\
+           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-y] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N]\n\
          \n\
          Presets (-x / --preset):\n\
            hifi               PacBio HiFi / CCS reads (default: stride 300, affine +2/-8, O1=12,E1=4,O2=52,E2=2)\n\
@@ -451,6 +451,7 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut polish = true;
     let mut emit_md = false;
     let mut use_m_cigar = false;
+    let mut copy_comment = false;
     let mut rg_raw: Option<String> = None;
     let mut align_opts = AlignOpts::default();
 
@@ -492,6 +493,9 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
             }
             "--MD" => {
                 emit_md = true;
+            }
+            "-y" | "--copy-comment" => {
+                copy_comment = true;
             }
             "--cigar-m" => {
                 use_m_cigar = true;
@@ -540,7 +544,6 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
         seed_params.stride = st;
     }
     let score_params = ScoreParams::from_preset(preset);
-
     eprintln!(
         "[tagalign align] Loaded mmap index ({} Move-TAG rows, k={}, rate={}, {} haps) in {:.4}s | preset={} stride={} supp={} sec={}",
         idx.rows.len(),
@@ -578,7 +581,6 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut chain_ns = 0u64;
     let mut ext_ns = 0u64;
     let t_ovr = ref_name_override.as_deref();
-    let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
     for batch_res in rx_batches {
         let batch = batch_res?;
@@ -602,6 +604,17 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                         s_scratch,
                         e_scratch,
                     );
+
+                    let comment = if copy_comment {
+                        rec.comment.as_deref()
+                    } else {
+                        None
+                    };
+                    let sam_opts = SamFormatOpts {
+                        rg_id,
+                        use_m_cigar,
+                        comment,
+                    };
 
                     let mut line = String::new();
                     let (mapped, supps_n) = if let Some(prim) = &res.primary {
@@ -641,7 +654,14 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                         (1u64, res.supplementaries.len() as u64)
                     } else {
                         if emit_sam {
-                            format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
+                            format_sam_unmapped_rg(
+                                &rec.name,
+                                &rec.seq,
+                                &rec.qual,
+                                rg_id,
+                                comment,
+                                &mut line,
+                            );
                         }
                         (0u64, 0u64)
                     };
@@ -755,6 +775,7 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut polish = true;
     let mut emit_md = false;
     let mut use_m_cigar = false;
+    let mut copy_comment = false;
     let mut rg_raw: Option<String> = None;
     let mut align_opts = AlignOpts::default();
 
@@ -793,6 +814,9 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
             }
             "--MD" => {
                 emit_md = true;
+            }
+            "-y" | "--copy-comment" => {
+                copy_comment = true;
             }
             "--cigar-m" => {
                 use_m_cigar = true;
@@ -888,7 +912,6 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut seed_ns = 0u64;
     let mut chain_ns = 0u64;
     let mut ext_ns = 0u64;
-    let sam_opts = SamFormatOpts { rg_id, use_m_cigar };
 
     for batch_res in rx_batches {
         let batch = batch_res?;
@@ -933,10 +956,28 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         }
                     }
 
+                    let comment = if copy_comment {
+                        rec.comment.as_deref()
+                    } else {
+                        None
+                    };
+                    let sam_opts = SamFormatOpts {
+                        rg_id,
+                        use_m_cigar,
+                        comment,
+                    };
+
                     let mut line = String::new();
                     if shard_hits.is_empty() {
                         if emit_sam {
-                            format_sam_unmapped_rg(&rec.name, &rec.seq, &rec.qual, rg_id, &mut line);
+                            format_sam_unmapped_rg(
+                                &rec.name,
+                                &rec.seq,
+                                &rec.qual,
+                                rg_id,
+                                comment,
+                                &mut line,
+                            );
                         }
                         return (
                             line,

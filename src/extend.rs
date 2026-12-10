@@ -2354,10 +2354,46 @@ pub fn format_sam_header_multi(contigs: &[(&str, u32)]) -> String {
 pub struct SamFormatOpts<'a> {
     pub rg_id: Option<&'a str>,
     pub use_m_cigar: bool,
+    /// Optional FASTQ header comment carrying tab-separated SAM auxiliary tags (e.g. PacBio/ONT
+    /// `MM:Z:` and `ML:B:C,...` base-modification tags from `samtools fastq -T MM,ML`), emitted
+    /// when `-y` / `--copy-comment` is enabled.
+    pub comment: Option<&'a str>,
+}
+
+/// Validate a SAM v1.6 optional field token (`[A-Za-z][A-Za-z0-9]:[AifZHB]:...`).
+#[inline]
+fn is_valid_sam_aux_tag(tok: &str) -> bool {
+    let b = tok.as_bytes();
+    if b.len() < 5 || b[2] != b':' || b[4] != b':' {
+        return false;
+    }
+    b[0].is_ascii_alphabetic()
+        && b[1].is_ascii_alphanumeric()
+        && matches!(b[3], b'A' | b'i' | b'f' | b'Z' | b'H' | b'B')
+}
+
+/// Append valid SAM auxiliary tags (e.g., `MM:Z:`, `ML:B:C,...`, kinetics tags) from a FASTQ
+/// header comment onto a SAM line without duplicating core tags already emitted by TagAlign.
+fn append_sam_comment_tags(comment: &str, skip_core_tags: bool, has_rg: bool, out: &mut String) {
+    for tok in comment.split('\t') {
+        let tok = tok.trim();
+        if !is_valid_sam_aux_tag(tok) {
+            continue;
+        }
+        let key = &tok[0..2];
+        if has_rg && key == "RG" {
+            continue;
+        }
+        if skip_core_tags && matches!(key, "AS" | "NM" | "MD" | "SA" | "ph" | "hn") {
+            continue;
+        }
+        out.push('\t');
+        out.push_str(tok);
+    }
 }
 
 /// Format a primary, supplementary (`extra_flag = 2048`), or secondary (`extra_flag = 256`) SAM line
-/// with exact GRCh38 CIGAR, `AS:i:`, `NM:i:`, optional `MD:Z:`, `SA:Z:`, `RG:Z:`, and `ph:Z:`/`hn:i:`.
+/// with exact GRCh38 CIGAR, `AS:i:`, `NM:i:`, optional `MD:Z:`, `SA:Z:`, `RG:Z:`, `-y` tags, and `ph:Z:`/`hn:i:`.
 pub fn format_sam_ext(
     aln: &Alignment,
     hap_name: &str,
@@ -2425,6 +2461,9 @@ pub fn format_sam_ext(
     if let Some(rg) = opts.rg_id {
         let _ = write!(out, "\tRG:Z:{}", rg);
     }
+    if let Some(comment) = opts.comment {
+        append_sam_comment_tags(comment, true, opts.rg_id.is_some(), out);
+    }
     out.push('\n');
 }
 
@@ -2451,12 +2490,13 @@ pub fn format_sam(
     );
 }
 
-/// Format an unmapped read as a standard SAM flag `4` record (with optional `RG:Z:`).
+/// Format an unmapped read as a standard SAM flag `4` record (with optional `RG:Z:` and `-y` tags).
 pub fn format_sam_unmapped_rg(
     q_name: &str,
     read_seq: &[u8],
     read_qual: &[u8],
     rg_id: Option<&str>,
+    comment: Option<&str>,
     out: &mut String,
 ) {
     use std::fmt::Write;
@@ -2478,12 +2518,15 @@ pub fn format_sam_unmapped_rg(
     if let Some(rg) = rg_id {
         let _ = write!(out, "\tRG:Z:{}", rg);
     }
+    if let Some(c) = comment {
+        append_sam_comment_tags(c, false, rg_id.is_some(), out);
+    }
     out.push('\n');
 }
 
 #[allow(dead_code)]
 pub fn format_sam_unmapped(q_name: &str, read_seq: &[u8], read_qual: &[u8], out: &mut String) {
-    format_sam_unmapped_rg(q_name, read_seq, read_qual, None, out);
+    format_sam_unmapped_rg(q_name, read_seq, read_qual, None, None, out);
 }
 
 #[cfg(test)]
