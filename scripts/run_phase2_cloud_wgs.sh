@@ -285,7 +285,7 @@ run_one_tool() {
         -b "$vg_preset" -f "$fq" -o sam --named-coordinates -t "$THREADS" \
         2> "$OUT_DIR/${ds}_vg_giraffe.time.log" \
         | sed 's/GRCh38#0#//g' \
-        | samtools addreplacerg -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
+        | samtools addreplacerg -@ 8 -u -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
         | samtools sort -@ 16 -m 2G -l 1 -o "$bam" -
     fi
     samtools index -@ 16 "$bam"
@@ -296,20 +296,52 @@ run_one_tool() {
     samtools flagstat -@ 16 "$bam" > "$OUT_DIR/${ds}_${tool}.flagstat.txt"
   fi
 
-  echo ">>> [${ds} / ${tool}] Running Google DeepVariant 1.8.0 (${dv_model})..."
+  echo ">>> [${ds} / ${tool}] Running 3-way parallel Google DeepVariant 1.8.0 (${dv_model}, GIAB benchmark regions, saturating all ${THREADS} CPUs)..."
   local dv_vcf="$WORK_DIR/dv/${ds}_${tool}.vcf.gz"
   if [[ ! -f "$dv_vcf" ]]; then
-    docker run --rm \
-      -v "$WORK_DIR/ref:/ref:ro" \
-      -v "$WORK_DIR/bams:/bams:ro" \
-      -v "$WORK_DIR/dv:/dv" \
-      google/deepvariant:1.8.0 \
-      /opt/deepvariant/bin/run_deepvariant \
-        --model_type="$dv_model" \
-        --ref=/ref/GRCh38.fa \
-        --reads="/bams/${ds}_${tool}.bam" \
-        --output_vcf="/dv/${ds}_${tool}.vcf.gz" \
-        --num_shards="$THREADS"
+    local p_threads=$(( (THREADS + 2) / 3 ))
+    awk '$1 ~ /^chr([1-4])$/' "$truth_bed" > "$WORK_DIR/dv/${ds}_${tool}_p1.bed"
+    awk '$1 ~ /^chr([5-9]|10|11)$/' "$truth_bed" > "$WORK_DIR/dv/${ds}_${tool}_p2.bed"
+    awk '$1 ~ /^chr(1[2-9]|2[0-2])$/' "$truth_bed" > "$WORK_DIR/dv/${ds}_${tool}_p3.bed"
+
+    local pids=()
+    for part in p1 p2 p3; do
+      (
+        docker run --rm \
+          -e TF_NUM_INTRAOP_THREADS="$p_threads" \
+          -e TF_NUM_INTEROP_THREADS=2 \
+          -e OMP_NUM_THREADS="$p_threads" \
+          -v "$WORK_DIR/ref:/ref:ro" \
+          -v "$WORK_DIR/bams:/bams:ro" \
+          -v "$WORK_DIR/dv:/dv" \
+          google/deepvariant:1.8.0 \
+          /opt/deepvariant/bin/run_deepvariant \
+            --model_type="$dv_model" \
+            --ref=/ref/GRCh38.fa \
+            --reads="/bams/${ds}_${tool}.bam" \
+            --regions="/dv/${ds}_${tool}_${part}.bed" \
+            --output_vcf="/dv/${ds}_${tool}_${part}.vcf.gz" \
+            --num_shards="$p_threads" \
+            > "$WORK_DIR/logs/dv_${ds}_${tool}_${part}.log" 2>&1
+      ) &
+      pids+=("$!")
+    done
+
+    local dv_fail=0
+    for idx_p in 0 1 2; do
+      if ! wait "${pids[$idx_p]}"; then
+        echo "ERROR: DeepVariant part p$((idx_p + 1)) failed for ${ds}/${tool} — see $WORK_DIR/logs/dv_${ds}_${tool}_p$((idx_p + 1)).log" >&2
+        tail -n 30 "$WORK_DIR/logs/dv_${ds}_${tool}_p$((idx_p + 1)).log" >&2 || true
+        dv_fail=1
+      fi
+    done
+    if [[ "$dv_fail" -ne 0 ]]; then
+      return 1
+    fi
+
+    docker run --rm -v "$WORK_DIR/dv:/dv" google/deepvariant:1.8.0 bash -c \
+      "bcftools concat -O z -o /dv/${ds}_${tool}.vcf.gz /dv/${ds}_${tool}_p1.vcf.gz /dv/${ds}_${tool}_p2.vcf.gz /dv/${ds}_${tool}_p3.vcf.gz && tabix -p vcf /dv/${ds}_${tool}.vcf.gz && rm -f /dv/${ds}_${tool}_p1.* /dv/${ds}_${tool}_p2.* /dv/${ds}_${tool}_p3.*"
+    echo ">>> [${ds} / ${tool}] DeepVariant 3-way merge complete at $(date -u)"
   fi
 
   echo ">>> [${ds} / ${tool}] Running Illumina hap.py v0.3.12 (GIAB v3.5 Stratifications)..."
