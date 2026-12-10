@@ -1,0 +1,33 @@
+[M::mm_idx_gen::2.325*1.00] collected minimizers
+[M::mm_idx_gen::2.669*1.12] sorted minimizers
+[M::main::2.669*1.12] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::2.766*1.12] mid_occ = 116
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::2.827*1.12] distinct minimizers: 5343152 (96.79% are singletons); average occurrences: 1.202; average spacing: 10.038; total length: 64444167
+[M::worker_pipeline::544.311*1.95] mapped 21679 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: ./bin/minimap2 -ax lr:hq --MD -Y -R @RG\tID:hg002_ont\tSM:HG002\tPL:ONT -t 2 data/tier3_giab_chr20/chr20.fa data/tier3_ont_hg002/hg002_ont_r104_30x.fastq
+[M::main] Real time: 544.354 sec; CPU: 1063.383 sec; Peak RSS: 2.067 GB
+	Command being timed: "./bin/minimap2 -ax lr:hq --MD -Y -R @RG\tID:hg002_ont\tSM:HG002\tPL:ONT -t 2 data/tier3_giab_chr20/chr20.fa data/tier3_ont_hg002/hg002_ont_r104_30x.fastq"
+	User time (seconds): 1043.21
+	System time (seconds): 20.23
+	Percent of CPU this job got: 195%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:04.41
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2167576
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2904637
+	Voluntary context switches: 15354
+	Involuntary context switches: 40760
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

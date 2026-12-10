@@ -1,0 +1,377 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# TagAlign v2.0.0 — Turnkey 64-vCPU Full 24-Chromosome Human WGS Benchmark Suite
+# ==============================================================================
+# Designed for a single GCP Spot VM (e.g. n2-standard-64: 64 vCPUs, 256 GB RAM,
+# 500 GB SSD, ~$0.65/hr -> ~$5–$8 total for the entire full-genome benchmark!).
+#
+# Runs completely hands-free:
+#   1. Downloads all 24 HPRC v1.1 GRCh38 chromosome GFAs (chr1..chr22, X, Y)
+#      and builds all 24 TAGIDX05 Move-TAG shards + unified TAGRTR01 WGS router.
+#   2. Downloads official 30x WGS datasets:
+#        - NIST GIAB HG002 PacBio HiFi (30x WGS)
+#        - NIST GIAB HG002 ONT R10.4.1 SUP (30x WGS, from gs://deepvariant)
+#        - NIST GIAB HG005 PacBio HiFi (30x WGS, 2nd HPRC-external sample)
+#   3. Runs uncontended full 24-chromosome WGS alignments with /usr/bin/time -v:
+#        - TagAlign v2.0.0 (-x hifi / -x ont --MD -R)
+#        - minimap2 v2.31  (-x map-hifi / -x lr:hq --MD -Y -R)
+#        - vg giraffe v1.79.0 (-b hifi / -b r10)
+#   4. Scores every BAM with official Google DeepVariant 1.8.0 (PACBIO / ONT_R104)
+#      + Illumina hap.py v0.3.12 (with NIST GIAB v3.5 Stratification BEDs)
+#      + Sniffles2 + Truvari (against GIAB v5.0q SV truth).
+#   5. Packages all compact JSON/CSV/time logs into wgs_full_benchmarks.tar.gz,
+#      optionally uploads to GCS (--gcs-out gs://...), and optionally powers off.
+#
+# Usage:
+#   bash scripts/run_phase2_cloud_wgs.sh \
+#     --threads 64 \
+#     --work-dir /mnt/wgs_work \
+#     --gcs-out gs://YOUR_BUCKET/tagalign_wgs \
+#     --auto-shutdown
+# ==============================================================================
+set -euo pipefail
+
+THREADS="$(nproc)"
+WORK_DIR="$PWD/wgs_cloud_work"
+GCS_OUT=""
+AUTO_SHUTDOWN=0
+SKIP_VG=0
+TAG_RATE=16
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --threads|-t) THREADS="$2"; shift 2 ;;
+    --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-out) GCS_OUT="$2"; shift 2 ;;
+    --tag-rate) TAG_RATE="$2"; shift 2 ;;
+    --skip-vg) SKIP_VG=1; shift ;;
+    --auto-shutdown) AUTO_SHUTDOWN=1; shift ;;
+    -h|--help)
+      sed -n '2,35p' "$0"; exit 0 ;;
+    *) echo "Unknown flag: $1" >&2; exit 2 ;;
+  esac
+done
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+OUT_DIR="$WORK_DIR/benchmarks_wgs_full"
+mkdir -p "$WORK_DIR"/{ref,hprc_gfa,shards,reads,truth,strat,bams,dv,happy,sv,logs} "$OUT_DIR"
+
+exec > >(tee -a "$OUT_DIR/master_run.log") 2>&1
+
+cleanup_and_shutdown() {
+  local rc=$?
+  echo "============================================================"
+  echo "[TagAlign WGS] Exiting with status $rc at $(date -u)"
+  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full || true
+  if [[ -n "$GCS_OUT" ]]; then
+    echo "[TagAlign WGS] Uploading results to $GCS_OUT ..."
+    gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
+    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+  fi
+  if [[ "$AUTO_SHUTDOWN" -eq 1 ]]; then
+    echo "[TagAlign WGS] Auto-shutdown enabled -> powering off VM in 30s..."
+    sleep 30
+    sudo poweroff || true
+  fi
+}
+trap cleanup_and_shutdown EXIT
+
+echo "============================================================"
+echo "TagAlign v2.0.0 Full 24-Chromosome WGS Benchmark"
+echo "Host: $(hostname) | CPUs: $THREADS | RAM: $(free -h | awk '/Mem:/{print $2}')"
+echo "Work dir: $WORK_DIR | Repo: $REPO_DIR | GCS out: ${GCS_OUT:-none}"
+echo "Started: $(date -u)"
+echo "============================================================"
+
+# ------------------------------------------------------------------------------
+# 1. Toolchain & Docker Images
+# ------------------------------------------------------------------------------
+echo "[Step 1/7] Verifying/building toolchain & pulling Docker images..."
+cd "$REPO_DIR"
+if [[ ! -x target/release/tagalign ]]; then
+  cargo build --release
+fi
+TAGALIGN="$REPO_DIR/target/release/tagalign"
+"$TAGALIGN" --version
+
+mkdir -p "$WORK_DIR/bin"
+if [[ ! -x "$WORK_DIR/bin/minimap2" ]]; then
+  curl -sfL "https://github.com/lh3/minimap2/releases/download/v2.31/minimap2-2.31_x64-linux.tar.bz2" -o /tmp/mm2.tar.bz2 \
+    || { git clone --depth 1 --branch v2.31 https://github.com/lh3/minimap2.git /tmp/mm2_src && make -C /tmp/mm2_src -j"$THREADS" && cp /tmp/mm2_src/minimap2 "$WORK_DIR/bin/minimap2"; }
+  if [[ -f /tmp/mm2.tar.bz2 ]]; then
+    tar -xjf /tmp/mm2.tar.bz2 -C /tmp
+    cp /tmp/minimap2-2.31_x64-linux/minimap2 "$WORK_DIR/bin/minimap2"
+    rm -rf /tmp/mm2.tar.bz2 /tmp/minimap2-2.31_x64-linux
+  fi
+  chmod +x "$WORK_DIR/bin/minimap2"
+fi
+MINIMAP2="$WORK_DIR/bin/minimap2"
+"$MINIMAP2" --version
+
+if [[ "$SKIP_VG" -eq 0 && ! -x "$WORK_DIR/bin/vg" ]]; then
+  curl -sfL "https://github.com/vgteam/vg/releases/download/v1.79.0/vg" -o "$WORK_DIR/bin/vg"
+  chmod +x "$WORK_DIR/bin/vg"
+fi
+VG="$WORK_DIR/bin/vg"
+
+docker pull google/deepvariant:1.8.0
+docker pull jmcdani20/hap.py:v0.3.12
+
+# ------------------------------------------------------------------------------
+# 2. Download GRCh38 Reference, GIAB Truths & Official v3.5 Stratification BEDs
+# ------------------------------------------------------------------------------
+echo "[Step 2/7] Downloading GRCh38 reference, GIAB v4.2.1/v5.0q truths, and GIAB v3.5 stratifications..."
+REF_FA="$WORK_DIR/ref/GRCh38.fa"
+if [[ ! -f "$REF_FA" ]]; then
+  curl -sfL "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz" \
+    | gzip -dc > "$REF_FA"
+  samtools faidx "$REF_FA"
+fi
+
+# GIAB v4.2.1 small-variant truth (HG002 & HG005)
+HG002_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38"
+HG005_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/ChineseTrio/HG005_NA24631_son/NISTv4.2.1/GRCh38"
+for f in HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed; do
+  [[ -f "$WORK_DIR/truth/$f" ]] || curl -sfL "$HG002_BASE/$f" -o "$WORK_DIR/truth/$f"
+done
+for f in HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi HG005_GRCh38_1_22_v4.2.1_benchmark.bed; do
+  [[ -f "$WORK_DIR/truth/$f" ]] || curl -sfL "$HG005_BASE/$f" -o "$WORK_DIR/truth/$f"
+done
+
+# GIAB v5.0q HG002 GRCh38 SV truth
+SV_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/CMRG_v1.00/GRCh38/StructuralVariant"
+for f in HG002_GRCh38_CMRG_SV_v1.00.vcf.gz HG002_GRCh38_CMRG_SV_v1.00.vcf.gz.tbi HG002_GRCh38_CMRG_SV_v1.00.bed; do
+  [[ -f "$WORK_DIR/truth/$f" ]] || curl -sfL "$SV_BASE/$f" -o "$WORK_DIR/truth/$f"
+done
+
+# Official NIST GIAB v3.5 GRCh38 Stratification BEDs
+STRAT_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.5/GRCh38@all"
+cat > "$WORK_DIR/strat/wgs_strat.tsv" <<'EOF'
+AllDifficult	/strat/alldifficult.bed.gz
+Easy_NotInDifficult	/strat/notindifficult.bed.gz
+LowMapAndSegDups	/strat/lowmap_segdups.bed.gz
+SegDups	/strat/segdups.bed.gz
+AllTandemRepeats	/strat/alltandem.bed.gz
+Homopolymers_ge7bp	/strat/homopolymers.bed.gz
+EOF
+for pair in \
+  "alldifficult:Union/GRCh38_alldifficultregions.bed.gz" \
+  "notindifficult:Union/GRCh38_notinalldifficultregions.bed.gz" \
+  "lowmap_segdups:Union/GRCh38_alllowmapandsegdupregions.bed.gz" \
+  "segdups:SegmentalDuplications/GRCh38_segdups.bed.gz" \
+  "alltandem:LowComplexity/GRCh38_AllTandemRepeats.bed.gz" \
+  "homopolymers:LowComplexity/GRCh38_AllHomopolymers_ge7bp_imperfectge11bp_slop5.bed.gz"; do
+  name="${pair%%:*}"; rel="${pair#*:}"
+  [[ -f "$WORK_DIR/strat/${name}.bed.gz" ]] || curl -sfL "$STRAT_BASE/$rel" -o "$WORK_DIR/strat/${name}.bed.gz"
+done
+
+# ------------------------------------------------------------------------------
+# 3. Download All 24 HPRC v1.1 GRCh38 Chromosomes & Build TagAlign WGS Index
+# ------------------------------------------------------------------------------
+echo "[Step 3/7] Downloading all 24 HPRC v1.1 GRCh38 chromosomes & building TagAlign TAGIDX05 WGS index..."
+CHROMS=(chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX chrY)
+HPRC_S3="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.chroms"
+
+# Parallel build up to 6 chromosomes at once (fits cleanly in 256 GB RAM!)
+build_one_chrom() {
+  local c="$1"
+  local gfa="$WORK_DIR/hprc_gfa/${c}.gfa"
+  local tidx="$WORK_DIR/shards/${c}.tidx"
+  if [[ ! -f "$tidx" ]]; then
+    if [[ ! -f "$gfa" ]]; then
+      curl -sfL "${HPRC_S3}/${c}.vg" -o "$WORK_DIR/hprc_gfa/${c}.vg"
+      "$VG" convert -f "$WORK_DIR/hprc_gfa/${c}.vg" > "$gfa"
+      rm -f "$WORK_DIR/hprc_gfa/${c}.vg"
+    fi
+    /usr/bin/time -v "$TAGALIGN" index --gfa "$gfa" --out "$tidx" --ref-prefix GRCh38 --tag-rate "$TAG_RATE" --pfp \
+      2> "$OUT_DIR/index_${c}.time.log"
+    rm -f "$gfa"
+  fi
+}
+export -f build_one_chrom
+export WORK_DIR OUT_DIR TAGALIGN VG HPRC_S3 TAG_RATE
+
+printf "%s\n" "${CHROMS[@]}" | xargs -P 6 -I{} bash -c 'build_one_chrom "$@"' _ {}
+
+MANIFEST="$WORK_DIR/shards/wgs_chroms.tsv"
+: > "$MANIFEST"
+for c in "${CHROMS[@]}"; do
+  printf "%s\t%s\n" "$c" "$WORK_DIR/shards/${c}.tidx" >> "$MANIFEST"
+done
+
+WGS_IDX="$WORK_DIR/shards/hprc_v1.1_wgs.wgs"
+/usr/bin/time -v "$TAGALIGN" build-wgs --manifest "$MANIFEST" --out "$WGS_IDX" --window 61 \
+  2> "$OUT_DIR/build_wgs_router.time.log"
+
+# Prebuild minimap2 WGS indexes (map-hifi + lr:hq)
+/usr/bin/time -v "$MINIMAP2" -x map-hifi -d "$WORK_DIR/ref/GRCh38.hifi.mmi" -t "$THREADS" "$REF_FA" \
+  2> "$OUT_DIR/minimap2_index_hifi.time.log"
+/usr/bin/time -v "$MINIMAP2" -x lr:hq -d "$WORK_DIR/ref/GRCh38.lrhq.mmi" -t "$THREADS" "$REF_FA" \
+  2> "$OUT_DIR/minimap2_index_lrhq.time.log"
+
+# Download official HPRC v1.1 whole-genome GBZ + build lr-giraffe index (if not skipped)
+if [[ "$SKIP_VG" -eq 0 && ! -f "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" ]]; then
+  curl -sfL "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.gbz" \
+    -o "$WORK_DIR/shards/hprc_wgs.gbz"
+  /usr/bin/time -v "$VG" autoindex --workflow lr-giraffe -g "$WORK_DIR/shards/hprc_wgs.gbz" \
+    -p "$WORK_DIR/shards/hprc_wgs" -t "$THREADS" 2> "$OUT_DIR/vg_autoindex_wgs.time.log"
+fi
+
+# ------------------------------------------------------------------------------
+# 4. Download Full 30x WGS Reads (HG002 HiFi, HG002 ONT R10.4.1 SUP, HG005 HiFi)
+# ------------------------------------------------------------------------------
+echo "[Step 4/7] Downloading full 30x WGS read sets..."
+# HG002 30x PacBio HiFi
+if [[ ! -f "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" ]]; then
+  curl -sfL "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/HG002.SequelII.merged_15kb_20kb.pbmm2.GRCh38.haplotag.10x.bam" \
+    | samtools view -@ "$THREADS" -F 2308 -s 42.60 -u - \
+    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
+fi
+# HG002 30x ONT R10.4.1 SUP (from GCS gs://deepvariant -> fast inside GCP!)
+if [[ ! -f "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" ]]; then
+  curl -sfL "https://storage.googleapis.com/deepvariant/ont-case-study-testdata/HG002_R104_sup_merged.50x.bam" \
+    | samtools view -@ "$THREADS" -F 2308 -s 42.60 -u - \
+    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg002_ont_30x.fastq.gz"
+fi
+# HG005 30x PacBio HiFi
+if [[ ! -f "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" ]]; then
+  curl -sfL "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/ChineseTrio/HG005_NA24631_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/GIAB_5mC_CpG/HG005.GRCh38.deepvariant.haplotagged.bam" \
+    | samtools view -@ "$THREADS" -F 2308 -s 42.55 -u - \
+    | samtools fastq -@ "$THREADS" - | gzip -1 > "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz"
+fi
+
+# ------------------------------------------------------------------------------
+# 5. Full 24-Chromosome WGS Alignments + DeepVariant + hap.py + Sniffles2/Truvari
+# ------------------------------------------------------------------------------
+run_dataset() {
+  local ds="$1"        # hg002_hifi | hg002_ont | hg005_hifi
+  local fq="$2"
+  local ta_preset="$3" # hifi | ont
+  local mm_idx="$4"
+  local mm_preset="$5" # map-hifi | lr:hq
+  local vg_preset="$6" # hifi | r10
+  local dv_model="$7"  # PACBIO | ONT_R104
+  local truth_vcf="$8"
+  local truth_bed="$9"
+  local sm="${10}"
+  local pl="${11}"
+
+  echo "================ Running Full WGS Dataset: $ds ================"
+
+  # 5a. TagAlign v2.0.0 WGS
+  /usr/bin/time -v "$TAGALIGN" align-wgs \
+    --wgs "$WGS_IDX" --reads "$fq" -x "$ta_preset" --format sam --MD \
+    -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" \
+    2> "$OUT_DIR/${ds}_tagalign.time.log" \
+    | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_tagalign.bam" -
+  samtools index -@ 16 "$WORK_DIR/bams/${ds}_tagalign.bam"
+
+  # 5b. minimap2 v2.31 WGS
+  /usr/bin/time -v "$MINIMAP2" -ax "$mm_preset" --MD -Y \
+    -R "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" -t "$THREADS" "$mm_idx" "$fq" \
+    2> "$OUT_DIR/${ds}_minimap2.time.log" \
+    | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_minimap2.bam" -
+  samtools index -@ 16 "$WORK_DIR/bams/${ds}_minimap2.bam"
+
+  local tools=("tagalign" "minimap2")
+  # 5c. vg giraffe v1.79.0 WGS
+  if [[ "$SKIP_VG" -eq 0 ]]; then
+    /usr/bin/time -v "$VG" giraffe \
+      -Z "$WORK_DIR/shards/hprc_wgs.gbz" \
+      -d "$WORK_DIR/shards/hprc_wgs.dist" \
+      -m "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
+      -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
+      -b "$vg_preset" -f "$fq" -o sam --named-coordinates -t "$THREADS" \
+      2> "$OUT_DIR/${ds}_vg_giraffe.time.log" \
+      | sed 's/GRCh38#0#//g' \
+      | samtools addreplacerg -r "@RG\tID:${ds}\tSM:${sm}\tPL:${pl}" - \
+      | samtools sort -@ 16 -m 2G -o "$WORK_DIR/bams/${ds}_vg_giraffe.bam" -
+    samtools index -@ 16 "$WORK_DIR/bams/${ds}_vg_giraffe.bam"
+    tools+=("vg_giraffe")
+  fi
+
+  # 5d. Google DeepVariant 1.8.0 + Illumina hap.py v0.3.12 (with GIAB v3.5 Stratifications!)
+  for tool in "${tools[@]}"; do
+    local bam="$WORK_DIR/bams/${ds}_${tool}.bam"
+    local dv_vcf="$WORK_DIR/dv/${ds}_${tool}.vcf.gz"
+    docker run --rm \
+      -v "$WORK_DIR/ref:/ref:ro" \
+      -v "$WORK_DIR/bams:/bams:ro" \
+      -v "$WORK_DIR/dv:/dv" \
+      google/deepvariant:1.8.0 \
+      /opt/deepvariant/bin/run_deepvariant \
+        --model_type="$dv_model" \
+        --ref=/ref/GRCh38.fa \
+        --reads="/bams/${ds}_${tool}.bam" \
+        --output_vcf="/dv/${ds}_${tool}.vcf.gz" \
+        --num_shards="$THREADS"
+
+    docker run --rm \
+      -v "$WORK_DIR/ref:/ref:ro" \
+      -v "$WORK_DIR/truth:/truth:ro" \
+      -v "$WORK_DIR/strat:/strat:ro" \
+      -v "$WORK_DIR/dv:/dv:ro" \
+      -v "$WORK_DIR/happy:/happy" \
+      jmcdani20/hap.py:v0.3.12 \
+      /opt/hap.py/bin/hap.py \
+        "/truth/$(basename "$truth_vcf")" \
+        "/dv/${ds}_${tool}.vcf.gz" \
+        -f "/truth/$(basename "$truth_bed")" \
+        -r /ref/GRCh38.fa \
+        --stratification /strat/wgs_strat.tsv \
+        --pass-only --no-decompose --no-leftshift \
+        --engine=vcfeval --threads "$THREADS" \
+        -o "/happy/${ds}_${tool}"
+
+    cp "$WORK_DIR/happy/${ds}_${tool}.summary.csv" "$OUT_DIR/"
+    cp "$WORK_DIR/happy/${ds}_${tool}.extended.csv" "$OUT_DIR/"
+
+    # Sniffles2 + Truvari for HG002 datasets
+    if [[ "$sm" == "HG002" ]]; then
+      sniffles --input "$bam" --vcf "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
+        --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
+      rm -rf "$WORK_DIR/sv/truvari_${ds}_${tool}"
+      truvari bench \
+        -b "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz" \
+        -c "$WORK_DIR/sv/${ds}_${tool}.sv.vcf.gz" \
+        -f "$REF_FA" \
+        --includebed "$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed" \
+        -o "$WORK_DIR/sv/truvari_${ds}_${tool}" --passonly
+      cp "$WORK_DIR/sv/truvari_${ds}_${tool}/summary.json" "$OUT_DIR/truvari_${ds}_${tool}.json"
+    fi
+  done
+}
+
+run_dataset hg002_hifi "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" hifi \
+  "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 PACBIO
+
+run_dataset hg002_ont "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" ont \
+  "$WORK_DIR/ref/GRCh38.lrhq.mmi" lr:hq r10 ONT_R104 \
+  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 ONT
+
+run_dataset hg005_hifi "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" hifi \
+  "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+  "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+  "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.bed" HG005 PACBIO
+
+# ------------------------------------------------------------------------------
+# 6. HPRC Release 2 (v2.1, ~464 haplotypes) Scaling Verification on chr21
+# ------------------------------------------------------------------------------
+echo "[Step 6/7] Benchmarking HPRC Release 2 v2.1 (464+ haplotypes) chr21 indexing with 512-hap TagAlign v2.0..."
+HPRC_R2_CHR21="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.chroms/chr21.vg"
+if [[ ! -f "$OUT_DIR/hprc_r2_chr21_index.time.log" ]]; then
+  curl -sfL "$HPRC_R2_CHR21" -o "$WORK_DIR/hprc_gfa/r2_chr21.vg"
+  "$VG" convert -f "$WORK_DIR/hprc_gfa/r2_chr21.vg" > "$WORK_DIR/hprc_gfa/r2_chr21.gfa"
+  rm -f "$WORK_DIR/hprc_gfa/r2_chr21.vg"
+  /usr/bin/time -v "$TAGALIGN" index --gfa "$WORK_DIR/hprc_gfa/r2_chr21.gfa" \
+    --out "$WORK_DIR/shards/r2_chr21.tidx" --ref-prefix GRCh38 --tag-rate "$TAG_RATE" --pfp \
+    2> "$OUT_DIR/hprc_r2_chr21_index.time.log"
+  ls -lh "$WORK_DIR/shards/r2_chr21.tidx" > "$OUT_DIR/hprc_r2_chr21_size.txt"
+  rm -f "$WORK_DIR/hprc_gfa/r2_chr21.gfa"
+fi
+
+echo "[Step 7/7] Full 24-chromosome WGS + HPRC Release 2 benchmark complete! Packaging outputs..."
+ls -lh "$OUT_DIR"

@@ -1,0 +1,26 @@
+{
+  "alldifficult": {
+    "autosome_wgs_mb": 571.557,
+    "chr20_15_27M_mb": 2.601
+  },
+  "alltandem": {
+    "autosome_wgs_mb": 156.304,
+    "chr20_15_27M_mb": 1.032
+  },
+  "homopolymers": {
+    "autosome_wgs_mb": 79.034,
+    "chr20_15_27M_mb": 0.278
+  },
+  "lowmap_segdups": {
+    "autosome_wgs_mb": 270.925,
+    "chr20_15_27M_mb": 1.612
+  },
+  "notindifficult": {
+    "autosome_wgs_mb": 2184.792,
+    "chr20_15_27M_mb": 9.342
+  },
+  "segdups": {
+    "autosome_wgs_mb": 143.345,
+    "chr20_15_27M_mb": 0.761
+  }
+}
