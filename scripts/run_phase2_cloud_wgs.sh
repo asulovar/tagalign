@@ -215,22 +215,11 @@ if [[ ! -f "$WORK_DIR/ref/GRCh38.lrhq.mmi" ]]; then
     2> "$OUT_DIR/minimap2_index_lrhq.time.log"
 fi
 
-# Download official HPRC v1.1 whole-genome GBZ + prebuilt .dist & build lr-giraffe minimizer+zipcodes
-if [[ "$SKIP_VG" -eq 0 && ! -f "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" ]]; then
-  HPRC_ROOT="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
-  [[ -f "$WORK_DIR/shards/hprc_wgs.gbz" ]] || curl -fL --retry 5 --retry-delay 5 "${HPRC_ROOT}/hprc-v1.1-mc-grch38.gbz" -o "$WORK_DIR/shards/hprc_wgs.gbz"
-  [[ -f "$WORK_DIR/shards/hprc_wgs.dist" ]] || curl -fL --retry 5 --retry-delay 5 "${HPRC_ROOT}/hprc-v1.1-mc-grch38.dist" -o "$WORK_DIR/shards/hprc_wgs.dist"
-  "$VG" paths -L -x "$WORK_DIR/shards/hprc_wgs.gbz" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$WORK_DIR/shards/vg_ref_paths.txt"
-  /usr/bin/time -v "$VG" minimizer -t "$THREADS" \
-    -d "$WORK_DIR/shards/hprc_wgs.dist" \
-    -o "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
-    -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
-    -k 31 -w 50 "$WORK_DIR/shards/hprc_wgs.gbz" \
-    2> "$OUT_DIR/vg_minimizer_wgs.time.log"
-fi
-if [[ "$SKIP_VG" -eq 0 && ! -f "$WORK_DIR/shards/vg_ref_paths.txt" ]]; then
-  "$VG" paths -L -x "$WORK_DIR/shards/hprc_wgs.gbz" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$WORK_DIR/shards/vg_ref_paths.txt"
-fi
+# Capture exact on-disk byte sizes for TagAlign WGS (24 shards + router) and minimap2 WGS indexes
+ls -l "$WORK_DIR/shards"/*.tidx "${WGS_IDX}.router" "$WORK_DIR/ref"/GRCh38*.mmi > "$OUT_DIR/wgs_index_sizes.txt"
+
+# Note: vg v1.79.0 long-read index & alignments run AFTER TagAlign + minimap2 + HPRC R2
+# so a vg version/index quirk can never block TagAlign & minimap2 full-genome checkpoints!
 
 # ------------------------------------------------------------------------------
 # 4. Download Full 30x WGS Reads (HG002 HiFi, HG002 ONT R10.4.1 SUP, HG005 HiFi)
@@ -287,7 +276,7 @@ run_one_tool() {
     elif [[ "$tool" == "vg_giraffe" ]]; then
       /usr/bin/time -v "$VG" giraffe \
         -Z "$WORK_DIR/shards/hprc_wgs.gbz" \
-        -d "$WORK_DIR/shards/hprc_wgs.dist" \
+        -d "$WORK_DIR/shards/hprc_wgs_v179.dist" \
         -m "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
         -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
         --ref-paths "$WORK_DIR/shards/vg_ref_paths.txt" \
@@ -360,30 +349,23 @@ run_one_tool() {
   fi
 }
 
-run_dataset() {
-  local ds="$1" fq="$2" ta_preset="$3" mm_idx="$4" mm_preset="$5" vg_preset="$6" dv_model="$7" truth_vcf="$8" truth_bed="$9" sm="${10}" pl="${11}"
-  echo "================ Running Full WGS Dataset: $ds ================"
-  run_one_tool "$ds" "$fq" "tagalign" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
-  run_one_tool "$ds" "$fq" "minimap2" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
-  if [[ "$SKIP_VG" -eq 0 ]]; then
-    run_one_tool "$ds" "$fq" "vg_giraffe" "$ta_preset" "$mm_idx" "$mm_preset" "$vg_preset" "$dv_model" "$truth_vcf" "$truth_bed" "$sm" "$pl"
-  fi
-}
+echo "================ Phase 5A: TagAlign v2.0 + minimap2 v2.31 across ALL 3 Full 30x Genomes ================"
+for tool in tagalign minimap2; do
+  run_one_tool hg002_hifi "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" "$tool" hifi \
+    "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 PACBIO
 
-run_dataset hg002_hifi "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" hifi \
-  "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
-  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
-  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 PACBIO
+  run_one_tool hg002_ont "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" "$tool" ont \
+    "$WORK_DIR/ref/GRCh38.lrhq.mmi" lr:hq r10 ONT_R104 \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 ONT
 
-run_dataset hg002_ont "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" ont \
-  "$WORK_DIR/ref/GRCh38.lrhq.mmi" lr:hq r10 ONT_R104 \
-  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
-  "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 ONT
-
-run_dataset hg005_hifi "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" hifi \
-  "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
-  "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
-  "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.bed" HG005 PACBIO
+  run_one_tool hg005_hifi "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" "$tool" hifi \
+    "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+    "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.bed" HG005 PACBIO
+done
 
 # ------------------------------------------------------------------------------
 # 6. HPRC Release 2 (v2.1, ~464 haplotypes) Scaling Verification on chr21
@@ -391,7 +373,7 @@ run_dataset hg005_hifi "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" hifi \
 echo "[Step 6/7] Benchmarking HPRC Release 2 v2.1 (464+ haplotypes) chr21 indexing with 512-hap TagAlign v2.0..."
 HPRC_R2_CHR21="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.chroms/chr21.vg"
 if [[ ! -f "$OUT_DIR/hprc_r2_chr21_index.time.log" ]]; then
-  curl -sfL "$HPRC_R2_CHR21" -o "$WORK_DIR/hprc_gfa/r2_chr21.vg"
+  curl -fL --retry 5 --retry-delay 5 "$HPRC_R2_CHR21" -o "$WORK_DIR/hprc_gfa/r2_chr21.vg"
   "$VG" convert -f "$WORK_DIR/hprc_gfa/r2_chr21.vg" > "$WORK_DIR/hprc_gfa/r2_chr21.gfa"
   rm -f "$WORK_DIR/hprc_gfa/r2_chr21.vg"
   /usr/bin/time -v "$TAGALIGN" index --gfa "$WORK_DIR/hprc_gfa/r2_chr21.gfa" \
@@ -399,6 +381,48 @@ if [[ ! -f "$OUT_DIR/hprc_r2_chr21_index.time.log" ]]; then
     2> "$OUT_DIR/hprc_r2_chr21_index.time.log"
   ls -lh "$WORK_DIR/shards/r2_chr21.tidx" > "$OUT_DIR/hprc_r2_chr21_size.txt"
   rm -f "$WORK_DIR/hprc_gfa/r2_chr21.gfa"
+  if [[ -n "$GCS_OUT" ]]; then
+    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+  fi
+fi
+
+# ------------------------------------------------------------------------------
+# 6B. vg giraffe v1.79.0 Full WGS (build native v1.79.0 .dist + minimizer, then align)
+# ------------------------------------------------------------------------------
+if [[ "$SKIP_VG" -eq 0 ]]; then
+  echo "================ Phase 6B: vg giraffe v1.79.0 Native Index + Full 30x WGS ================"
+  HPRC_ROOT="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
+  [[ -f "$WORK_DIR/shards/hprc_wgs.gbz" ]] || curl -fL --retry 5 --retry-delay 5 "${HPRC_ROOT}/hprc-v1.1-mc-grch38.gbz" -o "$WORK_DIR/shards/hprc_wgs.gbz"
+  rm -f "$WORK_DIR/shards/hprc_wgs.dist" # remove incompatible 2023 v1.48 .dist if present
+  if [[ ! -f "$WORK_DIR/shards/hprc_wgs_v179.dist" ]]; then
+    /usr/bin/time -v "$VG" index -t "$THREADS" -j "$WORK_DIR/shards/hprc_wgs_v179.dist" "$WORK_DIR/shards/hprc_wgs.gbz" \
+      2> "$OUT_DIR/vg_dist_wgs.time.log"
+  fi
+  if [[ ! -f "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" ]]; then
+    /usr/bin/time -v "$VG" minimizer -t "$THREADS" \
+      -d "$WORK_DIR/shards/hprc_wgs_v179.dist" \
+      -o "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" \
+      -z "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" \
+      -k 31 -w 50 -W "$WORK_DIR/shards/hprc_wgs.gbz" \
+      2> "$OUT_DIR/vg_minimizer_wgs.time.log"
+  fi
+  "$VG" paths -L -x "$WORK_DIR/shards/hprc_wgs.gbz" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$WORK_DIR/shards/vg_ref_paths.txt"
+  ls -l "$WORK_DIR/shards/hprc_wgs.gbz" "$WORK_DIR/shards/hprc_wgs_v179.dist" "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" "$WORK_DIR/shards/hprc_wgs.longread.zipcodes" > "$OUT_DIR/vg_wgs_index_sizes.txt"
+
+  run_one_tool hg002_hifi "$WORK_DIR/reads/hg002_hifi_30x.fastq.gz" vg_giraffe hifi \
+    "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 PACBIO
+
+  run_one_tool hg002_ont "$WORK_DIR/reads/hg002_ont_30x.fastq.gz" vg_giraffe ont \
+    "$WORK_DIR/ref/GRCh38.lrhq.mmi" lr:hq r10 ONT_R104 \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed" HG002 ONT
+
+  run_one_tool hg005_hifi "$WORK_DIR/reads/hg005_hifi_30x.fastq.gz" vg_giraffe hifi \
+    "$WORK_DIR/ref/GRCh38.hifi.mmi" map-hifi hifi PACBIO \
+    "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.vcf.gz" \
+    "$WORK_DIR/truth/HG005_GRCh38_1_22_v4.2.1_benchmark.bed" HG005 PACBIO
 fi
 
 echo "[Step 7/7] Full 24-chromosome WGS + HPRC Release 2 benchmark complete! Packaging outputs..."
