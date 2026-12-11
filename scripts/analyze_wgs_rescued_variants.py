@@ -457,6 +457,43 @@ def main():
         for c, s, e, name in loci:
             f.write(f"{c}\t{s}\t{e}\t{name}\n")
 
+    # Optional 3-way comparison with vg_giraffe when present
+    vg_section = None
+    vg_happy_vcf = os.path.join(work, "happy", f"{ds}_vg_giraffe.vcf.gz")
+    if os.path.exists(vg_happy_vcf):
+        print(f"[rescue] Parsing 3rd aligner {vg_happy_vcf} ...")
+        vg_truth, vg_fps = parse_happy_vcf(vg_happy_vcf)
+        vg_venn = {"SNP": Counter(), "INDEL": Counter()}
+        all3 = all_keys | set(vg_truth.keys())
+        for key in all3:
+            t_ta = ta_truth.get(key)
+            t_mm = mm_truth.get(key)
+            t_vg = vg_truth.get(key)
+            bvt = (t_ta or t_mm or t_vg)[0]
+            ta_tp = t_ta is not None and t_ta[1] == "TP"
+            mm_tp = t_mm is not None and t_mm[1] == "TP"
+            vg_tp = t_vg is not None and t_vg[1] == "TP"
+            if ta_tp and not vg_tp:
+                vg_venn[bvt]["tagalign_tp_vg_fn"] += 1
+            if vg_tp and not ta_tp:
+                vg_venn[bvt]["vg_tp_tagalign_fn"] += 1
+            if ta_tp and not mm_tp and not vg_tp:
+                vg_venn[bvt]["tagalign_unique_over_both"] += 1
+            if ta_tp and mm_tp and vg_tp:
+                vg_venn[bvt]["all_three_tp"] += 1
+        vg_sv_tp = parse_truvari_vcf(os.path.join(work, "sv", f"truvari_{ds}_vg_giraffe", "tp-base.vcf.gz"))
+        vg_sv_fp = parse_truvari_vcf(os.path.join(work, "sv", f"truvari_{ds}_vg_giraffe", "fp.vcf.gz"))
+        vg_section = {
+            "small_variants_vs_vg": {k: dict(v) for k, v in vg_venn.items()},
+            "vg_fp_eliminated_by_tagalign": dict(Counter(x[4] for x in (vg_fps - ta_fps))),
+            "cmrg_sv_vs_vg": {
+                "tagalign_tp_vg_fn": len(set(ta_sv_tp.keys()) - set(vg_sv_tp.keys())),
+                "vg_tp_tagalign_fn": len(set(vg_sv_tp.keys()) - set(ta_sv_tp.keys())),
+                "tagalign_unique_over_both": len(set(ta_sv_tp.keys()) - set(mm_sv_tp.keys()) - set(vg_sv_tp.keys())),
+                "vg_fp_total": len(vg_sv_fp),
+            },
+        }
+
     summary = {
         "dataset": ds,
         "small_variants_venn": {k: dict(v) for k, v in venn.items()},
@@ -471,6 +508,7 @@ def main():
             "tagalign_fp_total": len(ta_sv_fp),
             "minimap2_fp_total": len(mm_sv_fp),
         },
+        "three_way_with_vg_giraffe": vg_section,
         "tagalign_only_cmrg_svs": [r for r in sv_rows if r["category"] == "TAGALIGN_ONLY_TP"],
         "minimap2_only_cmrg_svs": [r for r in sv_rows if r["category"] == "MINIMAP2_ONLY_TP"],
         "top_25_rescued_genes": [

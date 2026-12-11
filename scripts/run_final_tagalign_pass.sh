@@ -188,15 +188,162 @@ samtools fastq -@ 8 -F 2304 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.b
 samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam"
 rm -f "$WORK_DIR/igv_slices/top_loci_reads.fq" "$BAM" "${BAM}.bai"
 
-# Package ALL VCFs and IGV BAM slices for local Mac download
+# Checkpoint Stage A (TagAlign + minimap2) to GCS BEFORE starting vg giraffe!
+tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full
+gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
+gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+echo ">>> Stage A (TagAlign fast-IO + SegDup-fixed + Rescue vs minimap2) uploaded to GCS!"
+
+# ==============================================================================
+# Stage B: Official vg giraffe v1.68.0 (Long-Read Giraffe paper release,
+# PMC12633584) on official AF-filtered HPRC v1.1 d9 graph + --prune-low-cplx
+# ==============================================================================
+echo ">>> [Stage B / vg giraffe v1.68.0] Setting up official lr-giraffe v1.68.0 + HPRC v1.1 d9..."
+VG168="$WORK_DIR/bin/vg_168"
+if [[ ! -x "$VG168" ]]; then
+  curl -fL --retry 5 "https://github.com/vgteam/vg/releases/download/v1.68.0/vg" -o "$VG168"
+  chmod +x "$VG168"
+fi
+"$VG168" version
+
+# Remove broken v1.79.0 unfiltered indexes to keep disk usage lean
+rm -f "$WORK_DIR/shards/hprc_wgs.gbz" "$WORK_DIR/shards/hprc_wgs_v179.dist" \
+      "$WORK_DIR/shards/hprc_wgs.longread.withzip.min" "$WORK_DIR/shards/hprc_wgs.longread.zipcodes"
+
+D9_GBZ="$WORK_DIR/shards/hprc_v1.1_d9.gbz"
+D9_DIST="$WORK_DIR/shards/hprc_v1.1_d9.dist"
+D9_MIN="$WORK_DIR/shards/hprc_v1.1_d9.longread.withzip.min"
+D9_ZIP="$WORK_DIR/shards/hprc_v1.1_d9.longread.zipcodes"
+D9_REF="$WORK_DIR/shards/vg_d9_ref_paths.txt"
+
+if [[ ! -f "$D9_GBZ" ]]; then
+  curl -fL --retry 5 "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.d9.gbz" -o "$D9_GBZ"
+fi
+if [[ ! -f "$D9_DIST" ]]; then
+  /usr/bin/time -v "$VG168" index -t "$THREADS" -j "$D9_DIST" "$D9_GBZ" \
+    2> "$OUT_DIR/vg168_d9_dist.time.log"
+fi
+if [[ ! -f "$D9_MIN" ]]; then
+  /usr/bin/time -v "$VG168" minimizer -t "$THREADS" \
+    -d "$D9_DIST" -o "$D9_MIN" -z "$D9_ZIP" \
+    -k 31 -w 50 -W "$D9_GBZ" \
+    2> "$OUT_DIR/vg168_d9_minimizer.time.log"
+fi
+"$VG168" paths -L -x "$D9_GBZ" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$D9_REF"
+ls -l "$D9_GBZ" "$D9_DIST" "$D9_MIN" "$D9_ZIP" > "$OUT_DIR/vg168_d9_index_sizes.txt"
+
+VG_BAM="$WORK_DIR/bams/hg002_hifi_vg_giraffe.bam"
+rm -f "$VG_BAM" "${VG_BAM}.bai"
+echo ">>> [Stage B / vg giraffe v1.68.0] Aligning full 24-chr 30x HG002 HiFi at $(date -u)..."
+t_vg0=$(date +%s)
+/usr/bin/time -v "$VG168" giraffe \
+  -Z "$D9_GBZ" -d "$D9_DIST" -m "$D9_MIN" -z "$D9_ZIP" \
+  --ref-paths "$D9_REF" -b hifi -f "$FQ" \
+  -o sam --named-coordinates --prune-low-cplx -t "$THREADS" \
+  2> "$OUT_DIR/hg002_hifi_vg_giraffe.time.log" \
+  | sed 's/GRCh38#0#//g' \
+  | samtools addreplacerg -@ 8 -u -r "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" - \
+  | samtools sort -@ 16 -m 2G -l 1 -o "$VG_BAM" -
+samtools index -@ 16 "$VG_BAM"
+t_vg1=$(date +%s)
+echo "$((t_vg1 - t_vg0))" > "$OUT_DIR/hg002_hifi_vg_giraffe.e2e_sec.txt"
+echo ">>> [vg giraffe v1.68.0] End-to-end align+sort+index finished in $((t_vg1 - t_vg0))s"
+samtools flagstat -@ 16 "$VG_BAM" > "$OUT_DIR/hg002_hifi_vg_giraffe.flagstat.txt"
+
+echo ">>> [Stage B / vg giraffe v1.68.0] Running 3-way parallel DeepVariant 1.8.0 (32 CPUs) + hap.py + Sniffles2/Truvari..."
+docker run --rm -v "$WORK_DIR/dv:/dv" google/deepvariant:1.8.0 bash -c \
+  "rm -f /dv/hg002_hifi_vg_giraffe.vcf.gz /dv/hg002_hifi_vg_giraffe.vcf.gz.tbi /dv/hg002_hifi_vg_giraffe_p*"
+awk '$1 ~ /^chr([1-4])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg_giraffe_p1.bed"
+awk '$1 ~ /^chr([5-9]|10|11)$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg_giraffe_p2.bed"
+awk '$1 ~ /^chr(1[2-9]|2[0-2])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg_giraffe_p3.bed"
+
+vg_pids=()
+for part in p1 p2 p3; do
+  (
+    docker run --rm \
+      -e TF_NUM_INTRAOP_THREADS="$p_threads" \
+      -e TF_NUM_INTEROP_THREADS=2 \
+      -e OMP_NUM_THREADS="$p_threads" \
+      -v "$WORK_DIR/ref:/ref:ro" \
+      -v "$WORK_DIR/bams:/bams:ro" \
+      -v "$WORK_DIR/dv:/dv" \
+      google/deepvariant:1.8.0 \
+      /opt/deepvariant/bin/run_deepvariant \
+        --model_type=PACBIO \
+        --ref=/ref/GRCh38.fa \
+        --reads="/bams/hg002_hifi_vg_giraffe.bam" \
+        --regions="/dv/hg002_hifi_vg_giraffe_${part}.bed" \
+        --output_vcf="/dv/hg002_hifi_vg_giraffe_${part}.vcf.gz" \
+        --num_shards="$p_threads" \
+        > "$WORK_DIR/logs/dv_hg002_hifi_vg_giraffe_${part}.log" 2>&1
+  ) &
+  vg_pids+=("$!")
+done
+vg_dv_fail=0
+for idx_p in 0 1 2; do
+  if ! wait "${vg_pids[$idx_p]}"; then
+    echo "ERROR: DeepVariant part p$((idx_p + 1)) failed for vg_giraffe!" >&2
+    tail -n 30 "$WORK_DIR/logs/dv_hg002_hifi_vg_giraffe_p$((idx_p + 1)).log" >&2 || true
+    vg_dv_fail=1
+  fi
+done
+[[ "$vg_dv_fail" -eq 0 ]]
+
+docker run --rm -v "$WORK_DIR/dv:/dv" google/deepvariant:1.8.0 bash -c \
+  "bcftools concat -O z -o /dv/hg002_hifi_vg_giraffe.vcf.gz /dv/hg002_hifi_vg_giraffe_p1.vcf.gz /dv/hg002_hifi_vg_giraffe_p2.vcf.gz /dv/hg002_hifi_vg_giraffe_p3.vcf.gz && tabix -p vcf /dv/hg002_hifi_vg_giraffe.vcf.gz && rm -f /dv/hg002_hifi_vg_giraffe_p*"
+
+docker run --rm \
+  -v "$WORK_DIR/ref:/ref:ro" \
+  -v "$WORK_DIR/truth:/truth:ro" \
+  -v "$WORK_DIR/strat:/strat:ro" \
+  -v "$WORK_DIR/dv:/dv:ro" \
+  -v "$WORK_DIR/happy:/happy" \
+  jmcdani20/hap.py:v0.3.12 \
+  /opt/hap.py/bin/hap.py \
+    "/truth/$(basename "$TRUTH_VCF")" \
+    "/dv/hg002_hifi_vg_giraffe.vcf.gz" \
+    -f "/truth/$(basename "$TRUTH_BED")" \
+    -r /ref/GRCh38.fa \
+    --stratification /strat/wgs_strat.tsv \
+    --pass-only --no-decompose --no-leftshift \
+    --engine=vcfeval --threads "$THREADS" \
+    -o "/happy/hg002_hifi_vg_giraffe"
+
+cp "$WORK_DIR/happy/hg002_hifi_vg_giraffe.summary.csv" "$OUT_DIR/"
+cp "$WORK_DIR/happy/hg002_hifi_vg_giraffe.extended.csv" "$OUT_DIR/"
+
+sniffles --input "$VG_BAM" --vcf "$WORK_DIR/sv/hg002_hifi_vg_giraffe.sv.vcf.gz" \
+  --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
+rm -rf "$WORK_DIR/sv/truvari_hg002_hifi_vg_giraffe"
+truvari bench \
+  -b "$SV_VCF" -c "$WORK_DIR/sv/hg002_hifi_vg_giraffe.sv.vcf.gz" -f "$REF_FA" \
+  --includebed "$SV_BED" -o "$WORK_DIR/sv/truvari_hg002_hifi_vg_giraffe" --passonly
+cp "$WORK_DIR/sv/truvari_hg002_hifi_vg_giraffe/summary.json" "$OUT_DIR/truvari_hg002_hifi_vg_giraffe.json"
+
+# Slice matching top 8 IGV loci from vg giraffe BAM too, then clean up full BAM
+samtools view -@ 16 -b -L "$IGV_BED" -o "$WORK_DIR/igv_slices/hg002_hifi_vg_giraffe_top_loci.bam" "$VG_BAM"
+samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_vg_giraffe_top_loci.bam"
+rm -f "$VG_BAM" "${VG_BAM}.bai"
+
+# Re-run biological gene rescue with ALL THREE aligners (TagAlign vs minimap2 vs vg giraffe)!
+python3 "$REPO_DIR/scripts/analyze_wgs_rescued_variants.py" \
+  --work-dir "$WORK_DIR" \
+  --out-dir "$OUT_DIR" \
+  --dataset hg002_hifi \
+  --cmrg-gene-bed "$CMRG_GENES" \
+  --gencode-gtf "$GENCODE_GTF"
+
+# Package ALL 3-way VCFs and ALL 3-way IGV BAM slices for local Mac download
 tar -C "$WORK_DIR" -czf "$WORK_DIR/igv_slices.tar.gz" igv_slices
 tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
   dv/hg002_hifi_tagalign.vcf.gz dv/hg002_hifi_tagalign.vcf.gz.tbi \
   dv/hg002_hifi_minimap2.vcf.gz dv/hg002_hifi_minimap2.vcf.gz.tbi \
+  dv/hg002_hifi_vg_giraffe.vcf.gz dv/hg002_hifi_vg_giraffe.vcf.gz.tbi \
   happy/hg002_hifi_tagalign.vcf.gz happy/hg002_hifi_tagalign.vcf.gz.tbi \
   happy/hg002_hifi_minimap2.vcf.gz happy/hg002_hifi_minimap2.vcf.gz.tbi \
-  sv/hg002_hifi_tagalign.sv.vcf.gz sv/hg002_hifi_minimap2.sv.vcf.gz \
-  sv/truvari_hg002_hifi_tagalign sv/truvari_hg002_hifi_minimap2
+  happy/hg002_hifi_vg_giraffe.vcf.gz happy/hg002_hifi_vg_giraffe.vcf.gz.tbi \
+  sv/hg002_hifi_tagalign.sv.vcf.gz sv/hg002_hifi_minimap2.sv.vcf.gz sv/hg002_hifi_vg_giraffe.sv.vcf.gz \
+  sv/truvari_hg002_hifi_tagalign sv/truvari_hg002_hifi_minimap2 sv/truvari_hg002_hifi_vg_giraffe
 
-echo ">>> ALL DONE! Final packages ready for GCS upload and auto-shutdown."
+echo ">>> ALL DONE! Complete 3-way (TagAlign + minimap2 + vg giraffe v1.68.0) packages ready for GCS upload!"
 ls -lh "$WORK_DIR/wgs_vcfs.tar.gz" "$WORK_DIR/igv_slices.tar.gz"
