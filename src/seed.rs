@@ -72,7 +72,7 @@ impl SeedParams {
                 stride: 300,
                 min_seed_len: 19,
                 max_walk: 52,
-                max_multi: 8,
+                max_multi: 16,
                 densify_gap: 1200,
                 densify_step: 180,
             },

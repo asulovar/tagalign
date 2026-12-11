@@ -16,7 +16,9 @@ use crate::extend::{
 use crate::gfa::PangenomeGraph;
 use crate::index::{TagIndex, TAG_SAMPLE_RATE};
 use crate::seed::{Preset, SeedParams, SeedScratch};
-use crate::wgs::{align_read_on_shard, interval_overlap, AlignOpts, WgsIndex};
+use crate::wgs::{
+    align_read_on_shard, calibrate_paralog_mapq, interval_overlap, AlignOpts, WgsIndex,
+};
 use rayon::prelude::*;
 use std::env;
 use std::io::{self, BufWriter, Write};
@@ -1016,6 +1018,7 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                     let mut cross_supps: Vec<(usize, Alignment)> = Vec::new();
                     let mut cross_secs: Vec<(usize, Alignment)> = Vec::new();
                     let mut second_overlap_score = i64::MIN;
+                    let mut n_cross_close = 0usize;
 
                     for (ci, mut other_res) in shard_hits {
                         if let Some(other_aln) = other_res.primary.take() {
@@ -1034,6 +1037,11 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 cross_supps.push((ci, other_aln));
                             } else {
                                 second_overlap_score = second_overlap_score.max(other_aln.hap_score);
+                                if (primary.hap_score - other_aln.hap_score).max(0) * 20
+                                    <= primary.hap_score.max(1)
+                                {
+                                    n_cross_close += 1;
+                                }
                                 if align_opts.max_secondary > 0
                                     && other_aln.hap_score >= (primary.hap_score * 80) / 100
                                     && win_res.secondaries.len() + cross_secs.len()
@@ -1046,14 +1054,11 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                     }
 
                     if second_overlap_score > i64::MIN {
-                        let diff = (primary.hap_score - second_overlap_score).max(0);
-                        let cross_mq = if diff >= 300 {
-                            60u8
-                        } else if diff == 0 {
-                            0u8
-                        } else {
-                            ((diff * 55) / 300).clamp(1, 55) as u8
-                        };
+                        let cross_mq = calibrate_paralog_mapq(
+                            primary.hap_score,
+                            second_overlap_score,
+                            n_cross_close.max(1),
+                        );
                         primary.mapq = primary.mapq.min(cross_mq);
                     }
 

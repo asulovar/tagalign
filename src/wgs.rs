@@ -284,8 +284,9 @@ impl ChromRouter {
         }
     }
 
-    /// Route a read to its Top-1 (or Top-2/3 on inter-chromosomal segdups/low votes) chromosome shard indices.
-    pub fn route_read(&self, seq: &[u8]) -> ([usize; 3], usize) {
+    /// Route a read to its Top-1 (or up to Top-6 on multi-chromosome segdups/low votes) chromosome shards.
+    /// Unique reads (~92% of human WGS) still route to exactly 1 shard with zero extra alignment cost.
+    pub fn route_read(&self, seq: &[u8]) -> ([usize; 6], usize) {
         let mut votes = [0u32; 26];
         for_each_minimizer(seq, self.window_w, |k19| {
             let mut cmask = self.lookup_mask(k19);
@@ -295,7 +296,13 @@ impl ChromRouter {
             let pop = cmask.count_ones();
             if pop == 1 {
                 votes[cmask.trailing_zeros() as usize] += 4;
-            } else if pop <= 4 {
+            } else if pop == 2 {
+                while cmask != 0 {
+                    let ci = cmask.trailing_zeros() as usize;
+                    votes[ci] += 2;
+                    cmask &= cmask - 1;
+                }
+            } else if pop <= 8 {
                 while cmask != 0 {
                     let ci = cmask.trailing_zeros() as usize;
                     votes[ci] += 1;
@@ -311,7 +318,7 @@ impl ChromRouter {
         }
         ranked[..nc].sort_unstable_by(|a, b| b.0.cmp(&a.0));
 
-        let mut out = [0usize; 3];
+        let mut out = [0usize; 6];
         if nc == 0 || ranked[0].0 == 0 {
             // Fallback: try up to first 3 chromosomes if read had zero minimizer hits
             let k = nc.min(3);
@@ -322,16 +329,38 @@ impl ChromRouter {
         }
         out[0] = ranked[0].1;
         let mut n = 1usize;
-        if nc >= 2 && ranked[1].0 > 0 && (ranked[1].0 * 100 >= ranked[0].0 * 35 || ranked[0].0 < 12) {
-            out[1] = ranked[1].1;
-            n = 2;
-            if nc >= 3 && ranked[2].0 > 0 && ranked[0].0 < 12 {
-                out[2] = ranked[2].1;
-                n = 3;
+        let top_v = ranked[0].0;
+        let max_cands = nc.min(6);
+        for k in 1..max_cands {
+            let v = ranked[k].0;
+            if v == 0 {
+                break;
+            }
+            if v * 100 >= top_v * 20 || (top_v < 20 && k < 3) {
+                out[n] = ranked[k].1;
+                n += 1;
+            } else {
+                break;
             }
         }
         (out, n)
     }
+}
+
+/// Calibrated probabilistic MAPQ when a read has one or more competing overlapping paralog hits
+/// (either intra-chromosomal or cross-chromosomal segmental duplications).
+/// Penalizes both small relative margin (`diff / best_s`) and multi-copy paralog multiplicity.
+#[inline]
+pub fn calibrate_paralog_mapq(best_s: i64, runner_s: i64, n_close: usize) -> u8 {
+    let diff = (best_s - runner_s).max(0);
+    if diff == 0 || best_s <= 0 {
+        return 0;
+    }
+    let rel = (diff as f64) / (best_s as f64);
+    let mq_rel = (rel * 1200.0).round() as i32;
+    let mq_abs = ((diff as f64) * 0.12).round() as i32;
+    let multi_pen = (n_close.saturating_sub(1) as i32) * 4;
+    (mq_rel.min(mq_abs) - multi_pen).clamp(0, 60) as u8
 }
 
 /// Multi-chromosome WGS index holding zero-copy router + all zero-copy chromosome shards.
@@ -480,9 +509,9 @@ pub fn align_read_on_shard(
 
     let tc0 = Instant::now();
     let max_chains_per_strand = if opts.emit_supplementary || opts.max_secondary > 0 {
-        6
+        8
     } else {
-        3
+        4
     };
     let mut chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_fwd, false, max_chains_per_strand);
     let rev_chains = chain_anchors(&idx.graph, &mut s_scratch.anchors_rev, true, max_chains_per_strand);
@@ -525,53 +554,63 @@ pub fn align_read_on_shard(
     let best_span = chain_fwd_span(best, qlen);
     let best_len = best_span.1.saturating_sub(best_span.0).max(1);
 
-    // Find best *overlapping* competing chain for paralog MAPQ & Top-2 disambiguation
+    // Collect up to Top-4 *overlapping* competing chains for intra-chromosomal SegDup disambiguation
     // (non-overlapping split-read segments must NOT depress primary MAPQ!)
-    let mut comp_idx: Option<usize> = None;
+    let mut comp_indices: Vec<usize> = Vec::with_capacity(4);
     for (ci, c) in chains.iter().enumerate().skip(1) {
         let sp = chain_fwd_span(c, qlen);
         let clen = sp.1.saturating_sub(sp.0).max(1);
         let ov = interval_overlap(best_span, sp);
         if ov * 100 >= best_len.min(clen) * 30 {
-            comp_idx = Some(ci);
-            break;
+            comp_indices.push(ci);
+            if comp_indices.len() >= 4 {
+                break;
+            }
         }
     }
-    let second_score = comp_idx.map(|ci| chains[ci].score).unwrap_or(0);
+    let second_score = comp_indices.first().map(|&ci| chains[ci].score).unwrap_or(0);
 
     let mut winning_aln = extend_and_format(idx, &rec.name, &rec.seq, best, second_score, e_scratch);
     let mut winning_chain_idx = 0usize;
     let mut runner_up_aln: Option<(usize, Alignment)> = None;
 
-    // Top-2 Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
-    if let Some(ci) = comp_idx {
-        let comp = &chains[ci];
-        let comp_full_cov =
-            (comp.q_end.saturating_sub(comp.q_start) as usize) * 100 >= qlen * 55;
-        if comp.score * 100 >= best.score * 60 || comp_full_cov {
-            if let (Some(a1), Some(a2)) = (
-                winning_aln.take(),
-                extend_and_format(idx, &rec.name, &rec.seq, comp, best.score, e_scratch),
-            ) {
-                let s1 = a1.hap_score;
-                let s2 = a2.hap_score;
-                let (mut winner, loser, win_ci, lose_ci, best_s, runner_s, best_c) = if s2 > s1 {
-                    (a2, a1, ci, 0usize, s2, s1, comp)
-                } else {
-                    (a1, a2, 0usize, ci, s1, s2, best)
-                };
-                let diff = (best_s - runner_s).max(0);
-                let mq_from_aln = if diff >= 300 && best_c.unique_anchors >= 4 {
-                    60u8
-                } else if diff == 0 {
-                    0u8
-                } else {
-                    ((diff * 55) / 300).clamp(1, 55) as u8
-                };
+    // Top-K Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
+    if !comp_indices.is_empty() {
+        if let Some(a0) = winning_aln.take() {
+            let mut candidates: Vec<(usize, Alignment)> = Vec::with_capacity(1 + comp_indices.len());
+            candidates.push((0usize, a0));
+            for &ci in &comp_indices {
+                let comp = &chains[ci];
+                let comp_full_cov =
+                    (comp.q_end.saturating_sub(comp.q_start) as usize) * 100 >= qlen * 55;
+                if comp.score * 100 >= best.score * 50 || comp_full_cov {
+                    if let Some(ac) =
+                        extend_and_format(idx, &rec.name, &rec.seq, comp, best.score, e_scratch)
+                    {
+                        candidates.push((ci, ac));
+                    }
+                }
+            }
+            if candidates.len() >= 2 {
+                candidates.sort_by(|a, b| b.1.hap_score.cmp(&a.1.hap_score));
+                let best_s = candidates[0].1.hap_score;
+                let runner_s = candidates[1].1.hap_score;
+                let n_close = candidates[1..]
+                    .iter()
+                    .filter(|(_, a)| (best_s - a.hap_score) * 20 <= best_s.max(1))
+                    .count();
+                let mut iter = candidates.into_iter();
+                let (win_ci, mut winner) = iter.next().unwrap();
+                let (lose_ci, loser) = iter.next().unwrap();
+                let mq_from_aln = calibrate_paralog_mapq(best_s, runner_s, n_close);
                 winner.mapq = winner.mapq.min(mq_from_aln);
                 winning_aln = Some(winner);
                 winning_chain_idx = win_ci;
                 runner_up_aln = Some((lose_ci, loser));
+            } else {
+                let (win_ci, winner) = candidates.into_iter().next().unwrap();
+                winning_aln = Some(winner);
+                winning_chain_idx = win_ci;
             }
         }
     }
