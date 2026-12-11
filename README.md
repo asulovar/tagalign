@@ -31,14 +31,14 @@
 | Metric | **`TagAlign v2.0.0`** *(Unfiltered HPRC v1.1)* | **`minimap2 v2.31`** *(Linear GRCh38)* | **`vg giraffe v1.68.0`** *(AF-filtered `d9`)* |
 | :--- | :---: | :---: | :---: |
 | **Pure Alignment Wall Time** | **`56m 51s`** | `2h 08m 40s` | `2h 14m 32s` |
-| **End-to-End Sorted+Indexed BAM** | **`1h 14m 33s`** | `2h 21m 14s` | *(completing)* |
+| **End-to-End Sorted+Indexed BAM** | **`1h 14m 33s`** | `2h 21m 14s` | `2h 24m 48s` |
 | **Total CPU Work** | **`15.50 CPU-hrs`** | `49.39 CPU-hrs` | `61.55 CPU-hrs` |
 | **Index Peak Build RAM** | **`20.0 GiB`** | `11.7 GiB` | `58.7 GiB` *(250 GiB OOM w/ `-W`)* |
 | **Peak Alignment RAM** | `86.7 GiB` | **`27.2 GiB`** | `73.7 GiB` |
-| **GIAB v4.2.1 Easy SNP / Indel F1** | `99.980%` / `99.913%` | **`99.992%`** / **`99.930%`** | *(completing)* |
-| **GIAB v4.2.1 All SNP / Indel F1** | `99.601%` / `98.601%` | **`99.927%`** / **`99.157%`** | *(completing)* |
-| **CMRG Dark-Gene SV F1 (`216` SVs)** | **`93.05%`** (`7` FP) | `91.94%` (`12` FP) | *(completing)* |
-| **WGS GIAB `v5.0q` SV F1 (`28,123` SVs)** | `83.67%` | **`85.33%`** | *(completing)* |
+| **GIAB v4.2.1 Easy SNP / Indel F1** | `99.980%` / **`99.913%`** | **`99.992%`** / **`99.930%`** | `99.984%` / `99.210%` |
+| **GIAB v4.2.1 All SNP / Indel F1** | `99.601%` / **`98.601%`** | **`99.927%`** / **`99.157%`** | `99.777%` / `96.672%` |
+| **CMRG Dark-Gene SV F1 (`216` SVs)** | **`93.05%`** (`7` FP) | `91.94%` (`12` FP) | `84.86%` (`35` FP) |
+| **WGS GIAB `v5.0q` SV F1 (`28,123` SVs)** | `83.67%` | **`85.33%`** | `76.49%` |
 
 Full empirical ledger (including Experiment 2 ONT/`HG005` generalization, Experiment 3 HPRC R2 464-hap scaling, and symmetric variant complementarity): **[`docs/FINDINGS_SO_FAR.md`](docs/FINDINGS_SO_FAR.md)**.
 
