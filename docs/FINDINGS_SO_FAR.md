@@ -6,9 +6,9 @@
 
 ---
 
-## 1. Agreed 3-Experiment Study Design (GRCh38 Coordinates, Zero Download Times)
+## 1. Agreed 3-Experiment Study Design (GRCh38 Coordinates)
 
-Every practitioner metric below assumes the researcher already has local HPRC assemblies/graphs and local FASTQ reads on a **32-vCPU workstation**:
+All full-WGS benchmarks were run on a **32-vCPU workstation (`n2-highmem-32`, 251 GiB RAM)**:
 
 1. **Experiment 1 (Full 24-Chromosome 30× `HG002` PacBio HiFi WGS, `7,006,815` reads):**
    - Head-to-head comparison of **`TagAlign v2.0.0`** (unfiltered HPRC v1.1, 88 haplotypes, 100% of alleles), **`minimap2 v2.31-r1302`** (linear GIABv3 GRCh38), and **`vg giraffe v1.68.0`** (AF-filtered `hprc-v1.1-mc-grch38.d9.gbz`, unweighted minimizers, `--prune-low-cplx`).
@@ -22,7 +22,7 @@ Every practitioner metric below assumes the researcher already has local HPRC as
 
 ## 2. Experiment 1 — Full 24-Chromosome 30× `HG002` PacBio HiFi Results
 
-### 2A. Pangenome Index Construction & Disk Footprint (32 vCPUs, Local Inputs)
+### 2A. Pangenome Index Construction & Disk Footprint (32 vCPUs)
 
 | Metric (HPRC v1.1, 88 Haplotypes, 253.9 Gbp) | **`TagAlign v2.0`** *(Unfiltered, 100% alleles)* | **`vg v1.68.0` (`d9`)** *(AF-filtered, unweighted)* | **`vg v1.79.0` (Full)** *(Unfiltered, 100% alleles)* | **`minimap2 v2.31`** *(Linear GRCh38, 1 genome)* |
 | :--- | :---: | :---: | :---: | :---: |
