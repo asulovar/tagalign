@@ -543,7 +543,7 @@ fn affine_align_global(
         return Some((mid_e, pl + mid_m + sl));
     }
 
-    if m.max(n) > 2048 {
+    if m.max(n) > 3072 {
         if m.min(n) <= 512 {
             if pl > 0 {
                 push_op(out_ops, b'=', pl);
@@ -1083,7 +1083,8 @@ pub fn extend_and_format(
     } else {
         (q_aln_s, q_aln_e)
     };
-    let mapq = compute_mapq(best, second_best_score, 0.95, scratch.dp.score.mq60_id);
+    let aligned_frac = span as f64 / qlen.max(1) as f64;
+    let mapq = compute_mapq(best, second_best_score, 0.95, aligned_frac, qlen, scratch.dp.score.mq60_id);
     let win_hap = best.dominant_hap as usize;
     let h_est = idx.graph.approx_ref_to_hap(win_hap, best.ref_start);
     let hlen = idx.graph.hap_len(win_hap);
@@ -1311,21 +1312,35 @@ fn extend_on_hap(
     let first_t = merged[0].1;
     let mut aln_q_start = first_q;
     let mut aln_t_start = first_t;
-    let tail_max = if best.unique_anchors == 0 { 512 } else { 3000 };
+    let is_paralog = second_best_score > 0;
+    let is_ambig = is_paralog || best.unique_anchors == 0;
+    let tail_zdrop = if is_ambig { 400 } else { 250 };
+    let tail_pad_cap = if is_ambig { 384 } else { 256 };
 
-    // Left tail extension (semi-global Z-drop affine DP up to 3,000 bp)
-    if first_q > 0 && first_q <= tail_max && first_t > 0 {
-        let t_pad = ((first_q / 10) + 128).min(384);
-        let t_lo = first_t.saturating_sub(first_q + t_pad);
+    // Left tail extension: full 6kb on competing paralogs (and <=6kb unanchored tails) to reach PSVs;
+    // fast 2.5kb on unique reads; bound giant >6kb non-paralog satellite clips to 512bp.
+    if first_q > 0 && first_t > 0 {
+        let tail_max = if is_paralog {
+            6000
+        } else if first_q > 6000 {
+            512
+        } else if is_ambig {
+            6000
+        } else {
+            2500
+        };
+        let ext_q = first_q.min(tail_max);
+        let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
+        let t_lo = first_t.saturating_sub(ext_q + t_pad);
         scratch.rev_q_buf.clear();
-        scratch.rev_q_buf.extend(query[..first_q].iter().rev().copied());
+        scratch.rev_q_buf.extend(query[first_q - ext_q..first_q].iter().rev().copied());
         scratch.rev_t_buf.clear();
         scratch.rev_t_buf.extend(target[t_lo..first_t].iter().rev().copied());
         scratch.tail_ops.clear();
         let (q_used, t_used, ed, m) = affine_extend_tail(
             &scratch.rev_q_buf,
             &scratch.rev_t_buf,
-            400,
+            tail_zdrop,
             &mut scratch.dp,
             &mut scratch.tail_ops,
         );
@@ -1351,7 +1366,7 @@ fn extend_on_hap(
                 total_edits += ed;
                 total_matches += m;
             } else {
-                // Giant >2 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
+                // Giant >3 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
                 let sl = extend_exact_left(gq, gt);
                 let pl = extend_exact_right(&gq[..gq.len() - sl], &gt[..gt.len() - sl]);
                 if pl > 0 {
@@ -1394,15 +1409,26 @@ fn extend_on_hap(
     let mut aln_q_end = prev_qe;
     let mut aln_t_end = prev_te;
 
-    // Right tail extension (semi-global Z-drop affine DP up to 3,000 bp)
+    // Right tail extension: full 6kb on competing paralogs (and <=6kb unanchored tails) to reach PSVs;
+    // fast 2.5kb on unique reads; bound giant >6kb non-paralog satellite clips to 512bp.
     let rem_q = qlen - aln_q_end;
-    if rem_q > 0 && rem_q <= tail_max && aln_t_end < tlen {
-        let t_pad = ((rem_q / 10) + 128).min(384);
-        let t_hi = (aln_t_end + rem_q + t_pad).min(tlen);
+    if rem_q > 0 && aln_t_end < tlen {
+        let tail_max = if is_paralog {
+            6000
+        } else if rem_q > 6000 {
+            512
+        } else if is_ambig {
+            6000
+        } else {
+            2500
+        };
+        let ext_q = rem_q.min(tail_max);
+        let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
+        let t_hi = (aln_t_end + ext_q + t_pad).min(tlen);
         let (q_used, t_used, ed, m) = affine_extend_tail(
-            &query[aln_q_end..],
+            &query[aln_q_end..aln_q_end + ext_q],
             &target[aln_t_end..t_hi],
-            400,
+            tail_zdrop,
             &mut scratch.dp,
             &mut scratch.ops,
         );
@@ -1435,9 +1461,24 @@ fn extend_on_hap(
     // Compute SV-tolerant affine score on the closest haplotype (zero reference bias for Top-2 paralog disambiguation!)
     let hap_score = ops_affine_score(&scratch.ops);
     let hap_edit_dist = total_edits;
-    let hap_block_len = (aln_q_end - aln_q_start).max(aln_t_end - aln_t_start).max(1);
-    let hap_identity = total_matches as f64 / hap_block_len as f64;
-    let mapq = compute_mapq(best, second_best_score, hap_identity, scratch.dp.score.mq60_id);
+    let mut non_sv_edits = 0usize;
+    for &(op, len) in scratch.ops.iter() {
+        match op {
+            b'X' => non_sv_edits += len,
+            b'I' | b'D' if len < 30 => non_sv_edits += len,
+            _ => {}
+        }
+    }
+    let sub_identity = total_matches as f64 / (total_matches + non_sv_edits).max(1) as f64;
+    let aligned_frac = (aln_q_end - aln_q_start) as f64 / qlen.max(1) as f64;
+    let mapq = compute_mapq(
+        best,
+        second_best_score,
+        sub_identity,
+        aligned_frac,
+        qlen,
+        scratch.dp.score.mq60_id,
+    );
 
     let hap_start = win_start + aln_t_start as u32;
     let hap_end = win_start + aln_t_end as u32;
@@ -1614,22 +1655,39 @@ fn polish_ref_ops(
             continue;
         }
 
-        // Extend forward to capture closely spaced edits (< 24 bp `=` separator, or < 96 bp around >= 15 bp indels!)
+        // Extend forward to capture closely spaced edits:
+        // <24 bp (cap 1024) for SNPs, <64 bp (cap 1024) for 2-39 bp TR indels, <384 bp (cap 3072) for >=40 bp VNTR/SV indels.
         let mut j = i;
-        let mut has_sv_indel = matches!(op, b'I' | b'D') && len >= 15;
+        let mut has_sv_indel = matches!(op, b'I' | b'D') && len >= 40;
+        let mut has_tr_indel = matches!(op, b'I' | b'D') && len >= 2;
         while j + 1 < n_ops {
             let (nop, nlen) = in_ops[j + 1];
             if nop != b'=' && nop != b'M' {
-                if matches!(nop, b'I' | b'D') && nlen >= 15 {
-                    has_sv_indel = true;
+                if matches!(nop, b'I' | b'D') {
+                    if nlen >= 40 {
+                        has_sv_indel = true;
+                    }
+                    if nlen >= 2 {
+                        has_tr_indel = true;
+                    }
                 }
                 j += 1;
             } else if nop == b'=' && j + 2 < n_ops && in_ops[j + 2].0 != b'=' && in_ops[j + 2].0 != b'M' {
-                let next_sv = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 15;
-                let max_sep = if has_sv_indel || next_sv { 96 } else { 24 };
+                let next_sv = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 40;
+                let next_tr = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 2;
+                let max_sep = if has_sv_indel || next_sv {
+                    384
+                } else if has_tr_indel || next_tr {
+                    64
+                } else {
+                    24
+                };
                 if nlen < max_sep {
                     if next_sv {
                         has_sv_indel = true;
+                    }
+                    if next_tr {
+                        has_tr_indel = true;
                     }
                     j += 2;
                 } else {
@@ -1676,8 +1734,9 @@ fn polish_ref_ops(
 
         let sq = lflank + cq + rflank;
         let sr = lflank + cr + rflank;
+        let max_dp_len = if has_sv_indel { 3072 } else { 1024 };
         let mut realigned = false;
-        if sq.max(sr) <= 2048 {
+        if sq.max(sr) <= max_dp_len {
             cluster_ops.clear();
             if affine_align_global(
                 &q_aln[qi - lflank..qi + cq + rflank],
@@ -2138,9 +2197,16 @@ fn surject_to_ref(
     Some((final_q_start, final_q_end, ref_s, ref_e, ref_matches, ref_edits))
 }
 
-/// Calibrated MAPQ model using (best_score - second_best_score), anchor uniqueness, and identity.
+/// Calibrated MAPQ model using (best_score - second_best_score), anchor uniqueness, SV-safe identity, and aligned fraction.
 #[inline]
-fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64, mq60_id: f64) -> u8 {
+fn compute_mapq(
+    best: &Chain,
+    second_best_score: i32,
+    sub_identity: f64,
+    aligned_frac: f64,
+    qlen: usize,
+    mq60_id: f64,
+) -> u8 {
     if best.score <= 0 {
         return 0;
     }
@@ -2152,14 +2218,33 @@ fn compute_mapq(best: &Chain, second_best_score: i32, identity: f64, mq60_id: f6
     } else {
         ((best.score - second_best_score).max(0) as f64) / (best.score as f64)
     };
-    let mut mq = if ratio >= 0.85 && best.unique_anchors >= 4 && identity >= mq60_id {
+    let uniq_frac = best.unique_anchors as f64 / best.anchors.len().max(1) as f64;
+    let id_mult = (1.0 - (mq60_id - sub_identity).max(0.0) * 15.0).clamp(0.15, 1.0);
+    let clip_mult = if qlen >= 2000 && aligned_frac < 0.70 {
+        aligned_frac.clamp(0.20, 1.0)
+    } else {
+        1.0
+    };
+    let mut mq = if ratio >= 0.85
+        && best.unique_anchors >= 4
+        && sub_identity >= mq60_id
+        && (qlen < 2000 || aligned_frac >= 0.70)
+    {
         60
     } else {
-        (60.0 * ratio * (identity / (mq60_id + 0.02).min(0.99)).clamp(0.5, 1.0)).round() as i32
+        (60.0 * ratio * id_mult * clip_mult).round() as i32
     };
-    if best.unique_anchors < 2 {
+    if qlen >= 2000 && aligned_frac < 0.70 {
+        mq = mq.min(if best.unique_anchors < 4 { 15 } else { 30 });
+    }
+    if best.unique_anchors == 0 {
+        mq = mq.min(12);
+    } else if best.unique_anchors < 3 && uniq_frac < 0.25 {
+        mq = mq.min(18);
+    } else if best.unique_anchors < 2 {
         mq = mq.min(20);
-    } else if ratio < 0.15 {
+    }
+    if ratio < 0.15 {
         mq = mq.min(15);
     }
     mq.clamp(0, 60) as u8

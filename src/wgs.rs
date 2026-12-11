@@ -284,30 +284,44 @@ impl ChromRouter {
         }
     }
 
-    /// Route a read to its Top-1 (or up to Top-6 on multi-chromosome segdups/low votes) chromosome shards.
+    /// Route a read to its Top-1 (or up to Top-8 on multi-chromosome segdups/low votes) chromosome shards.
     /// Unique reads (~92% of human WGS) still route to exactly 1 shard with zero extra alignment cost.
-    pub fn route_read(&self, seq: &[u8]) -> ([usize; 6], usize) {
+    pub fn route_read(&self, seq: &[u8]) -> ([usize; 8], usize) {
         let mut votes = [0u32; 26];
+        let mut total_hits = 0u32;
+        let mut multi_hits = 0u32;
         for_each_minimizer(seq, self.window_w, |k19| {
             let mut cmask = self.lookup_mask(k19);
             if cmask == 0 {
                 return;
             }
+            total_hits += 1;
             let pop = cmask.count_ones();
             if pop == 1 {
-                votes[cmask.trailing_zeros() as usize] += 4;
+                votes[cmask.trailing_zeros() as usize] += 6;
             } else if pop == 2 {
+                multi_hits += 1;
+                while cmask != 0 {
+                    let ci = cmask.trailing_zeros() as usize;
+                    votes[ci] += 3;
+                    cmask &= cmask - 1;
+                }
+            } else if pop <= 6 {
+                multi_hits += 1;
                 while cmask != 0 {
                     let ci = cmask.trailing_zeros() as usize;
                     votes[ci] += 2;
                     cmask &= cmask - 1;
                 }
-            } else if pop <= 8 {
+            } else if pop <= 16 {
+                multi_hits += 1;
                 while cmask != 0 {
                     let ci = cmask.trailing_zeros() as usize;
                     votes[ci] += 1;
                     cmask &= cmask - 1;
                 }
+            } else {
+                multi_hits += 1;
             }
         });
 
@@ -318,9 +332,8 @@ impl ChromRouter {
         }
         ranked[..nc].sort_unstable_by(|a, b| b.0.cmp(&a.0));
 
-        let mut out = [0usize; 6];
+        let mut out = [0usize; 8];
         if nc == 0 || ranked[0].0 == 0 {
-            // Fallback: try up to first 3 chromosomes if read had zero minimizer hits
             let k = nc.min(3);
             for i in 0..k {
                 out[i] = i;
@@ -330,13 +343,15 @@ impl ChromRouter {
         out[0] = ranked[0].1;
         let mut n = 1usize;
         let top_v = ranked[0].0;
-        let max_cands = nc.min(6);
+        let is_repeat_read = total_hits > 0 && multi_hits * 100 >= total_hits * 55;
+        let max_cands = if is_repeat_read { nc.min(8) } else { nc.min(6) };
+        let pct_thresh = if is_repeat_read { 15 } else { 20 };
         for k in 1..max_cands {
             let v = ranked[k].0;
             if v == 0 {
                 break;
             }
-            if v * 100 >= top_v * 20 || (top_v < 20 && k < 3) {
+            if v * 100 >= top_v * pct_thresh || (top_v < 24 && k < 3) {
                 out[n] = ranked[k].1;
                 n += 1;
             } else {
@@ -518,12 +533,16 @@ pub fn align_read_on_shard(
     chains.extend(rev_chains);
     chains.sort_unstable_by(|a, b| b.score.cmp(&a.score));
 
-    // Trigger opposite-strand rescue if primary is weak OR if a large unaligned read tail
-    // (>= 600 bp) might be an inverted split-read segment on the opposite strand!
+    // Trigger opposite-strand rescue if primary is weak, has an unaligned tail >= 1000 bp,
+    // OR has an internal unseeded gap >= 1500 bp (internal inversion spanning a long read!).
     let has_large_unaligned_tail = !chains.is_empty()
         && opts.emit_supplementary
-        && ((chains[0].q_start as usize) >= 600
-            || qlen.saturating_sub(chains[0].q_end as usize) >= 600);
+        && ((chains[0].q_start as usize) >= 1000
+            || qlen.saturating_sub(chains[0].q_end as usize) >= 1000
+            || chains[0]
+                .anchors
+                .windows(2)
+                .any(|w| w[1].q_pos.saturating_sub(w[0].q_pos + w[0].match_len as u32) >= 1500));
     let weak_primary = chains.is_empty()
         || (chains[0].q_end.saturating_sub(chains[0].q_start) as usize) < (qlen * 7) / 10
         || chains[0].unique_anchors < 5
@@ -624,23 +643,31 @@ pub fn align_read_on_shard(
     let mut placed: Vec<(usize, usize)> = vec![(primary.q_start, primary.q_end)];
     let primary_hap_score = primary.hap_score;
 
-    // Supplementary split-read alignments (flag 2048 + SA:Z:, critical for inversions, translocations, giant SVs!)
+    // Supplementary split-read alignments (flag 2048 + SA:Z:, critical for inversions, tandem DUPs, giant SVs!)
+    // Block centromeric/satellite same-locus monomer self-loops, while still rescuing high-confidence
+    // cross-locus split reads (e.g., pericentromeric primary -> unique MAPQ 40-60 flanking locus).
     if opts.emit_supplementary && chains.len() >= 2 {
-        const MAX_SUPP: usize = 3;
+        const MAX_SUPP: usize = 4;
         for (ci, c) in chains.iter().enumerate() {
             if ci == winning_chain_idx || result.supplementaries.len() >= MAX_SUPP {
                 continue;
             }
             let cspan = chain_fwd_span(c, qlen);
             let clen = cspan.1.saturating_sub(cspan.0);
-            if clen < 350 {
+            if clen < 250 || c.unique_anchors < 2 {
                 continue;
             }
-            if c.unique_anchors < 2 && !(c.anchors.len() >= 3 && clen >= 600) {
+            let same_ref_locus =
+                interval_overlap((c.ref_start as usize, c.ref_end as usize), (primary.t_start, primary.t_end)) > 0;
+            if same_ref_locus {
+                if primary.mapq < 15 || c.unique_anchors < 4 {
+                    continue;
+                }
+            } else if primary.mapq < 15 && c.unique_anchors < 4 {
                 continue;
             }
             let ov = max_placed_overlap(cspan, &placed);
-            if ov * 5 > clen {
+            if ov * 10 > clen * 3 {
                 continue;
             }
             // Find any competing chain overlapping *this* supplementary segment for honest MAPQ
@@ -660,7 +687,9 @@ pub fn align_read_on_shard(
             {
                 let slen = supp.q_end.saturating_sub(supp.q_start);
                 let final_ov = max_placed_overlap((supp.q_start, supp.q_end), &placed);
-                if slen >= 350 && supp.aln_score >= 120 && final_ov * 5 <= slen {
+                let min_mq = if same_ref_locus || primary.mapq < 15 { 15 } else { 5 };
+                if slen >= 250 && supp.aln_score >= 250 && supp.mapq >= min_mq && final_ov * 10 <= slen * 3
+                {
                     placed.push((supp.q_start, supp.q_end));
                     result.supplementaries.push(supp);
                 }

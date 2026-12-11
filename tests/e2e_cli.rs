@@ -510,3 +510,120 @@ fn test_gate9_ont_preset_split_reads_md_rg_cigar_m_stdin_and_tag_rate() {
 
     let _ = fs::remove_dir_all(&tmp_dir);
 }
+
+#[test]
+fn test_decoy_sink_shard_absorption_and_sq_header() {
+    let bin = bin_path();
+    let root = manifest_dir();
+    let gfa = root.join("testdata/mini_pangenome.gfa");
+    let ref_seq = load_fasta_seq(&root.join("testdata/mini_ref.fa"));
+
+    let tmp_dir = std::env::temp_dir().join(format!("tagalign_decoy_{}", std::process::id()));
+    let _ = fs::create_dir_all(&tmp_dir);
+
+    // Build primary shard (chr1) from mini_pangenome.gfa
+    let chr1_idx = tmp_dir.join("chr1.tidx");
+    let st1 = Command::new(&bin)
+        .args(["index", "--gfa"])
+        .arg(&gfa)
+        .args(["--out"])
+        .arg(&chr1_idx)
+        .args(["--ref-prefix", "REF"])
+        .output()
+        .unwrap();
+    assert!(st1.status.success(), "chr1 index failed: {}", String::from_utf8_lossy(&st1.stderr));
+
+    // Synthesize a distinct 10 kb decoy sequence (different deterministic PRNG) + 1 decoy paralog read
+    let bases = [b'A', b'C', b'G', b'T'];
+    let mut state: u64 = 0xDEC0_1234_5678_9ABC;
+    let mut decoy_seq = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        decoy_seq.push(bases[((state >> 32) & 3) as usize]);
+    }
+    let decoy_str = String::from_utf8(decoy_seq.clone()).unwrap();
+    let decoy_gfa = tmp_dir.join("chrUn_decoys.gfa");
+    fs::write(
+        &decoy_gfa,
+        format!("H\tVN:Z:1.1\nS\t1\t{}\nW\tGRCh38\t0\tchrUn_decoys\t0\t10000\t>1\n", decoy_str),
+    )
+    .unwrap();
+
+    let decoy_idx = tmp_dir.join("chrUn_decoys.tidx");
+    let st2 = Command::new(&bin)
+        .args(["index", "--gfa"])
+        .arg(&decoy_gfa)
+        .args(["--out"])
+        .arg(&decoy_idx)
+        .args(["--ref-prefix", "GRCh38"])
+        .output()
+        .unwrap();
+    assert!(st2.status.success(), "decoy index failed: {}", String::from_utf8_lossy(&st2.stderr));
+
+    // Build 2-shard WGS index (chr1 + chrUn_decoys)
+    let manifest = tmp_dir.join("wgs.tsv");
+    fs::write(
+        &manifest,
+        format!("chr1\t{}\nchrUn_decoys\t{}\n", chr1_idx.display(), decoy_idx.display()),
+    )
+    .unwrap();
+    let wgs_out = tmp_dir.join("test.wgs");
+    let st3 = Command::new(&bin)
+        .args(["build-wgs", "--manifest"])
+        .arg(&manifest)
+        .args(["--out"])
+        .arg(&wgs_out)
+        .output()
+        .unwrap();
+    assert!(st3.status.success(), "build-wgs failed: {}", String::from_utf8_lossy(&st3.stderr));
+
+    // Create 2 reads: one exact from chr1, one exact from chrUn_decoys
+    let fq = tmp_dir.join("reads.fq");
+    let prim_read = std::str::from_utf8(&ref_seq[2000..6000]).unwrap();
+    let dec_read = std::str::from_utf8(&decoy_seq[1500..5500]).unwrap();
+    let q4k = "I".repeat(4000);
+    fs::write(
+        &fq,
+        format!("@prim_read\n{}\n+\n{}\n@decoy_read\n{}\n+\n{}\n", prim_read, q4k, dec_read, q4k),
+    )
+    .unwrap();
+
+    let aw = Command::new(&bin)
+        .args(["align-wgs", "--wgs"])
+        .arg(&wgs_out)
+        .args(["--reads"])
+        .arg(&fq)
+        .args(["--format", "sam", "-t", "2"])
+        .output()
+        .unwrap();
+    assert!(aw.status.success(), "align-wgs failed: {}", String::from_utf8_lossy(&aw.stderr));
+    let sam = String::from_utf8(aw.stdout).unwrap();
+
+    assert!(sam.contains("@SQ\tSN:chr1\t"), "missing primary chr1 @SQ header");
+    assert!(
+        !sam.contains("@SQ\tSN:chrUn_decoys\t"),
+        "decoy sink contig chrUn_decoys must NOT appear in @SQ header!"
+    );
+
+    let mut saw_prim = false;
+    let mut saw_decoy = false;
+    for line in sam.lines() {
+        if line.starts_with('@') || line.is_empty() {
+            continue;
+        }
+        let cols: Vec<&str> = line.split('\t').collect();
+        if cols[0] == "prim_read" {
+            assert_eq!(cols[1], "0", "primary read should map forward");
+            assert_eq!(cols[2], "chr1", "primary read should map to chr1");
+            saw_prim = true;
+        } else if cols[0] == "decoy_read" {
+            assert_eq!(cols[1], "4", "decoy-winning read must be emitted unmapped (FLAG 4)");
+            assert_eq!(cols[2], "*", "decoy-winning read RNAME must be *");
+            saw_decoy = true;
+        }
+    }
+    assert!(saw_prim && saw_decoy, "expected both primary and decoy reads in SAM output");
+
+    let _ = fs::remove_dir_all(&tmp_dir);
+}
+

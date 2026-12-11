@@ -888,6 +888,12 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
         align_opts.max_secondary,
     );
 
+    let is_decoy_chrom = |name: &str| -> bool {
+        name.starts_with("decoy")
+            || name.starts_with("chrDecoy")
+            || name.eq_ignore_ascii_case("chrUn_decoys")
+    };
+
     let t_map = Instant::now();
     let reader = FastqReader::open(&reads_path)?;
     let header = if emit_sam {
@@ -895,6 +901,7 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
             .chrom_names
             .iter()
             .zip(wgs.shards.iter())
+            .filter(|(n, _)| !is_decoy_chrom(n))
             .map(|(n, s)| (n.as_str(), s.graph.ref_len))
             .collect();
         Some(format_sam_header_with_rg(&contigs, rg_line, Some(full_cmd)))
@@ -1006,11 +1013,41 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         }
                     }
                     let (win_ci, mut win_res) = shard_hits.swap_remove(win_pos);
+
+                    // Decoy-sink shard absorption: if a read aligns best to a linear decoy sink
+                    // (hs38d1 / chrUn_* / *_random / chrEBV / chrM), do not force it onto a primary
+                    // chr1-22 SegDup paralog; emit unmapped (FLAG 4) to keep @SQ 100% GRCh38-primary clean.
+                    if is_decoy_chrom(&wgs.chrom_names[win_ci]) {
+                        if emit_sam {
+                            format_sam_unmapped_rg(
+                                &rec.name,
+                                &rec.seq,
+                                &rec.qual,
+                                rg_id,
+                                comment,
+                                &mut line,
+                            );
+                        }
+                        return (
+                            line,
+                            ReadStat {
+                                bases: rec.seq.len() as u64,
+                                mapped: 0,
+                                supps: 0,
+                                multi_routed: is_multi,
+                                route_ns: r_ns,
+                                seed_ns: s_ns_sum,
+                                chain_ns: c_ns_sum,
+                                ext_ns: e_ns_sum,
+                            },
+                        );
+                    }
+
                     let mut primary = win_res.primary.take().unwrap();
 
                     // Inspect runner-up chromosomes:
-                    // - Overlapping hits calibrate cross-chromosome paralog MAPQ (and optional secondaries)
-                    // - Non-overlapping hits become inter-chromosomal translocation supplementaries!
+                    // - Overlapping hits (including decoy-sink shards!) calibrate cross-chromosome paralog MAPQ
+                    // - Non-overlapping primary-chrom hits become inter-chromosomal translocation supplementaries!
                     let mut placed: Vec<(usize, usize)> = vec![(primary.q_start, primary.q_end)];
                     for s in &win_res.supplementaries {
                         placed.push((s.q_start, s.q_end));
@@ -1021,13 +1058,15 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                     let mut n_cross_close = 0usize;
 
                     for (ci, mut other_res) in shard_hits {
+                        let other_is_decoy = is_decoy_chrom(&wgs.chrom_names[ci]);
                         if let Some(other_aln) = other_res.primary.take() {
                             let olen = other_aln.q_end.saturating_sub(other_aln.q_start);
                             let mut ov = 0usize;
                             for &p in &placed {
                                 ov += interval_overlap((other_aln.q_start, other_aln.q_end), p);
                             }
-                            if align_opts.emit_supplementary
+                            if !other_is_decoy
+                                && align_opts.emit_supplementary
                                 && olen >= 350
                                 && other_aln.aln_score >= 120
                                 && ov * 5 <= olen
@@ -1042,7 +1081,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 {
                                     n_cross_close += 1;
                                 }
-                                if align_opts.max_secondary > 0
+                                if !other_is_decoy
+                                    && align_opts.max_secondary > 0
                                     && other_aln.hap_score >= (primary.hap_score * 80) / 100
                                     && win_res.secondaries.len() + cross_secs.len()
                                         < align_opts.max_secondary

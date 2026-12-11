@@ -151,9 +151,14 @@ pub fn chain_anchors(
             .unwrap();
 
         let mut overlaps_existing_same_locus = false;
+        let cur_qlen = q_end.saturating_sub(q_start).max(1);
         for c in &chains {
             let ref_ov = ref_end.min(c.ref_end).saturating_sub(ref_start.max(c.ref_start));
-            if ref_ov > (ref_end.saturating_sub(ref_start)) / 2 && ref_ov > 0 {
+            let q_ov = q_end.min(c.q_end).saturating_sub(q_start.max(c.q_start));
+            if ref_ov > (ref_end.saturating_sub(ref_start)) / 2
+                && ref_ov > 0
+                && q_ov * 4 > cur_qlen
+            {
                 overlaps_existing_same_locus = true;
                 break;
             }
