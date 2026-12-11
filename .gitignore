@@ -44,3 +44,5 @@ __pycache__/
 !testdata/**
 !benchmarks/
 !benchmarks/**
+/autoresearch/work/
+

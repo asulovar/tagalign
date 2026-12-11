@@ -1,0 +1,2 @@
+tag	git_sha	composite_score	delta_vs_base	guardrail	mbp_per_sec	chrom_acc_pct	wrong_mq20	wrong_mq20_pct	all_snp_f1	easy_snp_f1	lowmap_snp_f1	all_indel_f1	easy_indel_f1	tr_indel_f1	sv_f1	sv_prec	sv_rec	sv_gt	sv_dup_inv	hypothesis
+v2.0_baseline	e955f77	93.1742	+0.0000	BASELINE	7.34	100.000	7	0.0778	98.661	99.959	89.322	91.973	98.790	95.175	80.000	93.182	70.085	76.829	0/0	TagAlign v2.0.0 baseline (post-SegDup fix, before v2.1 autoresearch)
