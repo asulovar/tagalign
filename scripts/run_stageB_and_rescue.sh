@@ -10,6 +10,7 @@
 # ==============================================================================
 set -euo pipefail
 
+export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$PATH"
 THREADS="${1:-32}"
 WORK_DIR="${2:-$HOME/wgs_work}"
 GCS_OUT="${3:-gs://tagalign-wgs-results/wgs_full}"
@@ -48,6 +49,7 @@ SV_BED="$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed"
 BAM="$WORK_DIR/bams/hg002_hifi_tagalign_v2.bam"
 CMRG_GENES="$WORK_DIR/annot/GRCh38_CMRG_benchmark_gene_coordinates.bed"
 GENCODE_GTF="$REPO_DIR/scripts/gencode_v46_protein_coding.gtf.gz"
+IGV_BED="$OUT_DIR/top_loci_for_igv.bed"
 p_threads=$(( (THREADS + 2) / 3 ))
 
 echo "============================================================"
@@ -56,50 +58,49 @@ echo "Host: $(hostname) | CPUs: $THREADS | Started: $(date -u)"
 echo "============================================================"
 
 # ------------------------------------------------------------------------------
-# 1. Biological Gene Rescue (TagAlign vs minimap2) using bundled GENCODE v46 + CMRG
+# 1-2. Stage A (skip if already completed and uploaded!)
 # ------------------------------------------------------------------------------
-echo ">>> [1/4] Running biological gene-rescue (bundled GENCODE v46 + NIST CMRG 273 genes)..."
-[[ -f "$CMRG_GENES" ]] || curl -fL --retry 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/CMRG_v1.00/GRCh38/SupplementaryFiles/GRCh38_CMRG_benchmark_gene_coordinates.bed" -o "$CMRG_GENES"
+if [[ ! -f "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam.bai" ]]; then
+  echo ">>> [1/4] Running biological gene-rescue (bundled GENCODE v46 + NIST CMRG 273 genes)..."
+  [[ -f "$CMRG_GENES" ]] || curl -fL --retry 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/CMRG_v1.00/GRCh38/SupplementaryFiles/GRCh38_CMRG_benchmark_gene_coordinates.bed" -o "$CMRG_GENES"
 
-python3 "$REPO_DIR/scripts/analyze_wgs_rescued_variants.py" \
-  --work-dir "$WORK_DIR" \
-  --out-dir "$OUT_DIR" \
-  --dataset hg002_hifi \
-  --cmrg-gene-bed "$CMRG_GENES" \
-  --gencode-gtf "$GENCODE_GTF"
+  python3 "$REPO_DIR/scripts/analyze_wgs_rescued_variants.py" \
+    --work-dir "$WORK_DIR" \
+    --out-dir "$OUT_DIR" \
+    --dataset hg002_hifi \
+    --cmrg-gene-bed "$CMRG_GENES" \
+    --gencode-gtf "$GENCODE_GTF"
 
-# ------------------------------------------------------------------------------
-# 2. Slice IGV BAMs for TagAlign + minimap2 & Checkpoint to GCS BEFORE vg giraffe!
-# ------------------------------------------------------------------------------
-echo ">>> [2/4] Slicing IGV BAMs for top 8 rescued loci & checkpointing Stage A to GCS..."
-IGV_BED="$OUT_DIR/top_loci_for_igv.bed"
-cp "$IGV_BED" "$WORK_DIR/igv_slices/"
-if [[ -f "$BAM" && ! -f "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam.bai" ]]; then
-  samtools view -@ 16 -b -L "$IGV_BED" -o "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam" "$BAM"
-  samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam"
-  samtools fastq -@ 8 -F 2304 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam" > "$WORK_DIR/igv_slices/top_loci_reads.fq"
-  "$MINIMAP2" -ax map-hifi --MD -Y -R "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" -t "$THREADS" \
-    "$WORK_DIR/ref/GRCh38.hifi.mmi" "$WORK_DIR/igv_slices/top_loci_reads.fq" \
-    | samtools sort -@ 8 -o "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam" -
-  samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam"
-  rm -f "$WORK_DIR/igv_slices/top_loci_reads.fq" "$BAM" "${BAM}.bai"
+  echo ">>> [2/4] Slicing IGV BAMs for top 8 rescued loci & checkpointing Stage A to GCS..."
+  cp "$IGV_BED" "$WORK_DIR/igv_slices/"
+  if [[ -f "$BAM" && ! -f "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam.bai" ]]; then
+    samtools view -@ 16 -b -L "$IGV_BED" -o "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam" "$BAM"
+    samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam"
+    samtools fastq -@ 8 -F 2304 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam" > "$WORK_DIR/igv_slices/top_loci_reads.fq"
+    "$MINIMAP2" -ax map-hifi --MD -Y -R "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" -t "$THREADS" \
+      "$WORK_DIR/ref/GRCh38.hifi.mmi" "$WORK_DIR/igv_slices/top_loci_reads.fq" \
+      | samtools sort -@ 8 -o "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam" -
+    samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam"
+    rm -f "$WORK_DIR/igv_slices/top_loci_reads.fq" "$BAM" "${BAM}.bai"
+  fi
+
+  tar -C "$WORK_DIR" -czf "$WORK_DIR/igv_slices.tar.gz" igv_slices
+  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
+    dv/hg002_hifi_tagalign.vcf.gz dv/hg002_hifi_tagalign.vcf.gz.tbi \
+    dv/hg002_hifi_minimap2.vcf.gz dv/hg002_hifi_minimap2.vcf.gz.tbi \
+    happy/hg002_hifi_tagalign.vcf.gz happy/hg002_hifi_tagalign.vcf.gz.tbi \
+    happy/hg002_hifi_minimap2.vcf.gz happy/hg002_hifi_minimap2.vcf.gz.tbi \
+    sv/hg002_hifi_tagalign.sv.vcf.gz sv/hg002_hifi_minimap2.sv.vcf.gz \
+    sv/truvari_hg002_hifi_tagalign sv/truvari_hg002_hifi_minimap2
+  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full
+  gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
+  gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
+  gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
+  gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+  echo ">>> Stage A biological rescue + VCFs + IGV slices safely uploaded to GCS!"
+else
+  echo ">>> Skipping already-completed Stage A (IGV slices & rescue already present)."
 fi
-
-# Package & upload Stage A rescue + 2-way VCFs + IGV slices immediately!
-tar -C "$WORK_DIR" -czf "$WORK_DIR/igv_slices.tar.gz" igv_slices
-tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
-  dv/hg002_hifi_tagalign.vcf.gz dv/hg002_hifi_tagalign.vcf.gz.tbi \
-  dv/hg002_hifi_minimap2.vcf.gz dv/hg002_hifi_minimap2.vcf.gz.tbi \
-  happy/hg002_hifi_tagalign.vcf.gz happy/hg002_hifi_tagalign.vcf.gz.tbi \
-  happy/hg002_hifi_minimap2.vcf.gz happy/hg002_hifi_minimap2.vcf.gz.tbi \
-  sv/hg002_hifi_tagalign.sv.vcf.gz sv/hg002_hifi_minimap2.sv.vcf.gz \
-  sv/truvari_hg002_hifi_tagalign sv/truvari_hg002_hifi_minimap2
-tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full
-gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
-gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
-gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-echo ">>> Stage A biological rescue + VCFs + IGV slices safely uploaded to GCS!"
 
 # ------------------------------------------------------------------------------
 # 3. Stage B: Official vg giraffe v1.68.0 (PMC12633584) on HPRC v1.1 d9 graph
@@ -122,16 +123,18 @@ D9_MIN="$WORK_DIR/shards/hprc_v1.1_d9.longread.withzip.min"
 D9_ZIP="$WORK_DIR/shards/hprc_v1.1_d9.longread.zipcodes"
 D9_REF="$WORK_DIR/shards/vg_d9_ref_paths.txt"
 
-[[ -f "$D9_GBZ" ]] || curl -fL --retry 5 "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.d9.gbz" -o "$D9_GBZ"
-if [[ ! -f "$D9_DIST" ]]; then
+[[ -s "$D9_GBZ" ]] || curl -fL --retry 5 "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38/hprc-v1.1-mc-grch38.d9.gbz" -o "$D9_GBZ"
+if [[ ! -s "$D9_DIST" ]]; then
   /usr/bin/time -v "$VG168" index -t "$THREADS" -j "$D9_DIST" "$D9_GBZ" \
     2> "$OUT_DIR/vg168_d9_dist.time.log"
 fi
-if [[ ! -f "$D9_MIN" ]]; then
-  /usr/bin/time -v "$VG168" minimizer -t "$THREADS" \
+# Note: -W (weighted minimizers) OOM-killed at 249.8 GiB RAM on 251 GiB VM; run unweighted (-k 31 -w 50) safely!
+if [[ ! -s "$D9_MIN" || ! -s "$D9_ZIP" ]]; then
+  rm -f "$D9_MIN" "$D9_ZIP"
+  /usr/bin/time -v "$VG168" minimizer -t 16 \
     -d "$D9_DIST" -o "$D9_MIN" -z "$D9_ZIP" \
-    -k 31 -w 50 -W "$D9_GBZ" \
-    2> "$OUT_DIR/vg168_d9_minimizer.time.log"
+    -k 31 -w 50 "$D9_GBZ" \
+    2> "$OUT_DIR/vg168_d9_minimizer_unweighted.time.log"
 fi
 "$VG168" paths -L -x "$D9_GBZ" | grep -E '^GRCh38#0#chr([0-9]+|X|Y)$' > "$D9_REF"
 ls -l "$D9_GBZ" "$D9_DIST" "$D9_MIN" "$D9_ZIP" > "$OUT_DIR/vg168_d9_index_sizes.txt"
@@ -228,6 +231,30 @@ truvari bench \
   -b "$SV_VCF" -c "$WORK_DIR/sv/hg002_hifi_vg_giraffe.sv.vcf.gz" -f "$REF_FA" \
   --includebed "$SV_BED" -o "$WORK_DIR/sv/truvari_hg002_hifi_vg_giraffe" --passonly
 cp "$WORK_DIR/sv/truvari_hg002_hifi_vg_giraffe/summary.json" "$OUT_DIR/truvari_hg002_hifi_vg_giraffe.json"
+
+# Whole-genome NIST GIAB v5.0q SV truth (~28k SVs, ~15s, non-fatal if FTP hiccups)
+(
+  V50Q_DIR="$WORK_DIR/truth/v50q_sv"
+  mkdir -p "$V50Q_DIR"
+  V50Q_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q"
+  [[ -s "$V50Q_DIR/v5.0q_stvar.vcf.gz" ]] || curl -sfL "$V50Q_BASE/HG002_GRCh38_v5.0q_stvar.vcf.gz" -o "$V50Q_DIR/v5.0q_stvar.vcf.gz"
+  [[ -s "$V50Q_DIR/v5.0q_stvar.bed" ]] || curl -sfL "$V50Q_BASE/HG002_GRCh38_v5.0q_stvar.benchmark.bed" -o "$V50Q_DIR/v5.0q_stvar.bed"
+  if [[ ! -s "$V50Q_DIR/v5.0q_sv50.vcf.gz.tbi" ]]; then
+    zcat "$V50Q_DIR/v5.0q_stvar.vcf.gz" \
+      | awk -F"\t" '/^#/ {print; next} $5!="*" {d=length($4)-length($5); if(d<0) d=-d; if(d>=50) print}' \
+      | bgzip -c > "$V50Q_DIR/v5.0q_sv50.vcf.gz"
+    tabix -f -p vcf "$V50Q_DIR/v5.0q_sv50.vcf.gz"
+  fi
+  rm -rf "$WORK_DIR/sv/truvari_v50q_vg_giraffe"
+  truvari bench \
+    -b "$V50Q_DIR/v5.0q_sv50.vcf.gz" \
+    -c "$WORK_DIR/sv/hg002_hifi_vg_giraffe.sv.vcf.gz" \
+    -f "$REF_FA" \
+    --includebed "$V50Q_DIR/v5.0q_stvar.bed" \
+    --pick ac --passonly --dup-to-ins -r 2000 -C 5000 \
+    -o "$WORK_DIR/sv/truvari_v50q_vg_giraffe"
+  cp "$WORK_DIR/sv/truvari_v50q_vg_giraffe/summary.json" "$OUT_DIR/truvari_v50q_wgs_vg_giraffe.json"
+) || true
 
 samtools view -@ 16 -b -L "$IGV_BED" -o "$WORK_DIR/igv_slices/hg002_hifi_vg_giraffe_top_loci.bam" "$VG_BAM"
 samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_vg_giraffe_top_loci.bam"
