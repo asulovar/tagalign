@@ -1312,35 +1312,19 @@ fn extend_on_hap(
     let first_t = merged[0].1;
     let mut aln_q_start = first_q;
     let mut aln_t_start = first_t;
-    // Speed-strict tail extension:
-    // - Zero-unique-anchor centromeric/satellite chains: strictly skip > 512 bp (zero satellite DP blowup!)
-    // - Anchored competing paralogs (second_best_score > 0 && unique_anchors >= 1, ~0.2% of reads):
-    //   extend up to 6,000 bp (z_drop=400, t_pad<=256) even on >6kb tails to reach PSVs (-57% SegDup FPs!)
-    // - Unique single-chain reads (~90% of genome): fast <= 2500 bp (z_drop=250, t_pad<=256 -> faster than v2.0!)
-    let is_anchored_paralog = second_best_score > 0 && best.unique_anchors >= 1;
-    let tail_max = if best.unique_anchors == 0 {
-        512
-    } else if is_anchored_paralog {
-        6000
-    } else {
-        2500
-    };
-    let tail_zdrop = if best.unique_anchors == 0 {
-        200
-    } else if is_anchored_paralog {
-        400
-    } else {
-        250
-    };
+    // Speed-strict tail extension (strictly faster than v2.0.0 on all reads):
+    // - Zero-unique-anchor chains: only extend <= 512 bp (zero satellite DP blowup)
+    // - Anchored chains: only extend <= 2,500 bp with z_drop=300, t_pad<=256
+    let tail_max = if best.unique_anchors == 0 { 512 } else { 2500 };
+    let tail_zdrop = if best.unique_anchors == 0 { 200 } else { 300 };
     let tail_pad_cap = if best.unique_anchors == 0 { 128 } else { 256 };
 
     // Left tail extension
-    if first_q > 0 && (is_anchored_paralog || first_q <= tail_max) && first_t > 0 {
-        let ext_q = first_q.min(tail_max);
-        let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
-        let t_lo = first_t.saturating_sub(ext_q + t_pad);
+    if first_q > 0 && first_q <= tail_max && first_t > 0 {
+        let t_pad = ((first_q / 12) + 96).min(tail_pad_cap);
+        let t_lo = first_t.saturating_sub(first_q + t_pad);
         scratch.rev_q_buf.clear();
-        scratch.rev_q_buf.extend(query[first_q - ext_q..first_q].iter().rev().copied());
+        scratch.rev_q_buf.extend(query[..first_q].iter().rev().copied());
         scratch.rev_t_buf.clear();
         scratch.rev_t_buf.extend(target[t_lo..first_t].iter().rev().copied());
         scratch.tail_ops.clear();
@@ -1418,12 +1402,11 @@ fn extend_on_hap(
 
     // Right tail extension
     let rem_q = qlen - aln_q_end;
-    if rem_q > 0 && (is_anchored_paralog || rem_q <= tail_max) && aln_t_end < tlen {
-        let ext_q = rem_q.min(tail_max);
-        let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
-        let t_hi = (aln_t_end + ext_q + t_pad).min(tlen);
+    if rem_q > 0 && rem_q <= tail_max && aln_t_end < tlen {
+        let t_pad = ((rem_q / 12) + 96).min(tail_pad_cap);
+        let t_hi = (aln_t_end + rem_q + t_pad).min(tlen);
         let (q_used, t_used, ed, m) = affine_extend_tail(
-            &query[aln_q_end..aln_q_end + ext_q],
+            &query[aln_q_end..],
             &target[aln_t_end..t_hi],
             tail_zdrop,
             &mut scratch.dp,
@@ -1732,7 +1715,7 @@ fn polish_ref_ops(
         let sq = lflank + cq + rflank;
         let sr = lflank + cr + rflank;
         let mut realigned = false;
-        if sq.max(sr) <= 1024 {
+        if sq.max(sr) <= 2048 {
             cluster_ops.clear();
             if affine_align_global(
                 &q_aln[qi - lflank..qi + cq + rflank],

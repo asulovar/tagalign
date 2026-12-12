@@ -72,7 +72,9 @@ p_threads=$(( (THREADS + 2) / 3 ))
 
 # 2. Archive previous TagAlign outputs cleanly before overwriting
 ARCHIVE_DIR="$OUT_DIR/v2.0_archive"
-if [[ -f "$OUT_DIR/v2.0_archive/hg002_hifi_tagalign.time.log" ]]; then
+if [[ -f "$OUT_DIR/v2.1.0_archive/hg002_hifi_tagalign.time.log" ]]; then
+  ARCHIVE_DIR="$OUT_DIR/v2.1.1_archive"
+elif [[ -f "$OUT_DIR/v2.0_archive/hg002_hifi_tagalign.time.log" ]]; then
   ARCHIVE_DIR="$OUT_DIR/v2.1.0_archive"
 fi
 mkdir -p "$ARCHIVE_DIR"
@@ -131,16 +133,44 @@ else
 fi
 
 # 4. Pre-warm all 25 shards + router into 251 GiB OS RAM page cache
-echo ">>> [Step 2/6] Pre-warming 25-shard TagAlign v2.1 index into OS RAM page cache..."
+echo ">>> [Step 2/6] Pre-warming 25-shard TagAlign index into OS RAM page cache..."
 t_warm0=$(date +%s)
 cat "$WORK_DIR/shards"/chr*.tidx "${WGS_V21}.router" > /dev/null
 t_warm1=$(date +%s)
 echo ">>> Pre-warm complete in $((t_warm1 - t_warm0))s"
 
-# 5. Align full 24-chr 30x HG002 HiFi with TagAlign v2.1.0
+# 4B. 50-second empirical <1hr WGS speed gate on 100,000 real HG002 HiFi reads (abort early if >62 min projected!)
+echo ">>> [Speed Gate] Testing first 100,000 real HG002 WGS reads across all 25 shards..."
+GATE_FQ="/tmp/tagalign_speed_gate_100k.fq"
+GATE_LOG="$OUT_DIR/speed_gate_100k.log"
+(zcat "$FQ" | head -n 400000 > "$GATE_FQ") || true
+test -s "$GATE_FQ"
+"$TAGALIGN" align-wgs \
+  --wgs "$WGS_V21" --reads "$GATE_FQ" -x hifi --format sam --MD \
+  -R "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" -t "$THREADS" \
+  > /dev/null 2> "$GATE_LOG"
+rm -f "$GATE_FQ"
+cat "$GATE_LOG"
+python3 - "$GATE_LOG" <<'PY'
+import re, sys
+txt = open(sys.argv[1]).read()
+m = re.search(r"\(([0-9.]+)\s+Mbp/s wall\)", txt)
+if not m:
+    print("ERROR: Could not parse Mbp/s wall from speed gate log!", file=sys.stderr)
+    sys.exit(2)
+mbps = float(m.group(1))
+proj_min = 99430.32 / mbps / 60.0
+print(f">>> [Speed Gate] Measured {mbps:.2f} Mbp/s wall -> projected full 30x WGS align = {proj_min:.1f} min (limit <= 62.0 min)")
+if proj_min > 62.0:
+    print("ERROR: Speed gate FAILED (>62 min projected). Aborting before full run to save time & GCP cost!", file=sys.stderr)
+    sys.exit(2)
+print(">>> [Speed Gate] PASSED! Proceeding to full 24-chr 30x WGS run...")
+PY
+
+# 5. Align full 24-chr 30x HG002 HiFi with TagAlign
 BAM="$WORK_DIR/bams/hg002_hifi_tagalign_v21.bam"
 rm -f "$BAM" "${BAM}.bai"
-echo ">>> [Step 3/6] Aligning full 24-chr 30x HG002 HiFi with TagAlign v2.1.0 at $(date -u)..."
+echo ">>> [Step 3/6] Aligning full 24-chr 30x HG002 HiFi with $("$TAGALIGN" --version) at $(date -u)..."
 t_e2e0=$(date +%s)
 /usr/bin/time -v "$TAGALIGN" align-wgs \
   --wgs "$WGS_V21" --reads "$FQ" -x hifi --format sam --MD \
@@ -150,7 +180,7 @@ t_e2e0=$(date +%s)
 samtools index -@ 16 "$BAM"
 t_e2e1=$(date +%s)
 echo "$((t_e2e1 - t_e2e0))" > "$OUT_DIR/hg002_hifi_tagalign.e2e_sec.txt"
-echo ">>> [TagAlign v2.1.0] End-to-end align+sort+index finished in $((t_e2e1 - t_e2e0))s"
+echo ">>> [TagAlign] End-to-end align+sort+index finished in $((t_e2e1 - t_e2e0))s"
 samtools flagstat -@ 16 "$BAM" > "$OUT_DIR/hg002_hifi_tagalign.flagstat.txt"
 
 # 6. 3-way parallel DeepVariant 1.8.0 (all 32 CPUs!) + Illumina hap.py v0.3.12

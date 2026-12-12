@@ -636,13 +636,7 @@ pub fn align_read_on_shard(
             if clen < 350 {
                 continue;
             }
-            let same_ref_locus =
-                interval_overlap((c.ref_start as usize, c.ref_end as usize), (primary.t_start, primary.t_end)) > 0;
-            if same_ref_locus {
-                if primary.mapq < 15 || c.unique_anchors < 4 {
-                    continue;
-                }
-            } else if c.unique_anchors < 2 && !(c.anchors.len() >= 3 && clen >= 600) {
+            if c.unique_anchors < 2 && !(c.anchors.len() >= 3 && clen >= 600) {
                 continue;
             }
             let ov = max_placed_overlap(cspan, &placed);
