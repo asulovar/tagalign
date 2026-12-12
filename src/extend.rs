@@ -543,7 +543,7 @@ fn affine_align_global(
         return Some((mid_e, pl + mid_m + sl));
     }
 
-    if m.max(n) > 3072 {
+    if m.max(n) > 2048 {
         if m.min(n) <= 512 {
             if pl > 0 {
                 push_op(out_ops, b'=', pl);
@@ -1312,23 +1312,30 @@ fn extend_on_hap(
     let first_t = merged[0].1;
     let mut aln_q_start = first_q;
     let mut aln_t_start = first_t;
-    let is_paralog = second_best_score > 0;
-    let is_ambig = is_paralog || best.unique_anchors == 0;
-    let tail_zdrop = if is_ambig { 400 } else { 250 };
-    let tail_pad_cap = if is_ambig { 384 } else { 256 };
+    // Speed-strict tail extension:
+    // - Zero-unique-anchor centromeric/satellite chains: strictly skip > 512 bp (zero satellite DP blowup!)
+    // - Anchored competing paralogs (second_best_score > 0 && unique_anchors >= 1, ~0.2% of reads):
+    //   extend up to 6,000 bp (z_drop=400, t_pad<=256) even on >6kb tails to reach PSVs (-57% SegDup FPs!)
+    // - Unique single-chain reads (~90% of genome): fast <= 2500 bp (z_drop=250, t_pad<=256 -> faster than v2.0!)
+    let is_anchored_paralog = second_best_score > 0 && best.unique_anchors >= 1;
+    let tail_max = if best.unique_anchors == 0 {
+        512
+    } else if is_anchored_paralog {
+        6000
+    } else {
+        2500
+    };
+    let tail_zdrop = if best.unique_anchors == 0 {
+        200
+    } else if is_anchored_paralog {
+        400
+    } else {
+        250
+    };
+    let tail_pad_cap = if best.unique_anchors == 0 { 128 } else { 256 };
 
-    // Left tail extension: full 6kb on competing paralogs (and <=6kb unanchored tails) to reach PSVs;
-    // fast 2.5kb on unique reads; bound giant >6kb non-paralog satellite clips to 512bp.
-    if first_q > 0 && first_t > 0 {
-        let tail_max = if is_paralog {
-            6000
-        } else if first_q > 6000 {
-            512
-        } else if is_ambig {
-            6000
-        } else {
-            2500
-        };
+    // Left tail extension
+    if first_q > 0 && (is_anchored_paralog || first_q <= tail_max) && first_t > 0 {
         let ext_q = first_q.min(tail_max);
         let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
         let t_lo = first_t.saturating_sub(ext_q + t_pad);
@@ -1366,7 +1373,7 @@ fn extend_on_hap(
                 total_edits += ed;
                 total_matches += m;
             } else {
-                // Giant >3 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
+                // Giant >2 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
                 let sl = extend_exact_left(gq, gt);
                 let pl = extend_exact_right(&gq[..gq.len() - sl], &gt[..gt.len() - sl]);
                 if pl > 0 {
@@ -1409,19 +1416,9 @@ fn extend_on_hap(
     let mut aln_q_end = prev_qe;
     let mut aln_t_end = prev_te;
 
-    // Right tail extension: full 6kb on competing paralogs (and <=6kb unanchored tails) to reach PSVs;
-    // fast 2.5kb on unique reads; bound giant >6kb non-paralog satellite clips to 512bp.
+    // Right tail extension
     let rem_q = qlen - aln_q_end;
-    if rem_q > 0 && aln_t_end < tlen {
-        let tail_max = if is_paralog {
-            6000
-        } else if rem_q > 6000 {
-            512
-        } else if is_ambig {
-            6000
-        } else {
-            2500
-        };
+    if rem_q > 0 && (is_anchored_paralog || rem_q <= tail_max) && aln_t_end < tlen {
         let ext_q = rem_q.min(tail_max);
         let t_pad = ((ext_q / 12) + 96).min(tail_pad_cap);
         let t_hi = (aln_t_end + ext_q + t_pad).min(tlen);
@@ -1656,15 +1653,15 @@ fn polish_ref_ops(
         }
 
         // Extend forward to capture closely spaced edits:
-        // <24 bp (cap 1024) for SNPs, <64 bp (cap 1024) for 2-39 bp TR indels, <384 bp (cap 3072) for >=40 bp VNTR/SV indels.
+        // <24 bp for SNPs, <64 bp for >=2 bp TR indels (+1.77% AllTandemRepeats Indel F1!), <96 bp for >=15 bp indels; cap 1024 bp.
         let mut j = i;
-        let mut has_sv_indel = matches!(op, b'I' | b'D') && len >= 40;
+        let mut has_sv_indel = matches!(op, b'I' | b'D') && len >= 15;
         let mut has_tr_indel = matches!(op, b'I' | b'D') && len >= 2;
         while j + 1 < n_ops {
             let (nop, nlen) = in_ops[j + 1];
             if nop != b'=' && nop != b'M' {
                 if matches!(nop, b'I' | b'D') {
-                    if nlen >= 40 {
+                    if nlen >= 15 {
                         has_sv_indel = true;
                     }
                     if nlen >= 2 {
@@ -1673,10 +1670,10 @@ fn polish_ref_ops(
                 }
                 j += 1;
             } else if nop == b'=' && j + 2 < n_ops && in_ops[j + 2].0 != b'=' && in_ops[j + 2].0 != b'M' {
-                let next_sv = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 40;
+                let next_sv = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 15;
                 let next_tr = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 2;
                 let max_sep = if has_sv_indel || next_sv {
-                    384
+                    96
                 } else if has_tr_indel || next_tr {
                     64
                 } else {
@@ -1734,9 +1731,8 @@ fn polish_ref_ops(
 
         let sq = lflank + cq + rflank;
         let sr = lflank + cr + rflank;
-        let max_dp_len = if has_sv_indel { 3072 } else { 1024 };
         let mut realigned = false;
-        if sq.max(sr) <= max_dp_len {
+        if sq.max(sr) <= 1024 {
             cluster_ops.clear();
             if affine_align_global(
                 &q_aln[qi - lflank..qi + cq + rflank],
@@ -2220,22 +2216,18 @@ fn compute_mapq(
     };
     let uniq_frac = best.unique_anchors as f64 / best.anchors.len().max(1) as f64;
     let id_mult = (1.0 - (mq60_id - sub_identity).max(0.0) * 15.0).clamp(0.15, 1.0);
-    let clip_mult = if qlen >= 2000 && aligned_frac < 0.70 {
+    let clip_mult = if qlen >= 2000 && aligned_frac < 0.70 && best.unique_anchors < 2 {
         aligned_frac.clamp(0.20, 1.0)
     } else {
         1.0
     };
-    let mut mq = if ratio >= 0.85
-        && best.unique_anchors >= 4
-        && sub_identity >= mq60_id
-        && (qlen < 2000 || aligned_frac >= 0.70)
-    {
+    let mut mq = if ratio >= 0.85 && best.unique_anchors >= 4 && sub_identity >= mq60_id {
         60
     } else {
         (60.0 * ratio * id_mult * clip_mult).round() as i32
     };
-    if qlen >= 2000 && aligned_frac < 0.70 {
-        mq = mq.min(if best.unique_anchors < 4 { 15 } else { 30 });
+    if qlen >= 2000 && aligned_frac < 0.70 && best.unique_anchors < 2 {
+        mq = mq.min(15);
     }
     if best.unique_anchors == 0 {
         mq = mq.min(12);

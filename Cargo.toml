@@ -1,6 +1,6 @@
 [package]
 name = "tagalign"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2024"
 description = "Graphless compressed pangenome long-read WGS aligner (PacBio HiFi & ONT) using Sampled Move-TAG indexing, exact PFP, 16-way prefetched seeding, and two-piece convex Gotoh extension"
 

@@ -70,8 +70,12 @@ GENCODE_GTF="$REPO_DIR/scripts/gencode_v46_protein_coding.gtf.gz"
 MINIMAP2="$WORK_DIR/bin/minimap2"
 p_threads=$(( (THREADS + 2) / 3 ))
 
-# 2. Archive v2.0.0 TagAlign outputs cleanly before overwriting
-mkdir -p "$OUT_DIR/v2.0_archive"
+# 2. Archive previous TagAlign outputs cleanly before overwriting
+ARCHIVE_DIR="$OUT_DIR/v2.0_archive"
+if [[ -f "$OUT_DIR/v2.0_archive/hg002_hifi_tagalign.time.log" ]]; then
+  ARCHIVE_DIR="$OUT_DIR/v2.1.0_archive"
+fi
+mkdir -p "$ARCHIVE_DIR"
 for f in \
   hg002_hifi_tagalign.time.log \
   hg002_hifi_tagalign.e2e_sec.txt \
@@ -83,11 +87,11 @@ for f in \
   wgs_rescued_variants_summary.json \
   tagalign_unique_rescued_genes.tsv \
   tagalign_unique_rescued_svs.tsv; do
-  [[ -f "$OUT_DIR/$f" && ! -f "$OUT_DIR/v2.0_archive/$f" ]] && cp "$OUT_DIR/$f" "$OUT_DIR/v2.0_archive/$f"
+  [[ -f "$OUT_DIR/$f" && ! -f "$ARCHIVE_DIR/$f" ]] && cp "$OUT_DIR/$f" "$ARCHIVE_DIR/$f"
 done
 
-# 3. Build 25th linear GRCh38 decoy-sink shard (`chrUn_decoys.tidx`) + 25-shard WGS router
-echo ">>> [Step 1/6] Building 25th linear GRCh38 decoy-sink shard & 25-shard WGS router..."
+# 3. Build 25th linear GRCh38 decoy-sink shard (`chrUn_decoys.tidx`) + 25-shard WGS router (reuse if already built!)
+echo ">>> [Step 1/6] Ensuring 25th linear GRCh38 decoy-sink shard & 25-shard WGS router..."
 DECOY_GFA="$WORK_DIR/shards/chrUn_decoys.gfa"
 DECOY_TIDX="$WORK_DIR/shards/chrUn_decoys.tidx"
 WGS_V21="$WORK_DIR/shards/hprc_v1.1_wgs_v21.wgs"
@@ -107,20 +111,24 @@ if [[ ! -s "$DECOY_TIDX" ]]; then
 fi
 ls -lh "$DECOY_TIDX" | tee "$OUT_DIR/decoy_shard_size.txt"
 
-: > "$MANIFEST_V21"
-for c in chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX chrY; do
-  if [[ ! -s "$WORK_DIR/shards/${c}.tidx" ]]; then
-    echo "ERROR: Missing primary shard $WORK_DIR/shards/${c}.tidx" >&2
-    exit 1
-  fi
-  printf "%s\t%s\n" "$c" "$WORK_DIR/shards/${c}.tidx" >> "$MANIFEST_V21"
-done
-printf "chrUn_decoys\t%s\n" "$DECOY_TIDX" >> "$MANIFEST_V21"
+if [[ ! -s "${WGS_V21}.router" || ! -s "$WGS_V21" ]]; then
+  : > "$MANIFEST_V21"
+  for c in chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX chrY; do
+    if [[ ! -s "$WORK_DIR/shards/${c}.tidx" ]]; then
+      echo "ERROR: Missing primary shard $WORK_DIR/shards/${c}.tidx" >&2
+      exit 1
+    fi
+    printf "%s\t%s\n" "$c" "$WORK_DIR/shards/${c}.tidx" >> "$MANIFEST_V21"
+  done
+  printf "chrUn_decoys\t%s\n" "$DECOY_TIDX" >> "$MANIFEST_V21"
 
-/usr/bin/time -v "$TAGALIGN" build-wgs \
-  --manifest "$MANIFEST_V21" \
-  --out "$WGS_V21" \
-  2> "$OUT_DIR/build_wgs_router_v21.time.log"
+  /usr/bin/time -v "$TAGALIGN" build-wgs \
+    --manifest "$MANIFEST_V21" \
+    --out "$WGS_V21" \
+    2> "$OUT_DIR/build_wgs_router_v21.time.log"
+else
+  echo ">>> Reusing existing 25-shard router ${WGS_V21}.router"
+fi
 
 # 4. Pre-warm all 25 shards + router into 251 GiB OS RAM page cache
 echo ">>> [Step 2/6] Pre-warming 25-shard TagAlign v2.1 index into OS RAM page cache..."
