@@ -404,7 +404,7 @@ def make_figS2(data, out_dirs):
     ax_cpu.set_ylabel("Total Stage CPU Time (CPU-hours, 99.43 Gbp)")
     ax_cpu.legend(frameon=False, loc="upper left", fontsize=7.1)
     clean_ax(ax_cpu, grid_axis="y")
-    panel_label(ax_cpu, "a", "Full-WGS stage-CPU breakdown across 5 TagAlign releases", y=1.04)
+    panel_label(ax_cpu, "a", "Bounded tail DP cuts CPU to 15.1h (3.3× below minimap2)", y=1.04)
 
     # ── Panel b (top right): SegDup SNP FPs & Tandem Repeat Indel F1 trajectory
     ax_b = fig.add_subplot(gs[0, 1])
@@ -437,11 +437,10 @@ def make_figS2(data, out_dirs):
     ax_b.spines["top"].set_visible(False)
     ax_b2.spines["top"].set_visible(False)
     ax_b.grid(axis="y", color=C_GRID, linewidth=0.55, zorder=0)
-    # Place legend cleanly above Panel b with zero curve crossings
     ax_b.legend([l1, l2], [l1.get_label(), l2.get_label()], frameon=False,
                 loc="lower center", bbox_to_anchor=(0.50, 1.005), ncol=2,
                 fontsize=7.0, columnspacing=1.0)
-    panel_label(ax_b, "b", "SegDup FP reduction (−50.4%) & Tandem Repeat Indel gain", y=1.14)
+    panel_label(ax_b, "b", "Decoy sink & TR polish: −50% SegDup FPs, +1.8% TR Indel F1", y=1.14)
 
     # ── Panel c (bottom right): CMRG Dark-Gene SV F1 & FP trajectory
     ax_c = fig.add_subplot(gs[1, 1])
@@ -473,7 +472,7 @@ def make_figS2(data, out_dirs):
     ax_c.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.50, 1.005),
                 fontsize=6.9, ncol=3, columnspacing=0.9, handletextpad=0.4)
     clean_ax(ax_c, grid_axis="y")
-    panel_label(ax_c, "c", "CMRG dark-gene SV recovery via 2 kb SV polish cap", y=1.14)
+    panel_label(ax_c, "c", "2 kb SV polish cap restores #1 CMRG SV accuracy (93.5%, 6 FPs)", y=1.14)
 
     fig.subplots_adjust(left=0.06, right=0.935, top=0.86, bottom=0.11)
     save_fig(fig, "figS2_ablation_stage_cpu", out_dirs)
@@ -534,7 +533,7 @@ def make_figS3(data, out_dirs):
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax1_r.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1 + l2, frameon=False, loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=7.2)
-    panel_label(ax1, "a", "Per-chromosome 25-shard disk footprint & peak build RAM", y=1.05)
+    panel_label(ax1, "a", "25 chromosome shards cap peak build RAM at 20.0 GiB (chr1)", y=1.05)
 
     # ── Panel b: Linear scaling & Move-TAG run-length compression across 24 HPRC chromosomes
     ax2 = fig.add_subplot(gs[0, 1])
@@ -595,7 +594,7 @@ def make_figS3(data, out_dirs):
     ax2.set_ylim(0, 7.6)
     ax2.legend(frameon=False, loc="lower right", fontsize=6.9)
     clean_ax(ax2, grid_axis="both")
-    panel_label(ax2, "b", "Linear scaling & ~95× Move-TAG compression (24 chroms)", y=1.05)
+    panel_label(ax2, "b", "253.8 Gbp of HPRC haplotypes compress to 85.4 GiB (~95 bp/run)", y=1.05)
 
     fig.subplots_adjust(left=0.055, right=0.95, top=0.87, bottom=0.15)
     save_fig(fig, "figS3_25shard_wgs_scaling", out_dirs)
