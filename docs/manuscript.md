@@ -141,4 +141,27 @@ Looking ahead, `TagAlign` provides the speed foundation for a **pangenome-native
 
 - **Software versions:** `TagAlign v2.1.2` (`rustc 1.85+`, 2024 edition, commit `1167af2`), `minimap2 v2.31-r1302`, `vg v1.68.0` ("Rimbocchi"), `samtools v1.21`, `google/deepvariant:1.8.0`, `jmcdani20/hap.py:v0.3.12`, `Sniffles2`, and `Truvari v5.5.0`.
 - **Full-WGS compute environment:** GCP `n2-highmem-32` (`32` vCPUs, `251 GiB` RAM, Ubuntu 24.04). All timing measurements report pure alignment wall time (`/usr/bin/time -v`), end-to-end sorted and indexed BAM time, user CPU-hours, and peak RSS on identical input reads (`HG002` 30× PacBio HiFi, `7,006,815` reads).
-- **Exact commands & benchmarks:** All scripts (`scripts/build_decoy_shard.py`, `scripts/run_v21_cloud_pass.sh`, `scripts/analyze_wgs_rescued_variants.py`, `scripts/make_v21_publication_figures.py`), unit/E2E tests (`cargo test --release`, `15/15` passing), and the local `autoresearch/` optimization harness are open-sourced under the MIT License at [https://github.com/asulovar/tagalign](https://github.com/asulovar/tagalign).
+- **Exact commands & benchmarks:** All scripts (`scripts/build_decoy_shard.py`, `scripts/run_v21_cloud_pass.sh`, `scripts/analyze_wgs_rescued_variants.py`, `scripts/make_v21_publication_figures.py`, `scripts/make_v21_supplementary_figures.py`), compact parsed full-WGS benchmark summaries (`benchmarks/wgs_full_parsed_summary.json`), unit/E2E tests (`cargo test --release`, `15/15` passing), and the local `autoresearch/` optimization harness are open-sourced under the MIT License at [https://github.com/asulovar/tagalign](https://github.com/asulovar/tagalign).
+
+---
+
+## 6. Supplementary Figures
+
+### Supplementary Figure S1: Whole-Genome Indel Size Spectrum & Stratified Precision–Recall Decomposition
+
+![Supplementary Figure S1: Indel Size Spectrum and SNP Precision-Recall Error Decomposition](figures/figS1_error_and_indel_spectrum.png)
+
+**Supplementary Figure S1.** **a**, Whole-genome GIAB v3.5 Indel F1 across six deletion and insertion size classes (`1–5 bp`, `6–15 bp`, `≥16 bp`) for `TagAlign v2.1.2`, `minimap2 v2.31`, and `vg giraffe v1.68.0`. Across every size bin, `TagAlign` tracks `minimap2` within `0.09%–0.29%` (`98.91%–99.44%`), whereas `vg giraffe` drops `-6.43%` on `6–15 bp` deletions (`92.61%`) and `-4.30%` on `≥16 bp` deletions (`95.14%`). **b**, Stratified GIAB v3.5 SNP Precision (filled circles) versus Recall (open diamonds) across six genomic strata (`Easy`, `Homopolymers ≥7 bp`, `Tandem Repeats`, `All Difficult`, `LowMap + SegDups`, `SegDups`), showing that `95.5%` of all `TagAlign` genome-wide SNP false positives (`15,829 / 16,583`) are concentrated in `SegDups` (`P = 88.0%`, `R = 95.6%`) while non-SegDup strata track `minimap2` closely on both axes.
+
+### Supplementary Figure S2: Five-Release Full-WGS Engineering Ablation & Stage-CPU Profiling
+
+![Supplementary Figure S2: Full-WGS Stage-CPU Breakdown and Accuracy Trajectory across 5 TagAlign Releases](figures/figS2_ablation_stage_cpu.png)
+
+**Supplementary Figure S2.** **a**, Exact stage-by-stage CPU time (`Route`, `Seed`, `Chain`, `Extend`) across five consecutive full-WGS `HG002` 30× HiFi runs (`99.43 Gbp`): `v2.0-pre`, `v2.0.0`, `v2.1.0`, `v2.1.1`, and `v2.1.2`. Unbounded `6 kb` paralog tail DP in `v2.1.0` inflated `Extend` CPU `2.9×` (`49.4k s → 143.3k s`); restoring strict tail bounds in `v2.1.2` lowered `Extend` to `48.1k s` (`13.4 CPU-h`, below `v2.0.0`), with `Route + Seed + Chain` accounting for just `11.7%` of total compute. **b**, Paired trajectory of `SegDups` SNP false positives (`31.9k → 15.8k`, `-50.4%`) and `AllTandemRepeats` Indel F1 (`97.51% → 99.32%`, `+1.81%`). **c**, NIST CMRG dark-gene SV F1 across releases, documenting the `v2.1.1` `1 kb` polish-cap dip (`89.93%`, `19` FP) and full recovery to `93.53%` (`6` FP) upon restoring the `2 kb` SV polish cap in `v2.1.2`.
+
+### Supplementary Figure S3: Per-Chromosome 25-Shard Index Footprint, Peak RAM & Move-TAG Compression
+
+![Supplementary Figure S3: Per-Chromosome 25-Shard Disk Footprint, Peak Build RAM, and Move-TAG Compression](figures/figS3_25shard_wgs_scaling.png)
+
+**Supplementary Figure S3.** **a**, Per-shard `.tidx` disk footprint (bars, `85.5 GiB` across 25 shards + `2.0 GiB` WGS router) and peak single-shard indexing RAM (red line, capped at `20.04 GiB` on `chr1`) across all 24 HPRC v1.1 chromosomes plus the 194-contig `chrUn_decoys` sink (`0.11 GiB`, `4.6 s` build). **b**, Linear scaling of compressed `.tidx` index size versus GRCh38 chromosome length across the 22 autosomes (`27.2 MiB/Mbp`, $R^2 = 0.9795$), colored by mean Move-TAG run length (median `95.3 bp/run`), compressing `253.8 Gbp` of total unfiltered HPRC haplotype sequence into `85.4 GiB`.
+
