@@ -1,7 +1,7 @@
 # Negative-tax long-read pangenome alignment with a graphless Sampled Move-TAG index
 
 **Arvis Sulovari**  
-*Nature Methods — Brief Communication Draft (TagAlign v2.1.2)*  
+*Technical White Paper — TagAlign v2.1.2*  
 *Code, benchmarks, and reproducible scripts:* [https://github.com/asulovar/tagalign](https://github.com/asulovar/tagalign)
 
 ---

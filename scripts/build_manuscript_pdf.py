@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Render docs/manuscript.md into a print-ready, Nature Methods-styled PDF using
+Render docs/manuscript.md into a print-ready Technical White Paper PDF using
 Playwright + Chromium with native MathML/HTML math typography and embedded figures.
 Zero external network dependencies (100% offline reproducible).
 """
@@ -259,7 +259,7 @@ def markdown_to_html(md_text, docs_dir):
         if ln.startswith("# "):
             title = format_inline(ln[2:].strip())
             html_parts.append('<div class="title-block">')
-            html_parts.append('<div class="journal-kicker">BRIEF COMMUNICATION &nbsp;|&nbsp; TECHNICAL WHITE PAPER</div>')
+            html_parts.append('<div class="journal-kicker">TECHNICAL WHITE PAPER</div>')
             html_parts.append(f"<h1>{title}</h1>")
             i += 1
             while i < n and not lines[i].strip():
@@ -619,7 +619,7 @@ def main():
     header_tpl = (
         '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7pt;'
         'color:#64748B;padding:0 0.64in;display:flex;justify-content:space-between;">'
-        '<span>Sulovari — TagAlign v2.1.2 (Brief Communication)</span>'
+        '<span>Sulovari — TagAlign v2.1.2 (Technical White Paper)</span>'
         '<span>Negative-tax long-read pangenome alignment</span></div>'
     )
     footer_tpl = (
