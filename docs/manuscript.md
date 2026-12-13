@@ -96,8 +96,8 @@ Three concrete architectural boundaries define the roadmap beyond `v2.1.2`. Firs
 | **Reference model** | Unfiltered HPRC v1.1 (`90` haps) + `chrUn_decoys` (`25` shards) | Single linear `GRCh38` (`GIABv3`) | AF-filtered `d9` bidirected graph (`GBZ`) |
 | **Index data structure** | Flat `mmap` Sampled Move-TAG table (`16 B/row`) + $4^{11}$ jump table | $(w=10, k=19)$ minimizer hash table | `GBWT` + snarl `.dist` + `.min` + `.zipcodes` |
 | **Backward-step latency** | **$O(1)$** single cache-line array dereference (`4 rows/64 B`) | N/A (hash lookup) | $O(\text{deg})$ graph edge / `GBWT` rank traversal |
-| **Space scaling with $H$** | $O(r)$ BWT runs ($r \propto H^{0.81}$; `95.3 bp/run`) | $O(G)$ (no ALT haplotypes) | $O(r_{\text{GBWT}} + |V| + |M_{\text{min}}|)$ |
-| **Peak build RAM (WGS)** | **`20.0 GiB`** ($O(|D_c|+|P_c|)$ per shard) | `11.7 GiB` | `58.7 GiB` (unweighted) / **`249.8 GiB` OOM** (`-W`) |
+| **Space scaling with $H$** | $O(r)$ BWT runs ($r \propto H^{0.81}$; `95.3 bp/run`) | $O(G)$ (no ALT haplotypes) | $O(r_{\text{GBWT}} + \lvert V \rvert + \lvert M_{\text{min}} \rvert)$ |
+| **Peak build RAM (WGS)** | **`20.0 GiB`** ($O(\lvert D_c \rvert + \lvert P_c \rvert)$ per shard) | `11.7 GiB` | `58.7 GiB` (unweighted) / **`249.8 GiB` OOM** (`-W`) |
 | **WGS align wall / CPU** | **`62.7 min` / `14.99 CPU-h`** | `128.7 min` / `49.39 CPU-h` | `134.5 min` / `61.55 CPU-h` |
 | **Native haplotype tags** | `ph:Z:` (closest hap) + `hn:i:` (hap edit dist) | None | Optional `GAF` / `GAM` (lost on `BAM` surjection) |
 
@@ -105,15 +105,15 @@ Three concrete architectural boundaries define the roadmap beyond `v2.1.2`. Firs
 
 Let $\mathcal{G}_c = (V_c, E_c, \mathcal{P}_c)$ be the pangenome variation graph for chromosome shard $c \in \{1, \dots, 24\}$. De novo HPRC assemblies frequently traverse entire megabase contigs in reverse orientation relative to `GRCh38`, artificially doubling BWT runs. `TagAlign` applies a deterministic canonicalization bijection $\phi: V_c \to V_c^+$ prior to indexing: (i) any haplotype walk $P_h \in \mathcal{P}_c$ whose net alignment polarity against the reference path `GRCh38#0` is negative is reversed and complemented; and (ii) any non-reference node $v \in V_c$ traversed predominantly in reverse orientation across walks is reverse-complemented in place, updating incident walk steps to preserve exact sequence equivalence.
 
-Each canonicalized shard text $T_c$ (concatenating all $H_c$ logical haplotype walks separated by sentinel symbols) is indexed using exact **Prefix-Free Parsing (PFP)** with rolling Karp–Rabin trigger parameters $w_{\text{pfp}} = 10$, $p_{\text{pfp}} = 100$ (`KR_BASE = 131`). PFP partitions $T_c$ into a unique phrase dictionary $D_c$ and a compressed integer parse $P_c$. Because `97.1%–98.2%` of phrases in HPRC chromosomes map to a single oriented node path across all haplotypes (`same_node_path`), `TagAlign` emits their entire inverted-list multiplicity in a single bulk run push with $O(1)$ walk-step tag resolution, avoiding $O(N_c)$ suffix-array allocation and capping peak construction RAM at $O(|D_c|+|P_c|) \le 20.04\text{ GiB}$ (`chr1`).
+Each canonicalized shard text $T_c$ (concatenating all $H_c$ logical haplotype walks separated by sentinel symbols) is indexed using exact **Prefix-Free Parsing (PFP)** with rolling Karp–Rabin trigger parameters $w_{\text{pfp}} = 10$, $p_{\text{pfp}} = 100$ (`KR_BASE = 131`). PFP partitions $T_c$ into a unique phrase dictionary $D_c$ and a compressed integer parse $P_c$. Because `97.1%–98.2%` of phrases in HPRC chromosomes map to a single oriented node path across all haplotypes (`same_node_path`), `TagAlign` emits their entire inverted-list multiplicity in a single bulk run push with $O(1)$ walk-step tag resolution, avoiding $O(N_c)$ suffix-array allocation and capping peak construction RAM at $O(\lvert D_c \rvert + \lvert P_c \rvert) \le 20.04\text{ GiB}$ (`chr1`).
 
 ### 2. Sampled Move-TAG automaton (`TAGIDX05`)
 
-The Nishimoto–Tabei move structure represents the run-length BWT of $T_c$ as an array $M[0 \dots r-1]$ of `16-byte` `#[repr(C)]` `MoveTagRow` structs (`dest_run: u32`, `pan_tag: u32`, `dest_off: u16`, `run_len: u16`, `ch: u8`, `strand: u8`, `_pad: u16`). Every LF-step from run index $i$ and intra-run offset $o \in [0, M[i].\text{run\_len})$ transitions in $O(1)$ time via:
+The Nishimoto–Tabei move structure represents the run-length BWT of $T_c$ as an array $M[0 \dots r-1]$ of `16-byte` `#[repr(C)]` `MoveTagRow` structs (`dest_run: u32`, `pan_tag: u32`, `dest_off: u16`, `run_len: u16`, `ch: u8`, `strand: u8`, `_pad: u16`). Every LF-step from run index $i$ and intra-run offset $o \in [0, \ell_i)$ transitions in $O(1)$ time via:
 
-$$(i', o') = \bigl(M[i].\text{dest\_run},\; M[i].\text{dest\_off} + o\bigr)$$
+$$(i', o') = \bigl(d_i,\; \omega_i + o\bigr)$$
 
-followed by a fast-forward scan of amortized $O(1)$ adjacent rows (splitting runs exceeding $2^{16}-1$ bases and balancing run lengths). To eliminate wavelet-tree queries completely, a direct `12-byte` `KmerInterval` jump table of size $4^{11} = 4,194,304$ (`50.33 MB` per chromosome) initializes every backward-search seed directly at length $k = 11$. Pangenome base coordinates (`pan_tag = node.seq_offset + local_off`) are stored on run starts at sample rate $s = 16$ (`~22%` of runs), allowing $O(s)$ LF-recovery of exact `(node_id, local_off, strand, ref_pos, hap_mask)` coordinates without a suffix-array sample structure. Each graph node stores a compact `88-byte` `NodeMeta` struct including an exact **512-bit haplotype membership bitmask** (`hap_mask: [u64; 8]`), accommodating up to 512 logical haplotypes (covering HPRC Release 2's 464 haplotypes).
+where $d_i = M[i].\mathrm{dest}$, $\omega_i = M[i].\mathrm{off}$, and $\ell_i = M[i].\mathrm{len}$, followed by a fast-forward scan of amortized $O(1)$ adjacent rows (splitting runs exceeding $2^{16}-1$ bases and balancing run lengths). To eliminate wavelet-tree queries completely, a direct `12-byte` `KmerInterval` jump table of size $4^{11} = 4,194,304$ (`50.33 MB` per chromosome) initializes every backward-search seed directly at length $k = 11$. Pangenome base coordinates (`pan_tag = node.seq_offset + local_off`) are stored on run starts at sample rate $s = 16$ (`~22%` of runs), allowing $O(s)$ LF-recovery of exact `(node_id, local_off, strand, ref_pos, hap_mask)` coordinates without a suffix-array sample structure. Each graph node stores a compact `88-byte` `NodeMeta` struct including an exact **512-bit haplotype membership bitmask** (`hap_mask: [u64; 8]`), accommodating up to 512 logical haplotypes (covering HPRC Release 2's 464 haplotypes).
 
 ### 3. Zero-collision chromosome routing and 25th decoy-sink shard
 
@@ -129,7 +129,7 @@ $$f(i) = \max\!\left\{\, w(a_i),\;\; \max_{j \in \mathcal{N}(i)} \Bigl[\, f(j) +
 
 Crucially, the collinearity discrepancy $\delta_{ji}$ is computed directly in **haplotype space** when anchors share haplotype provenance, avoiding linear-reference coordinate distortion across large structural bubbles:
 
-$$\delta_{ji} = \begin{cases} \bigl|(\text{hp}_i - \text{hp}_j) - (q_i - q_j)\bigr| & \text{if } h_i = h_j \text{ and } 0 < \text{hp}_i - \text{hp}_j \le 120\text{ kb} \\ \min\!\bigl(|(r_i - r_j) - (q_i - q_j)|,\; ||p_i - p_j| - (q_i - q_j)|\bigr) & \text{otherwise} \end{cases}$$
+$$\delta_{ji} = \begin{cases} \bigl\lvert (\text{hp}_i - \text{hp}_j) - (q_i - q_j) \bigr\rvert & \text{if } h_i = h_j \text{ and } 0 < \text{hp}_i - \text{hp}_j \le 120\text{ kb} \\ \min\!\bigl(\lvert (r_i - r_j) - (q_i - q_j) \rvert,\; \lvert \lvert p_i - p_j \rvert - (q_i - q_j) \rvert\bigr) & \text{otherwise} \end{cases}$$
 
 with piecewise linear–logarithmic gap penalty $\beta(\delta) = \min(\lfloor 0.008\,\delta \rfloor + 4\lceil\log_2(\delta + 1)\rceil,\; 3 w(a_i))$ for $\delta > 0$ ($\beta(0) = 0$) and same-haplotype continuity bonus $\gamma_{\text{hap}} = +4$. For each winning chain, `TagAlign` votes over the 512-bit `hap_mask` of all constituent anchors to identify the closest HPRC haplotype (`ph:Z:`) and reports haplotype-space edit distance (`hn:i:`).
 
@@ -140,9 +140,9 @@ Each chain is surjected onto linear `GRCh38` coordinates (`=/X/I/D` CIGAR + `MD:
 2. **Dual-threshold tandem-repeat coalescing (`polish_ref_ops`):** adjacent CIGAR edits separated by `< 24 bp` of exact match (SNPs), `< 64 bp` (`>= 2 bp` tandem-repeat indels), or `< 96 bp` (`>= 15 bp` SV indels) are merged into a single window up to **`2,048 bp`** (preserving `1–2 kb` CMRG structural insertions without splitting) and realigned with canonical left-alignment.
 3. **SV-invariant decoy-calibrated MAPQ (`compute_mapq`):** Let $S_1$ be the primary chain score, $S_2 = \max(S_{\text{intra}}, S_{\text{cross-chr}}, S_{\text{decoy}})$ the best competing score across intra-chromosome, cross-chromosome, and decoy-sink hypotheses, $u$ the count of unique-locus anchors, and $I_{\text{sub}}$ the substitution + short-indel identity (explicitly ignoring `>= 30 bp` structural indels so true SVs are never penalized). Mapping quality is computed as:
 
-$$Q = \text{clamp}_{[0,60]}\!\left(\text{round}\!\left(60 \cdot \frac{\max(0, S_1 - S_2)}{S_1} \cdot \mu_{\text{id}}(I_{\text{sub}}) \cdot \mu_{\text{clip}}(f_{\text{aln}})\right)\right)$$
+$$Q = \operatorname{clamp}_{[0,60]}\!\left(\operatorname{round}\!\left(60 \cdot \frac{\max(0, S_1 - S_2)}{S_1} \cdot \mu_{\text{id}}(I_{\text{sub}}) \cdot \mu_{\text{clip}}(f_{\text{aln}})\right)\right)$$
 
-where $\mu_{\text{id}}(I_{\text{sub}}) = \text{clamp}_{[0.15, 1.0]}(1 - 15\max(0, I_0 - I_{\text{sub}}))$ and hard ambiguity caps apply when $u < 3$ or $(S_1 - S_2)/S_1 < 0.15$.
+where $\mu_{\text{id}}(I_{\text{sub}}) = \operatorname{clamp}_{[0.15, 1.0]}\bigl(1 - 15\max(0, I_0 - I_{\text{sub}})\bigr)$ and hard ambiguity caps apply when $u < 3$ or $(S_1 - S_2)/S_1 < 0.15$.
 
 ### 6. Benchmarking and reproducibility
 
