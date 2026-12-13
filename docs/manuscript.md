@@ -90,7 +90,7 @@ Our four-point full-WGS ablation (`v2.0.0 → v2.1.0 → v2.1.1 → v2.1.2`, Fig
 
 ![Figure 3: Structural Variant Benchmarks and Strictly Symmetric 3-Way Complementarity](figures/fig3_wgs_sv_and_symmetry.png)
 
-**Figure 3.** **a**, NIST CMRG v1.00 dark clinical gene SV accuracy (`216` SVs across 273 medically relevant genes). **b**, Whole-genome NIST GIAB `v5.0q` SV accuracy (`28,123` SVs, raw `Truvari v5.5.0 bench`). **c**, Strictly symmetric pairwise discordance showing both competitor-only TPs (left) and `TagAlign v2.1.2`-only TPs (right) on a log scale.
+**Figure 3.** **a**, NIST CMRG v1.00 dark clinical gene SV accuracy (`216` SVs across 273 medically relevant genes). **b**, Whole-genome NIST GIAB `v5.0q` SV accuracy (`28,123` SVs, raw `Truvari v5.5.0 bench`). **c**, Strictly symmetric pairwise discordance showing both `minimap2`- or `vg giraffe`-only TPs (left) and `TagAlign v2.1.2`-only TPs (right) on a log scale.
 
 | SV Benchmark (`Sniffles2` + `Truvari v5.5.0`) | **`TagAlign v2.1.2`** | **`minimap2 v2.31`** | **`vg giraffe v1.68.0`** |
 | :--- | :---: | :---: | :---: |

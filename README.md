@@ -39,7 +39,7 @@
 | **GIAB `Easy` SNP / Indel F1** | `99.980%` / **`99.912%`** | **`99.992%`** / **`99.930%`** | `99.984%` / `99.210%` |
 | **GIAB `All` SNP / Indel F1** | `99.653%` / **`99.015%`** | **`99.927%`** / **`99.157%`** | `99.777%` / `96.672%` |
 | **GIAB `AllTandemRepeats` SNP / Indel F1** | **`99.472%`** / **`99.319%`** | **`99.851%`** / **`99.406%`** | `99.008%` / `94.886%` |
-| **CMRG Dark-Gene SV F1 (`216` SVs)** | **`93.53%`** (`6` FP, **#1!**) | `91.94%` (`12` FP) | `84.86%` (`35` FP) |
+| **CMRG Dark-Gene SV F1 (`216` SVs)** | **`93.53%`** (`6` FP, highest F1) | `91.94%` (`12` FP) | `84.86%` (`35` FP) |
 | **WGS GIAB `v5.0q` SV F1 (`28,123` SVs)** | **`83.78%`** (`1,848` FP) | **`85.33%`** (`1,463` FP) | `76.49%` (`4,523` FP) |
 
 - **Technical White Paper:** [`docs/manuscript.md`](docs/manuscript.md) (with 5 publication figures in [`docs/figures/`](docs/figures/))

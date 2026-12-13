@@ -188,7 +188,7 @@ def make_fig1(out_dirs):
     ax_d = fig.add_subplot(gs[1, 2])
     clean_ax(ax_d, "x")
     idx_labels = [
-        "vg v1.68 (-W)\nOOM-killed!",
+        "vg v1.68 (-W)\n(OOM-killed)",
         "vg v1.79 full\n(unfiltered)",
         "vg v1.68 d9\n(unweighted)",
         "TagAlign WGS\n(88 haps, full)",
@@ -283,7 +283,7 @@ def make_fig2(out_dirs):
 
     ax_b.text(ind_ta[0] - 0.15, 0 + 0.25, "99.02% (+2.34% vs vg)", ha="right", va="top", fontsize=6.9, fontweight="bold", color=C_TA)
     ax_b.text(ind_vg[0], 0 - 0.24, "96.67%", ha="center", va="bottom", fontsize=6.8, color=C_VG)
-    ax_b.text(ind_ta[3] - 0.15, 3 + 0.25, "99.32% (+4.43% vs vg!)", ha="right", va="top", fontsize=6.9, fontweight="bold", color=C_TA)
+    ax_b.text(ind_ta[3] - 0.15, 3 + 0.25, "99.32% (+4.43% vs vg)", ha="right", va="top", fontsize=6.9, fontweight="bold", color=C_TA)
     ax_b.text(ind_vg[3], 3 - 0.24, "94.89%", ha="center", va="bottom", fontsize=6.8, color=C_VG)
     ax_b.text(ind_ta[5], 5 + 0.26, "93.12%", ha="center", va="top", fontsize=7.0, fontweight="bold", color=C_TA)
     ax_b.text(ind_mm2[5], 5 - 0.24, "98.65%", ha="center", va="bottom", fontsize=6.8, color=C_MM2)
@@ -437,7 +437,7 @@ def make_fig3(out_dirs):
     ax_c.set_xlim(-5.6, 5.9)
     ax_c.set_xticks([-4, -2, 0, 2, 4])
     ax_c.set_xticklabels(["10⁴", "10²", "0", "10²", "10⁴"])
-    ax_c.set_xlabel("← Competitor-only TPs   |   TagAlign-only TPs →")
+    ax_c.set_xlabel("← minimap2 / vg giraffe-only TPs  |  TagAlign-only TPs →", fontsize=7.9)
     panel_label(ax_c, "c", "Symmetric Pairwise Discordance (Log Scale)")
 
     fig.legend(
