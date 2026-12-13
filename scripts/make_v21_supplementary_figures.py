@@ -352,9 +352,9 @@ def make_figS1(data, out_dirs):
 # =============================================================================
 def make_figS2(data, out_dirs):
     vers = data["ablation_versions"]
-    fig = plt.figure(figsize=(13.2, 5.7), dpi=300, facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.12, 1.0], height_ratios=[1.0, 1.0],
-                          wspace=0.30, hspace=0.50)
+    fig = plt.figure(figsize=(13.4, 6.4), dpi=300, facecolor="white")
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.10, 1.0], height_ratios=[1.0, 1.0, 1.15],
+                          wspace=0.26, hspace=0.58)
 
     # ── Panel a (left full height): Stacked stage-CPU breakdown across all 5 full-WGS runs
     ax_cpu = fig.add_subplot(gs[:, 0])
@@ -383,7 +383,6 @@ def make_figS2(data, out_dirs):
     ax_cpu.text(4.42, 49.39 + 0.6, "minimap2 v2.31 (49.4 CPU-h)", ha="right", va="bottom",
                 fontsize=7.1, fontweight="bold", color="#B45309")
 
-    # Clean non-overlapping callouts
     ax_cpu.annotate(
         "Unbounded 6 kb tail DP\ninflated extend 2.9×",
         xy=(1.73, 33.5), xytext=(0.72, 36.5),
@@ -402,79 +401,77 @@ def make_figS2(data, out_dirs):
     ax_cpu.set_xticklabels(xlabels, fontsize=7.2)
     ax_cpu.set_ylim(0, 55.5)
     ax_cpu.set_ylabel("Total Stage CPU Time (CPU-hours, 99.43 Gbp)")
-    ax_cpu.legend(frameon=False, loc="upper left", fontsize=7.1)
+    ax_cpu.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.87), fontsize=7.1)
     clean_ax(ax_cpu, grid_axis="y")
     panel_label(ax_cpu, "a", "Bounded tail DP cuts CPU to 15.1h (3.3× below minimap2)", y=1.04)
 
-    # ── Panel b (top right): SegDup SNP FPs & Tandem Repeat Indel F1 trajectory
+    # ── Panel b (top right): Single-axis SegDup SNP False Positives (−50%)
     ax_b = fig.add_subplot(gs[0, 1])
-    ax_b2 = ax_b.twinx()
-
     sd_fp = [v["segdup_snp_fp"] / 1000.0 for v in vers]
-    tr_f1 = [v["tr_indel_f1"] for v in vers]
-
-    l1, = ax_b.plot(x, sd_fp, color=C_CORAL, marker="o", linewidth=2.0, markersize=5.8,
-                    label="SegDup SNP FPs (×10³)")
-    l2, = ax_b2.plot(x, tr_f1, color=C_TA, marker="s", linewidth=2.0, markersize=5.8,
-                     label="Tandem Repeat Indel F1 (%)")
-
-    for xi, (fpk, tr) in enumerate(zip(sd_fp, tr_f1)):
-        ax_b.text(xi, fpk + 1.25, f"{fpk:.1f}k", ha="center", va="bottom",
-                  fontsize=6.9, color=C_CORAL, fontweight="bold")
-        yoff = -0.34 if xi < 2 else 0.16
-        va = "top" if xi < 2 else "bottom"
-        ax_b2.text(xi, tr + yoff, f"{tr:.2f}%", ha="center", va=va,
-                   fontsize=6.9, color=C_TA, fontweight="bold")
-
+    bar_cols_b = [C_CORAL if i < 2 else C_TA for i in range(len(vers))]
+    ax_b.bar(x, sd_fp, width=0.50, color=bar_cols_b, alpha=0.88, edgecolor="white", lw=0.6, zorder=3)
+    for xi, fpk in enumerate(sd_fp):
+        ax_b.text(xi, fpk + 0.9, f"{fpk:.1f}k", ha="center", va="bottom",
+                  fontsize=7.1, fontweight="bold", color=bar_cols_b[xi])
     ax_b.set_xticks(x)
-    ax_b.set_xticklabels([v["version"] for v in vers], fontsize=7.5)
-    ax_b.set_ylim(10.0, 36.8)
-    ax_b2.set_ylim(96.7, 100.15)
-    ax_b.set_ylabel("SegDup SNP FPs (×10³)", color=C_CORAL)
-    ax_b2.set_ylabel("Tandem Repeat Indel F1 (%)", color=C_TA)
-    ax_b.tick_params(axis="y", colors=C_CORAL)
-    ax_b2.tick_params(axis="y", colors=C_TA)
-    ax_b.spines["top"].set_visible(False)
-    ax_b2.spines["top"].set_visible(False)
-    ax_b.grid(axis="y", color=C_GRID, linewidth=0.55, zorder=0)
-    ax_b.legend([l1, l2], [l1.get_label(), l2.get_label()], frameon=False,
-                loc="lower center", bbox_to_anchor=(0.50, 1.005), ncol=2,
-                fontsize=7.0, columnspacing=1.0)
-    panel_label(ax_b, "b", "Decoy sink & TR polish: −50% SegDup FPs, +1.8% TR Indel F1", y=1.14)
+    ax_b.set_xticklabels([v["version"] for v in vers], fontsize=7.3)
+    ax_b.set_ylim(0, 38.5)
+    ax_b.set_ylabel("SegDup SNP FPs (×10³)")
+    clean_ax(ax_b, grid_axis="y")
+    panel_label(ax_b, "b", "Decoy sink & MAPQ fix cut SegDup SNP FPs by 50%", y=1.10)
 
-    # ── Panel c (bottom right): CMRG Dark-Gene SV F1 & FP trajectory
-    ax_c = fig.add_subplot(gs[1, 1])
+    # ── Panel c (middle right): Single-axis Tandem Repeat Indel F1 (+1.8%)
+    ax_tr = fig.add_subplot(gs[1, 1])
+    tr_f1 = [v["tr_indel_f1"] for v in vers]
+    ax_tr.plot(x, tr_f1, color=C_TA, marker="s", linewidth=2.0, markersize=5.8, zorder=4)
+    ax_tr.axhline(99.41, color=C_MM2, linestyle="--", linewidth=1.0, zorder=2, label="minimap2 (99.41%)")
+    ax_tr.text(0.05, 99.41 + 0.08, "minimap2 (99.41%)", ha="left", va="bottom",
+               fontsize=6.7, fontweight="bold", color="#B45309")
+    for xi, tr in enumerate(tr_f1):
+        dy = 0.24 if xi < 2 else -0.34
+        va = "bottom" if xi < 2 else "top"
+        ax_tr.text(xi, tr + dy, f"{tr:.2f}%", ha="center", va=va,
+                   fontsize=7.0, fontweight="bold", color=C_TA if xi >= 2 else "#334155")
+    ax_tr.set_xticks(x)
+    ax_tr.set_xticklabels([v["version"] for v in vers], fontsize=7.3)
+    ax_tr.set_ylim(96.8, 100.1)
+    ax_tr.set_ylabel("TR Indel F1 (%)")
+    clean_ax(ax_tr, grid_axis="y")
+    panel_label(ax_tr, "c", "64 bp TR polish jumps Tandem Repeat Indel F1 to 99.32%", y=1.10)
+
+    # ── Panel d (bottom right): Single-axis CMRG Dark-Gene SV F1 & FP trajectory
+    ax_c = fig.add_subplot(gs[2, 1])
     sv_f1 = [v["cmrg_sv_f1"] for v in vers]
     sv_fp = [v["cmrg_sv_fp"] for v in vers]
 
-    ax_c.plot(x, sv_f1, color=C_TA, marker="D", linewidth=2.1, markersize=6.2,
+    ax_c.plot(x, sv_f1, color=C_TA, marker="D", linewidth=2.1, markersize=6.0,
               label="TagAlign", zorder=4)
     ax_c.axhline(91.94, color=C_MM2, linestyle="--", linewidth=1.1, label="minimap2 (91.94%)", zorder=2)
     ax_c.axhline(84.86, color=C_VG, linestyle=":", linewidth=1.15, label="vg giraffe (84.86%)", zorder=2)
 
     for xi, (f1v, fpv) in enumerate(zip(sv_f1, sv_fp)):
-        dy = 0.65 if xi != 3 else -0.80
+        dy = 0.60 if xi != 3 else -0.75
         va = "bottom" if xi != 3 else "top"
         ax_c.text(xi, f1v + dy, f"{f1v:.2f}%\n({fpv} FP)", ha="center", va=va,
-                  fontsize=6.8, fontweight="bold", color=C_TA if xi == 4 else "#0F172A")
+                  fontsize=6.7, fontweight="bold", color=C_TA if xi == 4 else "#0F172A")
 
     ax_c.annotate(
-        "1 kb polish cap\nsplit 1–2 kb SVs",
-        xy=(2.92, sv_f1[3] - 0.10), xytext=(1.65, 87.2),
-        fontsize=6.9, color=C_SLATE, ha="center",
+        "1 kb cap split\n1–2 kb SVs",
+        xy=(2.90, sv_f1[3] - 0.08), xytext=(1.55, 87.3),
+        fontsize=6.8, color=C_SLATE, ha="center",
         arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=0.8),
     )
 
     ax_c.set_xticks(x)
-    ax_c.set_xticklabels([v["version"] for v in vers], fontsize=7.5)
-    ax_c.set_ylim(83.5, 96.6)
-    ax_c.set_ylabel("NIST CMRG SV F1 (%)")
-    ax_c.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.50, 1.005),
-                fontsize=6.9, ncol=3, columnspacing=0.9, handletextpad=0.4)
+    ax_c.set_xticklabels([v["version"] for v in vers], fontsize=7.3)
+    ax_c.set_ylim(83.2, 97.2)
+    ax_c.set_ylabel("CMRG SV F1 (%)")
+    ax_c.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.50, 0.99),
+                fontsize=6.8, ncol=3, columnspacing=0.85, handletextpad=0.35)
     clean_ax(ax_c, grid_axis="y")
-    panel_label(ax_c, "c", "2 kb SV polish cap restores #1 CMRG SV accuracy (93.5%, 6 FPs)", y=1.14)
+    panel_label(ax_c, "d", "2 kb SV polish cap restores #1 CMRG SV accuracy (93.5%, 6 FPs)", y=1.18)
 
-    fig.subplots_adjust(left=0.06, right=0.935, top=0.86, bottom=0.11)
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.91, bottom=0.10)
     save_fig(fig, "figS2_ablation_stage_cpu", out_dirs)
 
 
@@ -483,12 +480,13 @@ def make_figS2(data, out_dirs):
 # =============================================================================
 def make_figS3(data, out_dirs):
     shards = data["chrom_shards"]
-    fig = plt.figure(figsize=(13.2, 5.2), dpi=300, facecolor="white")
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.46, 1.02], wspace=0.28)
+    fig = plt.figure(figsize=(13.4, 5.6), dpi=300, facecolor="white")
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.42, 1.04], wspace=0.25)
 
-    # ── Panel a: All 25 shards — .tidx disk size (bars) + Peak Build RAM (line)
-    ax1 = fig.add_subplot(gs[0, 0])
-    ax1_r = ax1.twinx()
+    # ── Panel a (left): Two clean stacked single-axis panels (Build RAM on top, Disk Size on bottom)
+    gs_left = gs[0, 0].subgridspec(2, 1, height_ratios=[1.0, 1.0], hspace=0.22)
+    ax_ram = fig.add_subplot(gs_left[0])
+    ax_dsk = fig.add_subplot(gs_left[1], sharex=ax_ram)
 
     x = np.arange(len(shards))
     short_names = [
@@ -498,42 +496,35 @@ def make_figS3(data, out_dirs):
     disk_gib = [s["tidx_gib"] for s in shards]
     ram_gib = [s["peak_ram_gib"] for s in shards]
     bar_colors = [C_TA if s["chrom"] != "chrUn_decoys" else C_BLUE for s in shards]
+    ram_colors = [C_CORAL if s["chrom"] in ("chr1", "chr2") else "#FB7185" for s in shards]
 
-    ax1.bar(x, disk_gib, width=0.66, color=bar_colors, alpha=0.86, edgecolor="white",
-            linewidth=0.4, label=".tidx disk size (GiB)", zorder=3)
-    ax1_r.plot(x, ram_gib, color=C_CORAL, marker="o", linewidth=1.6, markersize=4.0,
-               label="Peak shard build RAM (GiB)", zorder=5)
+    # Top: Peak Build RAM per shard (single axis)
+    ax_ram.bar(x, ram_gib, width=0.66, color=ram_colors, alpha=0.90, edgecolor="white", linewidth=0.4, zorder=3)
+    ax_ram.axhline(20.04, color=C_CORAL, linestyle="--", linewidth=1.0, alpha=0.85, zorder=2)
+    ax_ram.text(24.3, 20.6, "Max shard build RAM: 20.0 GiB (chr1) — fits on 32 GiB workstation",
+                ha="right", va="bottom", fontsize=7.0, fontweight="bold", color=C_CORAL)
+    ax_ram.set_ylabel("Peak Build RAM (GiB)", fontsize=7.6, color="#0F172A")
+    ax_ram.set_ylim(0, 24.5)
+    plt.setp(ax_ram.get_xticklabels(), visible=False)
+    clean_ax(ax_ram, grid_axis="y")
+    panel_label(ax_ram, "a", "25 chromosome shards cap peak build RAM at 20.0 GiB (chr1)", y=1.08)
 
-    ax1_r.axhline(20.04, color=C_CORAL, linestyle="--", linewidth=0.9, alpha=0.75)
-    ax1_r.text(24.3, 20.5, "TagAlign max shard RAM: 20.0 GiB (chr1)", ha="right", va="bottom",
-               fontsize=7.2, fontweight="bold", color=C_CORAL)
-
+    # Bottom: Compressed .tidx Disk Size per shard (single axis)
+    ax_dsk.bar(x, disk_gib, width=0.66, color=bar_colors, alpha=0.88, edgecolor="white", linewidth=0.4, zorder=3)
     tot_disk = sum(disk_gib)
-    ax1.text(
-        0.985, 0.72,
+    ax_dsk.text(
+        0.985, 0.92,
         f"25 shards total: {tot_disk:.1f} GiB + 2.0 GiB router\n"
         f"Sequential build: 4.6 h (≤24 min parallel)\n"
-        f"Decoy sink: 194 contigs, 0.11 GiB, 4.6 s",
-        transform=ax1.transAxes, ha="right", va="top", fontsize=7.2, color="#0F172A",
+        f"Decoy sink: 194 contigs, 0.11 GiB (4.6 s)",
+        transform=ax_dsk.transAxes, ha="right", va="top", fontsize=7.1, color="#0F172A",
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7),
     )
-
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(short_names, fontsize=6.9, rotation=45, ha="right")
-    ax1.set_ylabel("Per-Shard .tidx Disk Size (GiB)", color=C_TA)
-    ax1_r.set_ylabel("Peak Build RAM per Shard (GiB)", color=C_CORAL)
-    ax1.tick_params(axis="y", colors=C_TA)
-    ax1_r.tick_params(axis="y", colors=C_CORAL)
-    ax1.set_ylim(0, 8.6)
-    ax1_r.set_ylim(0, 24.5)
-    ax1.spines["top"].set_visible(False)
-    ax1_r.spines["top"].set_visible(False)
-    ax1.grid(axis="y", color=C_GRID, linewidth=0.55, zorder=0)
-
-    h1, l1 = ax1.get_legend_handles_labels()
-    h2, l2 = ax1_r.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, frameon=False, loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=7.2)
-    panel_label(ax1, "a", "25 chromosome shards cap peak build RAM at 20.0 GiB (chr1)", y=1.05)
+    ax_dsk.set_xticks(x)
+    ax_dsk.set_xticklabels(short_names, fontsize=6.9, rotation=45, ha="right")
+    ax_dsk.set_ylabel(".tidx Disk Size (GiB)", fontsize=7.6, color="#0F172A")
+    ax_dsk.set_ylim(0, 8.2)
+    clean_ax(ax_dsk, grid_axis="y")
 
     # ── Panel b: Linear scaling & Move-TAG run-length compression across 24 HPRC chromosomes
     ax2 = fig.add_subplot(gs[0, 1])
@@ -545,7 +536,6 @@ def make_figS3(data, out_dirs):
     avg_run = np.array([s["avg_run_len"] for s in hprc])
     tot_pan_gbp = sum(s["pangenome_gbp"] for s in hprc)
 
-    # Fit linear scaling across chr1-22 autosomes (90 logical haplotypes each)
     auto_ref = np.array([s["ref_mbp"] for s in auto])
     auto_tidx = np.array([s["tidx_gib"] for s in auto])
     slope, intercept = np.polyfit(auto_ref, auto_tidx, 1)
@@ -565,8 +555,8 @@ def make_figS3(data, out_dirs):
         "chr1": ("chr1", (-8, -14), "bold"),
         "chr2": ("chr2", (-14, 7), "normal"),
         "chr6": ("chr6", (8, -10), "normal"),
-        "chr19": ("chr19", (8, -3), "normal"),
-        "chr21": ("chr21", (-32, 3), "normal"),
+        "chr19": ("chr19", (10, -10), "normal"),
+        "chr21": ("chr21", (-34, 3), "normal"),
         "chrX": ("chrX", (8, -6), "normal"),
         "chrY": ("chrY (20 haps)", (8, 7), "bold"),
     }
@@ -594,9 +584,9 @@ def make_figS3(data, out_dirs):
     ax2.set_ylim(0, 7.6)
     ax2.legend(frameon=False, loc="lower right", fontsize=6.9)
     clean_ax(ax2, grid_axis="both")
-    panel_label(ax2, "b", "253.8 Gbp of HPRC haplotypes compress to 85.4 GiB (~95 bp/run)", y=1.05)
+    panel_label(ax2, "b", "253.8 Gbp of HPRC haplotypes compress to 85.4 GiB (~95 bp/run)", y=1.04)
 
-    fig.subplots_adjust(left=0.055, right=0.95, top=0.87, bottom=0.15)
+    fig.subplots_adjust(left=0.055, right=0.95, top=0.89, bottom=0.13)
     save_fig(fig, "figS3_25shard_wgs_scaling", out_dirs)
 
 

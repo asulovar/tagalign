@@ -227,50 +227,50 @@ def make_fig2(parsed_data, dark_data, out_dirs):
     # ── Panel a: Stratified SNPs & Indels
     ax_a = fig.add_subplot(gs[0, 0])
     strata = [
-        ("Easy_NotInDifficult", "Easy (2.75M)"),
-        ("Homopolymers_ge7bp", "Homopolymers ≥7 bp"),
-        ("AllTandemRepeats", "Tandem Repeats"),
-        ("AllDifficult", "All Difficult"),
-        ("LowMapAndSegDups", "LowMap + SegDups"),
-        ("SegDups", "SegDups"),
+        ("Easy_NotInDifficult", "Easy\n(2.75M)"),
+        ("Homopolymers_ge7bp",  "Homopol.\n(≥7 bp)"),
+        ("AllTandemRepeats",    "Tandem\nRepeats"),
+        ("AllDifficult",        "All\nDifficult"),
+        ("SegDups",             "SegDups\n(121k)"),
     ]
+    # Replace ax_a with two crisp side-by-side single-metric grouped bar sub-panels (SNP F1 | Indel F1)
+    ax_a.remove()
+    gs_a = gs[0, 0].subgridspec(1, 2, wspace=0.14)
+    ax_a1 = fig.add_subplot(gs_a[0, 0])
+    ax_a2 = fig.add_subplot(gs_a[0, 1], sharey=ax_a1)
+
     y = np.arange(len(strata))
-    for i, (key, _) in enumerate(strata):
-        for ty, dy, mk in (("SNP", -0.15, "o"), ("INDEL", 0.15, "s")):
-            vals = {t: parsed_data["stratifications"][ty][key][t]["f1"]
-                    for t in ("tagalign", "minimap2", "vg_giraffe")}
-            lo, hi = min(vals.values()), max(vals.values())
-            ax_a.plot([lo, hi], [i + dy, i + dy], color="#CBD5E1", lw=1.4, zorder=2)
-            ax_a.scatter(vals["tagalign"], i + dy, color=C_TA, marker=mk, s=38,
-                         edgecolors="white", lw=0.5, zorder=5)
-            ax_a.scatter(vals["minimap2"], i + dy, color=C_MM2, marker=mk, s=36,
-                         edgecolors="white", lw=0.5, zorder=4)
-            ax_a.scatter(vals["vg_giraffe"], i + dy, color=C_VG, marker=mk, s=36,
-                         edgecolors="white", lw=0.5, zorder=4)
+    hb = 0.25
+    for ax_sub, ty, subtitle in ((ax_a1, "SNP", "SNP F1 (%)"), (ax_a2, "INDEL", "Indel F1 (%)")):
+        ta_v = [parsed_data["stratifications"][ty][k]["tagalign"]["f1"] for k, _ in strata]
+        mm_v = [parsed_data["stratifications"][ty][k]["minimap2"]["f1"] for k, _ in strata]
+        vg_v = [parsed_data["stratifications"][ty][k]["vg_giraffe"]["f1"] for k, _ in strata]
 
-        if key == "AllTandemRepeats":
-            ax_a.text(94.65, i + 0.15, "vg Indel 94.9%\n(TagAlign 99.3%)", ha="right", va="center",
-                      fontsize=6.6, color=C_VG, fontweight="bold")
-        elif key == "SegDups":
-            ax_a.text(91.4, i - 0.15, "TagAlign SNP 91.7%\n(see Fig. 3c)", ha="right", va="center",
-                      fontsize=6.6, color=C_TA, fontweight="bold")
+        ax_sub.barh(y - hb, ta_v, height=hb, color=C_TA, edgecolor="white", lw=0.45, label="TagAlign v2.1.2", zorder=3)
+        ax_sub.barh(y,      mm_v, height=hb, color=C_MM2, edgecolor="white", lw=0.45, label="minimap2 v2.31", zorder=3)
+        ax_sub.barh(y + hb, vg_v, height=hb, color=C_VG, edgecolor="white", lw=0.45, label="vg giraffe v1.68", zorder=3)
 
-    handles_a = [
-        plt.Line2D([0], [0], color=C_TA, marker="o", lw=0, ms=5.5, label="TagAlign v2.1.2"),
-        plt.Line2D([0], [0], color=C_MM2, marker="o", lw=0, ms=5.5, label="minimap2 v2.31"),
-        plt.Line2D([0], [0], color=C_VG, marker="o", lw=0, ms=5.5, label="vg giraffe v1.68"),
-        plt.Line2D([0], [0], color=C_SLATE, marker="o", lw=0, ms=5.2, label="SNP (●)"),
-        plt.Line2D([0], [0], color=C_SLATE, marker="s", lw=0, ms=5.0, label="Indel (■)"),
-    ]
-    ax_a.legend(handles=handles_a, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.99),
-                fontsize=7.0, ncol=1, handletextpad=0.4)
-    ax_a.set_yticks(y)
-    ax_a.set_yticklabels([lbl for _, lbl in strata])
-    ax_a.invert_yaxis()
-    ax_a.set_xlim(88.0, 100.5)
-    ax_a.set_xlabel("GIAB v3.5 F1 Score (%, Stock DeepVariant 1.8.0, PASS)")
-    clean_ax(ax_a, grid_axis="x")
-    panel_label(ax_a, "a", "Matches minimap2 outside SegDups; +4.4% over vg in TRs", y=1.06, fs=8.7)
+        for i, (tv, mv, vv) in enumerate(zip(ta_v, mm_v, vg_v)):
+            ax_sub.text(tv + 0.14, i - hb, f"{tv:.1f}", va="center", ha="left", fontsize=6.0, fontweight="bold", color=C_TA)
+            ax_sub.text(mv + 0.14, i,      f"{mv:.1f}", va="center", ha="left", fontsize=5.8, color="#B45309")
+            ax_sub.text(vv + 0.14, i + hb, f"{vv:.1f}", va="center", ha="left", fontsize=5.9, fontweight="bold" if (ty == "INDEL" and i == 2) else "normal", color=C_VG)
+
+        ax_sub.set_xlim(90.0, 102.2)
+        ax_sub.set_xticks([90, 92, 94, 96, 98, 100])
+        ax_sub.set_xlabel(subtitle, fontsize=7.6, fontweight="bold", color="#0F172A")
+        clean_ax(ax_sub, grid_axis="x")
+
+    ax_a1.set_yticks(y)
+    ax_a1.set_yticklabels([lbl for _, lbl in strata], fontsize=7.2)
+    ax_a1.invert_yaxis()
+    plt.setp(ax_a2.get_yticklabels(), visible=False)
+    ax_a2.tick_params(axis="y", length=0)
+
+    # Single clean legend above the pair
+    handles_a, labels_a = ax_a1.get_legend_handles_labels()
+    ax_a1.legend(handles_a, labels_a, frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.005),
+                 ncol=3, fontsize=6.9, columnspacing=0.85, handletextpad=0.35)
+    panel_label(ax_a1, "a", "Matches minimap2 outside SegDups; +4.4% over vg in TRs", y=1.10, fs=8.7)
 
     # ── Panel b: Indel Size Spectrum
     ax_b = fig.add_subplot(gs[0, 1])
@@ -314,8 +314,7 @@ def make_fig2(parsed_data, dark_data, out_dirs):
 
     # ── Panel c: CMRG & GIAB v5.0q SVs
     ax_c = fig.add_subplot(gs[1, 0])
-    sv_groups = ["CMRG F1\n(216 SVs)", "CMRG Prec", "CMRG Rec",
-                 "WGS v5.0q F1\n(28.1k SVs)", "WGS Prec", "WGS Rec"]
+    sv_groups = ["F1", "Precision", "Recall", "F1", "Precision", "Recall"]
     ta_sv = [93.53, 97.01, 90.28, 83.78, 91.39, 77.34]
     mm_sv = [91.94, 94.17, 89.81, 85.33, 93.22, 78.68]
     vg_sv = [84.86, 84.09, 85.65, 76.49, 80.30, 73.02]
@@ -332,94 +331,102 @@ def make_fig2(parsed_data, dark_data, out_dirs):
         ax_c.text(xi, mv + 0.55, f"{mv:.1f}", ha="center", va="bottom", fontsize=6.3, color="#B45309")
         ax_c.text(xi + wc, vv + 0.55, f"{vv:.1f}", ha="center", va="bottom", fontsize=6.3, color=C_VG)
 
-    ax_c.text(1.0, 100.6, "CMRG FPs: TagAlign 6 (2× < mm2, 6× < vg)", ha="center", va="bottom",
-              fontsize=6.8, color=C_TA, fontweight="bold")
-    ax_c.text(4.0, 100.6, "v5.0q FPs: TA 1,848 | mm2 1,463 | vg 4,523", ha="center", va="bottom",
-              fontsize=6.8, color=C_SLATE)
+    ax_c.text(1.0, 102.3, "CMRG Dark Genes (216 SVs)", ha="center", va="bottom",
+              fontsize=7.6, fontweight="bold", color="#0F172A")
+    ax_c.text(1.0, 99.6, "FPs: TagAlign 6 (2× < mm2, 6× < vg)", ha="center", va="bottom",
+              fontsize=6.7, color=C_TA, fontweight="bold")
+    ax_c.text(4.0, 102.3, "Whole-Genome v5.0q (28.1k SVs)", ha="center", va="bottom",
+              fontsize=7.6, fontweight="bold", color="#0F172A")
+    ax_c.text(4.0, 99.6, "FPs: TA 1,848 | mm2 1,463 | vg 4,523", ha="center", va="bottom",
+              fontsize=6.6, color=C_SLATE)
 
     ax_c.set_xticks(xc)
-    ax_c.set_xticklabels(sv_groups, fontsize=7.3)
-    ax_c.set_ylim(68, 103.5)
+    ax_c.set_xticklabels(sv_groups, fontsize=7.5)
+    ax_c.set_ylim(68, 105.5)
     ax_c.set_ylabel("Truvari v5.5.0 Score (%)")
     clean_ax(ax_c, grid_axis="y")
     panel_label(ax_c, "c", "Highest dark-gene SV accuracy (93.5% F1, only 6 FPs)", y=1.06, fs=8.7)
 
     # ── Panel d: True linear-scale pairwise discordance
-    gs_d = gs[1, 1].subgridspec(2, 1, height_ratios=[1.85, 1.0], hspace=0.46)
+    gs_d = gs[1, 1].subgridspec(2, 1, height_ratios=[1.95, 1.0], hspace=0.50)
     ax_d1 = fig.add_subplot(gs_d[0])
     ax_d2 = fig.add_subplot(gs_d[1])
 
     sv_rows = [
-        ("SNPs vs minimap2",    5318,  1063, C_MM2, "0.20×"),
-        ("SNPs vs vg giraffe",  4041,  2725, C_VG,  "0.67×"),
-        ("Indels vs minimap2",   818,   274, C_MM2, "0.33×"),
-        ("Indels vs vg giraffe", 10737, 21039, C_VG, "1.96×"),
+        ("SNPs vs minimap2",     5318,  1063, C_MM2, ""),
+        ("SNPs vs vg giraffe",   4041,  2725, C_VG,  ""),
+        ("Indels vs minimap2",    818,   274, C_MM2, ""),
+        ("Indels vs vg giraffe", 10737, 21039, C_VG, " (2.0× more)"),
     ]
     y1 = np.arange(len(sv_rows))
-    for i, (lbl, left_n, right_n, lcol, ratio_txt) in enumerate(sv_rows):
+    for i, (lbl, left_n, right_n, lcol, note) in enumerate(sv_rows):
         ax_d1.barh(i, -left_n, height=0.58, color=lcol, alpha=0.88, edgecolor="white", lw=0.5, zorder=3)
         ax_d1.barh(i, right_n, height=0.58, color=C_TA, alpha=0.90, edgecolor="white", lw=0.5, zorder=3)
-        ax_d1.text(-left_n - 550, i, f"{left_n:,}", ha="right", va="center",
+        ax_d1.text(-left_n - 600, i, f"{left_n:,}", ha="right", va="center",
                    fontsize=7.2, fontweight="bold", color=lcol)
-        ax_d1.text(right_n + 550, i, f"{right_n:,} ({ratio_txt})", ha="left", va="center",
+        ax_d1.text(right_n + 600, i, f"+{right_n:,}{note}", ha="left", va="center",
                    fontsize=7.2, fontweight="bold", color=C_TA)
 
     ax_d1.axvline(0, color="#0F172A", lw=0.9, zorder=4)
+    ax_d1.text(-900, -0.78, "← Other aligner only", ha="right", va="center",
+               fontsize=7.0, fontweight="bold", color=C_SLATE)
+    ax_d1.text(900, -0.78, "TagAlign only →", ha="left", va="center",
+               fontsize=7.0, fontweight="bold", color=C_TA)
     ax_d1.set_yticks(y1)
     ax_d1.set_yticklabels([r[0] for r in sv_rows], fontsize=7.4)
-    ax_d1.invert_yaxis()
-    ax_d1.set_xlim(-17500, 29800)
+    ax_d1.set_ylim(3.55, -1.05)
+    ax_d1.set_xlim(-17500, 32500)
     ax_d1.set_xticks([-15000, -10000, -5000, 0, 5000, 10000, 15000, 20000, 25000])
     ax_d1.set_xticklabels(["15k", "10k", "5k", "0", "5k", "10k", "15k", "20k", "25k"], fontsize=7.0)
-    ax_d1.set_xlabel("Unique truth calls (linear)  ← minimap2 / vg giraffe  |  TagAlign →", fontsize=7.1)
+    ax_d1.set_xlabel("Unique true small variants (linear scale)", fontsize=7.1)
     clean_ax(ax_d1, grid_axis="x")
-    panel_label(ax_d1, "d", "Linear discordance: +21k indels & 2.7× CMRG SVs over vg", y=1.12, fs=8.7)
+    panel_label(ax_d1, "d", "Unique truth variants: +21k indels & 2.7× CMRG SVs over vg", y=1.10, fs=8.7)
 
     cmrg_rows = [
-        ("CMRG SVs vs minimap2",   4,  5, C_MM2, "1.25×"),
-        ("CMRG SVs vs vg giraffe", 6, 16, C_VG,  "2.67×"),
+        ("CMRG SVs vs minimap2",   4,  5, C_MM2, " (1.25×)"),
+        ("CMRG SVs vs vg giraffe", 6, 16, C_VG,  " (2.7× more)"),
     ]
     y2 = np.arange(len(cmrg_rows))
-    for i, (lbl, left_n, right_n, lcol, ratio_txt) in enumerate(cmrg_rows):
+    for i, (lbl, left_n, right_n, lcol, note) in enumerate(cmrg_rows):
         ax_d2.barh(i, -left_n, height=0.56, color=lcol, alpha=0.88, edgecolor="white", lw=0.5, zorder=3)
         ax_d2.barh(i, right_n, height=0.56, color=C_TA, alpha=0.90, edgecolor="white", lw=0.5, zorder=3)
         ax_d2.text(-left_n - 0.6, i, f"{left_n}", ha="right", va="center",
                    fontsize=7.3, fontweight="bold", color=lcol)
-        ax_d2.text(right_n + 0.6, i, f"{right_n} ({ratio_txt})", ha="left", va="center",
+        ax_d2.text(right_n + 0.6, i, f"+{right_n}{note}", ha="left", va="center",
                    fontsize=7.3, fontweight="bold", color=C_TA)
 
     ax_d2.axvline(0, color="#0F172A", lw=0.9, zorder=4)
     ax_d2.set_yticks(y2)
     ax_d2.set_yticklabels([r[0] for r in cmrg_rows], fontsize=7.4)
     ax_d2.invert_yaxis()
-    ax_d2.set_xlim(-12, 23)
+    ax_d2.set_xlim(-12, 26)
     ax_d2.set_xticks([-10, -5, 0, 5, 10, 15, 20])
     ax_d2.set_xticklabels(["10", "5", "0", "5", "10", "15", "20"], fontsize=7.0)
-    ax_d2.set_xlabel("Unique CMRG SVs (linear)  ← minimap2 / vg giraffe  |  TagAlign →", fontsize=7.1)
+    ax_d2.set_xlabel("Unique true CMRG SVs (linear scale)", fontsize=7.1)
     clean_ax(ax_d2, grid_axis="x")
 
-    fig.subplots_adjust(left=0.115, right=0.98, top=0.92, bottom=0.07)
+    fig.subplots_adjust(left=0.095, right=0.985, top=0.91, bottom=0.07)
     save_fig(fig, "fig2_wgs_accuracy_and_discordance", out_dirs)
 
 
 # =============================================================================
-# MAIN FIGURE 3: Biological Dark-Gene Landscape & SegDup Precision-Recall Anatomy
+# MAIN FIGURE 3: Biological Dark-Gene Landscape & Stratified SNP FP Breakdown
 # =============================================================================
 def make_fig3(parsed_data, dark_data, out_dirs):
     fig = plt.figure(figsize=(13.6, 7.6), dpi=300, facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.22, 0.96], height_ratios=[0.88, 1.32],
-                          wspace=0.30, hspace=0.38)
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.18, 1.00], height_ratios=[0.90, 1.30],
+                          wspace=0.32, hspace=0.40)
 
     # ── Panel a: Clinical CMRG SV loci
     ax_sv = fig.add_subplot(gs[0, 0])
     cmrg_loci = [
-        ("ABR (17p13.3; Miller–Dieker)",      +2, "+2,104 bp & +61 bp INS (+1 indel)", "TA"),
-        ("SLC6A3 (5p15.33; DAT1 VNTR)",       +1, "+1,331 bp INS (neuropsychiatric)",  "TA"),
-        ("EEF1A2 (20q13.33; DEE33 epilepsy)", +1, "+1,321 bp INS (subtelomeric)",      "TA"),
-        ("LMF1 (16p13.3; hypertriglycerid.)",  0, "Compound het: TA +2,285 | mm2 +2,289", "BOTH"),
-        ("HNF1A (12q24.31; MODY3 diabetes)",  -1, "+126 bp INS (minimap2-only)",       "MM2"),
-        ("GTF2IRD2 (7q11.23; Williams SegDup)", -1, "+588 bp INS (minimap2-only)",     "MM2"),
-        ("GPI (19q13.11; >2 kb polish cap)",  -1, "+16,946 bp INS (minimap2-only)",    "MM2"),
+        ("ABR (17p13.3; Miller–Dieker)",        +2, "+2,104 bp & +61 bp INS (+1 indel)", "TA"),
+        ("SLC6A3 (5p15.33; DAT1 VNTR)",         +1, "+1,331 bp INS (neuropsychiatric)",  "TA"),
+        ("EEF1A2 (20q13.33; DEE33 epilepsy)",   +1, "+1,321 bp INS (subtelomeric)",      "TA"),
+        ("LMF1 (16p13.3; hypertriglycerid.)",    0, "Compound het: TA +2,285 | mm2 +2,289", "BOTH"),
+        ("HNF1A (12q24.31; MODY3 diabetes)",    -1, "+126 bp INS (minimap2-only)",       "MM2"),
+        ("GTF2IRD2 (7q11.23; Williams SegDup)", -1, "+588 bp INS (minimap2-only)",       "MM2"),
+        ("GPI (19q13.11; >2 kb polish cap)",    -1, "+16,946 bp INS (minimap2-only)",    "MM2"),
     ]
     ys = np.arange(len(cmrg_loci))
     for i, (lbl, val, desc, side) in enumerate(cmrg_loci):
@@ -436,15 +443,17 @@ def make_fig3(parsed_data, dark_data, out_dirs):
             ax_sv.text(0.55, i, desc, ha="left", va="center", fontsize=6.8, color=C_SLATE, style="italic")
 
     ax_sv.axvline(0, color="#0F172A", lw=0.9, zorder=4)
+    ax_sv.text(-0.08, -0.82, "← minimap2-only", ha="right", va="center", fontsize=6.9, fontweight="bold", color="#B45309")
+    ax_sv.text(0.08,  -0.82, "TagAlign-only →", ha="left",  va="center", fontsize=6.9, fontweight="bold", color=C_TA)
     ax_sv.set_yticks(ys)
     ax_sv.set_yticklabels([r[0] for r in cmrg_loci], fontsize=7.4)
-    ax_sv.invert_yaxis()
-    ax_sv.set_xlim(-1.4, 5.2)
+    ax_sv.set_ylim(6.55, -1.15)
+    ax_sv.set_xlim(-1.45, 5.25)
     ax_sv.set_xticks([-1, 0, 1, 2])
-    ax_sv.set_xticklabels(["1 (mm2)", "0", "1 (TA)", "2 (TA)"], fontsize=7.1)
-    ax_sv.set_xlabel("Unique CMRG SV True Positives (TagAlign 5 vs minimap2 4; 190 shared)", fontsize=7.3)
+    ax_sv.set_xticklabels(["1", "0", "1", "2"], fontsize=7.1)
+    ax_sv.set_xlabel("Unique CMRG SV True Positives (TagAlign 5 vs minimap2 4; 190 shared)", fontsize=7.2)
     clean_ax(ax_sv, grid_axis="x")
-    panel_label(ax_sv, "a", "Resolves 1–2.3 kb clinical insertions in ABR, SLC6A3 & EEF1A2", y=1.08, fs=8.7)
+    panel_label(ax_sv, "a", "Resolves 1–2.3 kb clinical insertions in ABR, SLC6A3 & EEF1A2", y=1.06, fs=8.7)
 
     # ── Panel b: Human-specific SegDup & CNV gene families
     ax_g = fig.add_subplot(gs[1, 0])
@@ -478,84 +487,81 @@ def make_fig3(parsed_data, dark_data, out_dirs):
                   fontsize=7.0, fontweight="bold", color=C_TA)
 
     ax_g.axvline(0, color="#0F172A", lw=0.9, zorder=4)
+    ax_g.text(-0.4, -0.85, "← minimap2-only", ha="right", va="center", fontsize=6.9, fontweight="bold", color="#B45309")
+    ax_g.text(0.4,  -0.85, "TagAlign-only →", ha="left",  va="center", fontsize=6.9, fontweight="bold", color=C_TA)
     ax_g.set_yticks(yg)
     ax_g.set_yticklabels([f"{g}  ({bio})" for g, bio in featured], fontsize=7.2)
-    ax_g.invert_yaxis()
+    ax_g.set_ylim(len(featured) - 0.35, -1.20)
     ax_g.set_xlim(-8.5, 31.5)
     ax_g.set_xticks([-5, 0, 5, 10, 15, 20, 25])
     ax_g.set_xticklabels(["5", "0", "5", "10", "15", "20", "25"], fontsize=7.2)
-    ax_g.set_xlabel("Unique Small-Variant TPs per Gene  ← minimap2-only  |  TagAlign-only →", fontsize=7.4)
+    ax_g.set_xlabel("Unique True Small Variants per Gene", fontsize=7.3)
     clean_ax(ax_g, grid_axis="x")
     panel_label(ax_g, "b", "Unlocks dark variants in 17q21.31, 8p23.1, 1q21.1 & 2q13 genes", y=1.05, fs=8.7)
 
-    # ── Panel c: Precision vs Recall error anatomy
+    # ── Panel c: 1-second Horizontal Grouped Bar Chart of SNP False Positives by Genomic Region
     ax_p = fig.add_subplot(gs[:, 1])
-    strat_order = [
-        ("Easy_NotInDifficult", "Easy\n(2.75M SNPs)"),
+    fp_strata = [
+        ("Easy_NotInDifficult", "Easy Genome\n(2.75M SNPs)"),
         ("Homopolymers_ge7bp",  "Homopolymers ≥7 bp\n(99.9k SNPs)"),
         ("AllTandemRepeats",    "Tandem Repeats\n(85.8k SNPs)"),
-        ("AllDifficult",        "All Difficult\n(613k SNPs)"),
-        ("LowMapAndSegDups",    "LowMap + SegDups\n(259k SNPs)"),
         ("SegDups",             "SegDups\n(121k SNPs)"),
     ]
-    yp = np.arange(len(strat_order))
-    offsets = {"tagalign": 0.22, "minimap2": 0.0, "vg_giraffe": -0.22}
-    colors = {"tagalign": C_TA, "minimap2": C_MM2, "vg_giraffe": C_VG}
+    yp = np.arange(len(fp_strata))
+    hp = 0.25
+    ta_fp = [parsed_data["stratifications"]["SNP"][k]["tagalign"]["fp"] for k, _ in fp_strata]
+    mm_fp = [parsed_data["stratifications"]["SNP"][k]["minimap2"]["fp"] for k, _ in fp_strata]
+    vg_fp = [parsed_data["stratifications"]["SNP"][k]["vg_giraffe"]["fp"] for k, _ in fp_strata]
 
-    for idx, (key, _) in enumerate(strat_order):
-        for tool in ("tagalign", "minimap2", "vg_giraffe"):
-            rec = parsed_data["stratifications"]["SNP"][key][tool]
-            p, r = rec["precision"], rec["recall"]
-            yy = idx + offsets[tool]
-            ax_p.plot([p, r], [yy, yy], color=colors[tool], lw=1.8, alpha=0.72, zorder=2)
-            ax_p.scatter(p, yy, color=colors[tool], s=42, marker="o", zorder=4,
-                         edgecolors="white", lw=0.5)
-            ax_p.scatter(r, yy, color="white", s=38, marker="D", zorder=4,
-                         edgecolors=colors[tool], lw=1.3)
+    ax_p.barh(yp - hp, ta_fp, height=hp, color=C_TA, edgecolor="white", lw=0.5, label="TagAlign v2.1.2", zorder=3)
+    ax_p.barh(yp,      mm_fp, height=hp, color=C_MM2, edgecolor="white", lw=0.5, label="minimap2 v2.31", zorder=3)
+    ax_p.barh(yp + hp, vg_fp, height=hp, color=C_VG, edgecolor="white", lw=0.5, label="vg giraffe v1.68", zorder=3)
 
-        ta_s = parsed_data["stratifications"]["SNP"][key]["tagalign"]
-        if key == "Easy_NotInDifficult":
-            ax_p.text(
-                98.6, idx + 0.04,
-                "Non-SegDup genome (~2.7 Gbp):\nonly 754 TagAlign SNP FPs total",
-                ha="right", va="center", fontsize=6.9, color=C_SLATE,
-                bbox=dict(boxstyle="round,pad=0.25", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.65),
-            )
-        elif key == "SegDups":
-            ax_p.annotate(
-                "Only remaining gap: SegDups Precision\n"
-                "88.0% Precision vs 95.6% Recall (−7.7%)\n"
-                "15,829 / 16,583 (95.5%) of genome-wide\n"
-                "SNP FPs arise from cross-chr shard routing\n"
-                "& unmasked GRCh38 false duplications",
-                xy=(ta_s["precision"] + 0.4, idx + 0.22),
-                xytext=(86.8, 3.15),
-                ha="left", va="center", fontsize=6.9, fontweight="bold", color=C_TA,
-                bbox=dict(boxstyle="round,pad=0.34", facecolor="#F0FDFA", edgecolor=C_TA_MID, lw=0.8),
-                arrowprops=dict(arrowstyle="->", color=C_TA, lw=1.0, connectionstyle="arc3,rad=0.14"),
-                zorder=6,
-            )
+    for i, (tv, mv, vv) in enumerate(zip(ta_fp, mm_fp, vg_fp)):
+        ta_lbl = f"{tv:,} (95.5% of all FPs)" if i == 3 else f"{tv:,}"
+        ax_p.text(tv + 260, i - hp, ta_lbl, va="center", ha="left", fontsize=7.2, fontweight="bold", color=C_TA)
+        ax_p.text(mv + 260, i,      f"{mv:,}", va="center", ha="left", fontsize=7.0, color="#B45309")
+        ax_p.text(vv + 260, i + hp, f"{vv:,}", va="center", ha="left", fontsize=7.0, color=C_VG)
 
-    handles_p = [
-        plt.Line2D([0], [0], color=C_TA, marker="o", lw=1.8, ms=5.5, label="TagAlign v2.1.2"),
-        plt.Line2D([0], [0], color=C_MM2, marker="o", lw=1.8, ms=5.5, label="minimap2 v2.31"),
-        plt.Line2D([0], [0], color=C_VG, marker="o", lw=1.8, ms=5.5, label="vg giraffe v1.68"),
-        plt.Line2D([0], [0], color=C_SLATE, marker="o", lw=0, ms=5.5, label="Precision (filled ●)"),
-        plt.Line2D([0], [0], color=C_SLATE, marker="D", mfc="white", lw=0, ms=5.2, label="Recall (open ◇)"),
-    ]
-    ax_p.legend(handles=handles_p, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.99),
-                fontsize=7.3, ncol=1)
+    # Clear 2-second callout box in the open space of the top 3 clean strata
+    ax_p.text(
+        0.97, 0.72,
+        "Outside SegDups (~2.7 Gbp):\n"
+        "TagAlign has FEWER SNP FPs than vg giraffe\n"
+        "in every non-SegDup stratum\n"
+        "• Easy: 181 vs 299 FPs\n"
+        "• Homopolymers: 510 vs 567 FPs\n"
+        "• Tandem Repeats: 750 vs 1,478 (2× fewer)",
+        transform=ax_p.transAxes, ha="right", va="top", fontsize=7.1, color="#0F172A",
+        bbox=dict(boxstyle="round,pad=0.38", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.75),
+        zorder=5,
+    )
+
+    # Clear root-cause callout pointing directly to the SegDups bar
+    ax_p.annotate(
+        "Why 95.5% of TagAlign FPs isolate here:\n"
+        "1. Cross-chr shard routing (top-2 shards)\n"
+        "2. Unmasked GRCh38 false duplications\n"
+        "(True variant recall stays high: 95.6%)",
+        xy=(11800, 3 - hp - 0.14), xytext=(11800, 2.02),
+        ha="center", va="center", fontsize=7.0, fontweight="bold", color=C_TA,
+        bbox=dict(boxstyle="round,pad=0.36", facecolor="#F0FDFA", edgecolor=C_TA_MID, lw=0.8),
+        arrowprops=dict(arrowstyle="->", color=C_TA, lw=1.0),
+        zorder=6,
+    )
 
     ax_p.set_yticks(yp)
-    ax_p.set_yticklabels([lbl for _, lbl in strat_order], fontsize=7.4)
+    ax_p.set_yticklabels([lbl for _, lbl in fp_strata], fontsize=7.6)
     ax_p.invert_yaxis()
-    ax_p.set_xlim(86.4, 100.5)
-    ax_p.set_ylim(5.65, -0.55)
-    ax_p.set_xlabel("GIAB v3.5 SNP Precision (●) vs Recall (◇) (%)")
+    ax_p.set_xlim(0, 26800)
+    ax_p.set_xticks([0, 5000, 10000, 15000, 20000, 25000])
+    ax_p.set_xticklabels(["0", "5k", "10k", "15k", "20k", "25k"], fontsize=7.3)
+    ax_p.set_xlabel("SNP False Positives (lower is better; GIAB v3.5, PASS)", fontsize=7.6)
+    ax_p.legend(frameon=False, loc="upper right", bbox_to_anchor=(0.98, 0.99), fontsize=7.4)
     clean_ax(ax_p, grid_axis="x")
     panel_label(ax_p, "c", "95.5% of TagAlign SNP FPs isolate to one stratum: SegDups", y=1.03, fs=8.5)
 
-    fig.subplots_adjust(left=0.22, right=0.985, top=0.92, bottom=0.08)
+    fig.subplots_adjust(left=0.22, right=0.98, top=0.92, bottom=0.08)
     save_fig(fig, "fig3_dark_genes_and_error_anatomy", out_dirs)
 
 
