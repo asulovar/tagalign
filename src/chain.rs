@@ -14,6 +14,7 @@ pub struct Chain {
     pub ref_start: u32,
     pub ref_end: u32,
     /// True closest indexed haplotype carrying the chain's specific variant alleles.
+    #[allow(dead_code)]
     pub dominant_hap: u16,
     /// Top-ranked candidate haplotypes by allele-specificity vote (for multi-contig fallback).
     pub top_haps: [u16; 6],

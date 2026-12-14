@@ -320,11 +320,9 @@ impl ChromRouter {
 
         let mut out = [0usize; 6];
         if nc == 0 || ranked[0].0 == 0 {
-            let k = nc.min(3);
-            for i in 0..k {
-                out[i] = i;
-            }
-            return (out, k);
+            // Manifest-order-invariant zero-vote result: no minimizer hits across any shard
+            // (including decoys) -> emit unmapped instead of probing manifest entries 0..3.
+            return (out, 0);
         }
         out[0] = ranked[0].1;
         let mut n = 1usize;
@@ -369,9 +367,29 @@ pub struct WgsIndex {
     pub shards: Vec<TagIndex>,
 }
 
+fn resolve_manifest_path(base_dir: Option<&Path>, raw: &Path) -> PathBuf {
+    if raw.is_absolute() || raw.exists() {
+        return raw.to_path_buf();
+    }
+    if let Some(dir) = base_dir {
+        let joined = dir.join(raw);
+        if joined.exists() {
+            return joined;
+        }
+        if let Some(fname) = raw.file_name() {
+            let sibling = dir.join(fname);
+            if sibling.exists() {
+                return sibling;
+            }
+        }
+    }
+    raw.to_path_buf()
+}
+
 impl WgsIndex {
     pub fn build_and_save(manifest_in: &Path, wgs_out: &Path, window_w: usize) -> io::Result<()> {
         let text = fs::read_to_string(manifest_in)?;
+        let in_dir = manifest_in.parent();
         let mut entries: Vec<(String, PathBuf)> = Vec::new();
         for line in text.lines() {
             let line = line.trim();
@@ -385,7 +403,8 @@ impl WgsIndex {
                     format!("Expected <chrom>\\t<tidx_path>, got: {}", line),
                 ));
             }
-            entries.push((parts[0].to_string(), PathBuf::from(parts[1])));
+            let p = resolve_manifest_path(in_dir, Path::new(parts[1]));
+            entries.push((parts[0].to_string(), p));
         }
 
         let mut loaded: Vec<(String, TagIndex)> = Vec::with_capacity(entries.len());
@@ -398,10 +417,16 @@ impl WgsIndex {
         let router_path = PathBuf::from(format!("{}.router", wgs_out.display()));
         router.save(&router_path)?;
 
+        let out_dir = wgs_out.parent();
+        let router_rel = out_dir
+            .and_then(|d| router_path.strip_prefix(d).ok())
+            .unwrap_or(&router_path);
+
         let mut mw = BufWriter::new(File::create(wgs_out)?);
-        writeln!(mw, "#TAGIDX05_WGS\trouter={}", router_path.display())?;
+        writeln!(mw, "#TAGIDX05_WGS\trouter={}", router_rel.display())?;
         for (cname, p) in &entries {
-            writeln!(mw, "{}\t{}", cname, p.display())?;
+            let p_out = out_dir.and_then(|d| p.strip_prefix(d).ok()).unwrap_or(p);
+            writeln!(mw, "{}\t{}", cname, p_out.display())?;
         }
         mw.flush()?;
         Ok(())
@@ -409,6 +434,7 @@ impl WgsIndex {
 
     pub fn load(wgs_path: &Path) -> io::Result<Self> {
         let text = fs::read_to_string(wgs_path)?;
+        let base_dir = wgs_path.parent();
         let mut router_path = PathBuf::from(format!("{}.router", wgs_path.display()));
         let mut chrom_names = Vec::new();
         let mut shards = Vec::new();
@@ -418,7 +444,7 @@ impl WgsIndex {
                 continue;
             }
             if let Some(rest) = line.strip_prefix("#TAGIDX05_WGS\trouter=") {
-                router_path = PathBuf::from(rest.trim());
+                router_path = resolve_manifest_path(base_dir, Path::new(rest.trim()));
                 continue;
             }
             if line.starts_with('#') {
@@ -428,8 +454,9 @@ impl WgsIndex {
             if parts.len() < 2 {
                 continue;
             }
+            let shard_path = resolve_manifest_path(base_dir, Path::new(parts[1]));
             chrom_names.push(parts[0].to_string());
-            shards.push(TagIndex::load(Path::new(parts[1]))?);
+            shards.push(TagIndex::load(&shard_path)?);
         }
         let router = ChromRouter::load(&router_path)?;
         Ok(Self {
@@ -462,6 +489,8 @@ pub struct ShardAlignResult {
     pub primary: Option<Alignment>,
     pub supplementaries: Vec<Alignment>,
     pub secondaries: Vec<Alignment>,
+    /// True if base-level haplotype reranking promoted a lower-scoring chain over chain 0.
+    pub mapq_reversed: bool,
 }
 
 #[inline]
@@ -572,49 +601,61 @@ pub fn align_read_on_shard(
     let mut winning_aln = extend_and_format(idx, &rec.name, &rec.seq, best, second_score, e_scratch);
     let mut winning_chain_idx = 0usize;
     let mut runner_up_aln: Option<(usize, Alignment)> = None;
+    let mut mapq_reversed = false;
 
     // Top-K Exact Base-Level Paralog Disambiguation using unbiased haplotype-space `hap_score`!
+    // Also falls back to viable competing chains if chain 0 failed base-level extension.
     if !comp_indices.is_empty() {
+        let mut candidates: Vec<(usize, Alignment)> = Vec::with_capacity(1 + comp_indices.len());
         if let Some(a0) = winning_aln.take() {
-            let mut candidates: Vec<(usize, Alignment)> = Vec::with_capacity(1 + comp_indices.len());
             candidates.push((0usize, a0));
-            for &ci in &comp_indices {
-                let comp = &chains[ci];
-                let comp_full_cov =
-                    (comp.q_end.saturating_sub(comp.q_start) as usize) * 100 >= qlen * 55;
-                if comp.score * 100 >= best.score * 50 || comp_full_cov {
-                    if let Some(ac) =
-                        extend_and_format(idx, &rec.name, &rec.seq, comp, best.score, e_scratch)
-                    {
-                        candidates.push((ci, ac));
-                    }
+        }
+        for &ci in &comp_indices {
+            let comp = &chains[ci];
+            let comp_full_cov =
+                (comp.q_end.saturating_sub(comp.q_start) as usize) * 100 >= qlen * 55;
+            if candidates.is_empty() || comp.score * 100 >= best.score * 50 || comp_full_cov {
+                // Pass `second_best_score = 0` so a lower-scoring chain that wins base-level
+                // haplotype alignment is not permanently pinned to MAPQ 0 before `calibrate_paralog_mapq`!
+                if let Some(ac) =
+                    extend_and_format(idx, &rec.name, &rec.seq, comp, 0, e_scratch)
+                {
+                    candidates.push((ci, ac));
                 }
             }
-            if candidates.len() >= 2 {
-                candidates.sort_by(|a, b| b.1.hap_score.cmp(&a.1.hap_score));
-                let best_s = candidates[0].1.hap_score;
-                let runner_s = candidates[1].1.hap_score;
-                let n_close = candidates[1..]
-                    .iter()
-                    .filter(|(_, a)| (best_s - a.hap_score) * 20 <= best_s.max(1))
-                    .count();
-                let mut iter = candidates.into_iter();
-                let (win_ci, mut winner) = iter.next().unwrap();
-                let (lose_ci, loser) = iter.next().unwrap();
-                let mq_from_aln = calibrate_paralog_mapq(best_s, runner_s, n_close);
-                winner.mapq = winner.mapq.min(mq_from_aln);
-                winning_aln = Some(winner);
-                winning_chain_idx = win_ci;
-                runner_up_aln = Some((lose_ci, loser));
-            } else {
-                let (win_ci, winner) = candidates.into_iter().next().unwrap();
-                winning_aln = Some(winner);
-                winning_chain_idx = win_ci;
+        }
+        if candidates.len() >= 2 {
+            candidates.sort_by(|a, b| b.1.hap_score.cmp(&a.1.hap_score));
+            let best_s = candidates[0].1.hap_score;
+            let runner_s = candidates[1].1.hap_score;
+            let n_close = candidates[1..]
+                .iter()
+                .filter(|(_, a)| (best_s - a.hap_score) * 20 <= best_s.max(1))
+                .count();
+            let mut iter = candidates.into_iter();
+            let (win_ci, mut winner) = iter.next().unwrap();
+            let (lose_ci, loser) = iter.next().unwrap();
+            if win_ci != 0 {
+                mapq_reversed = true;
             }
+            let mq_from_aln = calibrate_paralog_mapq(best_s, runner_s, n_close);
+            winner.mapq = winner.mapq.min(mq_from_aln);
+            winning_aln = Some(winner);
+            winning_chain_idx = win_ci;
+            runner_up_aln = Some((lose_ci, loser));
+        } else if let Some((win_ci, winner)) = candidates.into_iter().next() {
+            if win_ci != 0 {
+                mapq_reversed = true;
+            }
+            winning_aln = Some(winner);
+            winning_chain_idx = win_ci;
         }
     }
 
-    let mut result = ShardAlignResult::default();
+    let mut result = ShardAlignResult {
+        mapq_reversed,
+        ..ShardAlignResult::default()
+    };
     let Some(primary) = winning_aln else {
         let e_ns = te0.elapsed().as_nanos() as u64;
         return (result, s_ns, c_ns, e_ns);
@@ -729,4 +770,105 @@ mod tests {
         let shared = m1.iter().filter(|k| m2.binary_search(k).is_ok()).count();
         assert!(shared * 10 >= m1.len() * 8, "shared={}/{}", shared, m1.len());
     }
+
+    #[test]
+    fn test_zero_vote_router_is_manifest_order_invariant() {
+        use crate::gfa::PangenomeGraph;
+        use std::io::Write;
+
+        let mk_shard = |tag: &str, seq: &str| -> (String, TagIndex) {
+            let p = std::env::temp_dir().join(format!(
+                "tagalign_zvote_{}_{}.gfa",
+                tag,
+                std::process::id()
+            ));
+            {
+                let mut f = File::create(&p).unwrap();
+                writeln!(f, "H\tVN:Z:1.1").unwrap();
+                writeln!(f, "S\t1\t{}", seq).unwrap();
+                writeln!(f, "W\tREF\t0\t{}\t0\t{}\t>1", tag, seq.len()).unwrap();
+            }
+            let g = PangenomeGraph::from_gfa(&p, "REF", None).unwrap();
+            let _ = std::fs::remove_file(&p);
+            (tag.to_string(), TagIndex::build(g))
+        };
+
+        let s1 = "ACGTACGTACGTTTTAAACCCGGGATTCGGAATTCCGGTTGGCCAACCGGTTAACCGGAATTCCGGTTAACCGGAA".repeat(2);
+        let s2 = "GCTAGCTAGCTAACGTACGTACGTTTTAAACCCGGGATTCGGAATTCCGGTTGGCCAACCGGTTAACCGGAATTCC".repeat(2);
+        let s3 = "TTAACCGGTTAACCGGCCGGTTAATTGGCCAACCGGTTAACCGGTTAACCGGCCGGTTAATTGGCCAACCGGTTAA".repeat(2);
+        let s4 = "CGCGCGTATATACGCGCGTATATACGCGCGTATATACGCGCGTATATACGCGCGTATATACGCGCGTATATACGCG".repeat(2);
+
+        let fwd = vec![
+            mk_shard("chrA", &s1),
+            mk_shard("chrB", &s2),
+            mk_shard("chrC", &s3),
+            mk_shard("chrD", &s4),
+        ];
+        let rev = vec![
+            mk_shard("chrD", &s4),
+            mk_shard("chrC", &s3),
+            mk_shard("chrB", &s2),
+            mk_shard("chrA", &s1),
+        ];
+
+        let r_fwd = ChromRouter::build(&fwd, 11);
+        let r_rev = ChromRouter::build(&rev, 11);
+
+        // Homopolymer read sharing ZERO 19-mer minimizers with any shard
+        let zero_read = b"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+        let (_, n_fwd) = r_fwd.route_read(zero_read);
+        let (_, n_rev) = r_rev.route_read(zero_read);
+        assert_eq!(n_fwd, 0, "zero-vote read must return 0 candidates (unmapped)");
+        assert_eq!(n_rev, 0, "zero-vote read must remain 0 candidates when manifest is reordered");
+    }
+
+    #[test]
+    fn test_mapq_reversal_preserves_calibrated_nonzero_mapq() {
+        // Verify that when a lower-scoring chain (score 90) wins base-level haplotype extension
+        // decisively over the initial top chain (score 100), passing second_best_score=0 during
+        // candidate extension followed by calibrate_paralog_mapq preserves a strong positive MAPQ
+        // instead of pinning MAPQ to 0.
+        let mq_large_margin = calibrate_paralog_mapq(10_000, 9_200, 0);
+        assert!(
+            mq_large_margin >= 50,
+            "decisive haplotype reversal should keep high calibrated MAPQ, got {}",
+            mq_large_margin
+        );
+        let mq_tie = calibrate_paralog_mapq(10_000, 10_000, 1);
+        assert_eq!(mq_tie, 0, "exact tie must still yield MAPQ 0");
+    }
+
+    #[test]
+    fn test_wgs_manifest_loads_from_different_cwd() {
+        use crate::gfa::PangenomeGraph;
+        use std::io::Write;
+
+        let dir = std::env::temp_dir().join(format!("tagalign_cwd_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+
+        let gfa_p = dir.join("c1.gfa");
+        let tidx_p = dir.join("c1.tidx");
+        let manifest_in = dir.join("shards.tsv");
+        let wgs_out = dir.join("mini.wgs");
+
+        let seq = "ACGTACGTACGTTTTAAACCCGGGATTCGGAATTCCGGTTGGCCAACCGGTTAACCGGAATTCCGGTTAACCGGAA".repeat(2);
+        {
+            let mut f = File::create(&gfa_p).unwrap();
+            writeln!(f, "H\tVN:Z:1.1\nS\t1\t{seq}\nW\tREF\t0\tchr1\t0\t{}\t>1", seq.len()).unwrap();
+        }
+        let g = PangenomeGraph::from_gfa(&gfa_p, "REF", None).unwrap();
+        TagIndex::build(g).save(&tidx_p).unwrap();
+
+        // Write RELATIVE shard path inside manifest_in
+        fs::write(&manifest_in, "chr1\tc1.tidx\n").unwrap();
+        WgsIndex::build_and_save(&manifest_in, &wgs_out, 11).unwrap();
+
+        // Load from an unrelated working directory (/tmp) — must resolve relative paths via manifest parent!
+        let loaded = WgsIndex::load(&wgs_out).expect("WgsIndex::load must resolve relative paths from manifest dir");
+        assert_eq!(loaded.chrom_names, vec!["chr1"]);
+        assert_eq!(loaded.shards.len(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
+

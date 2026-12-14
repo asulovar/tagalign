@@ -35,6 +35,10 @@ struct ReadStat {
     mapped: u64,
     supps: u64,
     multi_routed: u64,
+    zero_vote: u64,
+    ext_attempts: u64,
+    ext_failed: u64,
+    mapq_reversed: u64,
     route_ns: u64,
     seed_ns: u64,
     chain_ns: u64,
@@ -172,8 +176,24 @@ fn parse_rg_arg(raw: &str) -> (String, String) {
 /// for a single read in either SAM or PAF format.
 struct EmittedAln<'a> {
     aln: &'a Alignment,
-    hap_name: &'a str,
+    ph_span: (&'a str, u32, u32),
     t_ovr: Option<&'a str>,
+}
+
+impl<'a> EmittedAln<'a> {
+    #[inline]
+    fn from_graph(
+        aln: &'a Alignment,
+        graph: &'a PangenomeGraph,
+        t_ovr: Option<&'a str>,
+    ) -> Self {
+        let ph_span = graph.resolve_hap_source(aln.hap_id as usize, aln.hap_start, aln.hap_end);
+        Self {
+            aln,
+            ph_span,
+            t_ovr,
+        }
+    }
 }
 
 fn emit_read_records(
@@ -187,12 +207,12 @@ fn emit_read_records(
     out: &mut String,
 ) {
     if !emit_sam {
-        format_paf_ext(primary.aln, primary.hap_name, primary.t_ovr, 'P', out);
+        format_paf_ext(primary.aln, primary.ph_span, primary.t_ovr, 'P', out);
         for s in supplementaries {
-            format_paf_ext(s.aln, s.hap_name, s.t_ovr, 'S', out);
+            format_paf_ext(s.aln, s.ph_span, s.t_ovr, 'S', out);
         }
         for s in secondaries {
-            format_paf_ext(s.aln, s.hap_name, s.t_ovr, 'S', out);
+            format_paf_ext(s.aln, s.ph_span, s.t_ovr, 'S', out);
         }
         return;
     }
@@ -201,7 +221,7 @@ fn emit_read_records(
     if supplementaries.is_empty() {
         format_sam_ext(
             primary.aln,
-            primary.hap_name,
+            primary.ph_span,
             primary.t_ovr,
             read_seq,
             read_qual,
@@ -224,7 +244,7 @@ fn emit_read_records(
         }
         format_sam_ext(
             primary.aln,
-            primary.hap_name,
+            primary.ph_span,
             primary.t_ovr,
             read_seq,
             read_qual,
@@ -246,7 +266,7 @@ fn emit_read_records(
             }
             format_sam_ext(
                 s.aln,
-                s.hap_name,
+                s.ph_span,
                 s.t_ovr,
                 read_seq,
                 read_qual,
@@ -262,7 +282,7 @@ fn emit_read_records(
     for s in secondaries {
         format_sam_ext(
             s.aln,
-            s.hap_name,
+            s.ph_span,
             s.t_ovr,
             read_seq,
             read_qual,
@@ -579,6 +599,9 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut total_bases = 0u64;
     let mut mapped_reads = 0u64;
     let mut supp_count = 0u64;
+    let mut ext_attempts = 0u64;
+    let mut ext_failed = 0u64;
+    let mut mapq_reversals = 0u64;
     let mut seed_ns = 0u64;
     let mut chain_ns = 0u64;
     let mut ext_ns = 0u64;
@@ -598,6 +621,8 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
+                    let ea0 = e_scratch.ext_attempts;
+                    let ef0 = e_scratch.ext_failed;
                     let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
                         &idx,
                         rec,
@@ -606,6 +631,8 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                         s_scratch,
                         e_scratch,
                     );
+                    let ea_d = e_scratch.ext_attempts - ea0;
+                    let ef_d = e_scratch.ext_failed - ef0;
 
                     let comment = if copy_comment {
                         rec.comment.as_deref()
@@ -620,28 +647,16 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
 
                     let mut line = String::new();
                     let (mapped, supps_n) = if let Some(prim) = &res.primary {
-                        let prim_e = EmittedAln {
-                            aln: prim,
-                            hap_name: &idx.graph.hap_names[prim.hap_id as usize],
-                            t_ovr,
-                        };
+                        let prim_e = EmittedAln::from_graph(prim, &idx.graph, t_ovr);
                         let supps: Vec<EmittedAln<'_>> = res
                             .supplementaries
                             .iter()
-                            .map(|a| EmittedAln {
-                                aln: a,
-                                hap_name: &idx.graph.hap_names[a.hap_id as usize],
-                                t_ovr,
-                            })
+                            .map(|a| EmittedAln::from_graph(a, &idx.graph, t_ovr))
                             .collect();
                         let secs: Vec<EmittedAln<'_>> = res
                             .secondaries
                             .iter()
-                            .map(|a| EmittedAln {
-                                aln: a,
-                                hap_name: &idx.graph.hap_names[a.hap_id as usize],
-                                t_ovr,
-                            })
+                            .map(|a| EmittedAln::from_graph(a, &idx.graph, t_ovr))
                             .collect();
                         emit_read_records(
                             &prim_e,
@@ -674,6 +689,10 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                             mapped,
                             supps: supps_n,
                             multi_routed: 0,
+                            zero_vote: 0,
+                            ext_attempts: ea_d,
+                            ext_failed: ef_d,
+                            mapq_reversed: res.mapq_reversed as u64,
                             route_ns: 0,
                             seed_ns: s_ns,
                             chain_ns: c_ns,
@@ -690,6 +709,9 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
             total_bases += st.bases;
             mapped_reads += st.mapped;
             supp_count += st.supps;
+            ext_attempts += st.ext_attempts;
+            ext_failed += st.ext_failed;
+            mapq_reversals += st.mapq_reversed;
             seed_ns += st.seed_ns;
             chain_ns += st.chain_ns;
             ext_ns += st.ext_ns;
@@ -708,11 +730,14 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let wall_s = t_map.elapsed().as_secs_f64();
     let n_mbp = total_bases as f64 / 1e6;
     eprintln!(
-        "[tagalign align] Mapped {}/{} reads ({:.2} Mbp, {} supp) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: seed={:.3}s chain={:.3}s extend={:.3}s",
+        "[tagalign align] Mapped {}/{} reads ({:.2} Mbp, {} supp, ext_failed={}/{}, mapq_rev={}) in {:.3}s ({:.2} Mbp/s wall) | stage sum: seed={:.3}s chain={:.3}s extend={:.3}s",
         mapped_reads,
         total_reads,
         n_mbp,
         supp_count,
+        ext_failed,
+        ext_attempts,
+        mapq_reversals,
         wall_s,
         n_mbp / wall_s.max(1e-6),
         seed_ns as f64 / 1e9,
@@ -917,6 +942,10 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut mapped_reads = 0u64;
     let mut supp_count = 0u64;
     let mut multi_routed = 0u64;
+    let mut zero_vote_reads = 0u64;
+    let mut ext_attempts = 0u64;
+    let mut ext_failed = 0u64;
+    let mut mapq_reversals = 0u64;
     let mut route_ns = 0u64;
     let mut seed_ns = 0u64;
     let mut chain_ns = 0u64;
@@ -936,16 +965,20 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                     (SeedScratch::new(), es)
                 },
                 |(s_scratch, e_scratch), rec| {
+                    let ea0 = e_scratch.ext_attempts;
+                    let ef0 = e_scratch.ext_failed;
                     let tr0 = Instant::now();
                     let (cand_chroms, n_cands) = wgs.router.route_read(&rec.seq);
                     let r_ns = tr0.elapsed().as_nanos() as u64;
                     let is_multi = if n_cands > 1 { 1u64 } else { 0u64 };
+                    let is_zero_vote = if n_cands == 0 { 1u64 } else { 0u64 };
 
                     let mut shard_hits: Vec<(usize, crate::wgs::ShardAlignResult)> =
                         Vec::with_capacity(n_cands);
                     let mut s_ns_sum = 0u64;
                     let mut c_ns_sum = 0u64;
                     let mut e_ns_sum = 0u64;
+                    let mut mq_rev = 0u64;
 
                     for &ci in &cand_chroms[..n_cands] {
                         let (res, s_ns, c_ns, e_ns) = align_read_on_shard(
@@ -959,11 +992,16 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                         s_ns_sum += s_ns;
                         c_ns_sum += c_ns;
                         e_ns_sum += e_ns;
+                        if res.mapq_reversed {
+                            mq_rev += 1;
+                        }
 
                         if res.primary.is_some() {
                             shard_hits.push((ci, res));
                         }
                     }
+                    let ea_d = e_scratch.ext_attempts - ea0;
+                    let ef_d = e_scratch.ext_failed - ef0;
 
                     let comment = if copy_comment {
                         rec.comment.as_deref()
@@ -995,6 +1033,10 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 mapped: 0,
                                 supps: 0,
                                 multi_routed: is_multi,
+                                zero_vote: is_zero_vote,
+                                ext_attempts: ea_d,
+                                ext_failed: ef_d,
+                                mapq_reversed: mq_rev,
                                 route_ns: r_ns,
                                 seed_ns: s_ns_sum,
                                 chain_ns: c_ns_sum,
@@ -1035,6 +1077,10 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 mapped: 0,
                                 supps: 0,
                                 multi_routed: is_multi,
+                                zero_vote: is_zero_vote,
+                                ext_attempts: ea_d,
+                                ext_failed: ef_d,
+                                mapq_reversed: mq_rev,
                                 route_ns: r_ns,
                                 seed_ns: s_ns_sum,
                                 chain_ns: c_ns_sum,
@@ -1104,42 +1150,42 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
 
                     let total_supps = (win_res.supplementaries.len() + cross_supps.len()) as u64;
 
-                    let prim_e = EmittedAln {
-                        aln: &primary,
-                        hap_name: &wgs.shards[win_ci].graph.hap_names[primary.hap_id as usize],
-                        t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
-                    };
+                    let prim_e = EmittedAln::from_graph(
+                        &primary,
+                        &wgs.shards[win_ci].graph,
+                        Some(wgs.chrom_names[win_ci].as_str()),
+                    );
                     let mut supps: Vec<EmittedAln<'_>> =
                         Vec::with_capacity(win_res.supplementaries.len() + cross_supps.len());
                     for a in &win_res.supplementaries {
-                        supps.push(EmittedAln {
-                            aln: a,
-                            hap_name: &wgs.shards[win_ci].graph.hap_names[a.hap_id as usize],
-                            t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
-                        });
+                        supps.push(EmittedAln::from_graph(
+                            a,
+                            &wgs.shards[win_ci].graph,
+                            Some(wgs.chrom_names[win_ci].as_str()),
+                        ));
                     }
                     for (ci, a) in &cross_supps {
-                        supps.push(EmittedAln {
-                            aln: a,
-                            hap_name: &wgs.shards[*ci].graph.hap_names[a.hap_id as usize],
-                            t_ovr: Some(wgs.chrom_names[*ci].as_str()),
-                        });
+                        supps.push(EmittedAln::from_graph(
+                            a,
+                            &wgs.shards[*ci].graph,
+                            Some(wgs.chrom_names[*ci].as_str()),
+                        ));
                     }
                     let mut secs: Vec<EmittedAln<'_>> =
                         Vec::with_capacity(win_res.secondaries.len() + cross_secs.len());
                     for a in &win_res.secondaries {
-                        secs.push(EmittedAln {
-                            aln: a,
-                            hap_name: &wgs.shards[win_ci].graph.hap_names[a.hap_id as usize],
-                            t_ovr: Some(wgs.chrom_names[win_ci].as_str()),
-                        });
+                        secs.push(EmittedAln::from_graph(
+                            a,
+                            &wgs.shards[win_ci].graph,
+                            Some(wgs.chrom_names[win_ci].as_str()),
+                        ));
                     }
                     for (ci, a) in &cross_secs {
-                        secs.push(EmittedAln {
-                            aln: a,
-                            hap_name: &wgs.shards[*ci].graph.hap_names[a.hap_id as usize],
-                            t_ovr: Some(wgs.chrom_names[*ci].as_str()),
-                        });
+                        secs.push(EmittedAln::from_graph(
+                            a,
+                            &wgs.shards[*ci].graph,
+                            Some(wgs.chrom_names[*ci].as_str()),
+                        ));
                     }
 
                     emit_read_records(
@@ -1159,6 +1205,10 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                             mapped: 1,
                             supps: total_supps,
                             multi_routed: is_multi,
+                            zero_vote: is_zero_vote,
+                            ext_attempts: ea_d,
+                            ext_failed: ef_d,
+                            mapq_reversed: mq_rev,
                             route_ns: r_ns,
                             seed_ns: s_ns_sum,
                             chain_ns: c_ns_sum,
@@ -1176,6 +1226,10 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
             mapped_reads += st.mapped;
             supp_count += st.supps;
             multi_routed += st.multi_routed;
+            zero_vote_reads += st.zero_vote;
+            ext_attempts += st.ext_attempts;
+            ext_failed += st.ext_failed;
+            mapq_reversals += st.mapq_reversed;
             route_ns += st.route_ns;
             seed_ns += st.seed_ns;
             chain_ns += st.chain_ns;
@@ -1195,12 +1249,16 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let wall_s = t_map.elapsed().as_secs_f64();
     let n_mbp = total_bases as f64 / 1e6;
     eprintln!(
-        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}) in {:.3}s ({:.2} Mbp/s wall) | stage CPU: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
+        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}, zero_vote={}, ext_failed={}/{}, mapq_rev={}) in {:.3}s ({:.2} Mbp/s wall) | stage sum: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
         mapped_reads,
         total_reads,
         n_mbp,
         supp_count,
         multi_routed,
+        zero_vote_reads,
+        ext_failed,
+        ext_attempts,
+        mapq_reversals,
         wall_s,
         n_mbp / wall_s.max(1e-6),
         route_ns as f64 / 1e9,

@@ -144,6 +144,10 @@ pub struct ExtendScratch {
     pub polish: bool,
     /// Compute SAM `MD:Z:` string during alignment (`--MD`).
     pub emit_md: bool,
+    /// Diagnostic counter: total extension calls (`extend_and_format`).
+    pub ext_attempts: u64,
+    /// Diagnostic counter: extension calls that failed to produce any base-verified alignment.
+    pub ext_failed: u64,
 }
 
 impl ExtendScratch {
@@ -162,6 +166,8 @@ impl ExtendScratch {
             ref_slice_buf: Vec::with_capacity(4096),
             polish: true,
             emit_md: false,
+            ext_attempts: 0,
+            ext_failed: 0,
         }
     }
 }
@@ -998,6 +1004,7 @@ pub fn extend_and_format(
     second_best_score: i32,
     scratch: &mut ExtendScratch,
 ) -> Option<Alignment> {
+    scratch.ext_attempts += 1;
     let qlen = read_ascii.len();
     let query_owned;
     let query: &[u8] = if best.is_rev {
@@ -1074,45 +1081,10 @@ pub fn extend_and_format(
         return best_aln;
     }
 
-    // Last-resort fallback: anchorless coordinate projection (keeps valid single-op CIGAR)
-    let q_aln_s = (best.q_start as usize).min(qlen);
-    let q_aln_e = (best.q_end as usize).min(qlen).max(q_aln_s);
-    let span = q_aln_e - q_aln_s;
-    let (orig_qs, orig_qe) = if best.is_rev {
-        (qlen - q_aln_e, qlen - q_aln_s)
-    } else {
-        (q_aln_s, q_aln_e)
-    };
-    let aligned_frac = span as f64 / qlen.max(1) as f64;
-    let mapq = compute_mapq(best, second_best_score, 0.95, aligned_frac, qlen, scratch.dp.score.mq60_id);
-    let win_hap = best.dominant_hap as usize;
-    let h_est = idx.graph.approx_ref_to_hap(win_hap, best.ref_start);
-    let hlen = idx.graph.hap_len(win_hap);
-    Some(Alignment {
-        q_name: q_name.to_string(),
-        q_len: qlen,
-        q_start: orig_qs,
-        q_end: orig_qe,
-        strand: if best.is_rev { '-' } else { '+' },
-        t_name: idx.graph.ref_name.clone(),
-        t_len: idx.graph.ref_len as usize,
-        t_start: best.ref_start as usize,
-        t_end: (best.ref_end as usize).max(best.ref_start as usize + 1),
-        num_matches: span,
-        block_len: span.max(1),
-        edit_dist: 0,
-        hap_edit_dist: 0,
-        hap_score: span as i64,
-        aln_score: span as i32,
-        mapq,
-        hap_id: best.dominant_hap,
-        hap_start: h_est,
-        hap_end: (h_est + span as u32).min(hlen),
-        cigar: format!("{}M", span),
-        md_tag: None,
-        left_clip: q_aln_s,
-        right_clip: qlen - q_aln_e,
-    })
+    // Extension failure is explicit: never fabricate a synthetic `spanM` / `NM:i:0` alignment
+    // without base-level verification. Callers may try another chain or emit an unmapped SAM record.
+    scratch.ext_failed += 1;
+    None
 }
 
 fn extend_on_hap(
@@ -1990,6 +1962,9 @@ fn surject_to_ref(
                 }
                 if step < walk.len() {
                     let oriented = unsafe { *walk.get_unchecked(step) };
+                    if oriented == crate::gfa::FRAG_BREAK_STEP {
+                        break 'outer;
+                    }
                     let meta = unsafe { *idx.graph.nodes.get_unchecked((oriented >> 1) as usize) };
                     let is_rev = (oriented & 1) != 0;
                     let is_fwd_ref = (meta.flags & 1) != 0 && (is_rev == ((meta.flags & 2) != 0));
@@ -2019,6 +1994,9 @@ fn surject_to_ref(
             let take = rem.min((step_end - h_cur) as usize);
 
             let oriented = unsafe { *walk.get_unchecked(step) };
+            if oriented == crate::gfa::FRAG_BREAK_STEP {
+                break 'outer;
+            }
             let cid = (oriented >> 1) as usize;
             let is_rev = (oriented & 1) != 0;
             let meta = unsafe { *idx.graph.nodes.get_unchecked(cid) };
@@ -2327,13 +2305,14 @@ pub fn format_sa_entry(aln: &Alignment, t_name_override: Option<&str>, use_m_cig
 /// Format an Alignment as a standard PAF line.
 #[allow(dead_code)]
 pub fn format_paf(aln: &Alignment, hap_name: &str, t_name_override: Option<&str>, out: &mut String) {
-    format_paf_ext(aln, hap_name, t_name_override, 'P', out);
+    format_paf_ext(aln, (hap_name, aln.hap_start, aln.hap_end), t_name_override, 'P', out);
 }
 
-/// Format an Alignment as a PAF line with explicit `tp:A:` type (`P` primary, `S` secondary/supplementary).
+/// Format an Alignment as a PAF line with explicit `tp:A:` type (`P` primary, `S` secondary/supplementary)
+/// and resolved fragment provenance `(contig_name, src_start, src_end)`.
 pub fn format_paf_ext(
     aln: &Alignment,
-    hap_name: &str,
+    ph_span: (&str, u32, u32),
     t_name_override: Option<&str>,
     tp: char,
     out: &mut String,
@@ -2359,9 +2338,9 @@ pub fn format_paf_ext(
         aln.aln_score,
         aln.edit_dist,
         aln.hap_edit_dist,
-        hap_name,
-        aln.hap_start,
-        aln.hap_end,
+        ph_span.0,
+        ph_span.1,
+        ph_span.2,
         aln.cigar
     );
 }
@@ -2456,7 +2435,7 @@ fn append_sam_comment_tags(comment: &str, skip_core_tags: bool, has_rg: bool, ou
 /// with exact GRCh38 CIGAR, `AS:i:`, `NM:i:`, optional `MD:Z:`, `SA:Z:`, `RG:Z:`, `-y` tags, and `ph:Z:`/`hn:i:`.
 pub fn format_sam_ext(
     aln: &Alignment,
-    hap_name: &str,
+    ph_span: (&str, u32, u32),
     t_name_override: Option<&str>,
     read_seq: &[u8],
     read_qual: &[u8],
@@ -2506,9 +2485,9 @@ pub fn format_sam_ext(
         aln.aln_score,
         aln.edit_dist,
         aln.hap_edit_dist,
-        hap_name,
-        aln.hap_start,
-        aln.hap_end,
+        ph_span.0,
+        ph_span.1,
+        ph_span.2,
     );
     if let Some(md) = &aln.md_tag {
         let _ = write!(out, "\tMD:Z:{}", md);
@@ -2539,7 +2518,7 @@ pub fn format_sam(
 ) {
     format_sam_ext(
         aln,
-        hap_name,
+        (hap_name, aln.hap_start, aln.hap_end),
         t_name_override,
         read_seq,
         read_qual,
@@ -2824,6 +2803,57 @@ mod tests {
         verify_ops(&q, r, &ops);
         assert!(ed <= 6, "unexpected edit distance {} for ONT fragment: {:?}", ed, ops);
         assert!(m >= r.len() - 5);
+    }
+
+    #[test]
+    fn test_extension_failure_never_fabricates_unverified_alignment() {
+        use crate::gfa::PangenomeGraph;
+        use crate::index::TagIndex;
+        use std::io::Write;
+
+        let gfa_str = "\
+H\tVN:Z:1.1
+S\t1\tACGTACGTACGTTTTAAACCCGGGATTCGGAATTCCGGTTGGCCAACCGGTTAACCGGAATTCCGGTTAACCGGAA
+W\tREF\t0\tchr1\t0\t76\t>1
+";
+        let tmp_gfa = std::env::temp_dir().join(format!(
+            "tagalign_ext_fail_{}.gfa",
+            std::process::id()
+        ));
+        {
+            let mut f = std::fs::File::create(&tmp_gfa).unwrap();
+            f.write_all(gfa_str.as_bytes()).unwrap();
+        }
+        let g = PangenomeGraph::from_gfa(&tmp_gfa, "REF", None).unwrap();
+        let idx = TagIndex::build(g);
+        let _ = std::fs::remove_file(&tmp_gfa);
+
+        // Synthetic chain pointing outside contig bounds on a read with mismatches & insertions
+        // across both forward and reverse strands -> must return None and increment ext_failed!
+        let read = b"TTTTGGGGCCCCAAAATTTTGGGGCCCCAAAATTTTGGGGCCCCAAAATTTTGGGGCCCCAAAA";
+        for &is_rev in &[false, true] {
+            let bogus_chain = Chain {
+                score: 500,
+                anchors: Vec::new(),
+                is_rev,
+                q_start: 4,
+                q_end: 60,
+                ref_start: 500_000,
+                ref_end: 500_056,
+                dominant_hap: 0,
+                top_haps: [0; 6],
+                num_top_haps: 1,
+                unique_anchors: 3,
+            };
+            let mut scratch = ExtendScratch::new();
+            let res = extend_and_format(&idx, "fail_read", read, &bogus_chain, 0, &mut scratch);
+            assert!(
+                res.is_none(),
+                "extension failure must return None, never a fabricated spanM/NM:i:0 record"
+            );
+            assert_eq!(scratch.ext_attempts, 1);
+            assert_eq!(scratch.ext_failed, 1);
+        }
     }
 }
 

@@ -1,8 +1,8 @@
 [package]
 name = "tagalign"
-version = "2.1.2"
+version = "2.2.0-dev"
 edition = "2024"
-description = "Graphless compressed pangenome long-read WGS aligner (PacBio HiFi & ONT) using Sampled Move-TAG indexing, exact PFP, 16-way prefetched seeding, and two-piece convex Gotoh extension"
+description = "CPU-first compressed pangenome long-read WGS aligner (PacBio HiFi & ONT) indexing graph-derived haplotype walks via Sampled Move-TAG, exact PFP, sparse chaining, and two-piece convex Gotoh extension"
 
 [profile.release]
 opt-level = 3

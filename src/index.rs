@@ -5,7 +5,7 @@
 //!   - Zero-copy `memmap2` loading with integrity checksum & structural bounds validation (`TAGIDX05`)
 
 use crate::dna::{ALPHABET_SIZE, SYM_EOF, SYM_SEP};
-use crate::gfa::{NodeMeta, NodeMetaV4, PangenomeGraph, RefHapCkpt};
+use crate::gfa::{FragMeta, NodeMeta, NodeMetaV4, PangenomeGraph, RefHapCkpt};
 use crate::pfp::{build_pfp_runs, build_pfp_runs_with_mod, PfpRawRun};
 use crate::sais::build_sa_u8;
 use bytemuck::{cast_slice, cast_slice_mut, Pod, Zeroable};
@@ -21,6 +21,7 @@ use std::sync::Arc;
 const TIDX_MAGIC_V3: &[u8; 8] = b"TAGIDX03";
 const TIDX_MAGIC_V4: &[u8; 8] = b"TAGIDX04";
 const TIDX_MAGIC_V5: &[u8; 8] = b"TAGIDX05";
+const TIDX_MAGIC_V6: &[u8; 8] = b"TAGIDX06";
 pub const TAG_SAMPLE_RATE: u32 = 16;
 pub const CKPT_SHIFT: usize = 6; // 1 checkpoint per 64 runs
 pub const CKPT_BLOCK: usize = 1usize << CKPT_SHIFT;
@@ -850,16 +851,16 @@ impl TagIndex {
         Ok(())
     }
 
-    /// Save binary `.tidx` (`TAGIDX05`, 512-haplotype NodeMeta, 16-byte aligned zero-copy mmap
-    /// sections, plus 64-bit FNV-1a integrity trailer).
+    /// Save binary `.tidx` (`TAGIDX06`, 512-haplotype NodeMeta, fragment boundary metadata,
+    /// 16-byte aligned zero-copy mmap sections, plus 64-bit FNV-1a integrity trailer).
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         let f = File::create(path)?;
         let mut w = BufWriter::with_capacity(8 << 20, f);
-        w.write_all(TIDX_MAGIC_V5)?;
+        w.write_all(TIDX_MAGIC_V6)?;
         w.write_all(&(self.kmer_k as u32).to_le_bytes())?;
         w.write_all(&self.sample_rate.to_le_bytes())?;
 
-        // Tiny metadata header (~2 KB): names + CSR range tables
+        // Tiny metadata header (~2–20 KB): names + CSR range tables + per-fragment source coords
         write_str(&mut w, &self.graph.ref_name)?;
         w.write_all(&self.graph.ref_len.to_le_bytes())?;
         w.write_all(&(self.graph.hap_names.len() as u64).to_le_bytes())?;
@@ -869,6 +870,15 @@ impl TagIndex {
         write_pod_vec(&mut w, &self.graph.hap_walk_starts)?;
         write_pod_vec(&mut w, &self.graph.hap_offset_starts)?;
         write_pod_vec(&mut w, &self.graph.hap_ckpt_starts)?;
+        write_pod_vec(&mut w, &self.graph.hap_frag_starts)?;
+        w.write_all(&(self.graph.frag_meta.len() as u64).to_le_bytes())?;
+        for fm in &self.graph.frag_meta {
+            write_str(&mut w, &fm.contig_name)?;
+            w.write_all(&fm.seq_start.to_le_bytes())?;
+            w.write_all(&fm.hap_start.to_le_bytes())?;
+            w.write_all(&fm.hap_end.to_le_bytes())?;
+            w.write_all(&[fm.is_rev as u8])?;
+        }
 
         // Align and write ALL 9 big zero-copy mmap sections!
         write_aligned_pod(&mut w, &self.graph.nodes)?;
@@ -886,7 +896,8 @@ impl TagIndex {
         Ok(())
     }
 
-    /// Zero-copy `memmap2` load of `.tidx` (`TAGIDX05` with integrity checksum, legacy `TAGIDX04`, or `TAGIDX03`).
+    /// Zero-copy `memmap2` load of `.tidx` (`TAGIDX06` with fragment metadata + integrity checksum,
+    /// or legacy `TAGIDX05`, `TAGIDX04`, `TAGIDX03`).
     pub fn load(path: &Path) -> std::io::Result<Self> {
         let mut f = File::open(path)?;
         let mut magic = [0u8; 8];
@@ -894,8 +905,9 @@ impl TagIndex {
         let mut b4 = [0u8; 4];
         let mut b8 = [0u8; 8];
 
-        if &magic == TIDX_MAGIC_V5 || &magic == TIDX_MAGIC_V4 {
-            let is_v5 = &magic == TIDX_MAGIC_V5;
+        if &magic == TIDX_MAGIC_V6 || &magic == TIDX_MAGIC_V5 || &magic == TIDX_MAGIC_V4 {
+            let is_v6 = &magic == TIDX_MAGIC_V6;
+            let is_v5_plus = is_v6 || &magic == TIDX_MAGIC_V5;
             f.read_exact(&mut b4)?;
             let kmer_k = u32::from_le_bytes(b4) as usize;
             f.read_exact(&mut b4)?;
@@ -920,12 +932,40 @@ impl TagIndex {
             let hap_offset_starts: Vec<u64> = read_pod_vec(&mut f)?;
             let hap_ckpt_starts: Vec<u64> = read_pod_vec(&mut f)?;
 
+            let (hap_frag_starts, frag_meta) = if is_v6 {
+                let fstarts: Vec<u64> = read_pod_vec(&mut f)?;
+                f.read_exact(&mut b8)?;
+                let n_frags = u64::from_le_bytes(b8) as usize;
+                let mut fmeta = Vec::with_capacity(n_frags);
+                let mut b1 = [0u8; 1];
+                for _ in 0..n_frags {
+                    let contig_name = read_str(&mut f)?;
+                    f.read_exact(&mut b4)?;
+                    let seq_start = u32::from_le_bytes(b4);
+                    f.read_exact(&mut b4)?;
+                    let hap_start = u32::from_le_bytes(b4);
+                    f.read_exact(&mut b4)?;
+                    let hap_end = u32::from_le_bytes(b4);
+                    f.read_exact(&mut b1)?;
+                    fmeta.push(FragMeta {
+                        contig_name,
+                        seq_start,
+                        hap_start,
+                        hap_end,
+                        is_rev: b1[0] != 0,
+                    });
+                }
+                (fstarts, fmeta)
+            } else {
+                (Vec::new(), Vec::new())
+            };
+
             let mmap = Arc::new(unsafe { Mmap::map(&f)? });
             #[cfg(unix)]
             let _ = mmap.advise(memmap2::Advice::WillNeed);
             let mut pos = f.stream_position()? as usize;
 
-            let nodes: PodBuf<NodeMeta> = if is_v5 {
+            let nodes: PodBuf<NodeMeta> = if is_v5_plus {
                 map_aligned_pod(&mmap, &mut pos)?
             } else {
                 let legacy: PodBuf<NodeMetaV4> = map_aligned_pod(&mmap, &mut pos)?;
@@ -953,6 +993,8 @@ impl TagIndex {
                     hap_offset_starts,
                     hap_ckpt_data,
                     hap_ckpt_starts,
+                    frag_meta,
+                    hap_frag_starts,
                 },
                 kmer_k,
                 sample_rate,
@@ -962,7 +1004,7 @@ impl TagIndex {
                 prev_char_run,
             };
             idx.validate_structure()?;
-            if is_v5 {
+            if is_v5_plus {
                 if pos + 8 != mmap.len() {
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::InvalidData,
@@ -987,7 +1029,7 @@ impl TagIndex {
         if &magic != TIDX_MAGIC_V3 {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                "Invalid .tidx magic header (expected TAGIDX05, TAGIDX04, or TAGIDX03)",
+                "Invalid .tidx magic header (expected TAGIDX06, TAGIDX05, TAGIDX04, or TAGIDX03)",
             ));
         }
 
@@ -1055,6 +1097,8 @@ impl TagIndex {
             hap_offset_starts,
             hap_ckpt_data: PodBuf::Owned(hap_ckpt_data),
             hap_ckpt_starts,
+            frag_meta: Vec::new(),
+            hap_frag_starts: Vec::new(),
         };
         if graph.num_haps() > 1 {
             graph.rebuild_ckpts();

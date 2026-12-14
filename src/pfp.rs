@@ -70,7 +70,7 @@ fn same_node_path(
         }
         let o0 = unsafe { *w0.get_unchecked(s0) };
         let o1 = unsafe { *w1.get_unchecked(s1) };
-        if o0 != o1 {
+        if o0 == crate::gfa::FRAG_BREAK_STEP || o1 == crate::gfa::FRAG_BREAK_STEP || o0 != o1 {
             return false;
         }
         let nlen = unsafe { graph.nodes.get_unchecked((o0 >> 1) as usize).len };
@@ -99,7 +99,18 @@ fn resolve_from_loc(
     let mut s = loc.step as usize;
     let mut rem = loc.off_in_node + delta;
     loop {
+        if s >= walk.len() {
+            return (NO_TAG, 0);
+        }
         let oriented = unsafe { *walk.get_unchecked(s) };
+        if oriented == crate::gfa::FRAG_BREAK_STEP {
+            if rem == 0 {
+                return (NO_TAG, 0);
+            }
+            rem -= 1;
+            s += 1;
+            continue;
+        }
         let cid = (oriented >> 1) as usize;
         let meta = unsafe { *graph.nodes.get_unchecked(cid) };
         if rem < meta.len {
@@ -187,7 +198,9 @@ pub fn build_pfp_runs_with_mod(
         let body_len = phrase.len() - PFP_W;
         let loc0 = locs[0];
         let loc_end = locs[body_len - 1];
-        let pure_intra_hap = loc0.hap_id != u16::MAX && loc0.hap_id == loc_end.hap_id;
+        let pure_intra_hap = loc0.hap_id != u16::MAX
+            && loc0.hap_id == loc_end.hap_id
+            && !phrase[..body_len].iter().any(|&b| b == SYM_SEP || b == SYM_EOF);
 
         let pid = if let Some(&id) = dict_map.get(phrase.as_slice()) {
             let idx = id as usize;
@@ -235,6 +248,27 @@ pub fn build_pfp_runs_with_mod(
         let h_u16 = h as u16;
         let walk = graph.hap_walk(h);
         for (step_idx, &oriented) in walk.iter().enumerate() {
+            if oriented == crate::gfa::FRAG_BREAK_STEP {
+                // Emit SYM_SEP between discontiguous W fragments so synthetic junctions never match!
+                counts[SYM_SEP as usize] += 1;
+                let old = cur_phrase[cur_phrase.len() - PFP_W];
+                win_hash = step_hash(win_hash, old, SYM_SEP, pow_w);
+                cur_phrase.push(SYM_SEP);
+                cur_locs.push(sentinel_loc);
+                pos += 1;
+                non_zero_run += 1;
+
+                if cur_phrase.len() > PFP_W && non_zero_run >= PFP_W && (win_hash % pfp_mod) == 0 {
+                    emit_phrase(&cur_phrase, &cur_locs, cur_start);
+                    let tail_start = cur_phrase.len() - PFP_W;
+                    cur_start += tail_start as u64;
+                    cur_phrase.copy_within(tail_start.., 0);
+                    cur_phrase.truncate(PFP_W);
+                    cur_locs.copy_within(tail_start.., 0);
+                    cur_locs.truncate(PFP_W);
+                }
+                continue;
+            }
             let cid = (oriented >> 1) as usize;
             let is_rev = (oriented & 1) != 0;
             let meta = unsafe { *graph.nodes.get_unchecked(cid) };
