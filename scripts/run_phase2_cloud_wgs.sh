@@ -1,33 +1,14 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TagAlign v2.0.0 — Turnkey 64-vCPU Full 24-Chromosome Human WGS Benchmark Suite
-# ==============================================================================
-# Designed for a single GCP Spot VM (e.g. n2-standard-64: 64 vCPUs, 256 GB RAM,
-# 500 GB SSD, ~$0.65/hr -> ~$5–$8 total for the entire full-genome benchmark!).
-#
-# Runs completely hands-free:
-#   1. Downloads all 24 HPRC v1.1 GRCh38 chromosome GFAs (chr1..chr22, X, Y)
-#      and builds all 24 TAGIDX05 Move-TAG shards + unified TAGRTR01 WGS router.
-#   2. Downloads official 30x WGS datasets:
-#        - NIST GIAB HG002 PacBio HiFi (30x WGS)
-#        - NIST GIAB HG002 ONT R10.4.1 SUP (30x WGS, from gs://deepvariant)
-#        - NIST GIAB HG005 PacBio HiFi (30x WGS, 2nd HPRC-external sample)
-#   3. Runs uncontended full 24-chromosome WGS alignments with /usr/bin/time -v:
-#        - TagAlign v2.0.0 (-x hifi / -x ont --MD -R)
-#        - minimap2 v2.31  (-x map-hifi / -x lr:hq --MD -Y -R)
-#        - vg giraffe v1.79.0 (-b hifi / -b r10)
-#   4. Scores every BAM with official Google DeepVariant 1.8.0 (PACBIO / ONT_R104)
-#      + Illumina hap.py v0.3.12 (with NIST GIAB v3.5 Stratification BEDs)
-#      + Sniffles2 + Truvari (against GIAB v5.0q SV truth).
-#   5. Packages all compact JSON/CSV/time logs into wgs_full_benchmarks.tar.gz,
-#      optionally uploads to GCS (--gcs-out gs://...), and optionally powers off.
+# [HISTORICAL v2.0.0 64-vCPU CLOUD RECIPE] — Opt-In Cloud/Poweroff Only
+# Retained for provenance; safety defaults: NO upload, NO poweroff.
 #
 # Usage:
 #   bash scripts/run_phase2_cloud_wgs.sh \
 #     --threads 64 \
 #     --work-dir /mnt/wgs_work \
-#     --gcs-out gs://YOUR_BUCKET/tagalign_wgs \
-#     --auto-shutdown
+#     [--gcs-out gs://YOUR_BUCKET/tagalign_wgs] \
+#     [--poweroff | --auto-shutdown]
 # ==============================================================================
 set -euo pipefail
 
@@ -45,34 +26,24 @@ while [[ $# -gt 0 ]]; do
     --gcs-out) GCS_OUT="$2"; shift 2 ;;
     --tag-rate) TAG_RATE="$2"; shift 2 ;;
     --skip-vg) SKIP_VG=1; shift ;;
-    --auto-shutdown) AUTO_SHUTDOWN=1; shift ;;
+    --poweroff|--auto-shutdown) AUTO_SHUTDOWN=1; shift ;;
     -h|--help)
-      sed -n '2,35p' "$0"; exit 0 ;;
+      sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "Unknown flag: $1" >&2; exit 2 ;;
   esac
 done
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_wgs_full"
+# shellcheck source=scripts/cloud_safety_lib.sh
+source "$REPO_DIR/scripts/cloud_safety_lib.sh"
 mkdir -p "$WORK_DIR"/{ref,hprc_gfa,shards,reads,truth,strat,bams,dv,happy,sv,logs} "$OUT_DIR"
 
 exec > >(tee -a "$OUT_DIR/master_run.log") 2>&1
 
 cleanup_and_shutdown() {
   local rc=$?
-  echo "============================================================"
-  echo "[TagAlign WGS] Exiting with status $rc at $(date -u)"
-  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full || true
-  if [[ -n "$GCS_OUT" ]]; then
-    echo "[TagAlign WGS] Uploading results to $GCS_OUT ..."
-    gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-  fi
-  if [[ "$AUTO_SHUTDOWN" -eq 1 ]]; then
-    echo "[TagAlign WGS] Auto-shutdown enabled -> powering off VM in 30s..."
-    sleep 30
-    sudo poweroff || true
-  fi
+  tagalign_safe_exit_hook "$rc" "TagAlign WGS (Historical v2.0)" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" 0 "$AUTO_SHUTDOWN"
 }
 trap cleanup_and_shutdown EXIT
 
@@ -383,7 +354,7 @@ run_one_tool() {
   rm -f "$bam" "${bam}.bai"
   touch "$done_flag"
   if [[ -n "$GCS_OUT" ]]; then
-    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/"
   fi
 }
 
@@ -420,7 +391,7 @@ if [[ ! -f "$OUT_DIR/hprc_r2_chr21_index.time.log" ]]; then
   ls -lh "$WORK_DIR/shards/r2_chr21.tidx" > "$OUT_DIR/hprc_r2_chr21_size.txt"
   rm -f "$WORK_DIR/hprc_gfa/r2_chr21.gfa"
   if [[ -n "$GCS_OUT" ]]; then
-    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
+    gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/"
   fi
 fi
 

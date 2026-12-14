@@ -1,56 +1,61 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TagAlign v2.1.0 — Step 3 Focused Cloud Re-benchmark (~2 hrs, ~$4 on 32 vCPUs)
+# TagAlign v2.1+ — Focused Cloud Re-benchmark Wrapper (Opt-In Cloud/Poweroff)
 #
-# Reuses ALL existing 24 HPRC v1.1 .tidx shards, GRCh38.fa, HG002 30x HiFi FASTQ,
-# AND existing minimap2 v2.31 + vg giraffe v1.68.0 VCFs/Truvari/hap.py outputs!
-# Runs ONLY:
-#   1. Pull/build TagAlign v2.1.0 release binary (6kb paralog tail, SV-safe MAPQ,
-#      DUP/INV + cross-locus split-read rescue, 384/64bp VNTR/TR polish, decoy sink)
-#   2. Build 25th linear GRCh38 decoy-sink shard (`chrUn_decoys.tidx`, ~15s) +
-#      rebuild 25-shard `.wgs.router` (~48s)
-#   3. Archive v2.0.0 TagAlign outputs to benchmarks_wgs_full/v2.0_archive/
-#   4. Align full 24-chr 30x HG002 HiFi with TagAlign v2.1.0 (warm OS cache)
-#   5. Run 3-way parallel DeepVariant 1.8.0 + hap.py v0.3.12 + Sniffles2 +
-#      BOTH CMRG v1.00 AND whole-genome GIAB v5.0q Truvari + SV-type counts
-#   6. Re-run 3-way symmetric biological rescue + refresh IGV slices + upload to GCS
-#   7. Auto-poweroff VM safely on exit
+# Reuses existing 24 HPRC v1.1 .tidx shards, GRCh38.fa, HG002 30x HiFi FASTQ,
+# and existing minimap2 v2.31 + vg giraffe v1.68.0 VCFs/Truvari/hap.py outputs.
+# Safety defaults: NO cloud upload, NO VCF/read upload, NO poweroff, and NO
+# early-abort speed gate unless explicitly opted in via CLI flags.
+#
+# Usage:
+#   bash scripts/run_v21_cloud_pass.sh \
+#     [--threads 32] [--work-dir "$HOME/wgs_work"] \
+#     [--gcs-out gs://YOUR_BUCKET/prefix] [--include-reads] \
+#     [--poweroff] [--speed-gate-min 62]
 # ==============================================================================
 set -euo pipefail
 
 export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-THREADS="${1:-32}"
-WORK_DIR="${2:-$HOME/wgs_work}"
-GCS_OUT="${3:-gs://tagalign-wgs-results/wgs_full}"
+THREADS=32
+WORK_DIR="$HOME/wgs_work"
+GCS_OUT=""
+INCLUDE_READS=0
+ALLOW_POWEROFF=0
+SPEED_GATE_MIN=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --threads|-t) THREADS="$2"; shift 2 ;;
+    --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-out) GCS_OUT="$2"; shift 2 ;;
+    --include-reads) INCLUDE_READS=1; shift ;;
+    --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
+    --speed-gate-min) SPEED_GATE_MIN="$2"; shift 2 ;;
+    -h|--help)
+      sed -n '2,18p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1 (use --threads, --work-dir, --gcs-out, --include-reads, --poweroff, --speed-gate-min)" >&2; exit 2 ;;
+  esac
+done
+
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_wgs_full"
+# shellcheck source=scripts/cloud_safety_lib.sh
+source "$REPO_DIR/scripts/cloud_safety_lib.sh"
 
 mkdir -p "$WORK_DIR"/{bams,dv,happy,sv,logs,igv_slices,annot,shards} "$OUT_DIR"
 exec > >(tee -a "$OUT_DIR/v21_cloud_pass.log") 2>&1
 
 cleanup_and_shutdown() {
   local rc=$?
-  echo "============================================================"
-  echo "[TagAlign v2.1.0 Pass] Exiting with status $rc at $(date -u)"
-  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full || true
-  gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-  gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-  if [[ -f "$WORK_DIR/wgs_vcfs.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
-  fi
-  if [[ -f "$WORK_DIR/igv_slices.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
-  fi
-  echo "[TagAlign v2.1.0 Pass] Uploads complete -> powering off VM in 30s..."
-  sleep 30
-  sudo poweroff || true
+  tagalign_safe_exit_hook "$rc" "TagAlign Cloud Pass" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS" "$ALLOW_POWEROFF"
 }
 trap cleanup_and_shutdown EXIT
 
 echo "============================================================"
-echo "TagAlign v2.1.0 Cloud Pass (25-Shard w/ GRCh38 Decoy Sink)"
+echo "TagAlign Cloud Pass (25-Shard w/ GRCh38 Decoy Sink)"
 echo "Host: $(hostname) | CPUs: $THREADS | RAM: $(free -h | awk '/Mem:/{print $2}')"
-echo "Started: $(date -u) | truvari=$(command -v truvari) | sniffles=$(command -v sniffles)"
+echo "Work dir: $WORK_DIR | GCS out: ${GCS_OUT:-none} | Include reads: $INCLUDE_READS | Poweroff: $ALLOW_POWEROFF"
+echo "Started: $(date -u) | truvari=$(command -v truvari || echo missing) | sniffles=$(command -v sniffles || echo missing)"
 echo "============================================================"
 
 # 1. Build TagAlign v2.1.0 release binary
@@ -139,33 +144,38 @@ cat "$WORK_DIR/shards"/chr*.tidx "${WGS_V21}.router" > /dev/null
 t_warm1=$(date +%s)
 echo ">>> Pre-warm complete in $((t_warm1 - t_warm0))s"
 
-# 4B. 50-second empirical <1hr WGS speed gate on 100,000 real HG002 HiFi reads (abort early if >62 min projected!)
-echo ">>> [Speed Gate] Testing first 100,000 real HG002 WGS reads across all 25 shards..."
-GATE_FQ="/tmp/tagalign_speed_gate_100k.fq"
-GATE_LOG="$OUT_DIR/speed_gate_100k.log"
-(zcat "$FQ" | head -n 400000 > "$GATE_FQ") || true
-test -s "$GATE_FQ"
-"$TAGALIGN" align-wgs \
-  --wgs "$WGS_V21" --reads "$GATE_FQ" -x hifi --format sam --MD \
-  -R "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" -t "$THREADS" \
-  > /dev/null 2> "$GATE_LOG"
-rm -f "$GATE_FQ"
-cat "$GATE_LOG"
-python3 - "$GATE_LOG" <<'PY'
+# 4B. Optional empirical speed gate (off by default for validation; opt in via --speed-gate-min N)
+if [[ "$SPEED_GATE_MIN" -gt 0 ]]; then
+  echo ">>> [Speed Gate] Testing first 100,000 real HG002 WGS reads across all 25 shards (limit <= ${SPEED_GATE_MIN} min)..."
+  GATE_FQ="/tmp/tagalign_speed_gate_100k.fq"
+  GATE_LOG="$OUT_DIR/speed_gate_100k.log"
+  (zcat "$FQ" | head -n 400000 > "$GATE_FQ") || true
+  test -s "$GATE_FQ"
+  "$TAGALIGN" align-wgs \
+    --wgs "$WGS_V21" --reads "$GATE_FQ" -x hifi --format sam --MD \
+    -R "@RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO" -t "$THREADS" \
+    > /dev/null 2> "$GATE_LOG"
+  rm -f "$GATE_FQ"
+  cat "$GATE_LOG"
+  python3 - "$GATE_LOG" "$SPEED_GATE_MIN" <<'PY'
 import re, sys
 txt = open(sys.argv[1]).read()
+limit = float(sys.argv[2])
 m = re.search(r"\(([0-9.]+)\s+Mbp/s wall\)", txt)
 if not m:
     print("ERROR: Could not parse Mbp/s wall from speed gate log!", file=sys.stderr)
     sys.exit(2)
 mbps = float(m.group(1))
 proj_min = 99430.32 / mbps / 60.0
-print(f">>> [Speed Gate] Measured {mbps:.2f} Mbp/s wall -> projected full 30x WGS align = {proj_min:.1f} min (limit <= 62.0 min)")
-if proj_min > 62.0:
-    print("ERROR: Speed gate FAILED (>62 min projected). Aborting before full run to save time & GCP cost!", file=sys.stderr)
+print(f">>> [Speed Gate] Measured {mbps:.2f} Mbp/s wall -> projected full 30x WGS align = {proj_min:.1f} min (limit <= {limit:.1f} min)")
+if proj_min > limit:
+    print(f"ERROR: Speed gate FAILED (>{limit:.1f} min projected). Aborting before full run.", file=sys.stderr)
     sys.exit(2)
 print(">>> [Speed Gate] PASSED! Proceeding to full 24-chr 30x WGS run...")
 PY
+else
+  echo ">>> [Speed Gate] Disabled (pass --speed-gate-min N to enable)."
+fi
 
 # 5. Align full 24-chr 30x HG002 HiFi with TagAlign
 BAM="$WORK_DIR/bams/hg002_hifi_tagalign_v21.bam"

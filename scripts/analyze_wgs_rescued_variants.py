@@ -169,8 +169,27 @@ def parse_happy_vcf(path):
     return truth_status, query_fps
 
 
+def sv_ref_interval(pos: int, svtype: str, ref_len: int, svlen: int) -> tuple[int, int]:
+    """Return 0-based half-open reference interval [start0, end0) for an SV record.
+
+    Insertions (INS) occupy only their anchored reference bases (ref_len, typically 1 bp),
+    NOT SVLEN reference bases; deletions/duplications/inversions span max(ref_len, abs(svlen)).
+    """
+    start0 = max(0, pos - 1)
+    if svtype.upper() == "INS":
+        return start0, start0 + max(ref_len, 1)
+    return start0, start0 + max(abs(svlen), ref_len, 1)
+
+
 def parse_truvari_vcf(path):
-    """Parse Truvari tp-base / fn / fp VCF -> dict[key] = metadata."""
+    """Parse Truvari tp-base / fn / fp VCF -> dict[unique_allele_key] = metadata.
+
+    Keys on (chrom, pos, svtype, svlen, vid, seq_digest) so distinct alleles sharing a
+    coordinate and length (e.g., two 65 bp insertions at the same POS) never collide.
+    Raises ValueError if an identical key appears twice in the same file.
+    """
+    import hashlib
+
     recs = {}
     if not path or not os.path.exists(path):
         return recs
@@ -198,7 +217,10 @@ def parse_truvari_vcf(path):
                     svtype = "INS"
                 elif len(ref) > len(alt):
                     svtype = "DEL"
-            key = (chrom, pos, svtype, svlen)
+            seq_digest = hashlib.sha256(f"{ref.upper()}>{alt.upper()}".encode()).hexdigest()[:16]
+            key = (chrom, pos, svtype, svlen, vid, seq_digest)
+            if key in recs:
+                raise ValueError(f"Duplicate Truvari allele key in {path}: {key}")
             gt = parts[9].split(":")[0] if len(parts) > 9 else "."
             recs[key] = {
                 "chrom": chrom,
@@ -208,6 +230,7 @@ def parse_truvari_vcf(path):
                 "svlen": svlen,
                 "ref_len": len(ref),
                 "alt_len": len(alt),
+                "seq_digest": seq_digest,
                 "gt": gt,
                 "filter": flt,
             }
@@ -254,6 +277,10 @@ def main():
         "SNP": Counter(),
         "INDEL": Counter(),
     }
+    representation_audit = {
+        "SNP": Counter(),
+        "INDEL": Counter(),
+    }
     ta_unique_by_stratum = {"SNP": Counter(), "INDEL": Counter()}
     mm_unique_by_stratum = {"SNP": Counter(), "INDEL": Counter()}
     gene_rescue = defaultdict(lambda: {
@@ -269,9 +296,20 @@ def main():
         chrom, pos, ref, alt = key
         t_ta = ta_truth.get(key)
         t_mm = mm_truth.get(key)
-        bvt = t_ta[0] if t_ta else t_mm[0]
-        ta_tp = t_ta is not None and t_ta[1] == "TP"
-        mm_tp = t_mm is not None and t_mm[1] == "TP"
+        if t_ta is None:
+            bvt = t_mm[0]
+            representation_audit[bvt]["ta_unassessed_or_re_represented"] += 1
+            continue
+        if t_mm is None:
+            bvt = t_ta[0]
+            representation_audit[bvt]["mm_unassessed_or_re_represented"] += 1
+            continue
+        if t_ta[0] != t_mm[0]:
+            representation_audit[t_ta[0]]["bvt_type_mismatch"] += 1
+            continue
+        bvt = t_ta[0]
+        ta_tp = t_ta[1] == "TP"
+        mm_tp = t_mm[1] == "TP"
 
         if ta_tp and mm_tp:
             venn[bvt]["both_tp"] += 1
@@ -357,9 +395,9 @@ def main():
     for k in ta_only_sv_keys:
         r = dict(ta_sv_tp[k])
         c, p = r["chrom"], r["pos"]
-        end0 = p + max(abs(r["svlen"]), r["ref_len"], 1)
-        cmrg_g = cmrg_idx.query(c, p - 1, end0)
-        gen_g = gencode_genes.query(c, p - 1, end0)
+        start0, end0 = sv_ref_interval(p, r["svtype"], r["ref_len"], r["svlen"])
+        cmrg_g = cmrg_idx.query(c, start0, end0)
+        gen_g = gencode_genes.query(c, start0, end0)
         r["cmrg_genes"] = cmrg_g
         r["gencode_genes"] = gen_g
         r["category"] = "TAGALIGN_ONLY_TP"
@@ -370,14 +408,14 @@ def main():
             if g in cmrg_g:
                 rec["cmrg"] = True
             if not rec["chrom"]:
-                rec["chrom"], rec["start"], rec["end"] = c, max(0, p - 1), end0
+                rec["chrom"], rec["start"], rec["end"] = c, start0, end0
 
     for k in mm_only_sv_keys:
         r = dict(mm_sv_tp[k])
         c, p = r["chrom"], r["pos"]
-        end0 = p + max(abs(r["svlen"]), r["ref_len"], 1)
-        r["cmrg_genes"] = cmrg_idx.query(c, p - 1, end0)
-        r["gencode_genes"] = gencode_genes.query(c, p - 1, end0)
+        start0, end0 = sv_ref_interval(p, r["svtype"], r["ref_len"], r["svlen"])
+        r["cmrg_genes"] = cmrg_idx.query(c, start0, end0)
+        r["gencode_genes"] = gencode_genes.query(c, start0, end0)
         r["category"] = "MINIMAP2_ONLY_TP"
         sv_rows.append(r)
         for g in set(r["cmrg_genes"]) | set(r["gencode_genes"]):
@@ -497,6 +535,7 @@ def main():
     summary = {
         "dataset": ds,
         "small_variants_venn": {k: dict(v) for k, v in venn.items()},
+        "representation_audit": {k: dict(v) for k, v in representation_audit.items()},
         "tagalign_unique_tp_by_stratum": {k: dict(v) for k, v in ta_unique_by_stratum.items()},
         "minimap2_unique_tp_by_stratum": {k: dict(v) for k, v in mm_unique_by_stratum.items()},
         "false_positives_eliminated_by_tagalign": dict(fp_elim),
@@ -513,6 +552,9 @@ def main():
         "minimap2_only_cmrg_svs": [r for r in sv_rows if r["category"] == "MINIMAP2_ONLY_TP"],
         "top_25_rescued_genes": [
             {"gene": g, "net_score": net_s, **d} for g, net_s, _, d in ranked_genes[:25]
+        ],
+        "top_40_genes": [
+            {"gene": g, "net_score": net_s, **d} for g, net_s, _, d in ranked_genes[:40]
         ],
         "sample_rescued_coding_variants": ta_unique_cds_examples[:40],
         "igv_loci": [{"chrom": c, "start": s, "end": e, "name": n} for c, s, e, n in loci],

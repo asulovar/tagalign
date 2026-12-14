@@ -7,7 +7,7 @@ COPY src ./src
 COPY tests ./tests
 COPY testdata ./testdata
 
-RUN cargo build --release --locked 2>/dev/null || cargo build --release
+RUN cargo build --release --locked
 
 FROM debian:bookworm-slim AS runtime
 
@@ -18,7 +18,7 @@ RUN apt-get update \
 COPY --from=builder /build/target/release/tagalign /usr/local/bin/tagalign
 
 LABEL org.opencontainers.image.title="tagalign" \
-      org.opencontainers.image.description="Graphless compressed pangenome long-read aligner (PacBio HiFi & ONT R10.4.1)" \
+      org.opencontainers.image.description="CPU-first sampled Move-TAG pangenome long-read aligner (PacBio HiFi & ONT R10.4.1)" \
       org.opencontainers.image.licenses="MIT"
 
 ENTRYPOINT ["tagalign"]

@@ -273,10 +273,14 @@ def main():
         "INDEL": {"All": f1_stats(t_indels, q_indels)},
     }
     for name, path in strata_files.items():
-        if os.path.exists(path):
-            b = load_bed_intervals(path)
-            small["SNP"][name] = f1_stats(t_snps, q_snps, b)
-            small["INDEL"][name] = f1_stats(t_indels, q_indels, b)
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"Required stratification BED '{name}' not found at {path}; "
+                "refusing to substitute overall F1 for a missing objective."
+            )
+        b = load_bed_intervals(path)
+        small["SNP"][name] = f1_stats(t_snps, q_snps, b)
+        small["INDEL"][name] = f1_stats(t_indels, q_indels, b)
 
     tv = json.load(open(args.truvari_json))
     sv_counts = count_sv_types(args.sv_vcf)
@@ -294,7 +298,9 @@ def main():
     #   15% chr20 All Indel F1
     #   20% chr20 Truvari SV F1
     mq_term = max(0.0, 100.0 - 20.0 * m3["wrong_mq20_pct"])
-    tr_indel_f1 = small["INDEL"].get("AllTandemRepeats", small["INDEL"]["All"])["f1_pct"]
+    if "AllTandemRepeats" not in small["INDEL"]:
+        raise KeyError("Missing required objective stratum 'AllTandemRepeats'")
+    tr_indel_f1 = small["INDEL"]["AllTandemRepeats"]["f1_pct"]
     composite = round(
         0.25 * mq_term
         + 0.20 * small["SNP"]["All"]["f1_pct"]

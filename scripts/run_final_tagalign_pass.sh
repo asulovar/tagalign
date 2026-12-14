@@ -1,46 +1,49 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TagAlign v2.0.0 — Final Audited ~1.8h Pass:
-#   1. Rebuilds fast-IO + SegDup-calibrated + -y methylation TagAlign binary
-#   2. Runs full 24-chr 30x HG002 HiFi alignment (warm OS cache, 32 CPUs)
-#   3. Runs 3-way parallel DeepVariant 1.8.0 (32/32 CPUs) + hap.py + Sniffles2/Truvari
-#   4. Runs whole-genome biological gene-rescue analysis vs saved minimap2 VCFs
-#   5. Extracts matching IGV BAM slices for the top 8 rescued clinical gene loci
-#   6. Uploads benchmarks + ALL VCFs + IGV BAM slices to GCS and powers off VM
+# [HISTORICAL v2.0.0 CLOUD RECIPE] — Opt-In Cloud/Poweroff Only
+# Retained for provenance of the archived v2.0.0 32-vCPU HG002 HiFi run.
+# Safety defaults: NO cloud upload, NO VCF/read upload, NO host poweroff.
+# Usage: bash scripts/run_final_tagalign_pass.sh [--threads 32] [--work-dir DIR]
+#        [--gcs-out gs://BUCKET/prefix] [--include-reads] [--poweroff]
 # ==============================================================================
 set -euo pipefail
 
-THREADS="${1:-32}"
-WORK_DIR="${2:-$HOME/wgs_work}"
-GCS_OUT="${3:-gs://tagalign-wgs-results/wgs_full}"
+THREADS=32
+WORK_DIR="$HOME/wgs_work"
+GCS_OUT=""
+INCLUDE_READS=0
+ALLOW_POWEROFF=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --threads|-t) THREADS="$2"; shift 2 ;;
+    --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-out) GCS_OUT="$2"; shift 2 ;;
+    --include-reads) INCLUDE_READS=1; shift ;;
+    --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_wgs_full"
+# shellcheck source=scripts/cloud_safety_lib.sh
+source "$REPO_DIR/scripts/cloud_safety_lib.sh"
 
 mkdir -p "$WORK_DIR"/{bams,dv,happy,sv,logs,igv_slices,annot} "$OUT_DIR"
 exec > >(tee -a "$OUT_DIR/final_pass.log") 2>&1
 
 cleanup_and_shutdown() {
   local rc=$?
-  echo "============================================================"
-  echo "[TagAlign Final Pass] Exiting with status $rc at $(date -u)"
-  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full || true
-  gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-  gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-  if [[ -f "$WORK_DIR/wgs_vcfs.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
-  fi
-  if [[ -f "$WORK_DIR/igv_slices.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
-  fi
-  echo "[TagAlign Final Pass] Uploads complete -> powering off VM in 30s..."
-  sleep 30
-  sudo poweroff || true
+  tagalign_safe_exit_hook "$rc" "TagAlign Final Pass (Historical v2.0)" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS" "$ALLOW_POWEROFF"
 }
 trap cleanup_and_shutdown EXIT
 
 echo "============================================================"
-echo "TagAlign v2.0.0 Final Pass (Fast-IO + SegDup MAPQ + Biological Rescue)"
+echo "TagAlign v2.0.0 Historical Final Pass"
 echo "Host: $(hostname) | CPUs: $THREADS | RAM: $(free -h | awk '/Mem:/{print $2}')"
+echo "Work dir: $WORK_DIR | GCS out: ${GCS_OUT:-none} | Include reads: $INCLUDE_READS | Poweroff: $ALLOW_POWEROFF"
 echo "Started: $(date -u)"
 echo "============================================================"
 
@@ -188,11 +191,9 @@ samtools fastq -@ 8 -F 2304 "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.b
 samtools index -@ 8 "$WORK_DIR/igv_slices/hg002_hifi_minimap2_top_loci.bam"
 rm -f "$WORK_DIR/igv_slices/top_loci_reads.fq" "$BAM" "${BAM}.bai"
 
-# Checkpoint Stage A (TagAlign + minimap2) to GCS BEFORE starting vg giraffe!
+# Checkpoint Stage A (TagAlign + minimap2) if --gcs-out was explicitly requested
 tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full
-gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-echo ">>> Stage A (TagAlign fast-IO + SegDup-fixed + Rescue vs minimap2) uploaded to GCS!"
+tagalign_upload_artifacts "TagAlign Final Pass (Stage A)" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS"
 
 # ==============================================================================
 # Stage B: Official vg giraffe v1.68.0 (Long-Read Giraffe paper release,

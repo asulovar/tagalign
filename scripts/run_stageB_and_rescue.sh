@@ -1,41 +1,43 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TagAlign v2.0.0 — Resume Right at Step 4 (Zero Re-running of TagAlign/minimap2!)
-#   1. Runs biological gene rescue (bundled GENCODE v46 + NIST CMRG 273 genes)
-#   2. Slices TagAlign & minimap2 IGV BAMs for top 8 rescued loci & checkpoints to GCS
-#   3. Runs Stage B: official vg giraffe v1.68.0 (PMC12633584) on HPRC v1.1 d9 graph
-#      + 3-way parallel DeepVariant 1.8.0 + hap.py + Sniffles2/Truvari
-#   4. Slices matching vg giraffe IGV BAMs, runs 3-way biological gene rescue,
-#      uploads ALL VCFs + IGV BAMs + benchmarks to GCS, and auto-powers off VM
+# [HISTORICAL v2.0.0 STAGE B CLOUD RECIPE] — Opt-In Cloud/Poweroff Only
+# Retained for provenance of the archived vg giraffe v1.68.0 HPRC v1.1 d9 run.
+# Safety defaults: NO cloud upload, NO VCF/read upload, NO host poweroff.
+# Usage: bash scripts/run_stageB_and_rescue.sh [--threads 32] [--work-dir DIR]
+#        [--gcs-out gs://BUCKET/prefix] [--include-reads] [--poweroff]
 # ==============================================================================
 set -euo pipefail
 
 export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$PATH"
-THREADS="${1:-32}"
-WORK_DIR="${2:-$HOME/wgs_work}"
-GCS_OUT="${3:-gs://tagalign-wgs-results/wgs_full}"
+THREADS=32
+WORK_DIR="$HOME/wgs_work"
+GCS_OUT=""
+INCLUDE_READS=0
+ALLOW_POWEROFF=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --threads|-t) THREADS="$2"; shift 2 ;;
+    --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-out) GCS_OUT="$2"; shift 2 ;;
+    --include-reads) INCLUDE_READS=1; shift ;;
+    --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_wgs_full"
+# shellcheck source=scripts/cloud_safety_lib.sh
+source "$REPO_DIR/scripts/cloud_safety_lib.sh"
 
 mkdir -p "$WORK_DIR"/{bams,dv,happy,sv,logs,igv_slices,annot} "$OUT_DIR"
 exec > >(tee -a "$OUT_DIR/stageB_resume.log") 2>&1
 
 cleanup_and_shutdown() {
   local rc=$?
-  echo "============================================================"
-  echo "[TagAlign Stage B] Exiting with status $rc at $(date -u)"
-  tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full || true
-  gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-  gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-  if [[ -f "$WORK_DIR/wgs_vcfs.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
-  fi
-  if [[ -f "$WORK_DIR/igv_slices.tar.gz" ]]; then
-    gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
-  fi
-  echo "[TagAlign Stage B] Uploads complete -> powering off VM in 30s..."
-  sleep 30
-  sudo poweroff || true
+  tagalign_safe_exit_hook "$rc" "TagAlign Stage B (Historical)" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS" "$ALLOW_POWEROFF"
 }
 trap cleanup_and_shutdown EXIT
 
@@ -93,11 +95,8 @@ if [[ ! -f "$WORK_DIR/igv_slices/hg002_hifi_tagalign_top_loci.bam.bai" ]]; then
     sv/hg002_hifi_tagalign.sv.vcf.gz sv/hg002_hifi_minimap2.sv.vcf.gz \
     sv/truvari_hg002_hifi_tagalign sv/truvari_hg002_hifi_minimap2
   tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" benchmarks_wgs_full
-  gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${GCS_OUT%/}/wgs_full_benchmarks.tar.gz" || true
-  gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${GCS_OUT%/}/wgs_vcfs.tar.gz" || true
-  gcloud storage cp "$WORK_DIR/igv_slices.tar.gz" "${GCS_OUT%/}/igv_slices.tar.gz" || true
-  gcloud storage cp -r "$OUT_DIR" "${GCS_OUT%/}/" || true
-  echo ">>> Stage A biological rescue + VCFs + IGV slices safely uploaded to GCS!"
+  tagalign_upload_artifacts "TagAlign Stage A" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS"
+  echo ">>> Stage A biological rescue + VCFs + IGV slices packaged locally."
 else
   echo ">>> Skipping already-completed Stage A (IGV slices & rescue already present)."
 fi
