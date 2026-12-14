@@ -398,7 +398,7 @@ def markdown_to_html(md_text, docs_dir):
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>TagAlign v2.1.2 — Negative-tax long-read pangenome alignment</title>
+<title>TagAlign uses a sampled Move-TAG index for long-read alignment to human pangenomes</title>
 <style>
   @page {{
     size: letter;
@@ -615,6 +615,8 @@ def validate_rendered_html(html_str: str) -> None:
         raise ValueError("Unexpanded placeholder token found in rendered HTML")
     if "Nature Methods" in stripped or "Brief Communication" in stripped:
         raise ValueError("Forbidden journal label found in rendered white paper HTML")
+    if "negative tax" in stripped.lower() or "negative-tax" in stripped.lower():
+        raise ValueError("Retired causal framing ('negative tax') found in rendered white paper HTML")
 
 
 def resolve_chrome(cli_chrome: str | None) -> str | None:
