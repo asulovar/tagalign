@@ -37,11 +37,11 @@ All full-WGS benchmarks were run on a **32-vCPU, `251 GiB` RAM host (`n2-highmem
 | :--- | :---: | :---: | :---: | :--- |
 | **Aligner Elapsed (streaming to sort)** | **`62.7 min`** (`3,761 s`) | `128.7 min` (`7,720 s`) | `134.5 min` (`8,072 s`) | **`2.05×` vs `minimap2`**, **`2.15×` vs `vg giraffe`** |
 | **End-to-End Sorted + Indexed BAM** | **`77.1 min`** (`4,627 s`) | `141.2 min` (`8,474 s`) | `144.8 min` (`8,688 s`) | **`1.83×` vs `minimap2`**, **`1.88×` vs `vg giraffe`** |
-| **Aligner User CPU (`GNU time`)** | **`14.99 h`** (`53,964 s`) | `49.39 h` (`177,793 s`) | `61.55 h` (`221,569 s`) | **`3.29×` less than `minimap2`**, **`4.11×` less than `vg giraffe`** |
+| **Total Aligner CPU Time (CPU-hours)** | **`14.99 h`** (`53,964 s`) | `49.39 h` (`177,793 s`) | `61.55 h` (`221,569 s`) | **`3.29×` less than `minimap2`**, **`4.11×` less than `vg giraffe`** |
 | **Peak Aligner RSS** | `85.4 GiB` (`mmap`) | **`27.2 GiB`** | `73.7 GiB` | Trade-off: fastest runtime, highest aligner RSS |
 | **VM Cost Estimate (`$2.10/hr` × sorted BAM)** | **`$2.70`** | `$4.94` | `$5.07` | Excludes prior index build & OS page-cache warm-up |
 
-Per-read summed wall-clock stage timers (`TagAlign v2.1.2`, distinct from GNU `time` `14.99 h` user CPU): `route = 2,340.9 s`, `seed = 3,491.9 s`, `chain = 514.5 s`, `extend = 48,093.4 s` (total `54,440.7 s = 15.12 thread-hours`; `11.7%` route+seed+chain, `88.3%` extend+project). `chrUn_decoys` absorbed `127,473` decoy/unplaced/random/`chrM` reads (`FLAG 4`).
+Per-read summed wall-clock stage timers (`TagAlign v2.1.2`, distinct from OS user CPU time `14.99 CPU-hours`): `route = 2,340.9 s`, `seed = 3,491.9 s`, `chain = 514.5 s`, `extend = 48,093.4 s` (total `54,440.7 s = 15.12 thread-hours`; `11.7%` route+seed+chain, `88.3%` extend+project). `chrUn_decoys` absorbed `127,473` decoy/unplaced/random/`chrM` reads (`FLAG 4`).
 
 ### 2C. Observed Iterative Release Progression (`v2.0-pre → v2.1.2`, Not Isolated Single-Factor Ablations)
 

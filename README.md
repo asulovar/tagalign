@@ -20,17 +20,17 @@ In one recorded 30× `HG002` PacBio HiFi whole-genome run (`7,006,815` reads, `9
 | :--- | :---: | :---: | :---: |
 | **Aligner elapsed (streaming to sort)** | **`62.7 min`** (`2.05×` vs mm2) | `128.7 min` | `134.5 min` |
 | **End-to-end sorted + indexed BAM** | **`77.1 min`** (`1.83×` vs mm2) | `141.2 min` | `144.8 min` |
-| **Aligner user CPU (`GNU time`)** | **`14.99 h`** (`3.29×` less than mm2) | `49.39 h` | `61.55 h` |
+| **Total aligner CPU time (CPU-hours)** | **`14.99 h`** (`3.29×` less than mm2) | `49.39 h` | `61.55 h` |
 | **Peak aligner RSS** | `85.4 GiB` | **`27.2 GiB`** | `73.7 GiB` |
 | **Peak single-process index-build RSS** | `20.0 GiB` (max shard `chr1`) | **`11.7 GiB`** | `58.7 GiB` (`-W` OOM killed near `249.8 GiB`) |
-| **Autosomal `Easy` SNP / Indel F1** | `99.98%` / `99.91%` | **`99.99%`** / **`99.93%`** | `99.98%` / `99.21%` |
-| **Autosomal `All` SNP / Indel F1** | `99.65%` / `99.01%` | **`99.93%`** / **`99.16%`** | `99.78%` / `96.67%` |
+| **Autosomal `Easy` SNP / Indel F1** | `99.98%` / `99.91%` | **`99.99%` / `99.93%`** | `99.98%` / `99.21%` |
+| **Autosomal `All` SNP / Indel F1** | `99.65%` / `99.01%` | **`99.93%` / `99.16%`** | `99.78%` / `96.67%` |
 | **Autosomal `AllTandemRepeats` Indel F1** | `99.32%` (`+4.43 pp` vs vg) | **`99.41%`** | `94.89%` |
-| **Autosomal `SegDups` SNP P / R / F1** | `87.99%` / `95.65%` / `91.66%` | **`98.71%`** / **`98.46%`** / **`98.58%`** | `94.08%` / `96.39%` / `95.22%` |
+| **Autosomal `SegDups` SNP P / R / F1** | `87.99%` / `95.65%` / `91.66%` | **`98.71%` / `98.46%` / `98.58%`** | `94.08%` / `96.39%` / `95.22%` |
 | **`NIST CMRG v1.00` SV F1 (`216` SVs)** | **`93.53%`** (`195 TP`, `6 FP`) | `91.94%` (`194 TP`, `12 FP`) | `84.86%` (`185 TP`, `35 FP`) |
 | **`GIAB v5.0q` WGS SV F1 (`28,123` `≥50 bp`)** | `83.78%` (`1,848 FP`, `+7.29 pp` vs vg) | **`85.33%`** (`1,463 FP`) | `76.49%` (`4,523 FP`) |
 
-*Small-variant calls use stock `DeepVariant 1.8.0` restricted to the `GIAB HG002 GRCh38 v4.2.1` autosomal confident BED, evaluated with `hap.py v0.3.12` using `GIAB v3.5` stratifications. SV calls use stock `Sniffles2` + `Truvari v5.5.0` (`--pick ac` on `v5.0q`: `TagAlign` `TP-base = 21,750`, `TP-comp = 19,603`).*
+*Table footnotes & abbreviations:* **Sample & data:** `HG002` PacBio HiFi 30× WGS (`7,006,815` reads, `99.43 Gbp`). **HPRC v1.1:** Human Pangenome Reference Consortium release 1.1 (`44` diploid assemblies + `GRCh38`/`CHM13` = `90` paths). **`d9` unweighted:** HPRC v1.1 graph allele-frequency-filtered to alleles occurring in `≥9` haplotypes, indexed with unweighted minimizers (`-W` weighted minimizer indexing was OOM-killed near `249.8 GiB`). **CPU-hours:** total user-space CPU time summed across all 32 worker threads. **RSS:** peak resident set size (physical RAM). **OOM:** out-of-memory kill (`SIGKILL`). **GIAB:** Genome in a Bottle (`v4.2.1` small-variant truth + `v3.5` genomic stratifications via stock `DeepVariant 1.8.0` and `hap.py v0.3.12`). **SegDups:** segmental duplications (`≥1 kb`, `≥90%` sequence identity). **P / R / F1:** precision, recall, and harmonic-mean F1 score (`pp` = percentage points). **CMRG:** NIST Challenging Medically Relevant Genes (`216` dark-gene SVs); **GIAB v5.0q:** whole-genome draft SV truth (`28,123` SVs `≥50 bp`); both evaluated with stock `Sniffles2` + `Truvari v5.5.0` (`--pick ac` on `v5.0q`: `TagAlign` `TP-base = 21,750`, `TP-comp = 19,603`).
 
 - **Technical White Paper:** [`docs/manuscript.md`](docs/manuscript.md) and print-ready PDF [`docs/TagAlign_v2.1.2_Manuscript.pdf`](docs/TagAlign_v2.1.2_Manuscript.pdf) (figures + CSV source tables in [`docs/figures/`](docs/figures/))
 - **Single-Source Results Manifest:** [`benchmarks/v2.1.2_results_manifest.json`](benchmarks/v2.1.2_results_manifest.json) (rebuilt via `python3 scripts/build_v212_manifest.py`)

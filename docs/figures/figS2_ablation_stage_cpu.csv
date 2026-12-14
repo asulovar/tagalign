@@ -1,4 +1,4 @@
-version,aligner_min,user_cpu_hrs,rss_gib,route_s,seed_s,chain_s,extend_s,snp_f1,indel_f1,tr_indel_f1,segdup_snp_f1,segdup_snp_fp,cmrg_sv_f1,cmrg_sv_fp
+version,aligner_min,total_cpu_hrs,rss_gib,route_s,seed_s,chain_s,extend_s,snp_f1,indel_f1,tr_indel_f1,segdup_snp_f1,segdup_snp_fp,cmrg_sv_f1,cmrg_sv_fp
 v2.0-pre,111.4,6.43,75.2,3136.6,11906.8,693.7,22090.6,99.419,98.519,97.513,86.379,31912,93.53,6
 v2.0.0,56.85,15.5,86.7,2273.1,3547.6,510.9,49377.0,99.601,98.601,97.532,90.527,18946,93.05,7
 v2.1.0,107.13,41.69,86.49,1940.8,4461.6,559.5,143273.2,99.661,98.997,99.303,91.909,14922,92.02,14

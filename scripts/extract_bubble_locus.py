@@ -412,6 +412,61 @@ def extract_truvari_matches(truvari_dir, chrom=CHROM, pos_lo=25543500, pos_hi=25
     return out
 
 
+def extract_igv_tracks(bam_path, qnames, chrom=CHROM, start=25534000, end=25554000, min_ins=200):
+    """Extract real per-record genomic coordinates, soft/hard clips, and CIGAR insertions for IGV-style rendering."""
+    qset = set(qnames)
+    cmd = ["samtools", "view", str(bam_path), f"{chrom}:{start}-{end}"]
+    out = subprocess.check_output(cmd, text=True)
+    records = []
+    for ln in out.splitlines():
+        c = ln.split("\t")
+        if len(c) < 10 or c[0] not in qset:
+            continue
+        flag = int(c[1])
+        if flag & 256:  # skip secondary
+            continue
+        pos = int(c[3])
+        mapq = int(c[4])
+        cigar = c[5]
+        ops = parse_cigar(cigar)
+        lclip = ops[0][0] if ops and ops[0][1] in ("S", "H") else 0
+        rclip = ops[-1][0] if ops and ops[-1][1] in ("S", "H") else 0
+        ref_pos = pos
+        insertions = []
+        deletions = []
+        for n, op in ops:
+            if op in ("M", "N", "=", "X"):
+                ref_pos += n
+            elif op == "D":
+                if n >= min_ins:
+                    deletions.append([ref_pos, n])
+                ref_pos += n
+            elif op == "I" and n >= min_ins:
+                insertions.append([ref_pos, n])
+        ph_tag = ""
+        hn_tag = None
+        for tag in c[11:]:
+            if tag.startswith("ph:Z:"):
+                ph_tag = tag[5:]
+            elif tag.startswith("hn:i:"):
+                hn_tag = int(tag[5:])
+        records.append({
+            "qname": c[0],
+            "is_supp": bool(flag & 2048),
+            "is_rev": bool(flag & 16),
+            "ref_start": pos,
+            "ref_end": ref_pos,
+            "mapq": mapq,
+            "lclip": lclip,
+            "rclip": rclip,
+            "insertions": insertions,
+            "deletions": deletions,
+            "ph_tag": ph_tag,
+            "hn_tag": hn_tag,
+        })
+    return records
+
+
 def main():
     repo = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description="Reproducibly extract chr20:25,544,091 bubble evidence")
@@ -432,6 +487,25 @@ def main():
             "truvari": extract_truvari_matches(args.results_dir / "sv" / f"truvari_{name}"),
         }
 
+    matched_qnames = sorted(
+        set(r["qname"] for r in aligners["tagalign"]["pileup"]["reads"])
+        & set(r["qname"] for r in aligners["minimap2"]["pileup"]["reads"])
+        & set(r["qname"] for r in aligners["vg_giraffe"]["pileup"]["reads"])
+    )
+    igv_tracks = {
+        "chrom": CHROM,
+        "breakpoint_pos": POS,
+        "window_start": 25534000,
+        "window_end": 25554000,
+        "sample": "HG002 (NA24385)",
+        "datatype": "PacBio HiFi 30x (local tier3_giab_chr20)",
+        "matched_qnames": matched_qnames,
+        "tracks": {
+            name: extract_igv_tracks(args.results_dir / f"{name}.bam", matched_qnames)
+            for name in ["tagalign", "minimap2", "vg_giraffe"]
+        },
+    }
+
     out = {
         "locus": "chr20:25,544,091 (HPRC v1.1 structural insertion bubble; local tier3_giab_chr20 HG002 HiFi)",
         "provenance": {
@@ -447,9 +521,11 @@ def main():
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_path = args.out_dir / "chr20_25544091.json"
     sub_path = args.out_dir / "chr20_25544091_subgraph.json"
+    igv_path = args.out_dir / "chr20_25544091_igv_tracks.json"
     out_path.write_text(json.dumps(out, indent=2) + "\n")
     sub_path.write_text(json.dumps(subgraph, indent=2) + "\n")
-    print(f"Wrote {out_path} and {sub_path}")
+    igv_path.write_text(json.dumps(igv_tracks, indent=2) + "\n")
+    print(f"Wrote {out_path}, {sub_path}, and {igv_path}")
     print(f"  GIAB truth locus records ({len(truth_svs['records'])}, net={truth_svs['net_delta_bp']:+d} bp):")
     for r in truth_svs["records"]:
         print(f"    {r['chrom']}:{r['pos']} {r['svtype']} {r['signed_delta_bp']:+d} bp")

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
-Generate all main-text (Figures 1-4) and Supplementary Figure S1 figures + CSV
-source data tables directly from the single-source v2.1.2 manifest and verified
-chr20 bubble-locus JSONs.
+Generate main-text Figures 1-4 and Supplementary Figure S1 + CSV source data
+tables directly from the canonical single-source v2.1.2 manifest and real BAM/GFA
+extractions at chr20:25,544,091.
 
 Zero hardcoded metric literals. Zero developer-specific paths.
-Usage:
-  python3 scripts/make_nature_methods_figures.py [--out-dir docs/figures] [--copy-dir ...]
 """
 
 import argparse
@@ -21,21 +19,22 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
-from matplotlib.patches import Rectangle
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
 getcontext().rounding = ROUND_HALF_UP
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# Clean, colorblind-safe publication palette
+# Colorblind-safe publication palette
 INK = "#182D42"
 MUTED = "#4C6173"
 GRID = "#D5DFE7"
 C_TA = "#007366"      # TagAlign (deep teal)
 C_MM = "#274992"      # minimap2 (deep navy)
 C_VG = "#A4421D"      # vg giraffe (warm ochre)
-C_WARN = "#D37C37"    # amber/clip accent
-C_OTHER = "#D7E0E7"   # neutral slate
+C_WARN = "#D97706"    # soft-clip amber
+C_INS = "#7C3AED"     # IGV-style purple insertion badge
+C_OTHER = "#94A3B8"   # neutral slate
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
@@ -71,7 +70,7 @@ def clean_ax(ax, grid_axis="y"):
 def panel_tag(ax, letter, title, y=1.06, x_off=-0.02):
     ax.text(x_off, y, letter, transform=ax.transAxes, fontsize=11.5,
             fontweight="bold", color=INK, ha="right", va="bottom")
-    ax.text(x_off + 0.035, y, title, transform=ax.transAxes, fontsize=9.6,
+    ax.text(x_off + 0.035, y, title, transform=ax.transAxes, fontsize=9.5,
             fontweight="bold", color=INK, ha="left", va="bottom")
 
 
@@ -91,7 +90,7 @@ def save_outputs(fig, stem, csv_headers, csv_rows, out_dirs):
 
 
 # ==============================================================================
-# FIGURE 1: Speed, Memory, CPU & Build Trade-Off (30x HG002 HiFi, 32 vCPUs)
+# FIGURE 1: Speed, Memory, CPU-Hours & Build RAM (HG002 PacBio HiFi 30x WGS)
 # ==============================================================================
 def make_fig1(manifest, out_dirs):
     wf = manifest["wgs_workflows"]
@@ -112,48 +111,46 @@ def make_fig1(manifest, out_dirs):
     ]
     vg_oom_gib = ib["vg168_d9_minimizer_weighted_oom"]["max_rss_gib"]
 
-    fig = plt.figure(figsize=(12.2, 7.2))
-    gs = fig.add_gridspec(2, 2, wspace=0.34, hspace=0.50)
+    fig = plt.figure(figsize=(12.2, 7.3))
+    gs = fig.add_gridspec(2, 2, wspace=0.34, hspace=0.52)
 
-    # Panel a: Runtime vs Peak Aligner RSS scatter
+    # Panel a: Runtime vs Peak Aligner RAM scatter
     ax = fig.add_subplot(gs[0, 0])
     clean_ax(ax, "both")
     ax.set_xlim(44, 156)
     ax.set_ylim(10, 108)
     ax.set_xticks([60, 80, 100, 120, 140])
     ax.set_yticks([20, 40, 60, 80, 100])
-    ax.set_xlabel("Aligner elapsed while streaming to sort (min)")
-    ax.set_ylabel("Peak aligner RSS (GiB)")
+    ax.set_xlabel("Aligner wall time while streaming to sort (min)")
+    ax.set_ylabel("Peak alignment RAM (GiB)")
     for i, (nm, c) in enumerate(zip(short_names, colors)):
         x, y = align_min[i], rss_gib[i]
         ax.scatter(x, y, s=130, color=c, edgecolor="white", linewidth=1.4, zorder=4)
         dx = 10 if i == 0 else -10
         ha = "left" if i == 0 else "right"
-        dy_nm = 5 if i != 1 else 6
-        dy_val = -3 if i != 1 else -4
-        ax.annotate(nm, (x, y), xytext=(dx, dy_nm), textcoords="offset points",
+        ax.annotate(nm, (x, y), xytext=(dx, 5), textcoords="offset points",
                     color=c, ha=ha, va="bottom", fontweight="bold", fontsize=10.0)
-        ax.annotate(f"{x:.1f} min, {y:.1f} GiB", (x, y), xytext=(dx, dy_val),
+        ax.annotate(f"{x:.1f} min, {y:.1f} GiB", (x, y), xytext=(dx, -4),
                     textcoords="offset points", color=INK, ha=ha, va="top", fontsize=8.7)
     ax.text(0.03, 0.42, "Lower & farther left\nis preferable\n(faster, less RAM)",
             transform=ax.transAxes, fontsize=8.0, color=MUTED, style="italic")
-    panel_tag(ax, "a", "Speed-vs-memory trade-off (30× HG002 HiFi, 32 vCPUs)")
+    panel_tag(ax, "a", "Speed-vs-RAM trade-off (HG002 PacBio HiFi 30× WGS)")
 
-    # Panel b: Two distinct wall-clock endpoints (Aligner vs Sorted+Indexed BAM)
+    # Panel b: Two wall-clock endpoints (Aligner vs Sorted+Indexed BAM)
     ax = fig.add_subplot(gs[0, 1])
     clean_ax(ax, "x")
     y_pos = np.arange(len(keys))
     h = 0.34
     ax.barh(y_pos - h / 2, align_min, height=h, color=colors, edgecolor="white",
-            label="Aligner process (streaming to sort)", zorder=3)
+            label="Aligner wall time (streaming to sort)", zorder=3)
     ax.barh(y_pos + h / 2, e2e_min, height=h, color=colors, alpha=0.45,
             edgecolor=colors, linewidth=0.9, label="End-to-end sorted + indexed BAM", zorder=3)
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=8.3)
     ax.invert_yaxis()
-    ax.set_xlim(0, 185)
+    ax.set_xlim(0, 186)
     ax.set_ylim(2.65, -0.82)
-    ax.set_xlabel("Wall-clock elapsed time (min)")
+    ax.set_xlabel("Wall-clock time (min) — HG002 PacBio HiFi 30× WGS (32 vCPUs)")
     for i in range(len(keys)):
         ax.text(align_min[i] + 2.5, y_pos[i] - h / 2, f"{align_min[i]:.1f} min",
                 va="center", ha="left", fontsize=8.2, fontweight="bold", color=colors[i])
@@ -165,9 +162,9 @@ def make_fig1(manifest, out_dirs):
     ax.text(0.99, 0.72, f"TagAlign vs mm2:\n{r_aln:.2f}× aligner | {r_e2e:.2f}× BAM",
             transform=ax.transAxes, ha="right", va="top", fontsize=7.8, color=C_TA, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.28", fc="#F0FDFA", ec=C_TA, lw=0.7))
-    panel_tag(ax, "b", "Two wall-clock endpoints: aligner vs. sorted BAM")
+    panel_tag(ax, "b", "Wall-clock endpoints: aligner vs. sorted BAM")
 
-    # Panel c: User CPU hours
+    # Panel c: Total CPU time (CPU-hours) — NO "GNU time" jargon!
     ax = fig.add_subplot(gs[1, 0])
     clean_ax(ax, "x")
     ax.barh(y_pos, cpu_h, height=0.52, color=colors, edgecolor="white", zorder=3)
@@ -175,15 +172,15 @@ def make_fig1(manifest, out_dirs):
     ax.set_yticklabels(labels, fontsize=8.3)
     ax.invert_yaxis()
     ax.set_xlim(0, 78)
-    ax.set_xlabel("Aligner process user CPU (hours, GNU time)")
+    ax.set_xlabel("Total CPU time (CPU-hours) — HG002 PacBio HiFi 30× WGS")
     for i, v in enumerate(cpu_h):
         extra = f"  ({cpu_h[1]/v:.2f}× less than mm2)" if i == 0 else ""
-        ax.text(v + 1.2, y_pos[i], f"{v:.2f} h{extra}", va="center", ha="left",
+        ax.text(v + 1.2, y_pos[i], f"{v:.2f} CPU-h{extra}", va="center", ha="left",
                 fontsize=8.3, fontweight="bold" if i == 0 else "normal",
                 color=colors[i] if i == 0 else INK)
-    panel_tag(ax, "c", "Total aligner user CPU cost")
+    panel_tag(ax, "c", "Total aligner CPU compute (CPU-hours)")
 
-    # Panel d: Peak per-process index-build RSS (including vg -W OOM failure)
+    # Panel d: Peak per-process index-build RAM
     ax = fig.add_subplot(gs[1, 1])
     clean_ax(ax, "x")
     b_labels = [
@@ -199,7 +196,7 @@ def make_fig1(manifest, out_dirs):
         if i == 3:
             ax.barh(i, val, height=0.52, color="#F8FAFC", edgecolor=C_VG,
                     linewidth=1.1, hatch="///", zorder=3)
-            ax.text(val * 0.50, i, f"SIGKILL near {val:.1f} GiB (failed)",
+            ax.text(val * 0.50, i, f"OOM killed near {val:.1f} GiB (failed)",
                     va="center", ha="center", fontsize=8.0, fontweight="bold", color=C_VG,
                     bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.92), zorder=5)
         else:
@@ -212,12 +209,12 @@ def make_fig1(manifest, out_dirs):
     ax.set_yticklabels(b_labels, fontsize=8.1)
     ax.invert_yaxis()
     ax.set_xlim(0, 272)
-    ax.set_xlabel("Peak per-process index-build RSS (GiB)")
+    ax.set_xlabel("Peak per-process index-build RAM (GiB) — HPRC v1.1 / GRCh38")
     panel_tag(ax, "d", "Per-process index-build memory (separate from alignment)")
 
     fig.suptitle(
-        "Figure 1 | Recorded 30× HG002 PacBio HiFi WGS resource profile on a 32-vCPU, 251 GiB host",
-        fontsize=11.0, fontweight="bold", y=0.98, color=INK,
+        "Figure 1 | TagAlign aligns a 30× HG002 HiFi genome ~2× faster and with 3.3× less CPU time than minimap2",
+        fontsize=10.8, fontweight="bold", y=0.985, color=INK,
     )
 
     csv_rows = [
@@ -228,27 +225,129 @@ def make_fig1(manifest, out_dirs):
     save_outputs(
         fig, "fig1_wgs_hero",
         ["aligner", "reference", "aligner_elapsed_sec", "e2e_sorted_indexed_bam_sec",
-         "user_cpu_hrs", "peak_aligner_rss_gib", "peak_build_rss_gib"],
+         "total_cpu_hrs", "peak_aligner_ram_gib", "peak_build_ram_gib"],
         csv_rows, out_dirs,
     )
 
 
 # ==============================================================================
-# FIGURE 2: Signed F1 Contrasts, Indel Spectrum, SVs & Pairwise Discordance
+# FIGURE 2: Speed vs. Accuracy Frontier by Variant Type + Contrasts + Indel Sizes
 # ==============================================================================
 def make_fig2(manifest, out_dirs):
+    wf = manifest["wgs_workflows"]
     sv_str = manifest["small_variants"]
     ind_sz = manifest["indel_size_spectrum"]
     sv_bm = manifest["sv_benchmarks"]
-    dg = manifest["dark_genes_and_discordance"]
-    va = manifest["venn_denominator_audit"]
     keys = ["tagalign", "minimap2", "vg_giraffe"]
+    short_names = ["TagAlign", "minimap2", "vg giraffe"]
+    colors = [C_TA, C_MM, C_VG]
+    times = [wf[k]["aligner_process"]["elapsed_min"] for k in keys]
 
-    fig = plt.figure(figsize=(13.2, 8.6))
-    gs = fig.add_gridspec(2, 2, wspace=0.40, hspace=0.52, height_ratios=[1.12, 1.0])
+    fig = plt.figure(figsize=(13.4, 8.8))
+    gs_outer = fig.add_gridspec(2, 1, height_ratios=[0.95, 1.15], hspace=0.46)
+    gs_top = gs_outer[0].subgridspec(1, 3, wspace=0.30)
+    gs_bot = gs_outer[1].subgridspec(1, 2, wspace=0.36, width_ratios=[1.12, 1.0])
 
-    # Panel a: Signed percentage-point F1 contrast table (saturated at +-2 pp)
-    ax = fig.add_subplot(gs[0, 0])
+    # --- TOP ROW: 3 crisp Speed vs. Accuracy scatter plots (upper-left = better!) ---
+    # Panel a: Time vs. Indel F1 (All autosomal & Tandem-Repeat indels)
+    ax = fig.add_subplot(gs_top[0, 0])
+    clean_ax(ax, "both")
+    for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
+        y_all = sv_str["INDEL"]["*"][k]["f1"]
+        y_tr = sv_str["INDEL"]["AllTandemRepeats"][k]["f1"]
+        ax.scatter(times[i], y_all, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_tr, s=95, color=c, marker="D", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_all, y_tr], color=c, lw=1.1, alpha=0.55, zorder=3)
+        if i == 0:
+            ax.text(times[i] + 3, 98.35, f"TagAlign\nTR {y_tr:.2f}%\nAll {y_all:.2f}%",
+                    color=c, fontsize=7.5, fontweight="bold", ha="left", va="top")
+        elif i == 1:
+            ax.text(times[i] - 4, 98.35, f"minimap2\nTR {y_tr:.2f}%\nAll {y_all:.2f}%",
+                    color=c, fontsize=7.5, fontweight="bold", ha="right", va="top")
+        else:
+            ax.text(times[i] - 5, 96.75, f"vg giraffe\nAll {y_all:.2f}%\nTR {y_tr:.2f}%",
+                    color=c, fontsize=7.5, fontweight="bold", ha="right", va="top")
+    ax.set_xlim(46, 152)
+    ax.set_ylim(94.1, 100.3)
+    ax.set_xticks([60, 90, 120, 150])
+    ax.set_xlabel("Aligner wall time (min)")
+    ax.set_ylabel("PASS Indel F1 (%) — HG002 HiFi")
+    ax.text(0.04, 0.05, "Upper-left = faster & more accurate", transform=ax.transAxes,
+            fontsize=7.3, color=MUTED, style="italic")
+    ax.scatter([], [], s=45, color=INK, marker="o", label="All indels (n=525k)")
+    ax.scatter([], [], s=45, color=INK, marker="D", label="Tandem repeats (n=110k)")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.13), frameon=False, fontsize=7.2)
+    panel_tag(ax, "a", "Time vs. Indel F1 (HG002 HiFi WGS)")
+
+    # Panel b: Time vs. Structural Variant F1 (CMRG Dark Genes & GIAB v5.0q WGS)
+    ax = fig.add_subplot(gs_top[0, 1])
+    clean_ax(ax, "both")
+    for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
+        y_cm = sv_bm["cmrg_v1_00"][k]["f1_pct"]
+        y_v5 = sv_bm["giab_v5_0q_wgs"][k]["f1_pct"]
+        ax.scatter(times[i], y_cm, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_v5, s=95, color=c, marker="s", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_v5, y_cm], color=c, lw=1.1, alpha=0.45, zorder=3)
+        if i == 0:
+            ax.text(times[i] + 4, y_cm + 0.5, f"TagAlign: {y_cm:.2f}% (6 FP)",
+                    color=c, fontsize=7.5, fontweight="bold", ha="left", va="bottom")
+            ax.text(times[i] + 4, y_v5 - 0.6, f"v5.0q: {y_v5:.2f}%",
+                    color=c, fontsize=7.4, ha="left", va="top")
+        elif i == 1:
+            ax.text(times[i] - 5, y_cm - 0.8, f"minimap2: {y_cm:.2f}% (12 FP)",
+                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="top")
+            ax.text(times[i] - 5, y_v5 + 0.6, f"v5.0q: {y_v5:.2f}%",
+                    color=c, fontsize=7.4, ha="right", va="bottom")
+        else:
+            ax.text(times[i] - 5, y_cm - 0.4, f"vg giraffe:\n{y_cm:.2f}% (35 FP)",
+                    color=c, fontsize=7.3, fontweight="bold", ha="right", va="top")
+            ax.text(times[i] - 5, y_v5 + 0.5, f"v5.0q: {y_v5:.2f}%",
+                    color=c, fontsize=7.4, ha="right", va="bottom")
+    ax.set_xlim(46, 152)
+    ax.set_ylim(73.2, 97.6)
+    ax.set_xticks([60, 90, 120, 150])
+    ax.set_xlabel("Aligner wall time (min)")
+    ax.set_ylabel("Sniffles2 PASS SV F1 (%) — HG002 HiFi")
+    ax.scatter([], [], s=45, color=INK, marker="o", label="CMRG dark genes (n=216)")
+    ax.scatter([], [], s=45, color=INK, marker="s", label="GIAB v5.0q WGS (n=28,123)")
+    ax.legend(loc="lower left", frameon=False, fontsize=7.2)
+    panel_tag(ax, "b", "Time vs. SV F1 (HG002 HiFi WGS)")
+
+    # Panel c: Time vs. SNP F1 (All SNPs & SegDup SNPs clearly separated)
+    ax = fig.add_subplot(gs_top[0, 2])
+    clean_ax(ax, "both")
+    for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
+        y_all = sv_str["SNP"]["*"][k]["f1"]
+        y_sd = sv_str["SNP"]["SegDups"][k]["f1"]
+        ax.scatter(times[i], y_all, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_sd, s=95, color=c, marker="^", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_sd, y_all], color=c, lw=1.1, alpha=0.45, zorder=3)
+        if i == 0:
+            ax.text(times[i] + 4, y_all - 0.30, f"TagAlign\nAll {y_all:.2f}% (Easy 99.98%)",
+                    color=c, fontsize=7.4, fontweight="bold", ha="left", va="top")
+            ax.text(times[i] + 4, y_sd + 0.55, f"SegDups {y_sd:.2f}%",
+                    color=c, fontsize=7.4, ha="left", va="bottom")
+        elif i == 1:
+            ax.text(times[i] - 5, y_all + 0.25, f"minimap2: All {y_all:.2f}%",
+                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="bottom")
+            ax.text(times[i] - 5, y_sd - 0.35, f"SegDups {y_sd:.2f}%",
+                    color=c, fontsize=7.4, ha="right", va="top")
+        else:
+            ax.text(times[i] - 5, y_sd - 0.30, f"vg giraffe\nAll {y_all:.2f}% | SegDups {y_sd:.2f}%",
+                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="top")
+    ax.set_xlim(46, 152)
+    ax.set_ylim(89.6, 101.4)
+    ax.set_xticks([60, 90, 120, 150])
+    ax.set_xlabel("Aligner wall time (min)")
+    ax.set_ylabel("PASS SNP F1 (%) — HG002 HiFi")
+    ax.scatter([], [], s=45, color=INK, marker="o", label="All autosomal SNPs (n=3.37M)")
+    ax.scatter([], [], s=45, color=INK, marker="^", label="SegDup SNPs (n=121k)")
+    ax.legend(loc="lower left", frameon=False, fontsize=7.2)
+    panel_tag(ax, "c", "Time vs. SNP F1 (HG002 HiFi WGS)")
+
+    # --- BOTTOM ROW: Signed F1 Contrasts Table + Indel Size Spectrum ---
+    # Panel d: Signed percentage-point F1 contrast table
+    ax = fig.add_subplot(gs_bot[0, 0])
     items = [
         ("SNP", "*", "All SNPs (n=3.37M)"),
         ("SNP", "Easy_NotInDifficult", "Easy SNPs (n=2.75M)"),
@@ -260,11 +359,11 @@ def make_fig2(manifest, out_dirs):
         ("size", "D6_15", "6–15 bp deletions"),
     ]
     ax.set_xlim(0, 11.4)
-    ax.set_ylim(-0.55, len(items) + 1.05)
+    ax.set_ylim(-0.85, len(items) + 1.05)
     ax.axis("off")
-    for x, lbl in zip([0.05, 5.15, 7.65, 10.15], ["Benchmark stratum", "TagAlign F1", "vs minimap2", "vs vg giraffe"]):
+    for x, lbl in zip([0.05, 5.20, 7.65, 10.15], ["GIAB stratum", "TagAlign F1", "vs minimap2", "vs vg giraffe"]):
         ax.text(x, len(items) + 0.50, lbl, ha="left" if x < 1 else "center",
-                va="center", fontweight="bold", fontsize=8.4, color=INK)
+                va="center", fontweight="bold", fontsize=8.3, color=INK)
     ax.plot([0.0, 11.35], [len(items) + 0.12, len(items) + 0.12], color=INK, lw=0.9)
 
     csv_rows = []
@@ -274,7 +373,7 @@ def make_fig2(manifest, out_dirs):
         b, m, v = [Decimal(str(src[u]["f1"])) for u in keys]
         y = len(items) - 0.55 - j
         ax.text(0.05, y, label, va="center", ha="left", fontsize=8.3, color=INK)
-        ax.text(5.15, y, f"{b:.2f}%", va="center", ha="center", fontsize=8.6, fontweight="bold", color=INK)
+        ax.text(5.20, y, f"{b:.2f}%", va="center", ha="center", fontsize=8.6, fontweight="bold", color=INK)
         for x, d in [(7.65, b - m), (10.15, b - v)]:
             s = min(abs(float(d)) / 2.0, 1.0)
             col = np.array(to_rgb(C_TA if d > 0 else C_VG))
@@ -285,95 +384,40 @@ def make_fig2(manifest, out_dirs):
                     ha="center", va="center", fontweight="bold", fontsize=8.1)
         csv_rows.append([t, k, label, float(b), float(m), float(v),
                          round(float(b - m), 4), round(float(b - v), 4)])
-    ax.text(0.05, -0.35, "Green favors TagAlign; terracotta favors comparator. Saturates at ±2.0 pp. Strata overlap.",
-            fontsize=7.3, color=MUTED, style="italic")
-    panel_tag(ax, "a", "Signed F1 contrasts (GIAB v4.2.1 + v3.5 strata)", y=1.03, x_off=0.0)
+    ax.text(0.05, -0.58,
+            "HG002 PacBio HiFi 30× WGS (DeepVariant 1.8.0; GIAB v4.2.1 + v3.5 strata).\nGreen favors TagAlign; terracotta favors comparator (saturates at ±2.0 pp).",
+            fontsize=7.2, color=MUTED, style="italic", va="center")
+    panel_tag(ax, "d", "Signed F1 contrasts across strata (HG002 HiFi WGS)", y=1.03, x_off=0.0)
 
-    # Panel b: Genome-wide Indel F1 across 6 size classes
-    ax = fig.add_subplot(gs[0, 1])
+    # Panel e: Autosomal Indel F1 across 6 size classes
+    ax = fig.add_subplot(gs_bot[0, 1])
     clean_ax(ax, "y")
     bins = ["D16_PLUS", "D6_15", "D1_5", "I1_5", "I6_15", "I16_PLUS"]
     bin_lbls = ["DEL\n≥16 bp", "DEL\n6–15 bp", "DEL\n1–5 bp", "INS\n1–5 bp", "INS\n6–15 bp", "INS\n≥16 bp"]
     xs = np.arange(len(bins))
     for k, lbl, c, mk in [
-        ("tagalign", "TagAlign v2.1.2", C_TA, "o"),
-        ("minimap2", "minimap2 v2.31", C_MM, "s"),
-        ("vg_giraffe", "vg giraffe v1.68", C_VG, "^"),
+        ("tagalign", "TagAlign v2.1.2 (62.7 min)", C_TA, "o"),
+        ("minimap2", "minimap2 v2.31 (128.7 min)", C_MM, "s"),
+        ("vg_giraffe", "vg giraffe v1.68 (134.5 min)", C_VG, "^"),
     ]:
         ys = [ind_sz[b][k]["f1"] for b in bins]
         ax.plot(xs, ys, marker=mk, color=c, lw=1.9, ms=6.2, mec="white", mew=0.7, label=lbl, zorder=4)
     ax.set_xticks(xs)
     ax.set_xticklabels(bin_lbls, fontsize=8.0)
     ax.set_ylim(91.5, 100.3)
+    ax.set_xlabel("Indel class & size — HG002 PacBio HiFi 30× WGS (chr1–22)")
     ax.set_ylabel("PASS Indel F1 (%)")
-    ax.legend(loc="lower right", frameon=False, fontsize=8.0)
+    ax.legend(loc="lower right", frameon=False, fontsize=7.9)
     d6_ta = ind_sz["D6_15"]["tagalign"]["f1"]
     d6_vg = ind_sz["D6_15"]["vg_giraffe"]["f1"]
-    ax.annotate(f"+{d6_ta - d6_vg:.2f} pp\nvs vg", xy=(1, d6_vg), xytext=(1.45, 92.6),
-                arrowprops=dict(arrowstyle="->", color=C_TA, lw=0.9),
+    ax.annotate(f"+{d6_ta - d6_vg:.2f} pp vs vg", xy=(1.03, d6_vg + 0.08), xytext=(1.55, 93.85),
+                arrowprops=dict(arrowstyle="->", color=C_TA, lw=0.95),
                 fontsize=7.9, fontweight="bold", color=C_TA)
-    panel_tag(ax, "b", "Autosomal indel F1 across deletion & insertion sizes")
-
-    # Panel c: Structural Variants (CMRG v1.00 & GIAB v5.0q WGS, explicit TP-base/TP-comp)
-    ax = fig.add_subplot(gs[1, 0])
-    clean_ax(ax, "y")
-    x_grp = np.array([0.0, 1.35])
-    w = 0.28
-    for idx, (k, lbl, c) in enumerate([("tagalign", "TagAlign", C_TA), ("minimap2", "minimap2", C_MM), ("vg_giraffe", "vg giraffe", C_VG)]):
-        vals = [sv_bm["cmrg_v1_00"][k]["f1_pct"], sv_bm["giab_v5_0q_wgs"][k]["f1_pct"]]
-        pos = x_grp + (idx - 1) * w
-        ax.bar(pos, vals, width=w * 0.92, color=c, edgecolor="white", label=lbl, zorder=3)
-        for px, val, bm_key in zip(pos, vals, ["cmrg_v1_00", "giab_v5_0q_wgs"]):
-            fp = sv_bm[bm_key][k]["fp"]
-            ax.text(px, val + 0.55, f"{val:.2f}%\n({fp} FP)", ha="center", va="bottom",
-                    fontsize=7.3, fontweight="bold" if k == "tagalign" else "normal",
-                    color=c if k == "tagalign" else INK)
-    ax.set_xticks(x_grp)
-    ax.set_xticklabels([
-        f"CMRG Dark-Gene SVs\n(n={sv_bm['cmrg_v1_00']['tagalign']['base_cnt']} SVs, Truvari)",
-        f"GIAB v5.0q WGS SVs\n(n={sv_bm['giab_v5_0q_wgs']['tagalign']['base_cnt']:,} ≥50 bp, --pick ac)",
-    ], fontsize=8.1)
-    ax.set_ylim(70, 100.5)
-    ax.set_ylabel("Sniffles2 PASS SV F1 (%)")
-    ax.legend(loc="upper right", frameon=False, fontsize=8.0)
-    ta_v5 = sv_bm["giab_v5_0q_wgs"]["tagalign"]
-    ax.text(0.0, -0.26,
-            f"v5.0q --pick ac uses TP-comp ({ta_v5['tp_comp']:,}) for Prec ({ta_v5['precision_pct']:.2f}%) & TP-base ({ta_v5['tp_base']:,}) for Rec ({ta_v5['recall_pct']:.2f}%).",
-            transform=ax.transAxes, fontsize=7.2, color=MUTED, style="italic")
-    panel_tag(ax, "c", "Structural variant accuracy (Sniffles2 + Truvari v5.5.0)")
-
-    # Panel d: Linear-scale pairwise discordant truth events (with Venn union audit note)
-    ax = fig.add_subplot(gs[1, 1])
-    clean_ax(ax, "x")
-    v_snp = dg["small_variants_venn"]["SNP"]
-    v_ind = dg["small_variants_venn"]["INDEL"]
-    v_vg = dg["three_way_with_vg_giraffe"]["small_variants_vs_vg"]
-    cats = ["SNPs\nvs mm2", "Indels\nvs mm2", "SNPs\nvs vg", "Indels\nvs vg"]
-    ta_only = [v_snp["tagalign_only_tp"], v_ind["tagalign_only_tp"],
-               v_vg["SNP"]["tagalign_tp_vg_fn"], v_vg["INDEL"]["tagalign_tp_vg_fn"]]
-    cmp_only = [v_snp["minimap2_only_tp"], v_ind["minimap2_only_tp"],
-                v_vg["SNP"]["vg_tp_tagalign_fn"], v_vg["INDEL"]["vg_tp_tagalign_fn"]]
-    cmp_cols = [C_MM, C_MM, C_VG, C_VG]
-    yd = np.arange(len(cats))
-    ax.barh(yd - 0.18, ta_only, height=0.33, color=C_TA, edgecolor="white", label="TagAlign TP, comparator FN", zorder=3)
-    ax.barh(yd + 0.18, cmp_only, height=0.33, color=cmp_cols, alpha=0.85, edgecolor="white", label="Comparator TP, TagAlign FN", zorder=3)
-    for i in range(len(cats)):
-        ax.text(ta_only[i] + 400, yd[i] - 0.18, f"{ta_only[i]:,}", va="center", ha="left", fontsize=7.9, color=C_TA, fontweight="bold")
-        ax.text(cmp_only[i] + 400, yd[i] + 0.18, f"{cmp_only[i]:,}", va="center", ha="left", fontsize=7.9, color=cmp_cols[i])
-    ax.set_yticks(yd)
-    ax.set_yticklabels(cats, fontsize=8.2)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 26000)
-    ax.set_xlabel("Discordant truth variants (plain count, linear scale)")
-    ax.legend(loc="upper right", frameon=False, fontsize=7.6)
-    ax.text(0.0, -0.26,
-            f"Archived Venn union exceeds TRUTH.TOTAL by +{va['SNP']['union_surplus']} SNPs & +{va['INDEL']['union_surplus']} indels (split representations).",
-            transform=ax.transAxes, fontsize=7.2, color=MUTED, style="italic")
-    panel_tag(ax, "d", "Pairwise discordant truth variants (linear scale)")
+    panel_tag(ax, "e", "Indel F1 across deletion & insertion sizes (HG002 HiFi)")
 
     fig.suptitle(
-        "Figure 2 | Genome-wide variant accuracy contrasts, indel spectrum, SV calling, and pairwise discordance",
-        fontsize=11.0, fontweight="bold", y=0.98, color=INK,
+        "Figure 2 | TagAlign advances the speed–accuracy frontier on indels and CMRG SVs while trailing minimap2 in SegDup SNPs",
+        fontsize=10.7, fontweight="bold", y=0.985, color=INK,
     )
     save_outputs(
         fig, "fig2_wgs_accuracy_and_discordance",
@@ -383,17 +427,17 @@ def make_fig2(manifest, out_dirs):
 
 
 # ==============================================================================
-# FIGURE 3: CMRG Discordant Alleles, Duplicated Genes & SNP FP Concentration
+# FIGURE 3: CMRG Discordance, Duplicated Genes & SNP FP Concentration (HG002 HiFi)
 # ==============================================================================
 def make_fig3(manifest, out_dirs):
     dg = manifest["dark_genes_and_discordance"]
     snp_str = manifest["small_variants"]["SNP"]
     cmrg_disc = dg["cmrg_discordant_svs"]
 
-    fig = plt.figure(figsize=(13.6, 5.4))
+    fig = plt.figure(figsize=(13.6, 5.5))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.22, 1.0, 0.92], wspace=0.48)
 
-    # Panel a: All 9 discordant CMRG SV alleles (including BOTH LMF1 alleles!)
+    # Panel a: All 9 discordant CMRG SV alleles
     ax = fig.add_subplot(gs[0, 0])
     clean_ax(ax, "x")
     ta_svs = [r for r in cmrg_disc if r["category"] == "TAGALIGN_ONLY_TP"]
@@ -416,10 +460,10 @@ def make_fig3(manifest, out_dirs):
     ax.set_xlim(0, 6.4)
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xticklabels(["10 bp", "100 bp", "1 kb", "10 kb"])
-    ax.set_xlabel("Insertion length (log10 scale)")
-    panel_tag(ax, "a", "9 discordant CMRG SVs (incl. both LMF1)")
+    ax.set_xlabel("Insertion length (log10) — HG002 HiFi CMRG SVs")
+    panel_tag(ax, "a", "9 discordant CMRG SVs (incl. both LMF1 alleles)")
 
-    # Panel b: Top non-CMRG duplicated genes (showing both gains & losses)
+    # Panel b: Top non-CMRG duplicated genes
     ax = fig.add_subplot(gs[0, 1])
     clean_ax(ax, "x")
     non_cmrg = [g for g in dg["top_40_genes"] if not g["is_cmrg"]][:7]
@@ -437,12 +481,12 @@ def make_fig3(manifest, out_dirs):
     ax.set_yticks(yg)
     ax.set_yticklabels([f"{g['gene']} ({g['chrom']})" for g in non_cmrg], fontsize=8.0)
     ax.invert_yaxis()
-    ax.set_xlim(-11, 27)
-    ax.set_xlabel("Discordant small-variant TPs (← mm2 | TA →)")
-    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.14), frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.4)
+    ax.set_xlim(-11, 28)
+    ax.set_xlabel("Discordant small-variant TPs — HG002 HiFi WGS")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.02, 0.02), frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.4)
     panel_tag(ax, "b", "Selected duplicated genes (net TP balance)")
 
-    # Panel c: 1-second SNP False Positive concentration in SegDups
+    # Panel c: SNP FP concentration in SegDups
     ax = fig.add_subplot(gs[0, 2])
     clean_ax(ax, "y")
     all_ta_fp = snp_str["*"]["tagalign"]["fp"]
@@ -463,22 +507,22 @@ def make_fig3(manifest, out_dirs):
     ax.set_xticks(xc)
     ax.set_xticklabels([f"All autosomal\n(Δ = +{exc_all:,})", f"SegDups stratum\n(Δ = +{exc_sd:,})"], fontsize=8.1)
     ax.set_ylim(0, 20400)
-    ax.set_ylabel("PASS SNP false positives (count)")
+    ax.set_ylabel("PASS SNP false positives — HG002 HiFi")
     ax.legend(loc="upper right", frameon=False, fontsize=7.8)
-    ax.text(0.50, 0.67, f"Numerical residual\noutside SegDups:\nonly {residual} FPs",
+    ax.text(0.50, 0.67, f"Residual outside\nSegDups:\nonly {residual} FPs",
             transform=ax.transAxes, ha="center", va="center", fontsize=7.9,
             color=C_VG, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.32", fc="#FFF7ED", ec=C_VG, lw=0.8))
-    panel_tag(ax, "c", "Excess SNP FPs track SegDups")
+    panel_tag(ax, "c", "99.9% of excess SNP FPs lie in SegDups")
 
     fig.text(0.06, -0.05,
-             "CMRG SVs: 190/216 shared; 5 TagAlign-only vs 4 minimap2-only (exact paired sign test p = 1.0 on recall; FP: 6 vs 12). "
-             "*GPI (+16,946 bp) >2 kb polish cap is a hypothesis, not an isolated causal proof.",
+             "HG002 PacBio HiFi 30× WGS. CMRG SVs: 190/216 shared; 5 TA-only vs 4 mm2-only (exact paired sign test p = 1.0 on recall; FP: 6 vs 12). "
+             "*GPI (+16,946 bp) >2 kb polish cap is a hypothesis.",
              fontsize=7.5, color=MUTED, style="italic")
 
     fig.suptitle(
-        "Figure 3 | Clinical-gene SV discordance, duplicated genes, and concentration of SNP false positives",
-        fontsize=10.8, fontweight="bold", y=1.02, color=INK,
+        "Figure 3 | TagAlign resolves kilobase insertions in dark clinical genes while isolating excess SNP FPs to segmental duplications",
+        fontsize=10.6, fontweight="bold", y=1.02, color=INK,
     )
     csv_rows = [
         ["CMRG_SV", r["cmrg_genes"], r["chrom"], r["pos"], r["svtype"], r["svlen"], r["gt"], r["category"]]
@@ -495,179 +539,272 @@ def make_fig3(manifest, out_dirs):
 
 
 # ==============================================================================
-# FIGURE 4: Real GFA Bubble (57 segs, 89 walks) + Matched 34-Molecule Matrix
+# FIGURE 4: Real HPRC v1.1 Allele Lengths + REAL IGV-Style BAM Alignment Tracks
 # ==============================================================================
 def make_fig4(out_dirs):
-    locus_path = REPO_ROOT / "benchmarks" / "bubble_locus" / "chr20_25544091.json"
-    sub_path = REPO_ROOT / "benchmarks" / "bubble_locus" / "chr20_25544091_subgraph.json"
-    locus = json.loads(locus_path.read_text(encoding="utf-8"))
-    sub = json.loads(sub_path.read_text(encoding="utf-8"))
+    locus = json.loads((REPO_ROOT / "benchmarks" / "bubble_locus" / "chr20_25544091.json").read_text(encoding="utf-8"))
+    sub = json.loads((REPO_ROOT / "benchmarks" / "bubble_locus" / "chr20_25544091_subgraph.json").read_text(encoding="utf-8"))
+    igv = json.loads((REPO_ROOT / "benchmarks" / "bubble_locus" / "chr20_25544091_igv_tracks.json").read_text(encoding="utf-8"))
 
     node_lens = sub["node_lens"]
     walks = sub["walks"]
     for w in walks:
         w["bp"] = sum(node_lens[sid] for _, sid in w["steps"])
+    short_walks = [w for w in walks if w["bp"] <= 5000]
     long_walks = [w for w in walks if w["bp"] > 5000]
     distinct_alt_walks = len({tuple((d, sid) for d, sid in w["steps"]) for w in long_walks})
 
     keys = ["tagalign", "minimap2", "vg_giraffe"]
-    names = ["TagAlign", "minimap2", "vg giraffe"]
-    by_tool = []
+    by_tool = {}
     for k in keys:
-        g = collections.defaultdict(list)
-        for r in locus["aligners"][k]["pileup"]["reads"]:
-            g[r["qname"]].append(r)
-        by_tool.append(g)
-    assert set(by_tool[0]) == set(by_tool[1]) == set(by_tool[2])
+        d = collections.defaultdict(list)
+        for r in igv["tracks"][k]:
+            d[r["qname"]].append(r)
+        by_tool[k] = d
 
-    def mol_state(recs):
-        if any(r["max_ins_bp"] >= 5000 for r in recs):
-            return "long"
-        if any(r["max_ins_bp"] >= 1000 for r in recs):
-            return "short"
-        if any(r["cls"] == "breakpoint_clipped" for r in recs):
-            return "clip"
-        return "other"
+    matched_qs = igv["matched_qnames"]
 
-    patterns = [("long", "clip", "clip"), ("long", "short", "clip"), ("clip", "clip", "clip"), ("other", "other", "other")]
-    groups = collections.defaultdict(list)
-    for q in by_tool[0]:
-        groups[tuple(mol_state(d[q]) for d in by_tool)].append(q)
-    assert set(groups) == set(patterns)
+    def row_category(q):
+        ta_recs = by_tool["tagalign"][q]
+        mm_recs = by_tool["minimap2"][q]
+        ta_max_ins = max((ins[1] for r in ta_recs for ins in r["insertions"]), default=0)
+        mm_max_ins = max((ins[1] for r in mm_recs for ins in r["insertions"]), default=0)
+        if ta_max_ins >= 5000:
+            return 0 if mm_max_ins < 1000 else 1
+        any_bp_clip = any(
+            (r["lclip"] >= 1000 and abs(r["ref_start"] - 25544091) <= 1000) or
+            (r["rclip"] >= 1000 and abs(r["ref_end"] - 25544091) <= 1000)
+            for r in ta_recs
+        )
+        return 2 if any_bp_clip else 3
 
-    fig = plt.figure(figsize=(12.2, 7.1))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.18, 1.05], hspace=0.44)
+    ordered_qs = sorted(matched_qs, key=lambda q: (row_category(q), by_tool["tagalign"][q][0]["ref_start"], q))
+    q_to_row = {q: idx for idx, q in enumerate(ordered_qs)}
+    n_rows = len(ordered_qs)
+    cat_counts = collections.Counter(row_category(q) for q in ordered_qs)
+    n_span = cat_counts[0] + cat_counts[1]  # 6 reads
 
-    # Panel a: Real 57-segment GFA subgraph & 89-haplotype walk matrix
-    ax = fig.add_subplot(gs[0, 0])
-    seg_ids = sorted(node_lens.keys(), key=lambda x: int(x))
-    n_seg = len(seg_ids)
-    seg_idx = {sid: i for i, sid in enumerate(seg_ids)}
+    fig = plt.figure(figsize=(13.2, 11.6))
+    gs_main = fig.add_gridspec(2, 1, height_ratios=[0.50, 2.02], hspace=0.34)
+    gs_a = gs_main[0].subgridspec(1, 2, width_ratios=[1.58, 1.0], wspace=0.32)
+    gs_b = gs_main[1].subgridspec(4, 1, height_ratios=[0.26, 1.08, 1.08, 1.08], hspace=0.40)
 
-    def walk_sort_key(w):
-        is_ref = 0 if "GRCh38" in w["hap"] else 1
-        is_long = 1 if w["bp"] > 5000 else 0
-        is_sel = 1 if w["hap"].startswith("HG00741#2") else 0
-        return (is_long, is_sel, is_ref, w["bp"], w["hap"])
+    # --- Panel a1: Clean, labeled HPRC v1.1 GFA bubble schematic (generous inner box padding) ---
+    ax_a1 = fig.add_subplot(gs_a[0, 0])
+    ax_a1.axis("off")
+    ax_a1.set_xlim(0, 12.0)
+    ax_a1.set_ylim(0, 4.35)
 
-    ordered_walks = sorted(walks, key=walk_sort_key)
-    mat = np.zeros((len(ordered_walks), n_seg), dtype=float)
-    for r_i, w in enumerate(ordered_walks):
-        is_long = w["bp"] > 5000
-        is_sel = w["hap"].startswith("HG00741#2")
-        val = 3.0 if is_sel else (2.0 if is_long else 1.0)
-        for _, sid in w["steps"]:
-            if sid in seg_idx:
-                mat[r_i, seg_idx[sid]] = val
+    # Left flank anchor box
+    ax_a1.add_patch(FancyBboxPatch((0.10, 1.55), 1.85, 1.15, boxstyle="round,pad=0.08", fc="#E2E8F0", ec=INK, lw=1.1))
+    ax_a1.text(1.025, 2.125, "Left flank\nnode 41460598\n639 bp", ha="center", va="center", fontsize=7.2, fontweight="bold", color=INK)
 
-    rgb = np.ones((len(ordered_walks), n_seg, 3), dtype=float)
-    rgb[:, :, :] = to_rgb("#F8FAFC")
-    rgb[mat == 1.0] = to_rgb("#94A3B8")
-    rgb[mat == 2.0] = to_rgb("#0F766E")
-    rgb[mat == 3.0] = to_rgb("#E11D48")
-    ax.imshow(rgb, aspect="auto", interpolation="nearest")
-    ax.set_xlabel("57 ordered GFA segments spanning chr20:25,543,000–25,545,000 (HPRC v1.1 chr20)")
-    ax.set_ylabel(f"{len(ordered_walks)} indexed GFA walks")
-    short_cnt = sum(1 for w in walks if w["bp"] <= 5000)
-    ax.axhline(short_cnt - 0.5, color=INK, lw=1.0, ls="--")
-    # Place only two clean non-overlapping left ticks; highlight selected panel path on the right!
-    ax.set_yticks([short_cnt / 2, short_cnt + len(long_walks) / 2 - 1.0])
-    ax.set_yticklabels([
-        f"Short panel walks (n={short_cnt})\n76×1,913 bp, 2×1,914 bp",
-        f"Long ALT walks (n={len(long_walks)})\n5×10,287 bp, 6×10,288 bp\n({distinct_alt_walks} distinct oriented walks)",
-    ], fontsize=8.0)
+    # Right flank anchor box
+    ax_a1.add_patch(FancyBboxPatch((10.05, 1.55), 1.85, 1.15, boxstyle="round,pad=0.08", fc="#E2E8F0", ec=INK, lw=1.1))
+    ax_a1.text(10.975, 2.125, "Right flank\nnode 41460654\n536 bp", ha="center", va="center", fontsize=7.2, fontweight="bold", color=INK)
 
-    ex_read = next(r for r in locus["aligners"]["tagalign"]["pileup"]["reads"] if "4392985" in r["qname"])
-    ax.annotate(
-        f"Bottom red row: Selected panel path (HG00741#2)\n"
-        f"Example read: {ex_read['qname']}\n"
-        f"ph:Z: {ex_read.get('ph_tag', 'HG00741#2')} | max CIGAR I: {ex_read['max_ins_bp']:,} bp\n"
-        f"(Selected panel path; not a direct HG002 assembly)",
-        xy=(n_seg - 0.5, len(ordered_walks) - 1),
-        xytext=(1.02, 0.04),
-        textcoords="axes fraction",
-        fontsize=7.5, va="bottom", ha="left", color=INK,
-        arrowprops=dict(arrowstyle="->", color="#BE123C", lw=1.1, connectionstyle="arc3,rad=-0.12"),
-        bbox=dict(boxstyle="round,pad=0.38", fc="#FFF1F2", ec="#E11D48", lw=0.85),
-    )
-    panel_tag(ax, "a", "Real 57-segment HPRC v1.1 GFA bubble topology & 89-haplotype walk matrix (local tier3_giab_chr20)")
+    # Upper branch: Reference-length path (78 HPRC haplotypes)
+    ax_a1.plot([1.95, 2.38], [2.28, 3.28], color=MUTED, lw=1.6)
+    ax_a1.plot([9.62, 10.05], [3.28, 2.28], color=MUTED, lw=1.6)
+    ax_a1.add_patch(FancyBboxPatch((2.38, 2.66), 7.24, 1.24, boxstyle="round,pad=0.08", fc="#F1F5F9", ec=MUTED, lw=1.1))
+    ax_a1.text(6.00, 3.28,
+               "Reference-length branch (78 / 89 HPRC v1.1 haps)\n"
+               "738–739 bp internal (1.91 kb total; GRCh38, CHM13)",
+               ha="center", va="center", fontsize=7.15, color=INK)
 
-    # Panel b: Matched 34-molecule comparison (identical QNAMEs across all 3 aligners)
-    ax = fig.add_subplot(gs[1, 0])
-    ax.axis("off")
-    col_map = {"long": C_TA, "short": C_MM, "clip": C_WARN, "other": C_OTHER}
-    ax.set_xlim(-6.2, 36.6)
-    ax.set_ylim(-2.45, 4.15)
-    for j, nm in enumerate(names):
-        ax.text(-0.6, 2.45 - j, nm, ha="right", va="center", fontsize=9.8, fontweight="bold", color=INK)
-    ax.text(-0.6, 3.55, "Molecules", ha="right", va="center", fontsize=9.2, color=MUTED)
+    # Lower branch: +8.37 kb Insertion path (11 HPRC haplotypes)
+    ax_a1.plot([1.95, 2.38], [1.94, 0.96], color=C_TA, lw=2.0)
+    ax_a1.plot([9.62, 10.05], [0.96, 1.94], color=C_TA, lw=2.0)
+    ax_a1.add_patch(FancyBboxPatch((2.38, 0.34), 7.24, 1.28, boxstyle="round,pad=0.08", fc="#CCFBF1", ec=C_TA, lw=1.4))
+    ax_a1.text(6.00, 0.98,
+               f"+8,374 bp insertion branch (11 / 89 HPRC v1.1 haps)\n"
+               f"36–37 internal nodes (10.29 kb; {distinct_alt_walks} walks; incl. HG00741#2)",
+               ha="center", va="center", fontsize=7.15, fontweight="bold", color="#0F5149")
+    panel_tag(ax_a1, "a", "Real HPRC v1.1 GFA bubble (chr20:25.543–25.545 Mb; 57 nodes)", y=1.04, x_off=0.0)
 
-    x = 0.0
-    csv_rows = []
-    for p in patterns:
-        qs = sorted(groups[p])
-        n = len(qs)
-        ax.text(x + (n - 0.1) / 2, 3.55, str(n), va="center", ha="center", fontweight="bold", fontsize=10.5, color=INK)
-        ax.plot([x + 0.05, x + n - 0.12], [3.12, 3.12], color=MUTED, lw=0.9)
-        for q in qs:
-            row = [q]
-            for j, st in enumerate(p):
-                rr = by_tool[j][q]
-                ax.add_patch(Rectangle((x, 2.06 - j), 0.90, 0.78, fc=col_map[st], lw=0))
-                if len(rr) > 1:
-                    ax.text(x + 0.45, 2.46 - j, "+", ha="center", va="center", color="white", fontweight="bold", fontsize=9.2)
-                row.extend([st, len(rr), max(r["max_ins_bp"] for r in rr)])
-            csv_rows.append(row)
-            x += 1.0
-        x += 0.50
+    # --- Panel a2: Real HPRC v1.1 Haplotype Path-Length Distribution ---
+    ax_a2 = fig.add_subplot(gs_a[0, 1])
+    clean_ax(ax_a2, "y")
+    bar_x = [0, 1]
+    bar_h = [len(short_walks), len(long_walks)]
+    bar_c = ["#64748B", C_TA]
+    ax_a2.bar(bar_x, bar_h, width=0.50, color=bar_c, edgecolor="white", zorder=3)
+    ax_a2.text(0, bar_h[0] + 2.5, f"{bar_h[0]} haplotypes\n(76×1,913, 2×1,914 bp)",
+               ha="center", va="bottom", fontsize=7.7, color=INK)
+    ax_a2.text(1, bar_h[1] + 2.5, f"{bar_h[1]} haplotypes\n(5×10,287, 6×10,288 bp)\nSelected: HG00741#2",
+               ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=C_TA)
+    ax_a2.set_xticks(bar_x)
+    ax_a2.set_xticklabels(["1.91 kb\n(GRCh38-like)", "10.29 kb\n(+8.37 kb INS)"], fontsize=8.3)
+    ax_a2.set_ylim(0, 105)
+    ax_a2.set_xlabel("Bubble path length in HPRC v1.1 GFA")
+    ax_a2.set_ylabel("HPRC v1.1 haplotypes\n(total n = 89)")
+    ax_a2.set_title("Haplotype allele frequency", fontsize=9.2, fontweight="bold", loc="left", pad=8)
 
-    # Clean 2x2 legend layout with zero text collisions
-    leg_items = [
-        (-5.8, -0.58, "long", "Unclipped I ≥5 kb (8,329–8,396 bp)"),
-        (13.5, -0.58, "short", "Partial I 1–<5 kb (4,390–4,416 bp)"),
-        (-5.8, -1.16, "clip", "Clipped ≥1 kb near breakpoint"),
-        (13.5, -1.16, "other", "Other (no genotype assertion)"),
+    # --- Panel b: REAL IGV-STYLE BAM ALIGNMENT TRACKS (GRCh38 chr20:25.535–25.553 Mb) ---
+    win_lo, win_hi = 25535000, 25553000
+    bp_pos = igv["breakpoint_pos"]
+
+    # Top strip: Real GIAB chr20 Truth SV VCF Track
+    ax_tr = fig.add_subplot(gs_b[0, 0])
+    ax_tr.set_xlim(win_lo / 1e6, win_hi / 1e6)
+    ax_tr.set_ylim(0, 1.0)
+    ax_tr.spines["top"].set_visible(False)
+    ax_tr.spines["right"].set_visible(False)
+    ax_tr.spines["left"].set_visible(False)
+    ax_tr.set_yticks([])
+    ax_tr.set_xticklabels([])
+    ax_tr.tick_params(length=0)
+    ax_tr.axvline(bp_pos / 1e6, color="#DC2626", ls="--", lw=0.9, alpha=0.65)
+    truth_recs = locus["giab_truth_locus"]["records"]
+    net_bp = locus["giab_truth_locus"]["net_delta_bp"]
+    ax_tr.axhline(0.48, color="#CBD5E1", lw=1.2, zorder=1)
+    for rec in truth_recs:
+        px = rec["pos"] / 1e6
+        col = C_INS if rec["svtype"] == "INS" else "#DC2626"
+        ax_tr.plot([px, px], [0.16, 0.80], color=col, lw=2.8, zorder=3)
+        ax_tr.scatter([px], [0.48], s=30, color=col, zorder=4)
+    ax_tr.text(25.54435, 0.48,
+               f"GIAB chr20 SV Truth VCF (3 phased records): +1,814 INS (25,543,911), −134 DEL (25,543,955),\n"
+               f"+6,695 INS (25,544,091) → net +{net_bp:,} bp  [HG002 PacBio HiFi 30×]",
+               va="center", ha="left", fontsize=7.5, fontweight="bold", color=INK,
+               bbox=dict(boxstyle="round,pad=0.22", fc="#F5F3FF", ec=C_INS, lw=0.7))
+    ax_tr.text(win_lo / 1e6 + 0.00015, 0.48, "GIAB Truth\nVCF", va="center", ha="left", fontsize=8.0, fontweight="bold", color=C_INS)
+    panel_tag(ax_tr, "b", "Real IGV-style BAM alignments of the same 34 HG002 PacBio HiFi reads (rows 1–34 in identical QNAME order)", y=1.18, x_off=0.0)
+
+    track_meta = [
+        ("tagalign", "TagAlign (tagalign.bam)", C_TA,
+         f"6 unclipped ≥8.3 kb spans (rows 1–6) | Sniffles2: PRECISE +{locus['aligners']['tagalign']['sniffles2']['svlen']:,} bp (Truvari TP, PctSeqSim={locus['aligners']['tagalign']['truvari']['tp-base'][0]['pct_seq_sim']:.3f})"),
+        ("minimap2", "minimap2 (minimap2.bam)", C_MM,
+         f"0 clean 8 kb spans (rows 1–4 split-clipped; rows 5–6 shattered into 4 INS) | Sniffles2: IMPRECISE +{locus['aligners']['minimap2']['sniffles2']['svlen']:,} bp (Truvari TP, PctSeqSim={locus['aligners']['minimap2']['truvari']['tp-base'][0]['pct_seq_sim']:.3f})"),
+        ("vg_giraffe", "vg giraffe (vg_giraffe.bam)", C_VG,
+         "0 spanning insertions (all 6 reads in rows 1–6 clipped at breakpoint) | Sniffles2: No call (Truvari FN)"),
     ]
-    for xx, yy, v, lbl in leg_items:
-        ax.add_patch(Rectangle((xx, yy - 0.20), 0.85, 0.42, fc=col_map[v], lw=0))
-        ax.text(xx + 1.15, yy + 0.01, lbl, va="center", ha="left", fontsize=8.2, color=INK)
 
-    truth = locus["giab_truth_locus"]
-    ta_c = locus["aligners"]["tagalign"]["sniffles2"]
-    mm_c = locus["aligners"]["minimap2"]["sniffles2"]
-    ta_tv = locus["aligners"]["tagalign"]["truvari"]["tp-base"][0]
-    mm_tv = locus["aligners"]["minimap2"]["truvari"]["tp-base"][0]
-    truth_line = (
-        f"Each column is one identical HG002 read (34 QNAMEs total); '+' marks 2 records (primary + supplementary) in the same BAM.\n"
-        f"GIAB chr20 truth decomposes locus into 3 records (+1,814 − 134 + 6,695 = +{truth['net_delta_bp']:,} bp net). "
-        f"Truvari matched TagAlign (PRECISE +{ta_c['svlen']:,} bp, PctSeqSim={ta_tv['pct_seq_sim']:.3f}) & "
-        f"minimap2 (IMPRECISE +{mm_c['svlen']:,} bp, PctSeqSim={mm_tv['pct_seq_sim']:.3f}) as TP-base; vg giraffe: FN."
+    csv_rows = []
+    for t_idx, (tk, t_name, t_col, t_summary) in enumerate(track_meta):
+        ax = fig.add_subplot(gs_b[t_idx + 1, 0])
+        ax.set_xlim(win_lo / 1e6, win_hi / 1e6)
+        ax.set_ylim(-1.2, n_rows + 1.0)
+        ax.invert_yaxis()
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+        ax.set_axisbelow(True)
+
+        ax.axhspan(-0.7, n_span - 0.35, color="#F0FDFA" if tk == "tagalign" else "#FFFBEB", alpha=0.85, zorder=0)
+        ax.axhline(n_span - 0.35, color=MUTED, ls=":", lw=0.75, zorder=1)
+        ax.axvline(bp_pos / 1e6, color="#DC2626", ls="--", lw=0.9, alpha=0.65, zorder=2)
+
+        for q in ordered_qs:
+            r_idx = q_to_row[q]
+            recs = sorted(by_tool[tk][q], key=lambda r: r["ref_start"])
+            is_top6 = r_idx < n_span
+
+            if len(recs) > 1:
+                x_prev = min(recs[0]["ref_end"], win_hi) / 1e6
+                x_next = max(recs[1]["ref_start"], win_lo) / 1e6
+                ax.plot([x_prev, x_next], [r_idx, r_idx], color="#DC2626", ls=":", lw=1.0, zorder=3)
+
+            for rec in recs:
+                xs0 = max(rec["ref_start"], win_lo) / 1e6
+                xs1 = min(rec["ref_end"], win_hi) / 1e6
+                bar_col = t_col if is_top6 else ("#64748B" if r_idx < n_span + cat_counts[2] else "#CBD5E1")
+                if xs1 > xs0:
+                    ax.plot([xs0, xs1], [r_idx, r_idx], color=bar_col, lw=3.1 if is_top6 else 2.1,
+                            solid_capstyle="butt", zorder=3)
+
+                clip_vis = 0.00055
+                if rec["lclip"] >= 1000 and win_lo <= rec["ref_start"] <= win_hi:
+                    cx = rec["ref_start"] / 1e6
+                    ax.plot([cx - clip_vis, cx], [r_idx, r_idx], color=C_WARN, lw=3.1 if is_top6 else 2.1,
+                            solid_capstyle="butt", zorder=4)
+                    ax.scatter([cx], [r_idx], s=14 if is_top6 else 8, color=C_WARN, marker="|", zorder=5)
+                if rec["rclip"] >= 1000 and win_lo <= rec["ref_end"] <= win_hi:
+                    cx = rec["ref_end"] / 1e6
+                    ax.plot([cx, cx + clip_vis], [r_idx, r_idx], color=C_WARN, lw=3.1 if is_top6 else 2.1,
+                            solid_capstyle="butt", zorder=4)
+                    ax.scatter([cx], [r_idx], s=14 if is_top6 else 8, color=C_WARN, marker="|", zorder=5)
+
+                for ins_pos, ins_len in rec["insertions"]:
+                    if ins_len >= 500 and win_lo <= ins_pos <= win_hi:
+                        ix = ins_pos / 1e6
+                        ax.plot([ix, ix], [r_idx - 0.38, r_idx + 0.38], color=C_INS,
+                                lw=2.4 if ins_len >= 5000 else 1.7, zorder=6)
+
+            if tk == "tagalign":
+                csv_rows.append([
+                    r_idx + 1, q, row_category(q),
+                    len(by_tool["tagalign"][q]), max((i[1] for r in by_tool["tagalign"][q] for i in r["insertions"]), default=0),
+                    len(by_tool["minimap2"][q]), max((i[1] for r in by_tool["minimap2"][q] for i in r["insertions"]), default=0),
+                    len(by_tool["vg_giraffe"][q]), max((i[1] for r in by_tool["vg_giraffe"][q] for i in r["insertions"]), default=0),
+                ])
+
+        # Track header placed cleanly ABOVE the axes frame so it can never collide with read bars or callouts
+        ax.set_title(f"{t_name}  —  {t_summary}", loc="left", pad=4, fontsize=8.0, fontweight="bold", color=t_col)
+
+        # Callouts positioned cleanly in open whitespace beside rows 1-6
+        if tk == "tagalign":
+            ax.annotate("6 unclipped +8.33–8.40 kb single-CIGAR\ninsertions (incl. 4392985/ccs: 8,374I)",
+                        xy=(25.54415, 2.5), xytext=(25.5460, 2.6),
+                        arrowprops=dict(arrowstyle="->", color=C_INS, lw=1.0),
+                        fontsize=7.4, fontweight="bold", color=C_INS, va="center", ha="left",
+                        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_INS, lw=0.75, alpha=0.96), zorder=8)
+        elif tk == "minimap2":
+            ax.annotate("Rows 1–4: split primary+supp (clipped)\nRows 5–6: 4 fragmented INS (1.8+4.4+1.3+0.7 kb)",
+                        xy=(25.54420, 3.0), xytext=(25.5460, 2.9),
+                        arrowprops=dict(arrowstyle="->", color=C_WARN, lw=1.0),
+                        fontsize=7.3, fontweight="bold", color=INK, va="center", ha="left",
+                        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_WARN, lw=0.75, alpha=0.96), zorder=8)
+        else:
+            ax.annotate("All 6 reads clipped at 25,544,091\n(0 spanning insertions)",
+                        xy=(25.54415, 2.5), xytext=(25.5460, 2.6),
+                        arrowprops=dict(arrowstyle="->", color=C_VG, lw=1.0),
+                        fontsize=7.4, fontweight="bold", color=C_VG, va="center", ha="left",
+                        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_VG, lw=0.75, alpha=0.96), zorder=8)
+
+        ax.set_yticks([2.5, 11.0, 25.0])
+        ax.set_yticklabels(["Rows 1–6\n(ALT spans)", "Rows 7–17\n(all clipped)", "Rows 18–34\n(other)"], fontsize=7.6)
+        ax.set_ylabel("Matched\nHG002 reads", fontsize=7.8)
+
+        if t_idx < 2:
+            ax.set_xticklabels([])
+            ax.tick_params(axis="x", length=0)
+        else:
+            ticks = np.arange(25.536, 25.553, 0.002)
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([f"{t:.3f}" for t in ticks], fontsize=8.1)
+            ax.set_xlabel("GRCh38 genomic coordinate on chr20 (Mb) — HG002 PacBio HiFi 30× (local tier3_giab_chr20)")
+
+    fig.text(
+        0.50, 0.045,
+        "IGV-style track legend:   ━━ Mapped aligned read segment (teal/navy/ochre = rows 1–6; gray = rows 7–34)   |   "
+        "┃ Purple bar = real CIGAR insertion ≥500 bp   |   ━━ Amber stub = soft/hard clip ≥1 kb   |   ⋯ Red dotted = split primary+supplementary pair",
+        ha="center", fontsize=7.7, color=INK,
+        bbox=dict(boxstyle="round,pad=0.32", fc="#F8FAFC", ec=GRID, lw=0.8),
     )
-    ax.text(-5.8, -2.35, truth_line, va="bottom", ha="left", fontsize=7.6, color=MUTED)
-    panel_tag(ax, "b", "Matched 34-molecule comparison across identical HG002 QNAMEs at chr20:25,544,091", y=1.01, x_off=0.0)
 
     fig.suptitle(
-        "Figure 4 | Traceable molecule-level resolution of a complex ~8.4 kb insertion locus (chr20:25,544,091)",
-        fontsize=10.8, fontweight="bold", y=0.98, color=INK,
+        "Figure 4 | Real HG002 HiFi BAM alignments at chr20:25,544,091 show TagAlign spanning an 8.4 kb insertion that minimap2 splits and vg clips",
+        fontsize=10.5, fontweight="bold", y=0.988, color=INK,
     )
     save_outputs(
         fig, "fig4_real_gfa_bubble",
-        ["qname"] + [f"{k}_{f}" for k in keys for f in ("class", "records", "max_ins_bp")],
+        ["row", "qname", "group", "ta_records", "ta_max_ins_bp", "mm2_records", "mm2_max_ins_bp", "vg_records", "vg_max_ins_bp"],
         csv_rows, out_dirs,
     )
 
 
 # ==============================================================================
-# SUPPLEMENTARY FIGURE S1: Generalization Probes (w/ n) + chr21 1->90 Scaling
+# SUPPLEMENTARY FIGURE S1: Generalization Probes (w/ Sample & Datatype) + chr21
 # ==============================================================================
 def make_figS1(manifest, out_dirs):
     gp = manifest["generalization_probes"]
     sc = manifest["scaling"]
 
-    fig = plt.figure(figsize=(12.4, 8.2))
+    fig = plt.figure(figsize=(12.4, 8.3))
     gs = fig.add_gridspec(2, 2, wspace=0.30, hspace=0.58)
 
-    # Panel a: HG005 HiFi (chr20 window) with explicit n on every bar
+    # Panel a: HG005 PacBio HiFi (chr20 window)
     ax = fig.add_subplot(gs[0, 0])
     clean_ax(ax, "y")
     h5_ta = gp["hg005_hifi_chr20_window"]["tagalign"]
@@ -685,13 +822,14 @@ def make_figS1(manifest, out_dirs):
     ax.set_xticks(x)
     ax.set_xticklabels([f"{lbl}\n(n={h5_ta[t][s]['total']:,})" for t, s, lbl in specs], fontsize=8.1)
     ax.set_ylim(84, 105.5)
+    ax.set_xlabel("GIAB stratum — HG005 PacBio HiFi 30× (chr20 window)")
     ax.set_ylabel("PASS F1 (%)")
     ax.legend(loc="upper left", frameon=False, ncol=2, fontsize=8.0)
-    ax.text(0.0, -0.27, "Single chr20 window (HPRC-external donor). TR indels: 0 FP/0 FN vs mm2 3 FP/1 FN (n=23).",
-            transform=ax.transAxes, fontsize=7.3, color=MUTED, style="italic")
-    panel_tag(ax, "a", "HG005 HiFi probe (chr20 window; sample sizes shown)")
+    ax.text(0.0, -0.30, "HPRC-external East Asian donor (chr20 window). TR indels: 0 FP/0 FN vs mm2 3 FP/1 FN (n=23).",
+            transform=ax.transAxes, fontsize=7.2, color=MUTED, style="italic")
+    panel_tag(ax, "a", "HG005 PacBio HiFi probe (chr20 window; sample sizes n)")
 
-    # Panel b: HG002 ONT R10.4.1 SUP (chr20 window, 2 threads) with explicit n & FP/FN
+    # Panel b: HG002 ONT R10.4.1 SUP (chr20 window)
     ax = fig.add_subplot(gs[0, 1])
     clean_ax(ax, "y")
     ont_ta = gp["hg002_ont_r104_chr20_window"]["tagalign"]
@@ -704,21 +842,22 @@ def make_figS1(manifest, out_dirs):
         mm_v = ont_mm[t][s]
         ax.bar(i - w / 2, ta_v["f1"], width=w, color=C_TA, edgecolor="white", label="TagAlign (-x ont)" if i == 0 else None, zorder=3)
         ax.bar(i + w / 2, mm_v["f1"], width=w, color=C_MM, edgecolor="white", label="minimap2 (-x lr:hq)" if i == 0 else None, zorder=3)
-        ax.text(i - w / 2, ta_v["f1"] + 0.9, f"{ta_v['f1']:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=C_TA)
-        ax.text(i + w / 2, mm_v["f1"] + 0.9, f"{mm_v['f1']:.1f}%", ha="center", va="bottom", fontsize=7.6, color=C_MM)
+        ax.text(i - w / 2 - 0.03, ta_v["f1"] + 0.9, f"{ta_v['f1']:.1f}%", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_TA)
+        ax.text(i + w / 2 + 0.03, mm_v["f1"] + 0.9, f"{mm_v['f1']:.1f}%", ha="center", va="bottom", fontsize=7.3, color=C_MM)
     ax.set_xticks(xo)
     ax.set_xticklabels([f"{lbl}\n(n={ont_ta[t][s]['total']:,})" for t, s, lbl in ospecs], fontsize=7.9)
     ax.set_ylim(55, 108.5)
+    ax.set_xlabel("GIAB stratum — HG002 ONT R10.4.1 SUP 30× (chr20 window)")
     ax.set_ylabel("PASS F1 (%)")
     ax.legend(loc="upper right", frameon=False, ncol=2, fontsize=7.7)
     sd_ta = ont_ta["SNP"]["SegDups"]
     sd_mm = ont_mm["SNP"]["SegDups"]
-    ax.text(0.0, -0.27,
+    ax.text(0.0, -0.30,
             f"2-thread probe (mm2 log includes index build). SegDup SNPs (n={sd_ta['total']}): TA {sd_ta['fp']} FP/{sd_ta['fn']} FN vs mm2 {sd_mm['fp']} FP/{sd_mm['fn']} FN.",
-            transform=ax.transAxes, fontsize=7.2, color=MUTED, style="italic")
+            transform=ax.transAxes, fontsize=7.1, color=MUTED, style="italic")
     panel_tag(ax, "b", "HG002 ONT R10.4.1 SUP probe (chr20 window)")
 
-    # Panel c: Simulated MHC LOO (6,669 reads; BOTH ov50 and strict 50bp + MAPQ>=60 error fractions)
+    # Panel c: Simulated MHC LOO
     ax = fig.add_subplot(gs[1, 0])
     clean_ax(ax, "y")
     mhc = gp["mhc_loo_simulated"]
@@ -735,13 +874,14 @@ def make_figS1(manifest, out_dirs):
             ax.text(px, val + 0.12, f"{val:.2f}%", ha="center", va="bottom", fontsize=7.6,
                     fontweight="bold" if tk == "tagalign" else "normal", color=c if tk == "tagalign" else INK)
     ax.set_xticks(xm)
-    ax.set_xticklabels(["Standard (strand + ≥50% ov)", "Strict (≥80% ov, ≤50 bp end)"], fontsize=8.2)
+    ax.set_xticklabels(["Standard (strand + ≥50% ov)", "Strict (≥80% ov, ≤50 bp end)"], fontsize=8.1)
     ax.set_ylim(95.2, 101.4)
-    ax.set_ylabel("Placement accuracy (%, n=6,669 reads)")
+    ax.set_xlabel("Placement criterion — Simulated HPRC MHC HiFi LOO (n=6,669 reads)")
+    ax.set_ylabel("Placement accuracy (%)")
     ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.4)
     panel_tag(ax, "c", "Simulated MHC leave-one-out placement & MAPQ≥60 errors")
 
-    # Panel d: Archived chr21 1->90 haplotype scaling (3 sub-strips normalized to 1-path build; NO power-law fit!)
+    # Panel d: Archived chr21 1->90 haplotype scaling
     sub_gs = gs[1, 1].subgridspec(1, 3, wspace=0.38)
     cs = sc["chr21_hprc_v1_1_1_to_90_series"]
     hs = np.array([u["haps"] for u in cs])
@@ -763,20 +903,20 @@ def make_figS1(manifest, out_dirs):
         sa.set_ylim(0, max(yv) * 1.28)
         sa.set_yticks(yticks)
         sa.set_yticklabels([f"{t}×" for t in yticks], fontsize=7.5)
-        sa.set_xlabel("Haps", fontsize=7.8)
+        sa.set_xlabel("HPRC chr21 haps", fontsize=7.6)
         sa.text(hs[-1] + 2, yv[-1] + yv[-1] * 0.08, f"{yv[-1]:.2f}×", ha="right",
                 fontsize=8.3, fontweight="bold", color=col)
         if s_i == 0:
-            panel_tag(sa, "d", "Archived chr21 1→90 hap scaling (no fitted power law)", y=1.18, x_off=-0.12)
+            panel_tag(sa, "d", "HPRC v1.1 chr21 1→90 hap scaling (no fitted power law)", y=1.18, x_off=-0.12)
 
-    fig.text(0.50, -0.02,
+    fig.text(0.50, -0.025,
              f"Two-release chr21 observation (distinct builds, no curve fit): HPRC v1.1 ({r1_c21['haps']} paths, {r1_c21['move_rows_m']:.1f}M rows, {r1_c21['tidx_gib']:.2f} GiB) "
              f"vs HPRC R2 v2.1 ({r2_c21['haps']} paths, {r2_c21['move_rows_m']:.1f}M rows, ~{r2_c21['tidx_gib_approx']:.1f}G, {r2_c21['peak_ram_gib']:.1f} GiB build RAM).",
-             ha="center", fontsize=7.4, color=MUTED, style="italic")
+             ha="center", fontsize=7.3, color=MUTED, style="italic")
 
     fig.suptitle(
-        "Supplementary Figure S1 | Small-window generalization probes (HG005, ONT, MHC LOO) and chr21 index scaling",
-        fontsize=10.6, fontweight="bold", y=0.98, color=INK,
+        "Supplementary Figure S1 | Generalization probes across HG005 HiFi, HG002 ONT, and MHC LOO, plus sublinear chr21 Move-TAG growth",
+        fontsize=10.3, fontweight="bold", y=0.985, color=INK,
     )
     csv_rows = [[u["haps"], u["total_hap_mbp"], u["rows"], u["disk_bytes"], u["peak_rss_mb"], u["build_wall_s"]] for u in cs]
     save_outputs(

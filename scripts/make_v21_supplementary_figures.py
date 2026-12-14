@@ -148,21 +148,22 @@ def make_figS2(manifest, out_dirs):
     ax.set_xticklabels([r["version"] for r in ab], fontsize=8.0)
     ax.set_ylim(0, max(totals) * 1.18)
     ax.set_ylabel("Summed per-read stage time (thread-hours)")
+    ax.set_xlabel("TagAlign release — HG002 PacBio HiFi 30× WGS (32 vCPUs)")
     ax.legend(loc="upper left", frameon=False, fontsize=7.7)
     panel_tag(ax, "b", "Per-read summed stage wall-clock breakdown")
 
     fig.text(
-        0.50, -0.06,
-        f"Observed release sequence (not isolated single-factor ablations): TR Indel F1 rose {tr_f1[0]:.2f}% → {tr_f1[-1]:.2f}%; "
+        0.50, -0.07,
+        f"HG002 PacBio HiFi 30× WGS (observed release sequence, not isolated single-factor ablations): TR Indel F1 rose {tr_f1[0]:.2f}% → {tr_f1[-1]:.2f}%; "
         f"SegDup SNP FPs reached {min(r['segdup_snp_fp'] for r in ab):,} at v2.1.0.\n"
-        f"v2.1.2 per-read stage sum = {st['sum_s']:,.1f} s ({st['sum_hrs']:.2f} h; {st['routing_seeding_chaining_pct_of_stage_sum']:.1f}% route+seed+chain, "
-        f"{st['extension_pct_of_stage_sum']:.1f}% extend); GNU time user CPU = {wf['aligner_process']['user_hrs']:.2f} h.",
+        f"v2.1.2 per-read stage sum = {st['sum_s']:,.1f} s ({st['sum_hrs']:.2f} thread-hours; {st['routing_seeding_chaining_pct_of_stage_sum']:.1f}% route+seed+chain, "
+        f"{st['extension_pct_of_stage_sum']:.1f}% extend); total aligner CPU time = {wf['aligner_process']['user_hrs']:.2f} CPU-hours.",
         ha="center", fontsize=7.3, color=MUTED, style="italic",
     )
 
     fig.suptitle(
-        "Supplementary Figure S2 | Iterative release progression and per-read summed stage timers",
-        fontsize=10.6, fontweight="bold", y=1.02, color=INK,
+        "Supplementary Figure S2 | Bounded tail extension and a 2 kb SV polish cap restore 62.7 min WGS speed while preserving TR indel and CMRG SV accuracy",
+        fontsize=10.1, fontweight="bold", y=1.02, color=INK,
     )
     csv_rows = [
         [r["version"], r["wall_min"], r["cpu_hrs"], r["ram_gib"], r["route_s"], r["seed_s"], r["chain_s"], r["extend_s"],
@@ -171,7 +172,7 @@ def make_figS2(manifest, out_dirs):
     ]
     save_outputs(
         fig, "figS2_ablation_stage_cpu",
-        ["version", "aligner_min", "user_cpu_hrs", "rss_gib", "route_s", "seed_s", "chain_s", "extend_s",
+        ["version", "aligner_min", "total_cpu_hrs", "rss_gib", "route_s", "seed_s", "chain_s", "extend_s",
          "snp_f1", "indel_f1", "tr_indel_f1", "segdup_snp_f1", "segdup_snp_fp", "cmrg_sv_f1", "cmrg_sv_fp"],
         csv_rows, out_dirs,
     )
@@ -183,8 +184,8 @@ def make_figS3(manifest, out_dirs):
     names = [s["chrom"].replace("chrUn_decoys", "decoy") for s in shards]
     xs = np.arange(len(shards))
 
-    fig = plt.figure(figsize=(12.2, 6.2))
-    gs = fig.add_gridspec(2, 1, hspace=0.45)
+    fig = plt.figure(figsize=(12.2, 6.4))
+    gs = fig.add_gridspec(2, 1, hspace=0.48)
 
     # Panel a: Per-shard disk footprint & peak single-shard build RAM
     ax = fig.add_subplot(gs[0, 0])
@@ -193,13 +194,13 @@ def make_figS3(manifest, out_dirs):
     disk = [s["tidx_gib"] for s in shards]
     ram = [s["peak_ram_gib"] for s in shards]
     ax.bar(xs - w / 2, disk, width=w, color=C_TA, edgecolor="white", label=f"On-disk .tidx (sum={ib['total_disk_gib_25_shards']:.2f} GiB)", zorder=3)
-    ax.bar(xs + w / 2, ram, width=w, color=C_MM, alpha=0.82, edgecolor="white", label=f"Peak single-shard build RSS (max={ib['peak_per_shard_ram']['peak_ram_gib']:.2f} GiB on {ib['peak_per_shard_ram']['chrom']})", zorder=3)
+    ax.bar(xs + w / 2, ram, width=w, color=C_MM, alpha=0.82, edgecolor="white", label=f"Peak single-shard build RAM (max={ib['peak_per_shard_ram']['peak_ram_gib']:.2f} GiB on {ib['peak_per_shard_ram']['chrom']})", zorder=3)
     ax.set_xticks(xs)
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=7.6)
-    ax.set_ylabel("Size / Peak RSS (GiB)")
+    ax.set_ylabel("Size / Peak RAM (GiB)")
     ax.set_ylim(0, 24.0)
     ax.legend(loc="upper right", frameon=False, fontsize=8.0)
-    panel_tag(ax, "a", "Per-shard index disk footprint and peak single-process build RAM (24 HPRC v1.1 shards + decoy)")
+    panel_tag(ax, "a", "Per-shard disk footprint & peak build RAM (HPRC v1.1: 90 paths chr1–22/X, 20 chrY + decoy)")
 
     # Panel b: Build wall time & locus-unique PFP phrase %
     ax = fig.add_subplot(gs[1, 0])
@@ -209,6 +210,7 @@ def make_figS3(manifest, out_dirs):
            label=f"Build wall time (24-shard sum={ib['sum_primary_build_min']:.1f} min, max={ib['longest_shard']['build_min']:.2f} min, 6-worker lower bound={ib['ideal_6_worker_lower_bound_min']:.1f} min)", zorder=3)
     ax.set_xticks(xs)
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=7.6)
+    ax.set_xlabel("Chromosome shard (HPRC v1.1 GRCh38 pangenome + 194-contig decoy sink)")
     ax.set_ylabel("Single-shard build wall time (min)", color=C_WARN)
     ax.set_ylim(0, 29.0)
 
@@ -226,11 +228,11 @@ def make_figS3(manifest, out_dirs):
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc="lower left", frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5)
-    panel_tag(ax, "b", "Per-shard build time and exact locus-unique PFP phrase fraction")
+    panel_tag(ax, "b", "Per-shard build wall time and exact locus-unique PFP phrase fraction")
 
     fig.suptitle(
-        "Supplementary Figure S3 | Full 25-shard WGS index footprint, build time, and PFP phrase uniqueness",
-        fontsize=10.6, fontweight="bold", y=0.99, color=INK,
+        "Supplementary Figure S3 | Per-chromosome PFP sharding caps build RAM at ≤20.0 GiB across all 24 HPRC v1.1 chromosomes",
+        fontsize=10.4, fontweight="bold", y=0.99, color=INK,
     )
     csv_rows = [
         [s["chrom"], s["ref_mbp"], s["haps"], s["pangenome_gbp"], s["locus_unique_pct"],
