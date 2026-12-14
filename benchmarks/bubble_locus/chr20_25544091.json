@@ -1,10 +1,62 @@
 {
-  "locus": "chr20:25,544,091 (+8,374 bp HPRC structural insertion bubble in HG002)",
-  "giab_truth_sv": {
-    "chrom": "chr20",
-    "pos": 25544091,
-    "svtype": "INS",
-    "giab_v5q_svlen": 6695
+  "locus": "chr20:25,544,091 (HPRC v1.1 structural insertion bubble; local tier3_giab_chr20 HG002 HiFi)",
+  "provenance": {
+    "scope": "local_tier3_giab_chr20_15_27M",
+    "gfa": "/home/antigravity/tagalign/data/tier2_chr20/chr20_full.gfa",
+    "results_dir": "/home/antigravity/tagalign/results/tier3_giab_chr20",
+    "truth_vcf": "/home/antigravity/tagalign/data/tier3_giab_chr20/sv/giab_sv_chr20_15_27M.vcf.gz"
+  },
+  "giab_truth_locus": {
+    "source_vcf": "/home/antigravity/tagalign/data/tier3_giab_chr20/sv/giab_sv_chr20_15_27M.vcf.gz",
+    "window": "chr20:25543500-25544500",
+    "records": [
+      {
+        "chrom": "chr20",
+        "pos": 25543911,
+        "id": ".",
+        "svtype": "INS",
+        "svlen": 1814,
+        "signed_delta_bp": 1814,
+        "ref_len": 1,
+        "alt_len": 1815,
+        "alt_sha256": "312d16cc63a70104",
+        "gt": "1|0",
+        "filter": ".",
+        "info_lcr": "0.986681",
+        "info_remap": "partial"
+      },
+      {
+        "chrom": "chr20",
+        "pos": 25543955,
+        "id": ".",
+        "svtype": "DEL",
+        "svlen": 134,
+        "signed_delta_bp": -134,
+        "ref_len": 135,
+        "alt_len": 1,
+        "alt_sha256": "6b23c0d5f35d1b11",
+        "gt": "1|0",
+        "filter": ".",
+        "info_lcr": "0.942816",
+        "info_remap": "partial"
+      },
+      {
+        "chrom": "chr20",
+        "pos": 25544091,
+        "id": ".",
+        "svtype": "INS",
+        "svlen": 6695,
+        "signed_delta_bp": 6695,
+        "ref_len": 1,
+        "alt_len": 6696,
+        "alt_sha256": "4629d633e42053ab",
+        "gt": "1|0",
+        "filter": ".",
+        "info_lcr": "0.990449",
+        "info_remap": "partial"
+      }
+    ],
+    "net_delta_bp": 8375
   },
   "gfa_bubble": {
     "chrom": "chr20",
@@ -23,8 +75,16 @@
     },
     "ref_span_bp": 1913,
     "ref_n_nodes": 20,
-    "n_ref_haps": 43,
-    "n_ins_haps": 6,
+    "n_spanning_walks": 89,
+    "n_ref_haps": 78,
+    "n_ins_haps": 11,
+    "n_distinct_oriented_alt_walks": 5,
+    "walk_length_histogram": {
+      "1913": 76,
+      "1914": 2,
+      "10287": 5,
+      "10288": 6
+    },
     "ref_hap_examples": [
       "CHM13#0",
       "GRCh38#0",
@@ -41,10 +101,28 @@
         "path_bp": 10287
       },
       {
+        "hap": "HG01109#1",
+        "delta_bp": 8374,
+        "n_nodes": 36,
+        "path_bp": 10287
+      },
+      {
+        "hap": "HG01891#1",
+        "delta_bp": 8375,
+        "n_nodes": 37,
+        "path_bp": 10288
+      },
+      {
         "hap": "HG02486#2",
         "delta_bp": 8374,
         "n_nodes": 36,
         "path_bp": 10287
+      },
+      {
+        "hap": "HG02572#1",
+        "delta_bp": 8375,
+        "n_nodes": 37,
+        "path_bp": 10288
       },
       {
         "hap": "HG02723#1",
@@ -59,10 +137,22 @@
         "path_bp": 10287
       },
       {
+        "hap": "HG03453#2",
+        "delta_bp": 8375,
+        "n_nodes": 37,
+        "path_bp": 10288
+      },
+      {
         "hap": "HG03540#2",
         "delta_bp": 8375,
         "n_nodes": 37,
         "path_bp": 10288
+      },
+      {
+        "hap": "HG03579#2",
+        "delta_bp": 8374,
+        "n_nodes": 36,
+        "path_bp": 10287
       },
       {
         "hap": "NA18906#2",
@@ -74,14 +164,21 @@
   },
   "aligners": {
     "tagalign": {
+      "bam": "/home/antigravity/tagalign/results/tier3_giab_chr20/tagalign.bam",
       "pileup": {
         "summary": {
           "total_records": 34,
-          "full_ins_span_ge5kb": 6,
-          "partial_ins_span_1to5kb": 0,
-          "breakpoint_clipped_ge1kb": 11,
-          "supplementary_splits": 0,
-          "ref_allele_reads": 17
+          "unique_molecules": 34,
+          "full_ins_span_ge5kb_records": 6,
+          "partial_ins_span_1to5kb_records": 0,
+          "breakpoint_clipped_ge1kb_records": 11,
+          "supplementary_splits_records": 0,
+          "other_records": 17,
+          "molecule_counts": {
+            "full_ins_span": 6,
+            "breakpoint_clipped": 11,
+            "other": 17
+          }
         },
         "reads": [
           {
@@ -352,7 +449,7 @@
             "max_ins_pos": 25543040,
             "hap": "CHM13#0#chr20:25495748-25509098",
             "hn": 35,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190830_220126/9898182/ccs",
@@ -367,7 +464,7 @@
             "max_ins_pos": 25543040,
             "hap": "HG00733#1#JAHEPQ010000022.1:25475367-25492403",
             "hn": 5,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/74055974/ccs",
@@ -382,7 +479,7 @@
             "max_ins_pos": 25543910,
             "hap": "HG01109#1#JAHEPA010000069.1:25482921-25495122",
             "hn": 6,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/59836019/ccs",
@@ -397,7 +494,7 @@
             "max_ins_pos": 25543040,
             "hap": "GRCh38#0#chr20:25533817-25547077",
             "hn": 71,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/159057837/ccs",
@@ -412,7 +509,7 @@
             "max_ins_pos": 25543040,
             "hap": "CHM13#0#chr20:25498543-25516690",
             "hn": 44,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116524731/ccs",
@@ -427,7 +524,7 @@
             "max_ins_pos": 25543040,
             "hap": "CHM13#0#chr20:25499334-25512229",
             "hn": 20,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/119670520/ccs",
@@ -442,7 +539,7 @@
             "max_ins_pos": 25545988,
             "hap": "GRCh38#0#chr20:25537485-25549659",
             "hn": 43,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/45679272/ccs",
@@ -457,7 +554,7 @@
             "max_ins_pos": 25543040,
             "hap": "GRCh38#0#chr20:25541404-25554653",
             "hn": 34,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/104857854/ccs",
@@ -472,7 +569,7 @@
             "max_ins_pos": 25543273,
             "hap": "GRCh38#0#chr20:25542638-25561859",
             "hn": 165,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190922_010918/65208921/ccs",
@@ -487,7 +584,7 @@
             "max_ins_pos": 25545988,
             "hap": "GRCh38#0#chr20:25544385-25556802",
             "hn": 82,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/2557371/ccs",
@@ -502,7 +599,7 @@
             "max_ins_pos": 25543043,
             "hap": "GRCh38#0#chr20:25532022-25543123",
             "hn": 36,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/33491546/ccs",
@@ -517,7 +614,7 @@
             "max_ins_pos": 25545475,
             "hap": "GRCh38#0#chr20:25543422-25557850",
             "hn": 26,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/123276109/ccs",
@@ -532,7 +629,7 @@
             "max_ins_pos": 25544916,
             "hap": "HG00741#2#JAHALX010000068.1:25489002-25500629",
             "hn": 34,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/18352210/ccs",
@@ -547,7 +644,7 @@
             "max_ins_pos": 25545475,
             "hap": "HG00733#1#JAHEPQ010000022.1:25489881-25507915",
             "hn": 84,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/162006614/ccs",
@@ -562,7 +659,7 @@
             "max_ins_pos": 25544091,
             "hap": "GRCh38#0#chr20:25528861-25542660",
             "hn": 16,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116656394/ccs",
@@ -577,7 +674,7 @@
             "max_ins_pos": 25544091,
             "hap": "HG00741#2#JAHALX010000068.1:25488846-25501485",
             "hn": 5,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/121637661/ccs",
@@ -592,30 +689,98 @@
             "max_ins_pos": 25544091,
             "hap": "GRCh38#0#chr20:25544650-25556280",
             "hn": 45,
-            "cls": "ref_allele"
+            "cls": "other"
           }
         ]
       },
       "sniffles2": {
         "called": true,
+        "chrom": "chr20",
         "pos": 25544091,
+        "id": "Sniffles2.INS.45S0",
+        "svtype": "INS",
+        "ref_len": 1,
+        "alt_len": 8374,
+        "alt_sha256": "eeb3146e7b13da93",
+        "gt": "1/1",
         "filter": "PASS",
         "precision_flag": "PRECISE",
         "svlen": 8373,
         "support": 12,
         "stdev_pos": 0.0,
-        "stdev_len": 20.871
+        "stdev_len": 20.871,
+        "n_candidates": 1
+      },
+      "truvari": {
+        "tp-base": [
+          {
+            "pos": 25544091,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 6695,
+            "filter": ".",
+            "pct_seq_sim": 0.8885,
+            "pct_size_sim": 0.7996,
+            "size_diff": -1678,
+            "start_dist": 0
+          }
+        ],
+        "tp-comp": [
+          {
+            "pos": 25544091,
+            "id": "Sniffles2.INS.45S0",
+            "svtype": "INS",
+            "svlen": 8373,
+            "filter": "PASS",
+            "pct_seq_sim": 0.8885,
+            "pct_size_sim": 0.7996,
+            "size_diff": -1678,
+            "start_dist": 0
+          }
+        ],
+        "fp": [],
+        "fn": [
+          {
+            "pos": 25543911,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 1814,
+            "filter": ".",
+            "pct_seq_sim": 0.3563,
+            "pct_size_sim": 0.2166,
+            "size_diff": -6559,
+            "start_dist": -180
+          },
+          {
+            "pos": 25543955,
+            "id": ".",
+            "svtype": "DEL",
+            "svlen": 134,
+            "filter": ".",
+            "pct_seq_sim": 0.0317,
+            "pct_size_sim": 0.016,
+            "size_diff": -8239,
+            "start_dist": -136
+          }
+        ]
       }
     },
     "minimap2": {
+      "bam": "/home/antigravity/tagalign/results/tier3_giab_chr20/minimap2.bam",
       "pileup": {
         "summary": {
           "total_records": 38,
-          "full_ins_span_ge5kb": 0,
-          "partial_ins_span_1to5kb": 2,
-          "breakpoint_clipped_ge1kb": 19,
-          "supplementary_splits": 4,
-          "ref_allele_reads": 17
+          "unique_molecules": 34,
+          "full_ins_span_ge5kb_records": 0,
+          "partial_ins_span_1to5kb_records": 2,
+          "breakpoint_clipped_ge1kb_records": 19,
+          "supplementary_splits_records": 4,
+          "other_records": 17,
+          "molecule_counts": {
+            "partial_ins_span": 2,
+            "breakpoint_clipped": 15,
+            "other": 17
+          }
         },
         "reads": [
           {
@@ -946,7 +1111,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190830_220126/9898182/ccs",
@@ -961,7 +1126,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/59836019/ccs",
@@ -976,7 +1141,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/159057837/ccs",
@@ -991,7 +1156,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116524731/ccs",
@@ -1006,7 +1171,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/119670520/ccs",
@@ -1021,7 +1186,7 @@
             "max_ins_pos": 25545988,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/45679272/ccs",
@@ -1036,7 +1201,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/104857854/ccs",
@@ -1051,7 +1216,7 @@
             "max_ins_pos": 25543273,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190922_010918/65208921/ccs",
@@ -1066,7 +1231,7 @@
             "max_ins_pos": 25545988,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/2557371/ccs",
@@ -1081,7 +1246,7 @@
             "max_ins_pos": 25543043,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/74055974/ccs",
@@ -1096,7 +1261,7 @@
             "max_ins_pos": 25543043,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/33491546/ccs",
@@ -1111,7 +1276,7 @@
             "max_ins_pos": 25545475,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/123276109/ccs",
@@ -1126,7 +1291,7 @@
             "max_ins_pos": 25544916,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/18352210/ccs",
@@ -1141,7 +1306,7 @@
             "max_ins_pos": 25545475,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/162006614/ccs",
@@ -1156,7 +1321,7 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116656394/ccs",
@@ -1171,7 +1336,7 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/121637661/ccs",
@@ -1186,30 +1351,97 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           }
         ]
       },
       "sniffles2": {
         "called": true,
+        "chrom": "chr20",
         "pos": 25544091,
+        "id": "Sniffles2.INS.41S0",
+        "svtype": "INS",
+        "ref_len": 1,
+        "alt_len": 8554,
+        "alt_sha256": "c0ec908d48540df5",
+        "gt": "1/1",
         "filter": "PASS",
         "precision_flag": "IMPRECISE",
         "svlen": 8553,
         "support": 15,
         "stdev_pos": 90.0,
-        "stdev_len": 89.879
+        "stdev_len": 89.879,
+        "n_candidates": 1
+      },
+      "truvari": {
+        "tp-base": [
+          {
+            "pos": 25544091,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 6695,
+            "filter": ".",
+            "pct_seq_sim": 0.8776,
+            "pct_size_sim": 0.7828,
+            "size_diff": -1858,
+            "start_dist": 0
+          }
+        ],
+        "tp-comp": [
+          {
+            "pos": 25544091,
+            "id": "Sniffles2.INS.41S0",
+            "svtype": "INS",
+            "svlen": 8553,
+            "filter": "PASS",
+            "pct_seq_sim": 0.8776,
+            "pct_size_sim": 0.7828,
+            "size_diff": -1858,
+            "start_dist": 0
+          }
+        ],
+        "fp": [],
+        "fn": [
+          {
+            "pos": 25543911,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 1814,
+            "filter": ".",
+            "pct_seq_sim": 0.3501,
+            "pct_size_sim": 0.2121,
+            "size_diff": -6739,
+            "start_dist": -180
+          },
+          {
+            "pos": 25543955,
+            "id": ".",
+            "svtype": "DEL",
+            "svlen": 134,
+            "filter": ".",
+            "pct_seq_sim": 0.0311,
+            "pct_size_sim": 0.0157,
+            "size_diff": -8419,
+            "start_dist": -136
+          }
+        ]
       }
     },
     "vg_giraffe": {
+      "bam": "/home/antigravity/tagalign/results/tier3_giab_chr20/vg_giraffe.bam",
       "pileup": {
         "summary": {
           "total_records": 34,
-          "full_ins_span_ge5kb": 0,
-          "partial_ins_span_1to5kb": 0,
-          "breakpoint_clipped_ge1kb": 17,
-          "supplementary_splits": 0,
-          "ref_allele_reads": 17
+          "unique_molecules": 34,
+          "full_ins_span_ge5kb_records": 0,
+          "partial_ins_span_1to5kb_records": 0,
+          "breakpoint_clipped_ge1kb_records": 17,
+          "supplementary_splits_records": 0,
+          "other_records": 17,
+          "molecule_counts": {
+            "breakpoint_clipped": 17,
+            "other": 17
+          }
         },
         "reads": [
           {
@@ -1480,7 +1712,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190830_220126/9898182/ccs",
@@ -1495,7 +1727,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/59836019/ccs",
@@ -1510,7 +1742,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/159057837/ccs",
@@ -1525,7 +1757,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116524731/ccs",
@@ -1540,7 +1772,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/119670520/ccs",
@@ -1555,7 +1787,7 @@
             "max_ins_pos": 25545988,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/45679272/ccs",
@@ -1570,7 +1802,7 @@
             "max_ins_pos": 25543040,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/104857854/ccs",
@@ -1585,7 +1817,7 @@
             "max_ins_pos": 25543278,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190922_010918/65208921/ccs",
@@ -1600,7 +1832,7 @@
             "max_ins_pos": 25545988,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/2557371/ccs",
@@ -1615,7 +1847,7 @@
             "max_ins_pos": 25543043,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/74055974/ccs",
@@ -1630,7 +1862,7 @@
             "max_ins_pos": 25543043,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/33491546/ccs",
@@ -1645,7 +1877,7 @@
             "max_ins_pos": 25545475,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/123276109/ccs",
@@ -1660,7 +1892,7 @@
             "max_ins_pos": 25544920,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64011_190901_095311/18352210/ccs",
@@ -1675,7 +1907,7 @@
             "max_ins_pos": 25545475,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190920_173625/162006614/ccs",
@@ -1690,7 +1922,7 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64012_190921_234837/116656394/ccs",
@@ -1705,7 +1937,7 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           },
           {
             "qname": "m64015_190920_185703/121637661/ccs",
@@ -1720,7 +1952,7 @@
             "max_ins_pos": 25544091,
             "hap": "",
             "hn": null,
-            "cls": "ref_allele"
+            "cls": "other"
           }
         ]
       },
@@ -1729,7 +1961,48 @@
         "precision_flag": "MISSED (FN)",
         "svlen": 0,
         "stdev_pos": null,
-        "stdev_len": null
+        "stdev_len": null,
+        "n_candidates": 0
+      },
+      "truvari": {
+        "tp-base": [],
+        "tp-comp": [],
+        "fp": [],
+        "fn": [
+          {
+            "pos": 25543911,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 1814,
+            "filter": ".",
+            "pct_seq_sim": null,
+            "pct_size_sim": null,
+            "size_diff": null,
+            "start_dist": null
+          },
+          {
+            "pos": 25543955,
+            "id": ".",
+            "svtype": "DEL",
+            "svlen": 134,
+            "filter": ".",
+            "pct_seq_sim": null,
+            "pct_size_sim": null,
+            "size_diff": null,
+            "start_dist": null
+          },
+          {
+            "pos": 25544091,
+            "id": ".",
+            "svtype": "INS",
+            "svlen": 6695,
+            "filter": ".",
+            "pct_seq_sim": null,
+            "pct_size_sim": null,
+            "size_diff": null,
+            "start_dist": null
+          }
+        ]
       }
     }
   }

@@ -1,0 +1,9 @@
+type,stratum,label,tagalign_f1,minimap2_f1,vg_f1,vs_mm2_pp,vs_vg_pp
+SNP,*,All SNPs (n=3.37M),99.6525,99.9272,99.777,-0.2747,-0.1245
+SNP,Easy_NotInDifficult,Easy SNPs (n=2.75M),99.9798,99.9922,99.9842,-0.0124,-0.0044
+SNP,AllTandemRepeats,Tandem-repeat SNPs,99.4721,99.8507,99.0077,-0.3786,0.4644
+SNP,SegDups,SegDup SNPs (n=121k),91.6616,98.5848,95.2207,-6.9232,-3.5591
+INDEL,*,All indels (n=525k),99.0146,99.1572,96.6725,-0.1426,2.3421
+INDEL,AllTandemRepeats,Tandem-repeat indels,99.3189,99.4058,94.8861,-0.0869,4.4328
+INDEL,SegDups,SegDup indels (n=10.8k),93.1157,98.6508,94.3331,-5.5351,-1.2174
+size,D6_15,6–15 bp deletions,99.0424,99.1626,92.6066,-0.1202,6.4358

@@ -140,6 +140,14 @@ def latex_inline_to_html(expr):
         r"(S_1 - S_2)/S_1 < 0.15": "(<i>S</i><sub>1</sub> &minus; <i>S</i><sub>2</sub>)/<i>S</i><sub>1</sub> &lt; 0.15",
         r"\delta = |\Delta h - \Delta q|": "&delta; = |&Delta;<i>h</i> &minus; &Delta;<i>q</i>|",
         r"O(\text{deg})": "<i>O</i>(deg)",
+        r"\bar{\ell} = 95.3\text{ bp}": "&#x2113;&#x0304; = 95.3 bp",
+        r"|\text{len}(\text{REF}) - \text{len}(\text{ALT})| \ge 50\text{ bp}": (
+            "|len(REF) &minus; len(ALT)| &ge; 50 bp"
+        ),
+        r"f_{\text{aln}}": "<i>f</i><sub>aln</sub>",
+        r"N_c = \sum_{h=1}^{H_c} |P_h|": "<i>N</i><sub><i>c</i></sub> = &Sigma;<sub><i>h</i>=1</sub><sup><i>H</i><sub><i>c</i></sub></sup> |<i>P</i><sub><i>h</i></sub>|",
+        r"\omega_i + o \ge \ell_{i'}": "&omega;<sub><i>i</i></sub> + <i>o</i> &ge; &#x2113;<sub><i>i</i>&prime;</sub>",
+        r"\delta_{ji} \le 60\text{ kb}": "&delta;<sub><i>ji</i></sub> &le; 60 kb",
     }
     if s in exact_map:
         return f'<span class="math-inline">{exact_map[s]}</span>'
@@ -595,32 +603,58 @@ def markdown_to_html(md_text, docs_dir):
     return full_html
 
 
+def validate_rendered_html(html_str: str) -> None:
+    """Fail closed on unrendered math commands, broken placeholders, or forbidden headers."""
+    # Strip <code>...</code> and <style>...</style> before checking prose
+    stripped = re.sub(r"<style[^>]*>.*?</style>", "", html_str, flags=re.S)
+    stripped = re.sub(r"<code>.*?</code>", "", stripped, flags=re.S)
+    bad_macros = re.findall(r"\\(?:frac|text|operatorname|bigl|bigr|left|right|lvert|rvert|bar|lfloor|rfloor|lceil|rceil)", stripped)
+    if bad_macros:
+        raise ValueError(f"Unrendered LaTeX macros leaked into HTML: {bad_macros[:5]}")
+    if "@@PH" in stripped:
+        raise ValueError("Unexpanded placeholder token found in rendered HTML")
+    if "Nature Methods" in stripped or "Brief Communication" in stripped:
+        raise ValueError("Forbidden journal label found in rendered white paper HTML")
+
+
+def resolve_chrome(cli_chrome: str | None) -> str | None:
+    import shutil
+    if cli_chrome:
+        return cli_chrome
+    env_bin = os.environ.get("CHROME_BIN")
+    if env_bin:
+        return env_bin
+    for cand in ("google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(cand)
+        if found:
+            return found
+    return None
+
+
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--md", default="/home/antigravity/tagalign/docs/manuscript.md")
-    parser.add_argument(
-        "--out-pdf",
-        default="/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/c62e25de-2a6a-43e3-bcf0-2a1293ce1b8c/TagAlign_v2.1.2_Manuscript.pdf",
-    )
-    parser.add_argument(
-        "--repo-pdf",
-        default="/home/antigravity/tagalign/docs/TagAlign_v2.1.2_Manuscript.pdf",
-    )
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Build TagAlign Technical White Paper PDF offline.")
+    parser.add_argument("--md", default=str(repo_root / "docs" / "manuscript.md"))
+    parser.add_argument("--out-pdf", default=str(repo_root / "docs" / "TagAlign_v2.1.2_Manuscript.pdf"))
+    parser.add_argument("--copy-pdf", default="", help="Optional secondary copy destination (e.g. artifact path).")
+    parser.add_argument("--chrome", default="", help="Optional path to Chrome/Chromium executable (or CHROME_BIN env var).")
     args = parser.parse_args()
 
-    md_text = open(args.md, encoding="utf-8").read()
-    docs_dir = os.path.dirname(os.path.abspath(args.md))
+    md_path = Path(args.md).resolve()
+    md_text = md_path.read_text(encoding="utf-8")
+    docs_dir = str(md_path.parent)
     html_str = markdown_to_html(md_text, docs_dir)
-
-    tmp_html = "/tmp/tagalign_manuscript_render.html"
-    with open(tmp_html, "w", encoding="utf-8") as fh:
-        fh.write(html_str)
+    validate_rendered_html(html_str)
 
     header_tpl = (
         '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7pt;'
         'color:#64748B;padding:0 0.64in;display:flex;justify-content:space-between;">'
         '<span>Sulovari — TagAlign v2.1.2 (Technical White Paper)</span>'
-        '<span>Negative-tax long-read pangenome alignment</span></div>'
+        '<span>Sampled Move-TAG long-read pangenome alignment</span></div>'
     )
     footer_tpl = (
         '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7.2pt;'
@@ -629,28 +663,38 @@ def main():
         '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'
     )
 
-    os.makedirs(os.path.dirname(args.out_pdf), exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        page = browser.new_page()
-        page.goto(f"file://{tmp_html}", wait_until="load")
-        page.pdf(
-            path=args.out_pdf,
-            format="Letter",
-            print_background=True,
-            display_header_footer=True,
-            header_template=header_tpl,
-            footer_template=footer_tpl,
-            margin={"top": "0.60in", "bottom": "0.64in", "left": "0.64in", "right": "0.64in"},
-        )
-        browser.close()
+    out_pdf = Path(args.out_pdf).resolve()
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    chrome_bin = resolve_chrome(args.chrome or None)
 
-    if args.repo_pdf:
-        import shutil
-        shutil.copy2(args.out_pdf, args.repo_pdf)
+    with tempfile.TemporaryDirectory(prefix="tagalign_pdf_") as td:
+        tmp_html = Path(td) / "manuscript_render.html"
+        tmp_html.write_text(html_str, encoding="utf-8")
+        with sync_playwright() as p:
+            launch_kwargs = {"args": ["--no-sandbox"]}
+            if chrome_bin:
+                launch_kwargs["executable_path"] = chrome_bin
+            browser = p.chromium.launch(**launch_kwargs)
+            page = browser.new_page()
+            page.goto(tmp_html.as_uri(), wait_until="load")
+            page.pdf(
+                path=str(out_pdf),
+                format="Letter",
+                print_background=True,
+                display_header_footer=True,
+                header_template=header_tpl,
+                footer_template=footer_tpl,
+                margin={"top": "0.60in", "bottom": "0.64in", "left": "0.64in", "right": "0.64in"},
+            )
+            browser.close()
 
-    sz = os.path.getsize(args.out_pdf) / (1024 * 1024)
-    print(f"Generated print-ready PDF -> {args.out_pdf} ({sz:.2f} MiB)")
+    if args.copy_pdf:
+        dst = Path(args.copy_pdf).resolve()
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out_pdf, dst)
+
+    sz = out_pdf.stat().st_size / (1024 * 1024)
+    print(f"Generated print-ready PDF -> {out_pdf} ({sz:.2f} MiB)")
 
 
 if __name__ == "__main__":

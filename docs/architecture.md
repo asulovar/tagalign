@@ -1,8 +1,10 @@
-# TagAlign v1.0 Architecture Specification
+# TagAlign v1.0 Architecture Specification (Historical)
+
+> **Historical note:** This document records the original v1.0 design. For the current v2.1.2 / v2.2.0-dev architecture (Top-6 exact-key WGS router, `TAGIDX06` fragment-boundary-safe index format, decoy-sink routing, and two-piece affine extension), see [`docs/manuscript.md`](manuscript.md) and [`README.md`](../README.md).
 
 ## Overview
 
-`tagalign` is a CPU-first Rust aligner for PacBio HiFi long reads against compressed human pangenomes (HPRC Minigraph–Cactus GFA v1.1). Instead of traversing variation graphs or decompressing GBWT haplotypes during seeding and chaining, `tagalign` encodes canonicalized multi-haplotype walks into a zero-copy `mmap`-backed **Sampled Move-TAG** index built via exact Prefix-Free Parsing (PFP).
+`tagalign` is a CPU-first Rust aligner for PacBio HiFi long reads against compressed human pangenomes (HPRC Minigraph–Cactus GFA v1.1). Rather than traversing variation graph edges during seeding and chaining, `tagalign` encodes canonicalized multi-haplotype walks into a zero-copy `mmap`-backed **Sampled Move-TAG** index built via exact Prefix-Free Parsing (PFP).
 
 ---
 

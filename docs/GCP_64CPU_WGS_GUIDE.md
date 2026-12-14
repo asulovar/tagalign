@@ -1,4 +1,6 @@
-# Hands-On Step-by-Step Guide: Running Full 24-Chromosome WGS on a 64-vCPU GCP Spot VM (~$5–$8 Total)
+# Historical Guide (v2.0.0): Running Full 24-Chromosome WGS on a 64-vCPU GCP Spot VM
+
+> **Historical note:** This guide documents the original v2.0.0 64-vCPU setup. The reported v2.1.2 WGS benchmark ran on a 32-vCPU, 251 GiB RAM host (`n2-highmem-32`) against `minimap2 v2.31` and `vg giraffe v1.68.0`. All cloud wrapper scripts now disable uploads and host shutdown by default unless `--gcs-out` and `--poweroff` are explicitly passed.
 
 This guide walks you through every click and command to launch a **64-vCPU / 256 GB RAM / 600 GB SSD** Google Cloud Spot VM (`n2-standard-64`), run the complete **TagAlign v2.0.0 vs. minimap2 v2.31 vs. vg giraffe v1.79** 24-chromosome human WGS benchmark (`HG002` HiFi + `HG002` ONT R10.4.1 + `HG005` HiFi + `DeepVariant 1.8.0` + `hap.py v0.3.12` GIAB v3.5 Stratifications + `Sniffles2`/`Truvari`), and bring the compact results (`wgs_full_benchmarks.tar.gz`, ~5–15 MB) straight back into this repo & manuscript.
 
