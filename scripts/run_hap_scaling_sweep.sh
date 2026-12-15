@@ -228,14 +228,14 @@ for label, path in [("h1_grch38", sys.argv[1]), ("h90_v11", sys.argv[2]), ("h458
                 walks += 1
                 p = line.split("\t", 4)
                 haps.add((p[1], p[2]))
-                if "HG002" in p[1]:
+                if p[1] == "HG002":
                     hg002 = True
             elif t == "P":
                 walks += 1
                 name = line.split("\t", 2)[1]
                 parts = name.split("#")
                 haps.add((parts[0], parts[1] if len(parts) > 1 else "0"))
-                if "HG002" in name:
+                if parts[0] == "HG002":
                     hg002 = True
     stats[label] = {"nodes": nodes, "edges": edges, "walks": walks, "unique_haplotypes": len(haps), "contains_HG002": hg002}
     print(f"[graph_stats] {label}: {stats[label]}")
