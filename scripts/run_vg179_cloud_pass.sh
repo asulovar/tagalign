@@ -157,23 +157,38 @@ cp -f "$DV_MODEL_DIR/model.example_info.json" "$DV_MODEL_DIR/checkpoint-140800-0
 } | tee "$OUT_DIR/tool_versions.txt"
 
 # ------------------------------------------------------------------------------
-# 2. Download GRCh38 GIABv3 ref, GIAB truths, v3.5 stratifications, & EXACT 30x HG002 HiFi reads
+# 2. Prepare GRCh38 GIABv3 ref, GIAB truths, v3.5 stratifications, & EXACT 30x HG002 HiFi reads
+#    (Hardlinks existing files from $HOME/wgs_work when running on tagalign-wgs-32 -> saves ~25 min & 45 GB!)
 # ------------------------------------------------------------------------------
-echo ">>> [Step 2/7] Downloading GRCh38 GIABv3 reference, GIAB truths, and exact 30x HG002 HiFi reads..."
+echo ">>> [Step 2/7] Preparing GRCh38 GIABv3 reference, GIAB truths, and exact 30x HG002 HiFi reads..."
+WGS_CACHE="$HOME/wgs_work"
+reuse_if_present() {
+  local src="$1" dst="$2"
+  if [[ ! -s "$dst" && -s "$src" ]]; then
+    ln -f "$src" "$dst" 2>/dev/null || cp "$src" "$dst"
+    echo ">>> Reused cached file: $src -> $dst"
+  fi
+}
+
 REF_FA="$WORK_DIR/ref/GRCh38.fa"
+reuse_if_present "$WGS_CACHE/ref/GRCh38.fa" "$REF_FA"
+reuse_if_present "$WGS_CACHE/ref/GRCh38.fa.fai" "${REF_FA}.fai"
 if [[ ! -s "$REF_FA" ]]; then
   curl -sfL --retry 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz" \
     | gzip -dc > "$REF_FA"
   samtools faidx "$REF_FA"
 fi
+[[ -s "${REF_FA}.fai" ]] || samtools faidx "$REF_FA"
 
 HG002_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38"
 for f in HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed; do
+  reuse_if_present "$WGS_CACHE/truth/$f" "$WORK_DIR/truth/$f"
   [[ -s "$WORK_DIR/truth/$f" ]] || curl -sfL --retry 5 "$HG002_BASE/$f" -o "$WORK_DIR/truth/$f"
 done
 
 SV_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/CMRG_v1.00/GRCh38/StructuralVariant"
 for f in HG002_GRCh38_CMRG_SV_v1.00.vcf.gz HG002_GRCh38_CMRG_SV_v1.00.vcf.gz.tbi HG002_GRCh38_CMRG_SV_v1.00.bed; do
+  reuse_if_present "$WGS_CACHE/truth/$f" "$WORK_DIR/truth/$f"
   [[ -s "$WORK_DIR/truth/$f" ]] || curl -sfL --retry 5 "$SV_BASE/$f" -o "$WORK_DIR/truth/$f"
 done
 
@@ -194,10 +209,12 @@ for pair in \
   "alltandem:LowComplexity/GRCh38_AllTandemRepeats.bed.gz" \
   "homopolymers:LowComplexity/GRCh38_AllHomopolymers_ge7bp_imperfectge11bp_slop5.bed.gz"; do
   name="${pair%%:*}"; rel="${pair#*:}"
+  reuse_if_present "$WGS_CACHE/strat/${name}.bed.gz" "$WORK_DIR/strat/${name}.bed.gz"
   [[ -s "$WORK_DIR/strat/${name}.bed.gz" ]] || curl -sfL --retry 5 "$STRAT_BASE/$rel" -o "$WORK_DIR/strat/${name}.bed.gz"
 done
 
 FQ="$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
+reuse_if_present "$WGS_CACHE/reads/hg002_hifi_30x.fastq.gz" "$FQ"
 if [[ ! -s "$FQ" ]]; then
   echo "Streaming exact deterministic 30x HG002 HiFi subsample (-F 2308 -s 42.60)..."
   curl -fL --retry 5 --retry-delay 5 \
