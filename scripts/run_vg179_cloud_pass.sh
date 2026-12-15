@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# vg giraffe v1.79.0 (Rooter) — Recommended Haplotype-Sampled HiFi WGS Pass
+# vg giraffe v1.79.0 (Rooter) — Author-Recommended HPRC v2.1-eval HiFi WGS Pass
 #
 # Runs vg v1.79.0 on the EXACT same 7,006,815 HG002 PacBio HiFi 30x reads
-# (samtools view -F 2308 -s 42.60) and EXACT same HPRC v1.1 GRCh38 pangenome
-# (88 sample haplotypes + GRCh38 + CHM13; zero HG002 leakage) on n2-highmem-32:
+# (samtools view -F 2308 -s 42.60) and HPRC Release 2 v2.1 held-out eval graph
+# (hprc-v2.1-mc-grch38-eval; ~458 haps, HG002/HG005/NA19240 excluded) on n2-highmem-32:
 #   1. KMC v3.2.4 k-mer counting (k=29)
 #   2. vg v1.79.0 haplotypes --preset hifi --set-reference GRCh38 (diploid sampling)
 #   3. vg v1.79.0 autoindex --workflow lr-giraffe (weighted + recombination-aware)
 #   4. 10-read smoke test verifying GRCh38 contig names & non-empty alignments
-#   5. Full 30x WGS vg giraffe -b hifi -> sorted+indexed BAM
-#   6. 3-way parallel stock DeepVariant 1.8.0 + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+#   5. Full 30x WGS vg giraffe -b hifi -> sorted+indexed BAM (timed separately)
+#   6. 3-way parallel DeepVariant calling + hap.py v0.3.12 (GIAB v4.2.1 + v3.5):
+#        (a) Official Giraffe-trained DeepVariant 1.9.0 HiFi model (2025-03-26)
+#        (b) Stock DeepVariant 1.8.0 PACBIO model (caller-controlled match)
 #   7. Sniffles2 v2.8.1 + Truvari v5.5.0 (NIST CMRG v1.00 + GIAB v5.0q WGS)
 #
 # Safety defaults: NO upload, NO poweroff unless explicitly opted in.
@@ -37,7 +39,7 @@ while [[ $# -gt 0 ]]; do
     --include-reads) INCLUDE_READS=1; shift ;;
     --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
     -h|--help)
-      sed -n '2,25p' "$0"; exit 0 ;;
+      sed -n '2,27p' "$0"; exit 0 ;;
     *)
       echo "Unknown argument: $1" >&2
       exit 2 ;;
@@ -46,19 +48,20 @@ done
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_vg179"
-VG_DIR="$WORK_DIR/vg_hprc_v11"
+VG_DIR="$WORK_DIR/vg_hprc_v21_eval"
 KMC_TMP="$WORK_DIR/kmc_tmp"
+DV_MODEL_DIR="$WORK_DIR/dv_giraffe_model"
 if [[ -f "$REPO_DIR/scripts/cloud_safety_lib.sh" ]]; then
   # shellcheck source=scripts/cloud_safety_lib.sh
   source "$REPO_DIR/scripts/cloud_safety_lib.sh"
 fi
 
-mkdir -p "$WORK_DIR"/{bin,ref,reads,truth,strat,bams,dv,happy,sv,logs} "$OUT_DIR" "$VG_DIR" "$KMC_TMP"
+mkdir -p "$WORK_DIR"/{bin,ref,reads,truth,strat,bams,dv,happy,sv,logs} "$OUT_DIR" "$VG_DIR" "$KMC_TMP" "$DV_MODEL_DIR"
 exec > >(tee -a "$OUT_DIR/vg179_cloud_pass.log") 2>&1
 
 cleanup_and_shutdown() {
   local rc=$?
-  rm -rf "$KMC_TMP" || true
+  rm -rf "$KMC_TMP" "$WORK_DIR/vg_tmp" || true
   if declare -F tagalign_safe_exit_hook >/dev/null 2>&1; then
     tagalign_safe_exit_hook "$rc" "vg giraffe v1.79.0 Pass" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS" "$ALLOW_POWEROFF"
   else
@@ -82,7 +85,7 @@ cleanup_and_shutdown() {
 trap cleanup_and_shutdown EXIT
 
 echo "============================================================"
-echo "vg giraffe v1.79.0 (Rooter) Clean HPRC v1.1 HiFi 30x WGS Pass"
+echo "vg giraffe v1.79.0 (Rooter) HPRC v2.1-eval HiFi 30x WGS Pass"
 echo "Host: $(hostname) | CPUs: $THREADS | RAM: $(free -h | awk '/Mem:/{print $2}')"
 echo "Disk free on $WORK_DIR: $(df -h "$WORK_DIR" | awk 'NR==2{print $4 " free / " $2 " total"}')"
 echo "Work dir: $WORK_DIR | Out dir: $OUT_DIR | GCS out: ${GCS_OUT:-none} | Poweroff: $ALLOW_POWEROFF"
@@ -131,8 +134,16 @@ DOCKER="docker"
 if ! docker ps >/dev/null 2>&1; then
   DOCKER="sudo docker"
 fi
+$DOCKER pull google/deepvariant:1.9.0
 $DOCKER pull google/deepvariant:1.8.0
 $DOCKER pull jmcdani20/hap.py:v0.3.12
+
+# Download official Giraffe-trained DeepVariant 1.9.0 HiFi model (Chang et al., 2025)
+DV_MODEL_BASE="https://cgl.gi.ucsc.edu/data/lr-giraffe/deep_variant_models/2025-03-26"
+for f in checkpoint-140800-0.98024-1.data-00000-of-00001 checkpoint-140800-0.98024-1.index model.example_info.json; do
+  [[ -s "$DV_MODEL_DIR/$f" ]] || curl -sfL --retry 5 "$DV_MODEL_BASE/$f" -o "$DV_MODEL_DIR/$f"
+done
+cp -f "$DV_MODEL_DIR/model.example_info.json" "$DV_MODEL_DIR/checkpoint-140800-0.98024-1.example_info.json"
 
 {
   echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -199,14 +210,14 @@ fi
 ls -lh "$FQ"
 
 # ------------------------------------------------------------------------------
-# 3. Download HPRC v1.1 GRCh38 GBZ + HAPL & run vg v1.79.0 HiFi haplotype sampling + autoindex
+# 3. Download HPRC v2.1-eval GRCh38 GBZ + HAPL (HG002/HG005/NA19240 excluded) & run vg v1.79.0 HiFi sampling + autoindex
 # ------------------------------------------------------------------------------
-echo ">>> [Step 3/7] Downloading HPRC v1.1 GRCh38 GBZ + HAPL and running vg v1.79.0 HiFi sampling + lr-giraffe autoindex..."
-HPRC_V11="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
-FULL_GBZ="$VG_DIR/hprc-v1.1-mc-grch38.gbz"
-FULL_HAPL="$VG_DIR/hprc-v1.1-mc-grch38.hapl"
-[[ -s "$FULL_GBZ" ]] || curl -fL --retry 5 "$HPRC_V11/hprc-v1.1-mc-grch38.gbz" -o "$FULL_GBZ"
-[[ -s "$FULL_HAPL" ]] || curl -fL --retry 5 "$HPRC_V11/hprc-v1.1-mc-grch38.hapl" -o "$FULL_HAPL"
+echo ">>> [Step 3/7] Downloading HPRC v2.1-eval GRCh38 GBZ + HAPL (HG002 held out) and running vg v1.79.0 HiFi sampling + lr-giraffe autoindex..."
+HPRC_V21_EVAL="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/benchmark-graphs/hprc-v2.1-mc-grch38-eval"
+FULL_GBZ="$VG_DIR/hprc-v2.1-mc-grch38-eval.gbz"
+FULL_HAPL="$VG_DIR/hprc-v2.1-mc-grch38-eval.hapl"
+[[ -s "$FULL_GBZ" ]] || curl -fL --retry 5 "$HPRC_V21_EVAL/hprc-v2.1-mc-grch38-eval.gbz" -o "$FULL_GBZ"
+[[ -s "$FULL_HAPL" ]] || curl -fL --retry 5 "$HPRC_V21_EVAL/hprc-v2.1-mc-grch38-eval.hapl" -o "$FULL_HAPL"
 
 # 3a. KMC k=29 k-mer counting
 KFF_PREFIX="$VG_DIR/hg002_k29"
@@ -218,7 +229,7 @@ if [[ ! -s "${KFF_PREFIX}.kff" ]]; then
 fi
 
 # 3b. Personalized diploid HiFi haplotype sampling (vg v1.79.0 --preset hifi)
-SAMPLED_PREFIX="$VG_DIR/hprc_v1.1_hg002_hifi_sampled"
+SAMPLED_PREFIX="$VG_DIR/hprc_v21_eval_hg002_hifi_sampled"
 SAMPLED_GBZ="${SAMPLED_PREFIX}.gbz"
 if [[ ! -s "$SAMPLED_GBZ" ]]; then
   echo ">>> [3b] Running vg v1.79.0 haplotypes --preset hifi --set-reference GRCh38..."
@@ -233,12 +244,12 @@ if [[ ! -s "$SAMPLED_GBZ" ]]; then
     /usr/bin/time -v "$VG" gbwt -p --num-threads "$THREADS" -r "$VG_DIR/full.ri" -Z "$FULL_GBZ" \
       2> "$OUT_DIR/vg179_full_ri_for_hapl.time.log"
     /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" -d "$VG_DIR/full.dist" -r "$VG_DIR/full.ri" \
-      -H "$VG_DIR/hprc_v1.1_v179.hapl" "$FULL_GBZ" \
+      -H "$VG_DIR/hprc_v21_eval_v179.hapl" "$FULL_GBZ" \
       2> "$OUT_DIR/vg179_build_hapl.time.log"
     rm -f "$VG_DIR/full.dist" "$VG_DIR/full.ri"
     /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
       --preset hifi --set-reference GRCh38 \
-      -i "$VG_DIR/hprc_v1.1_v179.hapl" -k "${KFF_PREFIX}.kff" \
+      -i "$VG_DIR/hprc_v21_eval_v179.hapl" -k "${KFF_PREFIX}.kff" \
       -g "$SAMPLED_GBZ" "$FULL_GBZ" \
       2> "$OUT_DIR/vg179_haplotypes_sample.time.log"
   fi
@@ -274,7 +285,7 @@ fi
 echo ">>> Extracted $(wc -l < "$REF_PATHS") GRCh38 reference paths (first 5):"
 head -n 5 "$REF_PATHS"
 
-ls -lb "$VG_DIR"/hprc_v1.1_hg002_hifi_sampled.* > "$OUT_DIR/vg179_index_sizes.txt"
+ls -lb "$VG_DIR"/hprc_v21_eval_hg002_hifi_sampled.* "$FULL_GBZ" "$FULL_HAPL" > "$OUT_DIR/vg179_index_sizes.txt"
 cat "$OUT_DIR/vg179_index_sizes.txt"
 
 # Pre-warm sampled indexes into OS RAM page cache (matching TagAlign warm-cache timing)
@@ -350,71 +361,122 @@ samtools flagstat -@ 16 "$BAM" > "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
 cat "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
 
 # ------------------------------------------------------------------------------
-# 6. 3-Way Parallel Stock DeepVariant 1.8.0 + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+# 6. 3-Way Parallel DeepVariant + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+#    6A: Official Giraffe-trained DeepVariant 1.9.0 HiFi model (author setup)
+#    6B: Stock DeepVariant 1.8.0 PACBIO model (caller-controlled match)
 # ------------------------------------------------------------------------------
-echo ">>> [Step 6/7] Running 3-way parallel stock DeepVariant 1.8.0 + hap.py v0.3.12..."
+echo ">>> [Step 6/7] Running 3-way parallel DeepVariant (Giraffe-trained 1.9.0 + Stock 1.8.0) + hap.py v0.3.12..."
 TRUTH_VCF="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz"
 TRUTH_BED="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed"
 p_threads=$(( (THREADS + 2) / 3 ))
 
-awk '$1 ~ /^chr([1-4])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p1.bed"
-awk '$1 ~ /^chr([5-9]|10|11)$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p2.bed"
-awk '$1 ~ /^chr(1[2-9]|2[0-2])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p3.bed"
+awk '$1 ~ /^chr([1-4])$/' "$TRUTH_BED" > "$WORK_DIR/dv/part_p1.bed"
+awk '$1 ~ /^chr([5-9]|10|11)$/' "$TRUTH_BED" > "$WORK_DIR/dv/part_p2.bed"
+awk '$1 ~ /^chr(1[2-9]|2[0-2])$/' "$TRUTH_BED" > "$WORK_DIR/dv/part_p3.bed"
 
-pids=()
-for part in p1 p2 p3; do
-  (
-    $DOCKER run --rm \
-      -e TF_NUM_INTRAOP_THREADS="$p_threads" \
-      -e TF_NUM_INTEROP_THREADS=2 \
-      -e OMP_NUM_THREADS="$p_threads" \
-      -v "$WORK_DIR/ref:/ref:ro" \
-      -v "$WORK_DIR/bams:/bams:ro" \
-      -v "$WORK_DIR/dv:/dv" \
-      google/deepvariant:1.8.0 \
-      /opt/deepvariant/bin/run_deepvariant \
-        --model_type=PACBIO \
-        --ref=/ref/GRCh38.fa \
-        --reads="/bams/hg002_hifi_vg179.bam" \
-        --regions="/dv/hg002_hifi_vg179_${part}.bed" \
-        --output_vcf="/dv/hg002_hifi_vg179_${part}.vcf.gz" \
-        --num_shards="$p_threads" \
-        > "$WORK_DIR/logs/dv_hg002_hifi_vg179_${part}.log" 2>&1
-  ) &
-  pids+=("$!")
-done
-dv_fail=0
-for idx_p in 0 1 2; do
-  if ! wait "${pids[$idx_p]}"; then
-    echo "ERROR: DeepVariant part p$((idx_p + 1)) failed!" >&2
-    tail -n 30 "$WORK_DIR/logs/dv_hg002_hifi_vg179_p$((idx_p + 1)).log" >&2 || true
-    dv_fail=1
-  fi
-done
-[[ "$dv_fail" -eq 0 ]]
+run_dv_and_happy() {
+  local label="$1"
+  local dv_image="$2"
+  local extra_dv_args="$3"
+  local extra_mount="$4"
 
-$DOCKER run --rm -v "$WORK_DIR/dv:/dv" google/deepvariant:1.8.0 bash -c \
-  "bcftools concat -O z -o /dv/hg002_hifi_vg179.vcf.gz /dv/hg002_hifi_vg179_p1.vcf.gz /dv/hg002_hifi_vg179_p2.vcf.gz /dv/hg002_hifi_vg179_p3.vcf.gz && tabix -p vcf /dv/hg002_hifi_vg179.vcf.gz && rm -f /dv/hg002_hifi_vg179_p*"
+  echo ">>> [DeepVariant:$label] Starting 3-way parallel calling ($dv_image) at $(date -u)..."
+  local pids=()
+  for part in p1 p2 p3; do
+    (
+      # shellcheck disable=SC2086
+      $DOCKER run --rm \
+        -e TF_NUM_INTRAOP_THREADS="$p_threads" \
+        -e TF_NUM_INTEROP_THREADS=2 \
+        -e OMP_NUM_THREADS="$p_threads" \
+        -v "$WORK_DIR/ref:/ref:ro" \
+        -v "$WORK_DIR/bams:/bams:ro" \
+        -v "$WORK_DIR/dv:/dv" \
+        $extra_mount \
+        "$dv_image" \
+        /opt/deepvariant/bin/run_deepvariant \
+          --model_type=PACBIO \
+          $extra_dv_args \
+          --ref=/ref/GRCh38.fa \
+          --reads="/bams/hg002_hifi_vg179.bam" \
+          --regions="/dv/part_${part}.bed" \
+          --output_vcf="/dv/${label}_${part}.vcf.gz" \
+          --num_shards="$p_threads" \
+          > "$WORK_DIR/logs/dv_${label}_${part}.log" 2>&1
+    ) &
+    pids+=("$!")
+  done
+  local dv_fail=0
+  for idx_p in 0 1 2; do
+    if ! wait "${pids[$idx_p]}"; then
+      echo "ERROR: DeepVariant [$label] part p$((idx_p + 1)) failed!" >&2
+      tail -n 30 "$WORK_DIR/logs/dv_${label}_p$((idx_p + 1)).log" >&2 || true
+      dv_fail=1
+    fi
+  done
+  [[ "$dv_fail" -eq 0 ]]
 
-$DOCKER run --rm \
+  $DOCKER run --rm -v "$WORK_DIR/dv:/dv" "$dv_image" bash -c \
+    "bcftools concat -O z -o /dv/${label}.vcf.gz /dv/${label}_p1.vcf.gz /dv/${label}_p2.vcf.gz /dv/${label}_p3.vcf.gz && tabix -p vcf /dv/${label}.vcf.gz && rm -f /dv/${label}_p*.vcf.gz*"
+
+  $DOCKER run --rm \
+    -v "$WORK_DIR/ref:/ref:ro" \
+    -v "$WORK_DIR/truth:/truth:ro" \
+    -v "$WORK_DIR/strat:/strat:ro" \
+    -v "$WORK_DIR/dv:/dv:ro" \
+    -v "$WORK_DIR/happy:/happy" \
+    jmcdani20/hap.py:v0.3.12 \
+    /opt/hap.py/bin/hap.py \
+      "/truth/$(basename "$TRUTH_VCF")" \
+      "/dv/${label}.vcf.gz" \
+      -f "/truth/$(basename "$TRUTH_BED")" \
+      -r /ref/GRCh38.fa \
+      --stratification /strat/wgs_strat.tsv \
+      --pass-only --no-decompose --no-leftshift \
+      --engine=vcfeval --threads "$THREADS" \
+      -o "/happy/${label}"
+
+  cp "$WORK_DIR/happy/${label}.summary.csv" "$OUT_DIR/${label}.summary.csv"
+  cp "$WORK_DIR/happy/${label}.extended.csv" "$OUT_DIR/${label}.extended.csv"
+  echo ">>> [DeepVariant:$label] Summary:"
+  cat "$OUT_DIR/${label}.summary.csv"
+}
+
+# 6A: Smoke-test Giraffe-trained DeepVariant 1.9.0 model on 50kb chr20 before full WGS
+echo ">>> [6A] Smoke-testing Giraffe-trained DeepVariant 1.9.0 model on chr20:1000000-1050000..."
+if $DOCKER run --rm \
   -v "$WORK_DIR/ref:/ref:ro" \
-  -v "$WORK_DIR/truth:/truth:ro" \
-  -v "$WORK_DIR/strat:/strat:ro" \
-  -v "$WORK_DIR/dv:/dv:ro" \
-  -v "$WORK_DIR/happy:/happy" \
-  jmcdani20/hap.py:v0.3.12 \
-  /opt/hap.py/bin/hap.py \
-    "/truth/$(basename "$TRUTH_VCF")" \
-    "/dv/hg002_hifi_vg179.vcf.gz" \
-    -f "/truth/$(basename "$TRUTH_BED")" \
-    -r /ref/GRCh38.fa \
-    --stratification /strat/wgs_strat.tsv \
-    --pass-only --no-decompose --no-leftshift \
-    --engine=vcfeval --threads "$THREADS" \
-    -o "/happy/hg002_hifi_vg179"
+  -v "$WORK_DIR/bams:/bams:ro" \
+  -v "$WORK_DIR/dv:/dv" \
+  -v "$DV_MODEL_DIR:/dv_model:ro" \
+  google/deepvariant:1.9.0 \
+  /opt/deepvariant/bin/run_deepvariant \
+    --model_type=PACBIO \
+    --customized_model=/dv_model/checkpoint-140800-0.98024-1 \
+    --ref=/ref/GRCh38.fa \
+    --reads="/bams/hg002_hifi_vg179.bam" \
+    --regions="chr20:1000000-1050000" \
+    --output_vcf="/dv/smoke_giraffe_dv19.vcf.gz" \
+    --num_shards=4 \
+    > "$WORK_DIR/logs/dv_giraffe_smoke.log" 2>&1; then
+  rm -f "$WORK_DIR/dv/smoke_giraffe_dv19.vcf.gz"*
+  echo ">>> [6A] Giraffe-trained DeepVariant 1.9.0 smoke test PASSED! Running full WGS..."
+  run_dv_and_happy \
+    "hg002_hifi_vg179_dv_giraffe" \
+    "google/deepvariant:1.9.0" \
+    "--customized_model=/dv_model/checkpoint-140800-0.98024-1" \
+    "-v $DV_MODEL_DIR:/dv_model:ro"
+else
+  echo "WARNING: Giraffe-trained DeepVariant 1.9.0 smoke test failed; see $WORK_DIR/logs/dv_giraffe_smoke.log" >&2
+  tail -n 30 "$WORK_DIR/logs/dv_giraffe_smoke.log" >&2 || true
+fi
 
-cp "$WORK_DIR/happy/hg002_hifi_vg179.summary.csv" "$OUT_DIR/hg002_hifi_vg179.summary.csv"
-cp "$WORK_DIR/happy/hg002_hifi_vg179.extended.csv" "$OUT_DIR/hg002_hifi_vg179.extended.csv"
+# 6B: Stock DeepVariant 1.8.0 PACBIO (exact caller-controlled comparison)
+run_dv_and_happy \
+  "hg002_hifi_vg179_dv_stock" \
+  "google/deepvariant:1.8.0" \
+  "" \
+  ""
 
 # ------------------------------------------------------------------------------
 # 7. Sniffles2 v2.8.1 + Truvari v5.5.0 (NIST CMRG v1.00 + GIAB v5.0q WGS)
@@ -469,18 +531,16 @@ with gzip.open(svf, "rt") as fh:
             m = re.search(r"SVTYPE=([^;\s]+)", parts[7])
             if m:
                 c[m.group(1)] += 1
-row = f"vg179_sampled  | Total PASS={tot:6d} | INS={c['INS']:6d} | DEL={c['DEL']:6d} | DUP={c['DUP']:4d} | INV={c['INV']:4d} | BND={c['BND']:4d}\n"
+row = f"vg179_v21_eval | Total PASS={tot:6d} | INS={c['INS']:6d} | DEL={c['DEL']:6d} | DUP={c['DUP']:4d} | INV={c['INV']:4d} | BND={c['BND']:4d}\n"
 print(row, end="")
 open(outp, "w").write(row)
 PY
 
 # Archive VCFs & Truvari outputs cleanly (free ~65 GB BAM)
 tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
-  dv/hg002_hifi_vg179.vcf.gz dv/hg002_hifi_vg179.vcf.gz.tbi \
-  happy/hg002_hifi_vg179.vcf.gz happy/hg002_hifi_vg179.vcf.gz.tbi \
-  sv/hg002_hifi_vg179.sv.vcf.gz \
+  $(cd "$WORK_DIR" && ls dv/hg002_hifi_vg179_*.vcf.gz* happy/hg002_hifi_vg179_*.vcf.gz* sv/hg002_hifi_vg179.sv.vcf.gz 2>/dev/null || true) \
   sv/truvari_hg002_hifi_vg179 sv/truvari_v50q_vg179
 rm -f "$BAM" "${BAM}.bai"
 
-echo ">>> vg giraffe v1.79.0 Pass COMPLETE at $(date -u)!"
+echo ">>> vg giraffe v1.79.0 (HPRC v2.1-eval) Pass COMPLETE at $(date -u)!"
 ls -lh "$OUT_DIR"
