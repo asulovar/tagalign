@@ -26,7 +26,9 @@ set -euo pipefail
 
 export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$PATH"
 THREADS=32
+DV_THREADS=""
 WORK_DIR="$HOME/vg179_work"
+GCS_READS=""
 GCS_OUT=""
 INCLUDE_READS=0
 ALLOW_POWEROFF=0
@@ -34,7 +36,9 @@ ALLOW_POWEROFF=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --threads|-t) THREADS="$2"; shift 2 ;;
+    --dv-threads) DV_THREADS="$2"; shift 2 ;;
     --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-reads) GCS_READS="$2"; shift 2 ;;
     --gcs-out) GCS_OUT="$2"; shift 2 ;;
     --include-reads) INCLUDE_READS=1; shift ;;
     --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
@@ -45,6 +49,9 @@ while [[ $# -gt 0 ]]; do
       exit 2 ;;
   esac
 done
+if [[ -z "$DV_THREADS" ]]; then
+  DV_THREADS="$(nproc)"
+fi
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$WORK_DIR/benchmarks_vg179"
@@ -215,6 +222,10 @@ done
 
 FQ="$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
 reuse_if_present "$WGS_CACHE/reads/hg002_hifi_30x.fastq.gz" "$FQ"
+if [[ ! -s "$FQ" && -n "$GCS_READS" ]]; then
+  echo ">>> Pulling cached 30x HG002 HiFi reads from $GCS_READS..."
+  gcloud storage cp "$GCS_READS" "${FQ}.tmp" && mv "${FQ}.tmp" "$FQ" || rm -f "${FQ}.tmp"
+fi
 if [[ ! -s "$FQ" ]]; then
   echo "Streaming exact deterministic 30x HG002 HiFi subsample (-F 2308 -s 42.60)..."
   curl -fL --retry 5 --retry-delay 5 \
@@ -378,14 +389,14 @@ samtools flagstat -@ 16 "$BAM" > "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
 cat "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
 
 # ------------------------------------------------------------------------------
-# 6. 3-Way Parallel DeepVariant + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+# 6. Parallel DeepVariant + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
 #    6A: Official Giraffe-trained DeepVariant 1.9.0 HiFi model (author setup)
 #    6B: Stock DeepVariant 1.8.0 PACBIO model (caller-controlled match)
+#    On >=64 vCPUs (e.g. n2-highmem-96), 6A and 6B run CONCURRENTLY (~35 min total!)
 # ------------------------------------------------------------------------------
-echo ">>> [Step 6/7] Running 3-way parallel DeepVariant (Giraffe-trained 1.9.0 + Stock 1.8.0) + hap.py v0.3.12..."
+echo ">>> [Step 6/7] Running DeepVariant (Giraffe-trained 1.9.0 + Stock 1.8.0; DV_THREADS=$DV_THREADS) + hap.py v0.3.12..."
 TRUTH_VCF="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz"
 TRUTH_BED="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed"
-p_threads=$(( (THREADS + 2) / 3 ))
 
 awk '$1 ~ /^chr([1-4])$/' "$TRUTH_BED" > "$WORK_DIR/dv/part_p1.bed"
 awk '$1 ~ /^chr([5-9]|10|11)$/' "$TRUTH_BED" > "$WORK_DIR/dv/part_p2.bed"
@@ -396,16 +407,17 @@ run_dv_and_happy() {
   local dv_image="$2"
   local extra_dv_args="$3"
   local extra_mount="$4"
+  local per_part_threads="$5"
 
-  echo ">>> [DeepVariant:$label] Starting 3-way parallel calling ($dv_image) at $(date -u)..."
+  echo ">>> [DeepVariant:$label] Starting 3-way parallel calling ($dv_image, ${per_part_threads}t/part) at $(date -u)..."
   local pids=()
   for part in p1 p2 p3; do
     (
       # shellcheck disable=SC2086
       $DOCKER run --rm \
-        -e TF_NUM_INTRAOP_THREADS="$p_threads" \
+        -e TF_NUM_INTRAOP_THREADS="$per_part_threads" \
         -e TF_NUM_INTEROP_THREADS=2 \
-        -e OMP_NUM_THREADS="$p_threads" \
+        -e OMP_NUM_THREADS="$per_part_threads" \
         -v "$WORK_DIR/ref:/ref:ro" \
         -v "$WORK_DIR/bams:/bams:ro" \
         -v "$WORK_DIR/dv:/dv" \
@@ -418,7 +430,7 @@ run_dv_and_happy() {
           --reads="/bams/hg002_hifi_vg179.bam" \
           --regions="/dv/part_${part}.bed" \
           --output_vcf="/dv/${label}_${part}.vcf.gz" \
-          --num_shards="$p_threads" \
+          --num_shards="$per_part_threads" \
           > "$WORK_DIR/logs/dv_${label}_${part}.log" 2>&1
     ) &
     pids+=("$!")
@@ -450,7 +462,7 @@ run_dv_and_happy() {
       -r /ref/GRCh38.fa \
       --stratification /strat/wgs_strat.tsv \
       --pass-only --no-decompose --no-leftshift \
-      --engine=vcfeval --threads "$THREADS" \
+      --engine=vcfeval --threads "$per_part_threads" \
       -o "/happy/${label}"
 
   cp "$WORK_DIR/happy/${label}.summary.csv" "$OUT_DIR/${label}.summary.csv"
@@ -460,6 +472,7 @@ run_dv_and_happy() {
 }
 
 # 6A: Smoke-test Giraffe-trained DeepVariant 1.9.0 model on 50kb chr20 before full WGS
+GIRAFFE_DV_OK=0
 echo ">>> [6A] Smoke-testing Giraffe-trained DeepVariant 1.9.0 model on chr20:1000000-1050000..."
 if $DOCKER run --rm \
   -v "$WORK_DIR/ref:/ref:ro" \
@@ -477,23 +490,49 @@ if $DOCKER run --rm \
     --num_shards=4 \
     > "$WORK_DIR/logs/dv_giraffe_smoke.log" 2>&1; then
   rm -f "$WORK_DIR/dv/smoke_giraffe_dv19.vcf.gz"*
-  echo ">>> [6A] Giraffe-trained DeepVariant 1.9.0 smoke test PASSED! Running full WGS..."
-  run_dv_and_happy \
-    "hg002_hifi_vg179_dv_giraffe" \
-    "google/deepvariant:1.9.0" \
-    "--customized_model=/dv_model/checkpoint-140800-0.98024-1" \
-    "-v $DV_MODEL_DIR:/dv_model:ro"
+  GIRAFFE_DV_OK=1
+  echo ">>> [6A] Giraffe-trained DeepVariant 1.9.0 smoke test PASSED!"
 else
   echo "WARNING: Giraffe-trained DeepVariant 1.9.0 smoke test failed; see $WORK_DIR/logs/dv_giraffe_smoke.log" >&2
   tail -n 30 "$WORK_DIR/logs/dv_giraffe_smoke.log" >&2 || true
 fi
 
-# 6B: Stock DeepVariant 1.8.0 PACBIO (exact caller-controlled comparison)
-run_dv_and_happy \
-  "hg002_hifi_vg179_dv_stock" \
-  "google/deepvariant:1.8.0" \
-  "" \
-  ""
+if [[ "$GIRAFFE_DV_OK" -eq 1 && "$DV_THREADS" -ge 64 ]]; then
+  half_part=$(( DV_THREADS / 6 ))
+  echo ">>> Running Giraffe DV 1.9.0 and Stock DV 1.8.0 CONCURRENTLY (6 shards x ${half_part}t = $((6 * half_part)) vCPUs)..."
+  run_dv_and_happy \
+    "hg002_hifi_vg179_dv_giraffe" \
+    "google/deepvariant:1.9.0" \
+    "--customized_model=/dv_model/checkpoint-140800-0.98024-1" \
+    "-v $DV_MODEL_DIR:/dv_model:ro" \
+    "$half_part" &
+  pid_g=$!
+  run_dv_and_happy \
+    "hg002_hifi_vg179_dv_stock" \
+    "google/deepvariant:1.8.0" \
+    "" \
+    "" \
+    "$half_part" &
+  pid_s=$!
+  wait "$pid_g"
+  wait "$pid_s"
+else
+  p_threads=$(( (DV_THREADS + 2) / 3 ))
+  if [[ "$GIRAFFE_DV_OK" -eq 1 ]]; then
+    run_dv_and_happy \
+      "hg002_hifi_vg179_dv_giraffe" \
+      "google/deepvariant:1.9.0" \
+      "--customized_model=/dv_model/checkpoint-140800-0.98024-1" \
+      "-v $DV_MODEL_DIR:/dv_model:ro" \
+      "$p_threads"
+  fi
+  run_dv_and_happy \
+    "hg002_hifi_vg179_dv_stock" \
+    "google/deepvariant:1.8.0" \
+    "" \
+    "" \
+    "$p_threads"
+fi
 
 # ------------------------------------------------------------------------------
 # 7. Sniffles2 v2.8.1 + Truvari v5.5.0 (NIST CMRG v1.00 + GIAB v5.0q WGS)
@@ -502,7 +541,7 @@ echo ">>> [Step 7/7] Running Sniffles2 v2.8.1 + Truvari v5.5.0 (CMRG v1.00 + GIA
 SV_VCF="$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz"
 SV_BED="$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed"
 sniffles --input "$BAM" --vcf "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" \
-  --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
+  --reference "$REF_FA" --threads "$DV_THREADS" --allow-overwrite
 
 rm -rf "$WORK_DIR/sv/truvari_hg002_hifi_vg179"
 truvari bench \

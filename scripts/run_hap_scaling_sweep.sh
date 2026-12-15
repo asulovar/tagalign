@@ -24,6 +24,7 @@ set -euo pipefail
 THREADS=32
 WORK_DIR="$HOME/scaling_work"
 TAGALIGN_BIN=""
+GCS_TAGALIGN=""
 GCS_OUT=""
 ALLOW_POWEROFF=0
 REPS=3
@@ -33,6 +34,7 @@ while [[ $# -gt 0 ]]; do
     --threads|-t) THREADS="$2"; shift 2 ;;
     --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
     --tagalign-bin) TAGALIGN_BIN="$2"; shift 2 ;;
+    --gcs-tagalign) GCS_TAGALIGN="$2"; shift 2 ;;
     --reps) REPS="$2"; shift 2 ;;
     --gcs-out) GCS_OUT="$2"; shift 2 ;;
     --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
@@ -80,13 +82,18 @@ if ! command -v samtools >/dev/null 2>&1 || ! command -v time >/dev/null 2>&1 ||
   sudo apt-get install -y -qq samtools tabix curl time python3
 fi
 
+if [[ -z "$TAGALIGN_BIN" && -n "$GCS_TAGALIGN" ]]; then
+  TAGALIGN_BIN="$WORK_DIR/bin/tagalign"
+  gcloud storage cp "$GCS_TAGALIGN" "$TAGALIGN_BIN"
+  chmod +x "$TAGALIGN_BIN"
+fi
 if [[ -z "$TAGALIGN_BIN" ]]; then
   if [[ -x "$REPO_DIR/target/release/tagalign" ]]; then
     TAGALIGN_BIN="$REPO_DIR/target/release/tagalign"
   elif [[ -x "$HOME/tagalign/target/release/tagalign" ]]; then
     TAGALIGN_BIN="$HOME/tagalign/target/release/tagalign"
   else
-    echo "ERROR: Could not find tagalign binary. Pass --tagalign-bin /path/to/tagalign" >&2
+    echo "ERROR: Could not find tagalign binary. Pass --tagalign-bin or --gcs-tagalign" >&2
     exit 1
   fi
 fi
