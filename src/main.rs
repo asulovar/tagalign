@@ -36,6 +36,8 @@ struct ReadStat {
     supps: u64,
     multi_routed: u64,
     zero_vote: u64,
+    decoy_absorbed: u64,
+    unmapped_no_hit: u64,
     ext_attempts: u64,
     ext_failed: u64,
     mapq_reversed: u64,
@@ -690,6 +692,8 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
                             supps: supps_n,
                             multi_routed: 0,
                             zero_vote: 0,
+                            decoy_absorbed: 0,
+                            unmapped_no_hit: 1 - mapped,
                             ext_attempts: ea_d,
                             ext_failed: ef_d,
                             mapq_reversed: res.mapq_reversed as u64,
@@ -900,6 +904,26 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
         .map(|s| s.graph.ref_len as f64)
         .sum::<f64>()
         / 1e6;
+    let mut b_rows = 0u64;
+    let mut b_kmer = 0u64;
+    let mut b_ckpts = 0u64;
+    let mut b_nodes = 0u64;
+    let mut b_seqs = 0u64;
+    let mut b_walks = 0u64;
+    let mut b_offs = 0u64;
+    let mut b_hckpts = 0u64;
+    for s in &wgs.shards {
+        b_rows += (s.rows.len() * std::mem::size_of::<crate::index::MoveTagRow>()) as u64;
+        b_kmer += (s.kmer_table.len() * std::mem::size_of::<crate::index::KmerInterval>()) as u64;
+        b_ckpts += ((s.next_char_run.len() + s.prev_char_run.len()) * std::mem::size_of::<[u32; 4]>()) as u64;
+        b_nodes += (s.graph.nodes.len() * std::mem::size_of::<crate::gfa::NodeMeta>()) as u64;
+        b_seqs += s.graph.node_seqs.len() as u64;
+        b_walks += (s.graph.hap_walk_data.len() * std::mem::size_of::<u32>()) as u64;
+        b_offs += (s.graph.hap_offset_data.len() * std::mem::size_of::<u32>()) as u64;
+        b_hckpts += (s.graph.hap_ckpt_data.len() * std::mem::size_of::<crate::gfa::RefHapCkpt>()) as u64;
+    }
+    let gib = (1024.0_f64).powi(3);
+    let b_tot = b_rows + b_kmer + b_ckpts + b_nodes + b_seqs + b_walks + b_offs + b_hckpts;
     eprintln!(
         "[tagalign align-wgs] Loaded {} zero-copy mmap chrom shards ({:.2} Mb ref, {} Move-TAG rows, router w={}) in {:.4}s | preset={} stride={} supp={} sec={}",
         wgs.shards.len(),
@@ -911,6 +935,18 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
         seed_params.stride,
         align_opts.emit_supplementary,
         align_opts.max_secondary,
+    );
+    eprintln!(
+        "[tagalign align-wgs] Index section bytes (GiB): rows={:.3} kmer_tbl={:.3} char_ckpts={:.3} nodes={:.3} node_seqs={:.3} hap_walks={:.3} hap_offsets={:.3} hap_ckpts={:.3} total={:.3}",
+        b_rows as f64 / gib,
+        b_kmer as f64 / gib,
+        b_ckpts as f64 / gib,
+        b_nodes as f64 / gib,
+        b_seqs as f64 / gib,
+        b_walks as f64 / gib,
+        b_offs as f64 / gib,
+        b_hckpts as f64 / gib,
+        b_tot as f64 / gib,
     );
 
     let is_decoy_chrom = |name: &str| -> bool {
@@ -943,6 +979,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut supp_count = 0u64;
     let mut multi_routed = 0u64;
     let mut zero_vote_reads = 0u64;
+    let mut decoy_absorbed = 0u64;
+    let mut unmapped_no_hit = 0u64;
     let mut ext_attempts = 0u64;
     let mut ext_failed = 0u64;
     let mut mapq_reversals = 0u64;
@@ -1034,6 +1072,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 supps: 0,
                                 multi_routed: is_multi,
                                 zero_vote: is_zero_vote,
+                                decoy_absorbed: 0,
+                                unmapped_no_hit: 1,
                                 ext_attempts: ea_d,
                                 ext_failed: ef_d,
                                 mapq_reversed: mq_rev,
@@ -1078,6 +1118,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                                 supps: 0,
                                 multi_routed: is_multi,
                                 zero_vote: is_zero_vote,
+                                decoy_absorbed: 1,
+                                unmapped_no_hit: 0,
                                 ext_attempts: ea_d,
                                 ext_failed: ef_d,
                                 mapq_reversed: mq_rev,
@@ -1206,6 +1248,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
                             supps: total_supps,
                             multi_routed: is_multi,
                             zero_vote: is_zero_vote,
+                            decoy_absorbed: 0,
+                            unmapped_no_hit: 0,
                             ext_attempts: ea_d,
                             ext_failed: ef_d,
                             mapq_reversed: mq_rev,
@@ -1227,6 +1271,8 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
             supp_count += st.supps;
             multi_routed += st.multi_routed;
             zero_vote_reads += st.zero_vote;
+            decoy_absorbed += st.decoy_absorbed;
+            unmapped_no_hit += st.unmapped_no_hit;
             ext_attempts += st.ext_attempts;
             ext_failed += st.ext_failed;
             mapq_reversals += st.mapq_reversed;
@@ -1249,12 +1295,14 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let wall_s = t_map.elapsed().as_secs_f64();
     let n_mbp = total_bases as f64 / 1e6;
     eprintln!(
-        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}, zero_vote={}, ext_failed={}/{}, mapq_rev={}) in {:.3}s ({:.2} Mbp/s wall) | stage sum: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
+        "[tagalign align-wgs] Mapped {}/{} reads ({:.2} Mbp, {} supp, multi_chr_disambig={}, decoy_absorbed={}, unmapped_no_hit={}, zero_vote={}, ext_failed={}/{}, mapq_rev={}) in {:.3}s ({:.2} Mbp/s wall) | stage sum: route={:.3}s seed={:.3}s chain={:.3}s extend={:.3}s",
         mapped_reads,
         total_reads,
         n_mbp,
         supp_count,
         multi_routed,
+        decoy_absorbed,
+        unmapped_no_hit,
         zero_vote_reads,
         ext_failed,
         ext_attempts,
