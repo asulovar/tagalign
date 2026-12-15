@@ -77,9 +77,9 @@ echo "============================================================"
 # ------------------------------------------------------------------------------
 # 1. Verify / install toolchain (TagAlign, vg v1.79.0, minimap2 v2.31, KMC 3.2.4)
 # ------------------------------------------------------------------------------
-if ! command -v samtools >/dev/null 2>&1 || ! command -v time >/dev/null 2>&1 || ! command -v bgzip >/dev/null 2>&1; then
+if ! command -v samtools >/dev/null 2>&1 || ! command -v time >/dev/null 2>&1 || ! command -v bgzip >/dev/null 2>&1 || ! command -v bzip2 >/dev/null 2>&1; then
   sudo apt-get update -qq
-  sudo apt-get install -y -qq samtools tabix curl time python3
+  sudo apt-get install -y -qq samtools tabix curl time python3 bzip2
 fi
 
 if [[ -z "$TAGALIGN_BIN" && -n "$GCS_TAGALIGN" ]]; then
@@ -122,7 +122,7 @@ fi
 KMC="$WORK_DIR/bin/kmc"
 if [[ ! -x "$KMC" ]]; then
   curl -sfL --retry 5 "https://github.com/refresh-bio/KMC/releases/download/v3.2.4/KMC3.2.4.linux.x64.tar.gz" -o /tmp/kmc.tar.gz
-  tar -xzf /tmp/kmc.tar.bz2 -C /tmp bin/kmc 2>/dev/null || tar -xzf /tmp/kmc.tar.gz -C /tmp bin/kmc
+  tar -xzf /tmp/kmc.tar.gz -C /tmp bin/kmc
   mv /tmp/bin/kmc "$KMC"
   chmod +x "$KMC"
   rm -rf /tmp/kmc.tar.gz /tmp/bin
@@ -298,26 +298,35 @@ for pair in "h90:$GFA_90" "h458:$GFA_458"; do
   pfx="$WORK_DIR/idx/chr20_vg_sampled_${lbl}"
   rm -rf "$WORK_DIR/tmp/vg_samp_${lbl}" && mkdir -p "$WORK_DIR/tmp/vg_samp_${lbl}"
   echo ">>> [Build] vg v1.79.0 haplotype-sampled pipeline $lbl..."
-  /usr/bin/time -v "$VG" autoindex \
+  if /usr/bin/time -v "$VG" autoindex \
     --workflow sampling \
     --threads "$THREADS" \
     --tmp-dir "$WORK_DIR/tmp/vg_samp_${lbl}" \
     --prefix "$spfx" \
     --gfa "$gfa" \
-    2> "$OUT_DIR/build_vg_sampling_idx_${lbl}.time.log"
-  /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
-    --preset hifi --set-reference GRCh38 \
-    -i "${spfx}.hapl" -k "$WORK_DIR/idx/hg002_chr20_k29.kff" \
-    -g "${pfx}.gbz" "${spfx}.giraffe.gbz" \
-    2> "$OUT_DIR/build_vg_hap_sample_${lbl}.time.log"
-  /usr/bin/time -v "$VG" autoindex \
-    --workflow lr-giraffe \
-    --threads "$THREADS" \
-    --tmp-dir "$WORK_DIR/tmp/vg_samp_${lbl}" \
-    --prefix "$pfx" \
-    --gbz "${pfx}.gbz" \
-    2> "$OUT_DIR/build_vg_sampled_lr_${lbl}.time.log"
-  stat -c '%s %n' "${pfx}"* "${spfx}.hapl" > "$OUT_DIR/size_vg_sampled_${lbl}.txt"
+    2> "$OUT_DIR/build_vg_sampling_idx_${lbl}.time.log"; then
+    SAMP_BASE_GBZ="$(ls "${spfx}"*.gbz 2>/dev/null | head -n 1 || true)"
+    SAMP_BASE_HAPL="$(ls "${spfx}"*.hapl 2>/dev/null | head -n 1 || true)"
+    if [[ -n "$SAMP_BASE_GBZ" && -n "$SAMP_BASE_HAPL" ]]; then
+      /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
+        --preset hifi --set-reference GRCh38 \
+        -i "$SAMP_BASE_HAPL" -k "$WORK_DIR/idx/hg002_chr20_k29.kff" \
+        -g "${pfx}.gbz" "$SAMP_BASE_GBZ" \
+        2> "$OUT_DIR/build_vg_hap_sample_${lbl}.time.log"
+      /usr/bin/time -v "$VG" autoindex \
+        --workflow lr-giraffe \
+        --threads "$THREADS" \
+        --tmp-dir "$WORK_DIR/tmp/vg_samp_${lbl}" \
+        --prefix "$pfx" \
+        --gbz "${pfx}.gbz" \
+        2> "$OUT_DIR/build_vg_sampled_lr_${lbl}.time.log"
+      stat -c '%s %n' "${pfx}"* "$SAMP_BASE_HAPL" > "$OUT_DIR/size_vg_sampled_${lbl}.txt"
+    else
+      echo "WARNING: vg sampling outputs missing for $lbl (gbz=$SAMP_BASE_GBZ hapl=$SAMP_BASE_HAPL)"
+    fi
+  else
+    echo "WARNING: vg autoindex --workflow sampling failed on $lbl (logged)"
+  fi
   rm -rf "$WORK_DIR/tmp/vg_samp_${lbl}"
 done
 
