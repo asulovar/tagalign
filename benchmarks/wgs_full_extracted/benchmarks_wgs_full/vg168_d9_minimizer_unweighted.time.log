@@ -1,0 +1,23 @@
+	Command being timed: "/home/arvissulovari/wgs_work/bin/vg_168 minimizer -t 16 -d /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.dist -o /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.longread.withzip.min -z /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.longread.zipcodes -k 31 -w 50 /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.gbz"
+	User time (seconds): 2925.67
+	System time (seconds): 41.27
+	Percent of CPU this job got: 842%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:52.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 27410852
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 134
+	Minor (reclaiming a frame) page faults: 17269266
+	Voluntary context switches: 8694
+	Involuntary context switches: 5235
+	Swaps: 0
+	File system inputs: 11867456
+	File system outputs: 18088808
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

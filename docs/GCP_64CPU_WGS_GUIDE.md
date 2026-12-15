@@ -101,7 +101,7 @@ pip install -U pip sniffles truvari
 3. Fetch `tagalign` (either from your GCS bucket or GitHub) and start the run inside `tmux` so it keeps running even if you close your browser tab:
 
 ```bash
-export BUCKET="gs://tagalign-wgs-results"   # <-- match Step 1
+export BUCKET="gs://YOUR_GCS_BUCKET"   # <-- match Step 1
 
 mkdir -p "$HOME/src" && cd "$HOME/src"
 gcloud storage cp "$BUCKET/tagalign-v2.0.0.tar.gz" .

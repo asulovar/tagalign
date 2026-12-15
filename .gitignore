@@ -44,6 +44,5 @@ __pycache__/
 !testdata/**
 !benchmarks/
 !benchmarks/**
-/benchmarks/wgs_full_extracted/
 /autoresearch/work/
 

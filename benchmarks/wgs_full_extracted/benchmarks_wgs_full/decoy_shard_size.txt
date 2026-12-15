@@ -1,0 +1,1 @@
+-rw-rw-r-- 1 arvissulovari docker 112M Dec 12 06:14 /home/arvissulovari/wgs_work/shards/chrUn_decoys.tidx

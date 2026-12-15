@@ -95,10 +95,10 @@ def save_outputs(fig, stem, csv_headers, csv_rows, out_dirs):
 def make_fig1(manifest, out_dirs):
     wf = manifest["wgs_workflows"]
     ib = manifest["index_builds"]
-    keys = ["tagalign", "minimap2", "vg_giraffe"]
-    labels = ["TagAlign v2.1.2\n(HPRC + decoys)", "minimap2 v2.31\n(GRCh38)", "vg giraffe v1.68\n(d9 unweighted)"]
-    short_names = ["TagAlign", "minimap2", "vg giraffe"]
-    colors = [C_TA, C_MM, C_VG]
+    keys = ["tagalign", "minimap2"]
+    labels = ["TagAlign v2.1.2\n(HPRC + decoys)", "minimap2 v2.31\n(GRCh38)"]
+    short_names = ["TagAlign", "minimap2"]
+    colors = [C_TA, C_MM]
 
     align_min = [wf[k]["aligner_process"]["elapsed_min"] for k in keys]
     e2e_min = [wf[k]["e2e_sorted_indexed_bam_min"] for k in keys]
@@ -107,17 +107,15 @@ def make_fig1(manifest, out_dirs):
     build_gib = [
         ib["tagalign_24_primary_plus_decoy"]["peak_per_shard_ram"]["peak_ram_gib"],
         ib["minimap2_grch38_mmi"]["max_rss_gib"],
-        ib["vg168_d9_completed_peak_build_gib"],
     ]
-    vg_oom_gib = ib["vg168_d9_minimizer_weighted_oom"]["max_rss_gib"]
 
-    fig = plt.figure(figsize=(12.2, 7.3))
-    gs = fig.add_gridspec(2, 2, wspace=0.34, hspace=0.52)
+    fig = plt.figure(figsize=(12.2, 6.8))
+    gs = fig.add_gridspec(2, 2, wspace=0.34, hspace=0.54)
 
     # Panel a: Runtime vs Peak Aligner RAM scatter
     ax = fig.add_subplot(gs[0, 0])
     clean_ax(ax, "both")
-    ax.set_xlim(44, 156)
+    ax.set_xlim(44, 152)
     ax.set_ylim(10, 108)
     ax.set_xticks([60, 80, 100, 120, 140])
     ax.set_yticks([20, 40, 60, 80, 100])
@@ -125,14 +123,14 @@ def make_fig1(manifest, out_dirs):
     ax.set_ylabel("Peak alignment RAM (GiB)")
     for i, (nm, c) in enumerate(zip(short_names, colors)):
         x, y = align_min[i], rss_gib[i]
-        ax.scatter(x, y, s=130, color=c, edgecolor="white", linewidth=1.4, zorder=4)
+        ax.scatter(x, y, s=140, color=c, edgecolor="white", linewidth=1.4, zorder=4)
         dx = 10 if i == 0 else -10
         ha = "left" if i == 0 else "right"
         ax.annotate(nm, (x, y), xytext=(dx, 5), textcoords="offset points",
-                    color=c, ha=ha, va="bottom", fontweight="bold", fontsize=10.0)
+                    color=c, ha=ha, va="bottom", fontweight="bold", fontsize=10.2)
         ax.annotate(f"{x:.1f} min, {y:.1f} GiB", (x, y), xytext=(dx, -4),
-                    textcoords="offset points", color=INK, ha=ha, va="top", fontsize=8.7)
-    ax.text(0.03, 0.42, "Lower & farther left\nis preferable\n(faster, less RAM)",
+                    textcoords="offset points", color=INK, ha=ha, va="top", fontsize=8.8)
+    ax.text(0.04, 0.36, "Lower & farther left\nis preferable\n(faster, less RAM)",
             transform=ax.transAxes, fontsize=8.0, color=MUTED, style="italic")
     panel_tag(ax, "a", "Speed-vs-RAM trade-off (HG002 PacBio HiFi 30× WGS)")
 
@@ -140,43 +138,44 @@ def make_fig1(manifest, out_dirs):
     ax = fig.add_subplot(gs[0, 1])
     clean_ax(ax, "x")
     y_pos = np.arange(len(keys))
-    h = 0.34
+    h = 0.30
     ax.barh(y_pos - h / 2, align_min, height=h, color=colors, edgecolor="white",
             label="Aligner wall time (streaming to sort)", zorder=3)
     ax.barh(y_pos + h / 2, e2e_min, height=h, color=colors, alpha=0.45,
             edgecolor=colors, linewidth=0.9, label="End-to-end sorted + indexed BAM", zorder=3)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=8.3)
+    ax.set_yticklabels(labels, fontsize=8.6)
     ax.invert_yaxis()
-    ax.set_xlim(0, 186)
-    ax.set_ylim(2.65, -0.82)
+    ax.set_xlim(0, 185)
+    ax.set_ylim(1.65, -0.78)
     ax.set_xlabel("Wall-clock time (min) — HG002 PacBio HiFi 30× WGS (32 vCPUs)")
     for i in range(len(keys)):
-        ax.text(align_min[i] + 2.5, y_pos[i] - h / 2, f"{align_min[i]:.1f} min",
-                va="center", ha="left", fontsize=8.2, fontweight="bold", color=colors[i])
-        ax.text(e2e_min[i] + 2.5, y_pos[i] + h / 2, f"{e2e_min[i]:.1f} min",
-                va="center", ha="left", fontsize=8.0, color=INK)
+        ax.text(align_min[i] + 2.8, y_pos[i] - h / 2, f"{align_min[i]:.1f} min",
+                va="center", ha="left", fontsize=8.5, fontweight="bold", color=colors[i])
+        ax.text(e2e_min[i] + 2.8, y_pos[i] + h / 2, f"{e2e_min[i]:.1f} min",
+                va="center", ha="left", fontsize=8.3, color=INK)
     r_aln = align_min[1] / align_min[0]
     r_e2e = e2e_min[1] / e2e_min[0]
-    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.03), frameon=False, fontsize=7.6)
-    ax.text(0.99, 0.72, f"TagAlign vs mm2:\n{r_aln:.2f}× aligner | {r_e2e:.2f}× BAM",
-            transform=ax.transAxes, ha="right", va="top", fontsize=7.8, color=C_TA, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.28", fc="#F0FDFA", ec=C_TA, lw=0.7))
+    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.04), frameon=False, fontsize=7.8)
+    ax.text(0.99, 0.56, f"TagAlign vs minimap2:\n{r_aln:.2f}× aligner | {r_e2e:.2f}× BAM",
+            transform=ax.transAxes, ha="right", va="top", fontsize=8.0, color=C_TA, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.30", fc="#F0FDFA", ec=C_TA, lw=0.75))
     panel_tag(ax, "b", "Wall-clock endpoints: aligner vs. sorted BAM")
 
-    # Panel c: Total CPU time (CPU-hours) — NO "GNU time" jargon!
+    # Panel c: Total CPU time (CPU-hours)
     ax = fig.add_subplot(gs[1, 0])
     clean_ax(ax, "x")
-    ax.barh(y_pos, cpu_h, height=0.52, color=colors, edgecolor="white", zorder=3)
+    ax.barh(y_pos, cpu_h, height=0.46, color=colors, edgecolor="white", zorder=3)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=8.3)
+    ax.set_yticklabels(labels, fontsize=8.6)
     ax.invert_yaxis()
-    ax.set_xlim(0, 78)
+    ax.set_xlim(0, 68)
+    ax.set_ylim(1.55, -0.60)
     ax.set_xlabel("Total CPU time (CPU-hours) — HG002 PacBio HiFi 30× WGS")
     for i, v in enumerate(cpu_h):
-        extra = f"  ({cpu_h[1]/v:.2f}× less than mm2)" if i == 0 else ""
+        extra = f"  ({cpu_h[1]/v:.2f}× less than minimap2)" if i == 0 else ""
         ax.text(v + 1.2, y_pos[i], f"{v:.2f} CPU-h{extra}", va="center", ha="left",
-                fontsize=8.3, fontweight="bold" if i == 0 else "normal",
+                fontsize=8.6, fontweight="bold" if i == 0 else "normal",
                 color=colors[i] if i == 0 else INK)
     panel_tag(ax, "c", "Total aligner CPU compute (CPU-hours)")
 
@@ -184,37 +183,26 @@ def make_fig1(manifest, out_dirs):
     ax = fig.add_subplot(gs[1, 1])
     clean_ax(ax, "x")
     b_labels = [
-        "TagAlign max shard\n(chr1, 90 paths)",
-        "minimap2\n(GRCh38 .mmi)",
-        "vg giraffe d9\n(unweighted build)",
-        "vg giraffe d9 -W\n(weighted: OOM)",
+        "TagAlign max shard\n(chr1, 90 HPRC paths)",
+        "minimap2\n(linear GRCh38 .mmi)",
     ]
-    b_vals = build_gib + [vg_oom_gib]
-    b_cols = [C_TA, C_MM, C_VG, "#94A3B8"]
     yb = np.arange(len(b_labels))
-    for i, (val, col) in enumerate(zip(b_vals, b_cols)):
-        if i == 3:
-            ax.barh(i, val, height=0.52, color="#F8FAFC", edgecolor=C_VG,
-                    linewidth=1.1, hatch="///", zorder=3)
-            ax.text(val * 0.50, i, f"OOM killed near {val:.1f} GiB (failed)",
-                    va="center", ha="center", fontsize=8.0, fontweight="bold", color=C_VG,
-                    bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.92), zorder=5)
-        else:
-            ax.barh(i, val, height=0.52, color=col, edgecolor="white", zorder=3)
-            ax.text(val + 3.5, i, f"{val:.1f} GiB", va="center", ha="left",
-                    fontsize=8.4, fontweight="bold", color=col)
-    ax.axvline(251.0, color=MUTED, linestyle="--", linewidth=0.9, zorder=2)
-    ax.text(247.5, 0.20, "Host RAM\n(251 GiB)", ha="right", va="top", fontsize=7.6, color=MUTED)
+    for i, (val, col) in enumerate(zip(build_gib, colors)):
+        ax.barh(i, val, height=0.46, color=col, edgecolor="white", zorder=3)
+        extra = "  (sum 275.6 min, 24 shards)" if i == 0 else ""
+        ax.text(val + 0.8, i, f"{val:.1f} GiB{extra}", va="center", ha="left",
+                fontsize=8.4, fontweight="bold" if i == 0 else "normal", color=col)
     ax.set_yticks(yb)
-    ax.set_yticklabels(b_labels, fontsize=8.1)
+    ax.set_yticklabels(b_labels, fontsize=8.4)
     ax.invert_yaxis()
-    ax.set_xlim(0, 272)
+    ax.set_xlim(0, 46)
+    ax.set_ylim(1.55, -0.60)
     ax.set_xlabel("Peak per-process index-build RAM (GiB) — HPRC v1.1 / GRCh38")
     panel_tag(ax, "d", "Per-process index-build memory (separate from alignment)")
 
     fig.suptitle(
-        "Figure 1 | TagAlign aligns a 30× HG002 HiFi genome ~2× faster and with 3.3× less CPU time than minimap2",
-        fontsize=10.8, fontweight="bold", y=0.985, color=INK,
+        "Figure 1 | In a single recorded 30× HG002 HiFi run, TagAlign aligns ~2× faster and uses 3.3× less CPU time than minimap2",
+        fontsize=10.5, fontweight="bold", y=0.985, color=INK,
     )
 
     csv_rows = [
@@ -238,9 +226,9 @@ def make_fig2(manifest, out_dirs):
     sv_str = manifest["small_variants"]
     ind_sz = manifest["indel_size_spectrum"]
     sv_bm = manifest["sv_benchmarks"]
-    keys = ["tagalign", "minimap2", "vg_giraffe"]
-    short_names = ["TagAlign", "minimap2", "vg giraffe"]
-    colors = [C_TA, C_MM, C_VG]
+    keys = ["tagalign", "minimap2"]
+    short_names = ["TagAlign", "minimap2"]
+    colors = [C_TA, C_MM]
     times = [wf[k]["aligner_process"]["elapsed_min"] for k in keys]
 
     fig = plt.figure(figsize=(13.4, 8.8))
@@ -255,28 +243,25 @@ def make_fig2(manifest, out_dirs):
     for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
         y_all = sv_str["INDEL"]["*"][k]["f1"]
         y_tr = sv_str["INDEL"]["AllTandemRepeats"][k]["f1"]
-        ax.scatter(times[i], y_all, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
-        ax.scatter(times[i], y_tr, s=95, color=c, marker="D", edgecolor="white", lw=1.1, zorder=4)
-        ax.plot([times[i], times[i]], [y_all, y_tr], color=c, lw=1.1, alpha=0.55, zorder=3)
+        ax.scatter(times[i], y_all, s=105, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_tr, s=105, color=c, marker="D", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_all, y_tr], color=c, lw=1.2, alpha=0.55, zorder=3)
         if i == 0:
-            ax.text(times[i] + 3, 98.35, f"TagAlign\nTR {y_tr:.2f}%\nAll {y_all:.2f}%",
-                    color=c, fontsize=7.5, fontweight="bold", ha="left", va="top")
-        elif i == 1:
-            ax.text(times[i] - 4, 98.35, f"minimap2\nTR {y_tr:.2f}%\nAll {y_all:.2f}%",
-                    color=c, fontsize=7.5, fontweight="bold", ha="right", va="top")
+            ax.text(times[i], y_all - 0.09, f"TagAlign ({times[i]:.1f} min)\nTR {y_tr:.2f}% | All {y_all:.2f}%",
+                    color=c, fontsize=7.6, fontweight="bold", ha="left", va="top")
         else:
-            ax.text(times[i] - 5, 96.75, f"vg giraffe\nAll {y_all:.2f}%\nTR {y_tr:.2f}%",
-                    color=c, fontsize=7.5, fontweight="bold", ha="right", va="top")
-    ax.set_xlim(46, 152)
-    ax.set_ylim(94.1, 100.3)
-    ax.set_xticks([60, 90, 120, 150])
+            ax.text(times[i] + 3, y_tr + 0.09, f"minimap2 ({times[i]:.1f} min)\nTR {y_tr:.2f}% | All {y_all:.2f}%",
+                    color=c, fontsize=7.6, fontweight="bold", ha="right", va="bottom")
+    ax.set_xlim(46, 146)
+    ax.set_ylim(98.0, 99.95)
+    ax.set_xticks([60, 80, 100, 120, 140])
     ax.set_xlabel("Aligner wall time (min)")
     ax.set_ylabel("PASS Indel F1 (%) — HG002 HiFi")
-    ax.text(0.04, 0.05, "Upper-left = faster & more accurate", transform=ax.transAxes,
-            fontsize=7.3, color=MUTED, style="italic")
-    ax.scatter([], [], s=45, color=INK, marker="o", label="All indels (n=525k)")
-    ax.scatter([], [], s=45, color=INK, marker="D", label="Tandem repeats (n=110k)")
-    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.13), frameon=False, fontsize=7.2)
+    ax.text(0.04, 0.04, "Upper-left = faster & more accurate", transform=ax.transAxes,
+            fontsize=7.4, color=MUTED, style="italic")
+    ax.scatter([], [], s=48, color=INK, marker="o", label="All indels (n=525k)")
+    ax.scatter([], [], s=48, color=INK, marker="D", label="Tandem repeats (n=110k)")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.12), frameon=False, fontsize=7.5)
     panel_tag(ax, "a", "Time vs. Indel F1 (HG002 HiFi WGS)")
 
     # Panel b: Time vs. Structural Variant F1 (CMRG Dark Genes & GIAB v5.0q WGS)
@@ -285,32 +270,27 @@ def make_fig2(manifest, out_dirs):
     for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
         y_cm = sv_bm["cmrg_v1_00"][k]["f1_pct"]
         y_v5 = sv_bm["giab_v5_0q_wgs"][k]["f1_pct"]
-        ax.scatter(times[i], y_cm, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
-        ax.scatter(times[i], y_v5, s=95, color=c, marker="s", edgecolor="white", lw=1.1, zorder=4)
-        ax.plot([times[i], times[i]], [y_v5, y_cm], color=c, lw=1.1, alpha=0.45, zorder=3)
+        ax.scatter(times[i], y_cm, s=105, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_v5, s=105, color=c, marker="s", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_v5, y_cm], color=c, lw=1.2, alpha=0.45, zorder=3)
         if i == 0:
-            ax.text(times[i] + 4, y_cm + 0.5, f"TagAlign: {y_cm:.2f}% (6 FP)",
-                    color=c, fontsize=7.5, fontweight="bold", ha="left", va="bottom")
-            ax.text(times[i] + 4, y_v5 - 0.6, f"v5.0q: {y_v5:.2f}%",
-                    color=c, fontsize=7.4, ha="left", va="top")
-        elif i == 1:
-            ax.text(times[i] - 5, y_cm - 0.8, f"minimap2: {y_cm:.2f}% (12 FP)",
-                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="top")
-            ax.text(times[i] - 5, y_v5 + 0.6, f"v5.0q: {y_v5:.2f}%",
-                    color=c, fontsize=7.4, ha="right", va="bottom")
+            ax.text(times[i] + 4, y_cm + 0.35, f"TagAlign: {y_cm:.2f}% (6 FP)",
+                    color=c, fontsize=7.8, fontweight="bold", ha="left", va="bottom")
+            ax.text(times[i] + 4, y_v5 - 0.45, f"v5.0q: {y_v5:.2f}%",
+                    color=c, fontsize=7.7, ha="left", va="top")
         else:
-            ax.text(times[i] - 5, y_cm - 0.4, f"vg giraffe:\n{y_cm:.2f}% (35 FP)",
-                    color=c, fontsize=7.3, fontweight="bold", ha="right", va="top")
-            ax.text(times[i] - 5, y_v5 + 0.5, f"v5.0q: {y_v5:.2f}%",
-                    color=c, fontsize=7.4, ha="right", va="bottom")
-    ax.set_xlim(46, 152)
-    ax.set_ylim(73.2, 97.6)
-    ax.set_xticks([60, 90, 120, 150])
+            ax.text(times[i] - 5, y_cm + 0.35, f"minimap2: {y_cm:.2f}% (12 FP)",
+                    color=c, fontsize=7.8, fontweight="bold", ha="right", va="bottom")
+            ax.text(times[i] - 5, y_v5 - 0.45, f"v5.0q: {y_v5:.2f}%",
+                    color=c, fontsize=7.7, ha="right", va="top")
+    ax.set_xlim(46, 146)
+    ax.set_ylim(79.0, 96.8)
+    ax.set_xticks([60, 80, 100, 120, 140])
     ax.set_xlabel("Aligner wall time (min)")
     ax.set_ylabel("Sniffles2 PASS SV F1 (%) — HG002 HiFi")
-    ax.scatter([], [], s=45, color=INK, marker="o", label="CMRG dark genes (n=216)")
-    ax.scatter([], [], s=45, color=INK, marker="s", label="GIAB v5.0q WGS (n=28,123)")
-    ax.legend(loc="lower left", frameon=False, fontsize=7.2)
+    ax.scatter([], [], s=48, color=INK, marker="o", label="CMRG dark genes (n=216)")
+    ax.scatter([], [], s=48, color=INK, marker="s", label="GIAB v5.0q WGS (n=28,123)")
+    ax.legend(loc="lower left", frameon=False, fontsize=7.5)
     panel_tag(ax, "b", "Time vs. SV F1 (HG002 HiFi WGS)")
 
     # Panel c: Time vs. SNP F1 (All SNPs & SegDup SNPs clearly separated)
@@ -319,34 +299,31 @@ def make_fig2(manifest, out_dirs):
     for i, (k, nm, c) in enumerate(zip(keys, short_names, colors)):
         y_all = sv_str["SNP"]["*"][k]["f1"]
         y_sd = sv_str["SNP"]["SegDups"][k]["f1"]
-        ax.scatter(times[i], y_all, s=95, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
-        ax.scatter(times[i], y_sd, s=95, color=c, marker="^", edgecolor="white", lw=1.1, zorder=4)
-        ax.plot([times[i], times[i]], [y_sd, y_all], color=c, lw=1.1, alpha=0.45, zorder=3)
+        ax.scatter(times[i], y_all, s=105, color=c, marker="o", edgecolor="white", lw=1.1, zorder=4)
+        ax.scatter(times[i], y_sd, s=105, color=c, marker="^", edgecolor="white", lw=1.1, zorder=4)
+        ax.plot([times[i], times[i]], [y_sd, y_all], color=c, lw=1.2, alpha=0.45, zorder=3)
         if i == 0:
-            ax.text(times[i] + 4, y_all - 0.30, f"TagAlign\nAll {y_all:.2f}% (Easy 99.98%)",
-                    color=c, fontsize=7.4, fontweight="bold", ha="left", va="top")
-            ax.text(times[i] + 4, y_sd + 0.55, f"SegDups {y_sd:.2f}%",
-                    color=c, fontsize=7.4, ha="left", va="bottom")
-        elif i == 1:
-            ax.text(times[i] - 5, y_all + 0.25, f"minimap2: All {y_all:.2f}%",
-                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="bottom")
-            ax.text(times[i] - 5, y_sd - 0.35, f"SegDups {y_sd:.2f}%",
-                    color=c, fontsize=7.4, ha="right", va="top")
+            ax.text(times[i] + 4, y_all - 0.25, f"TagAlign\nAll {y_all:.2f}% (Easy 99.98%)",
+                    color=c, fontsize=7.7, fontweight="bold", ha="left", va="top")
+            ax.text(times[i] + 4, y_sd + 0.45, f"SegDups {y_sd:.2f}%",
+                    color=c, fontsize=7.7, ha="left", va="bottom")
         else:
-            ax.text(times[i] - 5, y_sd - 0.30, f"vg giraffe\nAll {y_all:.2f}% | SegDups {y_sd:.2f}%",
-                    color=c, fontsize=7.4, fontweight="bold", ha="right", va="top")
-    ax.set_xlim(46, 152)
+            ax.text(times[i] - 5, y_all + 0.20, f"minimap2: All {y_all:.2f}%",
+                    color=c, fontsize=7.7, fontweight="bold", ha="right", va="bottom")
+            ax.text(times[i] - 5, y_sd - 0.35, f"SegDups {y_sd:.2f}%",
+                    color=c, fontsize=7.7, ha="right", va="top")
+    ax.set_xlim(46, 146)
     ax.set_ylim(89.6, 101.4)
-    ax.set_xticks([60, 90, 120, 150])
+    ax.set_xticks([60, 80, 100, 120, 140])
     ax.set_xlabel("Aligner wall time (min)")
     ax.set_ylabel("PASS SNP F1 (%) — HG002 HiFi")
-    ax.scatter([], [], s=45, color=INK, marker="o", label="All autosomal SNPs (n=3.37M)")
-    ax.scatter([], [], s=45, color=INK, marker="^", label="SegDup SNPs (n=121k)")
-    ax.legend(loc="lower left", frameon=False, fontsize=7.2)
+    ax.scatter([], [], s=48, color=INK, marker="o", label="All autosomal SNPs (n=3.37M)")
+    ax.scatter([], [], s=48, color=INK, marker="^", label="SegDup SNPs (n=121k)")
+    ax.legend(loc="lower left", frameon=False, fontsize=7.5)
     panel_tag(ax, "c", "Time vs. SNP F1 (HG002 HiFi WGS)")
 
     # --- BOTTOM ROW: Signed F1 Contrasts Table + Indel Size Spectrum ---
-    # Panel d: Signed percentage-point F1 contrast table
+    # Panel d: Signed percentage-point F1 contrast table (TagAlign vs minimap2)
     ax = fig.add_subplot(gs_bot[0, 0])
     items = [
         ("SNP", "*", "All SNPs (n=3.37M)"),
@@ -361,33 +338,34 @@ def make_fig2(manifest, out_dirs):
     ax.set_xlim(0, 11.4)
     ax.set_ylim(-0.85, len(items) + 1.05)
     ax.axis("off")
-    for x, lbl in zip([0.05, 5.20, 7.65, 10.15], ["GIAB stratum", "TagAlign F1", "vs minimap2", "vs vg giraffe"]):
+    for x, lbl in zip([0.05, 5.20, 7.55, 10.05], ["GIAB stratum", "TagAlign F1", "minimap2 F1", "Δ (TA − mm2)"]):
         ax.text(x, len(items) + 0.50, lbl, ha="left" if x < 1 else "center",
-                va="center", fontweight="bold", fontsize=8.3, color=INK)
+                va="center", fontweight="bold", fontsize=8.4, color=INK)
     ax.plot([0.0, 11.35], [len(items) + 0.12, len(items) + 0.12], color=INK, lw=0.9)
 
     csv_rows = []
     pale = np.array(to_rgb("#F1F4F6"))
     for j, (t, k, label) in enumerate(items):
         src = ind_sz[k] if t == "size" else sv_str[t][k]
-        b, m, v = [Decimal(str(src[u]["f1"])) for u in keys]
+        b, m = [Decimal(str(src[u]["f1"])) for u in keys]
+        d = b - m
         y = len(items) - 0.55 - j
-        ax.text(0.05, y, label, va="center", ha="left", fontsize=8.3, color=INK)
-        ax.text(5.20, y, f"{b:.2f}%", va="center", ha="center", fontsize=8.6, fontweight="bold", color=INK)
-        for x, d in [(7.65, b - m), (10.15, b - v)]:
-            s = min(abs(float(d)) / 2.0, 1.0)
-            col = np.array(to_rgb(C_TA if d > 0 else C_VG))
-            ax.add_patch(Rectangle((x - 1.05, y - 0.39), 2.10, 0.78,
-                                   color=tuple(pale * (1 - s) + s * col), lw=0))
-            txt = f"{d:+.2f} pp".replace("-", "−")
-            ax.text(x, y, txt, color="white" if s > 0.62 else INK,
-                    ha="center", va="center", fontweight="bold", fontsize=8.1)
-        csv_rows.append([t, k, label, float(b), float(m), float(v),
-                         round(float(b - m), 4), round(float(b - v), 4)])
+        ax.text(0.05, y, label, va="center", ha="left", fontsize=8.4, color=INK)
+        ax.text(5.20, y, f"{b:.2f}%", va="center", ha="center", fontsize=8.6, fontweight="bold", color=C_TA)
+        ax.text(7.55, y, f"{m:.2f}%", va="center", ha="center", fontsize=8.6, color=INK)
+        s = min(abs(float(d)) / 2.0, 1.0)
+        col = np.array(to_rgb(C_TA if d > 0 else C_VG))
+        ax.add_patch(Rectangle((10.05 - 1.15, y - 0.39), 2.30, 0.78,
+                               color=tuple(pale * (1 - s) + s * col), lw=0))
+        txt = f"{d:+.2f} pp".replace("-", "−")
+        ax.text(10.05, y, txt, color="white" if s > 0.62 else INK,
+                ha="center", va="center", fontweight="bold", fontsize=8.2)
+        csv_rows.append([t, k, label, float(b), float(m), round(float(d), 4)])
     ax.text(0.05, -0.58,
-            "HG002 PacBio HiFi 30× WGS (DeepVariant 1.8.0; GIAB v4.2.1 + v3.5 strata).\nGreen favors TagAlign; terracotta favors comparator (saturates at ±2.0 pp).",
-            fontsize=7.2, color=MUTED, style="italic", va="center")
-    panel_tag(ax, "d", "Signed F1 contrasts across strata (HG002 HiFi WGS)", y=1.03, x_off=0.0)
+            "HG002 PacBio HiFi 30× WGS (DeepVariant 1.8.0; GIAB v4.2.1 + v3.5 strata).\n"
+            "Signed Δ = TagAlign minus minimap2 (terracotta favors minimap2; saturates at ±2.0 pp).",
+            fontsize=7.3, color=MUTED, style="italic", va="center")
+    panel_tag(ax, "d", "Signed F1 contrasts across strata (TagAlign vs minimap2)", y=1.03, x_off=0.0)
 
     # Panel e: Autosomal Indel F1 across 6 size classes
     ax = fig.add_subplot(gs_bot[0, 1])
@@ -398,30 +376,27 @@ def make_fig2(manifest, out_dirs):
     for k, lbl, c, mk in [
         ("tagalign", "TagAlign v2.1.2 (62.7 min)", C_TA, "o"),
         ("minimap2", "minimap2 v2.31 (128.7 min)", C_MM, "s"),
-        ("vg_giraffe", "vg giraffe v1.68 (134.5 min)", C_VG, "^"),
     ]:
         ys = [ind_sz[b][k]["f1"] for b in bins]
-        ax.plot(xs, ys, marker=mk, color=c, lw=1.9, ms=6.2, mec="white", mew=0.7, label=lbl, zorder=4)
+        ax.plot(xs, ys, marker=mk, color=c, lw=2.0, ms=6.5, mec="white", mew=0.7, label=lbl, zorder=4)
     ax.set_xticks(xs)
-    ax.set_xticklabels(bin_lbls, fontsize=8.0)
-    ax.set_ylim(91.5, 100.3)
+    ax.set_xticklabels(bin_lbls, fontsize=8.1)
+    ax.set_ylim(97.8, 99.95)
     ax.set_xlabel("Indel class & size — HG002 PacBio HiFi 30× WGS (chr1–22)")
     ax.set_ylabel("PASS Indel F1 (%)")
-    ax.legend(loc="lower right", frameon=False, fontsize=7.9)
-    d6_ta = ind_sz["D6_15"]["tagalign"]["f1"]
-    d6_vg = ind_sz["D6_15"]["vg_giraffe"]["f1"]
-    ax.annotate(f"+{d6_ta - d6_vg:.2f} pp vs vg", xy=(1.03, d6_vg + 0.08), xytext=(1.55, 93.85),
-                arrowprops=dict(arrowstyle="->", color=C_TA, lw=0.95),
-                fontsize=7.9, fontweight="bold", color=C_TA)
+    ax.legend(loc="lower right", frameon=False, fontsize=8.1)
+    ax.text(0.03, 0.30, "TagAlign tracks minimap2 within\n0.09–0.29 pp across all 6 size classes",
+            transform=ax.transAxes, fontsize=7.8, fontweight="bold", color=C_TA,
+            bbox=dict(boxstyle="round,pad=0.28", fc="#F0FDFA", ec=C_TA, lw=0.75))
     panel_tag(ax, "e", "Indel F1 across deletion & insertion sizes (HG002 HiFi)")
 
     fig.suptitle(
-        "Figure 2 | TagAlign advances the speed–accuracy frontier on indels and CMRG SVs while trailing minimap2 in SegDup SNPs",
-        fontsize=10.7, fontweight="bold", y=0.985, color=INK,
+        "Figure 2 | On 30× HG002 HiFi WGS, TagAlign tracks minimap2 on indels and CMRG SVs in half the time while trailing in SegDup SNPs",
+        fontsize=10.5, fontweight="bold", y=0.985, color=INK,
     )
     save_outputs(
         fig, "fig2_wgs_accuracy_and_discordance",
-        ["type", "stratum", "label", "tagalign_f1", "minimap2_f1", "vg_f1", "vs_mm2_pp", "vs_vg_pp"],
+        ["type", "stratum", "label", "tagalign_f1", "minimap2_f1", "vs_mm2_pp"],
         csv_rows, out_dirs,
     )
 
@@ -554,7 +529,7 @@ def make_fig4(out_dirs):
     long_walks = [w for w in walks if w["bp"] > 5000]
     distinct_alt_walks = len({tuple((d, sid) for d, sid in w["steps"]) for w in long_walks})
 
-    keys = ["tagalign", "minimap2", "vg_giraffe"]
+    keys = ["tagalign", "minimap2"]
     by_tool = {}
     for k in keys:
         d = collections.defaultdict(list)
@@ -584,10 +559,10 @@ def make_fig4(out_dirs):
     cat_counts = collections.Counter(row_category(q) for q in ordered_qs)
     n_span = cat_counts[0] + cat_counts[1]  # 6 reads
 
-    fig = plt.figure(figsize=(13.2, 11.6))
-    gs_main = fig.add_gridspec(2, 1, height_ratios=[0.50, 2.02], hspace=0.34)
+    fig = plt.figure(figsize=(13.2, 9.4))
+    gs_main = fig.add_gridspec(2, 1, height_ratios=[0.56, 1.56], hspace=0.35)
     gs_a = gs_main[0].subgridspec(1, 2, width_ratios=[1.58, 1.0], wspace=0.32)
-    gs_b = gs_main[1].subgridspec(4, 1, height_ratios=[0.26, 1.08, 1.08, 1.08], hspace=0.40)
+    gs_b = gs_main[1].subgridspec(3, 1, height_ratios=[0.28, 1.08, 1.08], hspace=0.40)
 
     # --- Panel a1: Clean, labeled HPRC v1.1 GFA bubble schematic (generous inner box padding) ---
     ax_a1 = fig.add_subplot(gs_a[0, 0])
@@ -676,8 +651,6 @@ def make_fig4(out_dirs):
          f"6 unclipped ≥8.3 kb spans (rows 1–6) | Sniffles2: PRECISE +{locus['aligners']['tagalign']['sniffles2']['svlen']:,} bp (Truvari TP, PctSeqSim={locus['aligners']['tagalign']['truvari']['tp-base'][0]['pct_seq_sim']:.3f})"),
         ("minimap2", "minimap2 (minimap2.bam)", C_MM,
          f"0 clean 8 kb spans (rows 1–4 split-clipped; rows 5–6 shattered into 4 INS) | Sniffles2: IMPRECISE +{locus['aligners']['minimap2']['sniffles2']['svlen']:,} bp (Truvari TP, PctSeqSim={locus['aligners']['minimap2']['truvari']['tp-base'][0]['pct_seq_sim']:.3f})"),
-        ("vg_giraffe", "vg giraffe (vg_giraffe.bam)", C_VG,
-         "0 spanning insertions (all 6 reads in rows 1–6 clipped at breakpoint) | Sniffles2: No call (Truvari FN)"),
     ]
 
     csv_rows = []
@@ -710,18 +683,18 @@ def make_fig4(out_dirs):
                 xs1 = min(rec["ref_end"], win_hi) / 1e6
                 bar_col = t_col if is_top6 else ("#64748B" if r_idx < n_span + cat_counts[2] else "#CBD5E1")
                 if xs1 > xs0:
-                    ax.plot([xs0, xs1], [r_idx, r_idx], color=bar_col, lw=3.1 if is_top6 else 2.1,
+                    ax.plot([xs0, xs1], [r_idx, r_idx], color=bar_col, lw=3.2 if is_top6 else 2.2,
                             solid_capstyle="butt", zorder=3)
 
                 clip_vis = 0.00055
                 if rec["lclip"] >= 1000 and win_lo <= rec["ref_start"] <= win_hi:
                     cx = rec["ref_start"] / 1e6
-                    ax.plot([cx - clip_vis, cx], [r_idx, r_idx], color=C_WARN, lw=3.1 if is_top6 else 2.1,
+                    ax.plot([cx - clip_vis, cx], [r_idx, r_idx], color=C_WARN, lw=3.2 if is_top6 else 2.2,
                             solid_capstyle="butt", zorder=4)
                     ax.scatter([cx], [r_idx], s=14 if is_top6 else 8, color=C_WARN, marker="|", zorder=5)
                 if rec["rclip"] >= 1000 and win_lo <= rec["ref_end"] <= win_hi:
                     cx = rec["ref_end"] / 1e6
-                    ax.plot([cx, cx + clip_vis], [r_idx, r_idx], color=C_WARN, lw=3.1 if is_top6 else 2.1,
+                    ax.plot([cx, cx + clip_vis], [r_idx, r_idx], color=C_WARN, lw=3.2 if is_top6 else 2.2,
                             solid_capstyle="butt", zorder=4)
                     ax.scatter([cx], [r_idx], s=14 if is_top6 else 8, color=C_WARN, marker="|", zorder=5)
 
@@ -736,37 +709,28 @@ def make_fig4(out_dirs):
                     r_idx + 1, q, row_category(q),
                     len(by_tool["tagalign"][q]), max((i[1] for r in by_tool["tagalign"][q] for i in r["insertions"]), default=0),
                     len(by_tool["minimap2"][q]), max((i[1] for r in by_tool["minimap2"][q] for i in r["insertions"]), default=0),
-                    len(by_tool["vg_giraffe"][q]), max((i[1] for r in by_tool["vg_giraffe"][q] for i in r["insertions"]), default=0),
                 ])
 
-        # Track header placed cleanly ABOVE the axes frame so it can never collide with read bars or callouts
-        ax.set_title(f"{t_name}  —  {t_summary}", loc="left", pad=4, fontsize=8.0, fontweight="bold", color=t_col)
+        ax.set_title(f"{t_name}  —  {t_summary}", loc="left", pad=4, fontsize=8.2, fontweight="bold", color=t_col)
 
-        # Callouts positioned cleanly in open whitespace beside rows 1-6
         if tk == "tagalign":
             ax.annotate("6 unclipped +8.33–8.40 kb single-CIGAR\ninsertions (incl. 4392985/ccs: 8,374I)",
                         xy=(25.54415, 2.5), xytext=(25.5460, 2.6),
                         arrowprops=dict(arrowstyle="->", color=C_INS, lw=1.0),
-                        fontsize=7.4, fontweight="bold", color=C_INS, va="center", ha="left",
+                        fontsize=7.5, fontweight="bold", color=C_INS, va="center", ha="left",
                         bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_INS, lw=0.75, alpha=0.96), zorder=8)
-        elif tk == "minimap2":
+        else:
             ax.annotate("Rows 1–4: split primary+supp (clipped)\nRows 5–6: 4 fragmented INS (1.8+4.4+1.3+0.7 kb)",
                         xy=(25.54420, 3.0), xytext=(25.5460, 2.9),
                         arrowprops=dict(arrowstyle="->", color=C_WARN, lw=1.0),
-                        fontsize=7.3, fontweight="bold", color=INK, va="center", ha="left",
+                        fontsize=7.4, fontweight="bold", color=INK, va="center", ha="left",
                         bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_WARN, lw=0.75, alpha=0.96), zorder=8)
-        else:
-            ax.annotate("All 6 reads clipped at 25,544,091\n(0 spanning insertions)",
-                        xy=(25.54415, 2.5), xytext=(25.5460, 2.6),
-                        arrowprops=dict(arrowstyle="->", color=C_VG, lw=1.0),
-                        fontsize=7.4, fontweight="bold", color=C_VG, va="center", ha="left",
-                        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_VG, lw=0.75, alpha=0.96), zorder=8)
 
         ax.set_yticks([2.5, 11.0, 25.0])
         ax.set_yticklabels(["Rows 1–6\n(ALT spans)", "Rows 7–17\n(all clipped)", "Rows 18–34\n(other)"], fontsize=7.6)
         ax.set_ylabel("Matched\nHG002 reads", fontsize=7.8)
 
-        if t_idx < 2:
+        if t_idx < 1:
             ax.set_xticklabels([])
             ax.tick_params(axis="x", length=0)
         else:
@@ -776,26 +740,26 @@ def make_fig4(out_dirs):
             ax.set_xlabel("GRCh38 genomic coordinate on chr20 (Mb) — HG002 PacBio HiFi 30× (local tier3_giab_chr20)")
 
     fig.text(
-        0.50, 0.045,
-        "IGV-style track legend:   ━━ Mapped aligned read segment (teal/navy/ochre = rows 1–6; gray = rows 7–34)   |   "
+        0.50, 0.032,
+        "IGV-style track legend:   ━━ Mapped aligned read segment (teal/navy = rows 1–6; gray = rows 7–34)   |   "
         "┃ Purple bar = real CIGAR insertion ≥500 bp   |   ━━ Amber stub = soft/hard clip ≥1 kb   |   ⋯ Red dotted = split primary+supplementary pair",
         ha="center", fontsize=7.7, color=INK,
         bbox=dict(boxstyle="round,pad=0.32", fc="#F8FAFC", ec=GRID, lw=0.8),
     )
 
     fig.suptitle(
-        "Figure 4 | Real HG002 HiFi BAM alignments at chr20:25,544,091 show TagAlign spanning an 8.4 kb insertion that minimap2 splits and vg clips",
-        fontsize=10.5, fontweight="bold", y=0.988, color=INK,
+        "Figure 4 | Real HG002 HiFi BAM alignments at chr20:25,544,091 show TagAlign spanning an 8.4 kb insertion that minimap2 splits or shatters",
+        fontsize=10.4, fontweight="bold", y=0.985, color=INK,
     )
     save_outputs(
         fig, "fig4_real_gfa_bubble",
-        ["row", "qname", "group", "ta_records", "ta_max_ins_bp", "mm2_records", "mm2_max_ins_bp", "vg_records", "vg_max_ins_bp"],
+        ["row", "qname", "group", "ta_records", "ta_max_ins_bp", "mm2_records", "mm2_max_ins_bp"],
         csv_rows, out_dirs,
     )
 
 
 # ==============================================================================
-# SUPPLEMENTARY FIGURE S1: Generalization Probes (w/ Sample & Datatype) + chr21
+# SUPPLEMENTARY FIGURE S1: Small-Window Probes (w/ Sample & Datatype) + chr21
 # ==============================================================================
 def make_figS1(manifest, out_dirs):
     gp = manifest["generalization_probes"]
@@ -857,28 +821,28 @@ def make_figS1(manifest, out_dirs):
             transform=ax.transAxes, fontsize=7.1, color=MUTED, style="italic")
     panel_tag(ax, "b", "HG002 ONT R10.4.1 SUP probe (chr20 window)")
 
-    # Panel c: Simulated MHC LOO
+    # Panel c: Simulated MHC LOO (TagAlign vs minimap2)
     ax = fig.add_subplot(gs[1, 0])
     clean_ax(ax, "y")
     mhc = gp["mhc_loo_simulated"]
-    m_tools = [("tagalign", "TagAlign", C_TA), ("vg_giraffe_hifi", "vg giraffe", C_VG), ("minimap2_linear", "minimap2", C_MM)]
+    m_tools = [("tagalign", "TagAlign", C_TA), ("minimap2_linear", "minimap2", C_MM)]
     xm = np.arange(2)
-    wm = 0.25
+    wm = 0.34
     for idx, (tk, lbl, c) in enumerate(m_tools):
         d = mhc[tk]
         vals = [d["acc_ov50_pct"], d["acc_50bp_pct"]]
-        pos = xm + (idx - 1) * wm
+        pos = xm + (idx - 0.5) * wm
         ax.bar(pos, vals, width=wm * 0.92, color=c, edgecolor="white",
                label=f"{lbl} (MQ60 err: {d['mapq60_wrong']}/{d['mapq60_reads']:,})", zorder=3)
         for px, val in zip(pos, vals):
-            ax.text(px, val + 0.12, f"{val:.2f}%", ha="center", va="bottom", fontsize=7.6,
+            ax.text(px, val + 0.12, f"{val:.2f}%", ha="center", va="bottom", fontsize=7.9,
                     fontweight="bold" if tk == "tagalign" else "normal", color=c if tk == "tagalign" else INK)
     ax.set_xticks(xm)
     ax.set_xticklabels(["Standard (strand + ≥50% ov)", "Strict (≥80% ov, ≤50 bp end)"], fontsize=8.1)
     ax.set_ylim(95.2, 101.4)
     ax.set_xlabel("Placement criterion — Simulated HPRC MHC HiFi LOO (n=6,669 reads)")
     ax.set_ylabel("Placement accuracy (%)")
-    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.4)
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.7)
     panel_tag(ax, "c", "Simulated MHC leave-one-out placement & MAPQ≥60 errors")
 
     # Panel d: Archived chr21 1->90 haplotype scaling
@@ -915,7 +879,7 @@ def make_figS1(manifest, out_dirs):
              ha="center", fontsize=7.3, color=MUTED, style="italic")
 
     fig.suptitle(
-        "Supplementary Figure S1 | Generalization probes across HG005 HiFi, HG002 ONT, and MHC LOO, plus sublinear chr21 Move-TAG growth",
+        "Supplementary Figure S1 | Small-window probes on HG005 HiFi, HG002 ONT, and simulated MHC LOO, plus chr21 Move-TAG growth",
         fontsize=10.3, fontweight="bold", y=0.985, color=INK,
     )
     csv_rows = [[u["haps"], u["total_hap_mbp"], u["rows"], u["disk_bytes"], u["peak_rss_mb"], u["build_wall_s"]] for u in cs]

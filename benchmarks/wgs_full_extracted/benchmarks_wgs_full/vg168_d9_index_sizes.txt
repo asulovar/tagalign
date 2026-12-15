@@ -1,0 +1,4 @@
+-rw-r--r-- 1 arvissulovari docker 1624514264 Dec 11 15:18 /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.dist
+-rw-rw-r-- 1 arvissulovari docker 4419285240 Dec 11 06:45 /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.gbz
+-rw-rw-r-- 1 arvissulovari docker 9195929768 Dec 11 15:21 /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.longread.withzip.min
+-rw-rw-r-- 1 arvissulovari docker   65531541 Dec 11 15:21 /home/arvissulovari/wgs_work/shards/hprc_v1.1_d9.longread.zipcodes

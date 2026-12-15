@@ -1,0 +1,33 @@
+[tagalign gfa] Canonicalized 463 reverse-assembled contigs and 362001 non-ref nodes to forward orientation
+[tagalign index] Parsed GFA (1859947 nodes, 90 logical haps, ref=GRCh38#0#chr20 64444167 bp, canonicalize=true, tag_rate=16) in 124.49s
+[tagalign index] Building via exact PFP across 90 logical haps (67661698 unique graph bases, 1859947 nodes) | kmer_k=11, sample_rate=16
+[tagalign pfp] Parsed 5502.45 Mbp -> 1246430 unique phrases (203.90 MB dict, 97.8% locus-unique), 55980546 parse entries (223.92 MB) in 87.71s
+[tagalign pfp] Built SA_P + inverted lists in 64.63s
+[tagalign pfp] Built SA_D + u16 LCP_D (205.15 MB dict) in 113.54s
+[tagalign pfp] Streamed 56743328 Sampled Move-TAG raw runs (96.97 avg run) in 468.79s (PFP total 734.72s)
+[tagalign index] Built 57118302 Sampled Move-TAG rows (913.89 MB, 21.6% sampled, avg run 96.33) in 51.06s
+[tagalign index] Built 11-mer jump table (50.33 MB) in 1.24s
+[tagalign index] Saved /home/antigravity/tagalign/autoresearch/work/hap_control/chr20_hprc90.tidx in 7.21s (total 919.54s)
+	Command being timed: "/home/antigravity/tagalign/target/release/tagalign index --gfa /home/antigravity/tagalign/data/tier2_chr20/chr20_full.gfa --ref-prefix GRCh38 --out /home/antigravity/tagalign/autoresearch/work/hap_control/chr20_hprc90.tidx"
+	User time (seconds): 722.30
+	System time (seconds): 61.85
+	Percent of CPU this job got: 85%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:20.08
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6066820
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 21834
+	Minor (reclaiming a frame) page faults: 3016676
+	Voluntary context switches: 110
+	Involuntary context switches: 51006
+	Swaps: 0
+	File system inputs: 432
+	File system outputs: 3984848
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
