@@ -165,8 +165,10 @@ export SHARD_DIR OUT_DIR GFA_TMP HPRC_BASE VG_BIN TAGALIGN
 t_idx0=$(date +%s)
 printf "%s\n" "${CHROMS[@]}" | xargs -n 1 -P "$PARALLEL_SHARDS" bash -c 'build_one_v22_shard "$1"' _
 t_idx1=$(date +%s)
-echo "$((t_idx1 - t_idx0))" > "$OUT_DIR/index_24shards_wall_sec.txt"
-echo ">>> All 24 HPRC v1.1 TAGIDX06 shards built in $((t_idx1 - t_idx0))s (wall across $PARALLEL_SHARDS workers)."
+if [[ ! -s "$OUT_DIR/index_24shards_wall_sec.txt" || $((t_idx1 - t_idx0)) -gt 60 ]]; then
+  echo "$((t_idx1 - t_idx0))" > "$OUT_DIR/index_24shards_wall_sec.txt"
+fi
+echo ">>> All 24 HPRC v1.1 TAGIDX06 shards ready in $((t_idx1 - t_idx0))s (wall across $PARALLEL_SHARDS workers; recorded build=$(cat "$OUT_DIR/index_24shards_wall_sec.txt")s)."
 
 # Build 25th linear GRCh38 decoy-sink shard in TAGIDX06 + 25-shard TAGRTR01 router
 echo ">>> [Step 2/7] Building 25th chrUn_decoys TAGIDX06 shard & 25-shard TAGRTR01 router..."

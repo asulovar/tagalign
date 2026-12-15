@@ -984,6 +984,7 @@ impl PangenomeGraph {
 
     /// Project a `(h_idx, hap_pos)` coordinate onto linear reference coordinates via binary search.
     #[inline]
+    #[allow(dead_code)]
     pub fn project_hap_to_ref(&self, h_idx: usize, hap_pos: u32) -> (u32, bool) {
         let offsets = self.hap_offsets(h_idx);
         let walk = self.hap_walk(h_idx);

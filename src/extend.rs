@@ -1463,13 +1463,15 @@ fn extend_on_hap(
         ) {
             (s.0, s.1, s.2, s.3, s.4, s.5, true)
         } else {
-            // Pure novel insertion absent from GRCh38 (0 ref nodes inside read): emit exact insertion op at breakpoint!
-            let (rs, _) = idx.graph.project_hap_to_ref(win_hap, hap_start);
-            let q_span = aln_q_end - aln_q_start;
-            scratch.ref_ops.clear();
-            push_op(&mut scratch.ref_ops, b'I', q_span);
-            (aln_q_start, aln_q_end, rs, rs, 0, q_span, true)
+            // Read maps entirely within non-GRCh38 sequence (0 GRCh38 reference nodes, e.g. CHM13
+            // acrocentric p-arm / telomeric overhang): cannot anchor a valid linear GRCh38 SAM
+            // alignment without emitting a 0-ref-bp CIGAR or POS = ref_len + 1 (`bad_bounds`).
+            return None;
         };
+
+    if ref_e <= ref_s || ref_e > idx.graph.ref_len {
+        return None;
+    }
 
     // 5. Post-surjection GRCh38 CIGAR polish: coalesce dirty repeat/bubble clusters + canonical left-alignment!
     let mut have_ref_slice = false;
