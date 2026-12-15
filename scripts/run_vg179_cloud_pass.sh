@@ -1,0 +1,486 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# vg giraffe v1.79.0 (Rooter) — Recommended Haplotype-Sampled HiFi WGS Pass
+#
+# Runs vg v1.79.0 on the EXACT same 7,006,815 HG002 PacBio HiFi 30x reads
+# (samtools view -F 2308 -s 42.60) and EXACT same HPRC v1.1 GRCh38 pangenome
+# (88 sample haplotypes + GRCh38 + CHM13; zero HG002 leakage) on n2-highmem-32:
+#   1. KMC v3.2.4 k-mer counting (k=29)
+#   2. vg v1.79.0 haplotypes --preset hifi --set-reference GRCh38 (diploid sampling)
+#   3. vg v1.79.0 autoindex --workflow lr-giraffe (weighted + recombination-aware)
+#   4. 10-read smoke test verifying GRCh38 contig names & non-empty alignments
+#   5. Full 30x WGS vg giraffe -b hifi -> sorted+indexed BAM
+#   6. 3-way parallel stock DeepVariant 1.8.0 + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+#   7. Sniffles2 v2.8.1 + Truvari v5.5.0 (NIST CMRG v1.00 + GIAB v5.0q WGS)
+#
+# Safety defaults: NO upload, NO poweroff unless explicitly opted in.
+#
+# Usage:
+#   bash scripts/run_vg179_cloud_pass.sh \
+#     [--threads 32] [--work-dir "$HOME/vg179_work"] \
+#     [--gcs-out gs://YOUR_BUCKET/wgs_vg179_beta] [--poweroff]
+# ==============================================================================
+set -euo pipefail
+
+export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$PATH"
+THREADS=32
+WORK_DIR="$HOME/vg179_work"
+GCS_OUT=""
+INCLUDE_READS=0
+ALLOW_POWEROFF=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --threads|-t) THREADS="$2"; shift 2 ;;
+    --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
+    --gcs-out) GCS_OUT="$2"; shift 2 ;;
+    --include-reads) INCLUDE_READS=1; shift ;;
+    --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
+    -h|--help)
+      sed -n '2,25p' "$0"; exit 0 ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2 ;;
+  esac
+done
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+OUT_DIR="$WORK_DIR/benchmarks_vg179"
+VG_DIR="$WORK_DIR/vg_hprc_v11"
+KMC_TMP="$WORK_DIR/kmc_tmp"
+if [[ -f "$REPO_DIR/scripts/cloud_safety_lib.sh" ]]; then
+  # shellcheck source=scripts/cloud_safety_lib.sh
+  source "$REPO_DIR/scripts/cloud_safety_lib.sh"
+fi
+
+mkdir -p "$WORK_DIR"/{bin,ref,reads,truth,strat,bams,dv,happy,sv,logs} "$OUT_DIR" "$VG_DIR" "$KMC_TMP"
+exec > >(tee -a "$OUT_DIR/vg179_cloud_pass.log") 2>&1
+
+cleanup_and_shutdown() {
+  local rc=$?
+  rm -rf "$KMC_TMP" || true
+  if declare -F tagalign_safe_exit_hook >/dev/null 2>&1; then
+    tagalign_safe_exit_hook "$rc" "vg giraffe v1.79.0 Pass" "$WORK_DIR" "$OUT_DIR" "$GCS_OUT" "$INCLUDE_READS" "$ALLOW_POWEROFF"
+  else
+    echo "============================================================"
+    echo "[vg giraffe v1.79.0 Pass] Exiting with status $rc at $(date -u)"
+    tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_full_benchmarks.tar.gz" "$(basename "$OUT_DIR")" || true
+    if [[ -n "$GCS_OUT" ]]; then
+      local dest="${GCS_OUT%/}"
+      gcloud storage cp "$WORK_DIR/wgs_full_benchmarks.tar.gz" "${dest}/wgs_full_benchmarks.tar.gz" || true
+      [[ "$INCLUDE_READS" -eq 1 && -f "$WORK_DIR/wgs_vcfs.tar.gz" ]] && gcloud storage cp "$WORK_DIR/wgs_vcfs.tar.gz" "${dest}/wgs_vcfs.tar.gz" || true
+      gcloud storage cp -r "$OUT_DIR" "${dest}/" || true
+    fi
+    if [[ "$ALLOW_POWEROFF" -eq 1 ]]; then
+      echo "[vg giraffe v1.79.0 Pass] --poweroff requested -> powering off VM in 30s..."
+      sleep 30
+      sudo poweroff || true
+    fi
+    exit "$rc"
+  fi
+}
+trap cleanup_and_shutdown EXIT
+
+echo "============================================================"
+echo "vg giraffe v1.79.0 (Rooter) Clean HPRC v1.1 HiFi 30x WGS Pass"
+echo "Host: $(hostname) | CPUs: $THREADS | RAM: $(free -h | awk '/Mem:/{print $2}')"
+echo "Disk free on $WORK_DIR: $(df -h "$WORK_DIR" | awk 'NR==2{print $4 " free / " $2 " total"}')"
+echo "Work dir: $WORK_DIR | Out dir: $OUT_DIR | GCS out: ${GCS_OUT:-none} | Poweroff: $ALLOW_POWEROFF"
+echo "Started: $(date -u)"
+echo "============================================================"
+
+# ------------------------------------------------------------------------------
+# 1. Install system tools, vg v1.79.0, KMC v3.2.4, Sniffles2 v2.8.1, Truvari v5.5.0, Docker images
+# ------------------------------------------------------------------------------
+echo ">>> [Step 1/7] Installing/verifying toolchain (vg v1.79.0, KMC 3.2.4, samtools, Docker, Sniffles2, Truvari)..."
+if ! command -v samtools >/dev/null 2>&1 || ! command -v docker >/dev/null 2>&1 || ! command -v bgzip >/dev/null 2>&1 || ! command -v time >/dev/null 2>&1; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq samtools bcftools tabix curl time screen python3-venv python3-pip docker.io
+  sudo usermod -aG docker "$USER" || true
+fi
+
+if [[ ! -x "$HOME/bioenv/bin/sniffles" || ! -x "$HOME/bioenv/bin/truvari" ]]; then
+  python3 -m venv "$HOME/bioenv"
+  "$HOME/bioenv/bin/pip" install -q --upgrade pip
+  "$HOME/bioenv/bin/pip" install -q "sniffles==2.8.1" "truvari==5.5.0"
+fi
+export PATH="$HOME/bioenv/bin:$WORK_DIR/bin:$PATH"
+
+VG="$WORK_DIR/bin/vg_179"
+if [[ ! -x "$VG" ]]; then
+  curl -sfL --retry 5 "https://github.com/vgteam/vg/releases/download/v1.79.0/vg" -o "$VG"
+  chmod +x "$VG"
+fi
+VG_VER="$("$VG" version 2>&1 | head -n 1)"
+echo "vg_version=$VG_VER"
+if [[ "$VG_VER" != *"v1.79.0"* ]]; then
+  echo "ERROR: Expected vg v1.79.0 binary, got: $VG_VER" >&2
+  exit 1
+fi
+
+KMC="$WORK_DIR/bin/kmc"
+if [[ ! -x "$KMC" ]]; then
+  curl -sfL --retry 5 "https://github.com/refresh-bio/KMC/releases/download/v3.2.4/KMC3.2.4.linux.x64.tar.gz" -o /tmp/kmc.tar.gz
+  tar -xzf /tmp/kmc.tar.gz -C /tmp bin/kmc
+  mv /tmp/bin/kmc "$KMC"
+  chmod +x "$KMC"
+  rm -rf /tmp/kmc.tar.gz /tmp/bin
+fi
+
+DOCKER="docker"
+if ! docker ps >/dev/null 2>&1; then
+  DOCKER="sudo docker"
+fi
+$DOCKER pull google/deepvariant:1.8.0
+$DOCKER pull jmcdani20/hap.py:v0.3.12
+
+{
+  echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "git_commit=$(cd "$REPO_DIR" && git rev-parse HEAD 2>/dev/null || echo standalone)"
+  echo "vg=$VG_VER"
+  echo "kmc=$("$KMC" 2>&1 | head -n 1 || true)"
+  echo "samtools=$(samtools --version | head -n 1)"
+  echo "sniffles=$(sniffles --version 2>&1 | head -n 1)"
+  echo "truvari=$(truvari version 2>&1 | head -n 1)"
+  echo "threads=$THREADS"
+} | tee "$OUT_DIR/tool_versions.txt"
+
+# ------------------------------------------------------------------------------
+# 2. Download GRCh38 GIABv3 ref, GIAB truths, v3.5 stratifications, & EXACT 30x HG002 HiFi reads
+# ------------------------------------------------------------------------------
+echo ">>> [Step 2/7] Downloading GRCh38 GIABv3 reference, GIAB truths, and exact 30x HG002 HiFi reads..."
+REF_FA="$WORK_DIR/ref/GRCh38.fa"
+if [[ ! -s "$REF_FA" ]]; then
+  curl -sfL --retry 5 "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz" \
+    | gzip -dc > "$REF_FA"
+  samtools faidx "$REF_FA"
+fi
+
+HG002_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38"
+for f in HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed; do
+  [[ -s "$WORK_DIR/truth/$f" ]] || curl -sfL --retry 5 "$HG002_BASE/$f" -o "$WORK_DIR/truth/$f"
+done
+
+SV_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/CMRG_v1.00/GRCh38/StructuralVariant"
+for f in HG002_GRCh38_CMRG_SV_v1.00.vcf.gz HG002_GRCh38_CMRG_SV_v1.00.vcf.gz.tbi HG002_GRCh38_CMRG_SV_v1.00.bed; do
+  [[ -s "$WORK_DIR/truth/$f" ]] || curl -sfL --retry 5 "$SV_BASE/$f" -o "$WORK_DIR/truth/$f"
+done
+
+STRAT_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.5/GRCh38@all"
+cat > "$WORK_DIR/strat/wgs_strat.tsv" <<'EOF'
+AllDifficult	/strat/alldifficult.bed.gz
+Easy_NotInDifficult	/strat/notindifficult.bed.gz
+LowMapAndSegDups	/strat/lowmap_segdups.bed.gz
+SegDups	/strat/segdups.bed.gz
+AllTandemRepeats	/strat/alltandem.bed.gz
+Homopolymers_ge7bp	/strat/homopolymers.bed.gz
+EOF
+for pair in \
+  "alldifficult:Union/GRCh38_alldifficultregions.bed.gz" \
+  "notindifficult:Union/GRCh38_notinalldifficultregions.bed.gz" \
+  "lowmap_segdups:Union/GRCh38_alllowmapandsegdupregions.bed.gz" \
+  "segdups:SegmentalDuplications/GRCh38_segdups.bed.gz" \
+  "alltandem:LowComplexity/GRCh38_AllTandemRepeats.bed.gz" \
+  "homopolymers:LowComplexity/GRCh38_AllHomopolymers_ge7bp_imperfectge11bp_slop5.bed.gz"; do
+  name="${pair%%:*}"; rel="${pair#*:}"
+  [[ -s "$WORK_DIR/strat/${name}.bed.gz" ]] || curl -sfL --retry 5 "$STRAT_BASE/$rel" -o "$WORK_DIR/strat/${name}.bed.gz"
+done
+
+FQ="$WORK_DIR/reads/hg002_hifi_30x.fastq.gz"
+if [[ ! -s "$FQ" ]]; then
+  echo "Streaming exact deterministic 30x HG002 HiFi subsample (-F 2308 -s 42.60)..."
+  curl -fL --retry 5 --retry-delay 5 \
+    "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/PacBio_CCS_15kb_20kb_chemistry2/GRCh38/HG002.SequelII.merged_15kb_20kb.pbmm2.GRCh38.haplotag.10x.bam" \
+    | samtools view -@ 16 -F 2308 -s 42.60 -u - \
+    | samtools fastq -@ 8 - \
+    | bgzip -@ 16 -l 1 > "${FQ}.tmp"
+  mv "${FQ}.tmp" "$FQ"
+fi
+ls -lh "$FQ"
+
+# ------------------------------------------------------------------------------
+# 3. Download HPRC v1.1 GRCh38 GBZ + HAPL & run vg v1.79.0 HiFi haplotype sampling + autoindex
+# ------------------------------------------------------------------------------
+echo ">>> [Step 3/7] Downloading HPRC v1.1 GRCh38 GBZ + HAPL and running vg v1.79.0 HiFi sampling + lr-giraffe autoindex..."
+HPRC_V11="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
+FULL_GBZ="$VG_DIR/hprc-v1.1-mc-grch38.gbz"
+FULL_HAPL="$VG_DIR/hprc-v1.1-mc-grch38.hapl"
+[[ -s "$FULL_GBZ" ]] || curl -fL --retry 5 "$HPRC_V11/hprc-v1.1-mc-grch38.gbz" -o "$FULL_GBZ"
+[[ -s "$FULL_HAPL" ]] || curl -fL --retry 5 "$HPRC_V11/hprc-v1.1-mc-grch38.hapl" -o "$FULL_HAPL"
+
+# 3a. KMC k=29 k-mer counting
+KFF_PREFIX="$VG_DIR/hg002_k29"
+if [[ ! -s "${KFF_PREFIX}.kff" ]]; then
+  echo ">>> [3a] Running KMC (k=29) on 30x HG002 HiFi..."
+  /usr/bin/time -v "$KMC" -k29 -m128 -okff -t"$THREADS" -hp -fq "$FQ" "$KFF_PREFIX" "$KMC_TMP" \
+    2> "$OUT_DIR/vg179_kmc.time.log"
+  rm -rf "$KMC_TMP"/*
+fi
+
+# 3b. Personalized diploid HiFi haplotype sampling (vg v1.79.0 --preset hifi)
+SAMPLED_PREFIX="$VG_DIR/hprc_v1.1_hg002_hifi_sampled"
+SAMPLED_GBZ="${SAMPLED_PREFIX}.gbz"
+if [[ ! -s "$SAMPLED_GBZ" ]]; then
+  echo ">>> [3b] Running vg v1.79.0 haplotypes --preset hifi --set-reference GRCh38..."
+  if ! /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
+    --preset hifi --set-reference GRCh38 \
+    -i "$FULL_HAPL" -k "${KFF_PREFIX}.kff" \
+    -g "$SAMPLED_GBZ" "$FULL_GBZ" \
+    2> "$OUT_DIR/vg179_haplotypes_sample.time.log"; then
+    echo ">>> Prebuilt S3 .hapl incompatible with v1.79.0 --preset hifi; rebuilding .hapl locally..."
+    /usr/bin/time -v "$VG" index -j "$VG_DIR/full.dist" --no-nested-distance -t "$THREADS" "$FULL_GBZ" \
+      2> "$OUT_DIR/vg179_full_dist_for_hapl.time.log"
+    /usr/bin/time -v "$VG" gbwt -p --num-threads "$THREADS" -r "$VG_DIR/full.ri" -Z "$FULL_GBZ" \
+      2> "$OUT_DIR/vg179_full_ri_for_hapl.time.log"
+    /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" -d "$VG_DIR/full.dist" -r "$VG_DIR/full.ri" \
+      -H "$VG_DIR/hprc_v1.1_v179.hapl" "$FULL_GBZ" \
+      2> "$OUT_DIR/vg179_build_hapl.time.log"
+    rm -f "$VG_DIR/full.dist" "$VG_DIR/full.ri"
+    /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
+      --preset hifi --set-reference GRCh38 \
+      -i "$VG_DIR/hprc_v1.1_v179.hapl" -k "${KFF_PREFIX}.kff" \
+      -g "$SAMPLED_GBZ" "$FULL_GBZ" \
+      2> "$OUT_DIR/vg179_haplotypes_sample.time.log"
+  fi
+fi
+
+# 3c. Build official long-read Giraffe indexes (dist + weighted/recombination-aware min + zipcodes) via vg autoindex --workflow lr-giraffe
+mkdir -p "$WORK_DIR/vg_tmp"
+DIST_IDX="$(ls "${SAMPLED_PREFIX}"*.dist 2>/dev/null | head -n 1 || true)"
+MIN_IDX="$(ls "${SAMPLED_PREFIX}"*.min 2>/dev/null | head -n 1 || true)"
+ZIP_IDX="$(ls "${SAMPLED_PREFIX}"*.zipcodes 2>/dev/null | head -n 1 || true)"
+if [[ -z "$DIST_IDX" || -z "$MIN_IDX" || -z "$ZIP_IDX" ]]; then
+  echo ">>> [3c] Running vg v1.79.0 autoindex --workflow lr-giraffe on sampled diploid graph..."
+  /usr/bin/time -v "$VG" autoindex \
+    --workflow lr-giraffe \
+    --threads "$THREADS" \
+    --tmp-dir "$WORK_DIR/vg_tmp" \
+    --prefix "$SAMPLED_PREFIX" \
+    --gbz "$SAMPLED_GBZ" \
+    2> "$OUT_DIR/vg179_autoindex_lrgiraffe.time.log"
+  rm -rf "$WORK_DIR/vg_tmp"/*
+  DIST_IDX="$(ls "${SAMPLED_PREFIX}"*.dist | head -n 1)"
+  MIN_IDX="$(ls "${SAMPLED_PREFIX}"*.min | head -n 1)"
+  ZIP_IDX="$(ls "${SAMPLED_PREFIX}"*.zipcodes | head -n 1)"
+fi
+echo ">>> Autoindex outputs: dist=$DIST_IDX | min=$MIN_IDX | zipcodes=$ZIP_IDX"
+
+# Extract GRCh38 reference paths list (PanSN format matching graph paths)
+REF_PATHS="$VG_DIR/grch38_ref_paths.txt"
+"$VG" paths -x "$SAMPLED_GBZ" -L -Q GRCh38 > "$REF_PATHS" || true
+if [[ ! -s "$REF_PATHS" ]]; then
+  "$VG" paths -x "$SAMPLED_GBZ" -L | grep -E '^(GRCh38#0#)?chr([0-9]+|X|Y|M)($|#)' > "$REF_PATHS"
+fi
+echo ">>> Extracted $(wc -l < "$REF_PATHS") GRCh38 reference paths (first 5):"
+head -n 5 "$REF_PATHS"
+
+ls -lb "$VG_DIR"/hprc_v1.1_hg002_hifi_sampled.* > "$OUT_DIR/vg179_index_sizes.txt"
+cat "$OUT_DIR/vg179_index_sizes.txt"
+
+# Pre-warm sampled indexes into OS RAM page cache (matching TagAlign warm-cache timing)
+echo ">>> Pre-warming vg v1.79.0 sampled indexes into OS RAM page cache..."
+t_warm0=$(date +%s)
+cat "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" > /dev/null
+t_warm1=$(date +%s)
+echo "$((t_warm1 - t_warm0))" > "$OUT_DIR/vg179_prewarm_sec.txt"
+echo ">>> Pre-warm complete in $((t_warm1 - t_warm0))s"
+
+# ------------------------------------------------------------------------------
+# 4. 10-Read Smoke Test (fail-closed on contig naming / flags BEFORE 30x WGS)
+# ------------------------------------------------------------------------------
+echo ">>> [Step 4/7] Running 10-read smoke test to verify flags & GRCh38 contig compatibility..."
+SMOKE_FQ="/tmp/vg179_smoke10.fq"
+SMOKE_BAM="/tmp/vg179_smoke10.bam"
+(zcat "$FQ" | head -n 40 > "$SMOKE_FQ") || true
+"$VG" giraffe \
+  -Z "$SAMPLED_GBZ" \
+  -d "$DIST_IDX" \
+  -m "$MIN_IDX" \
+  -z "$ZIP_IDX" \
+  --ref-paths "$REF_PATHS" \
+  --sample HG002 \
+  -b hifi \
+  -f "$SMOKE_FQ" \
+  -o sam \
+  -t "$THREADS" \
+  | sed -u 's/GRCh38#0#//g' \
+  | samtools sort -@ 4 -o "$SMOKE_BAM" -
+samtools flagstat "$SMOKE_BAM"
+# Verify every @SQ contig in BAM matches GRCh38.fa.fai
+python3 - "$SMOKE_BAM" "${REF_FA}.fai" <<'PY'
+import subprocess, sys
+bam, fai = sys.argv[1], sys.argv[2]
+ref_contigs = {line.split("\t")[0] for line in open(fai)}
+hdr = subprocess.check_output(["samtools", "view", "-H", bam], text=True)
+sqs = [line.split("\t")[1][3:] for line in hdr.splitlines() if line.startswith("@SQ")]
+bad = [c for c in sqs if c not in ref_contigs]
+print(f"Smoke test @SQ count={len(sqs)}, sample={sqs[:5]}, missing_in_ref={bad[:5]}")
+assert len(sqs) >= 24, f"Too few @SQ contigs: {len(sqs)}"
+assert not bad, f"BAM @SQ contigs missing from GRCh38.fa.fai: {bad[:10]}"
+PY
+rm -f "$SMOKE_FQ" "$SMOKE_BAM"
+echo ">>> Smoke test PASSED! Launching full 30x HG002 HiFi WGS alignment..."
+
+# ------------------------------------------------------------------------------
+# 5. Full 30x HG002 HiFi WGS Alignment with vg giraffe v1.79.0
+# ------------------------------------------------------------------------------
+BAM="$WORK_DIR/bams/hg002_hifi_vg179.bam"
+rm -f "$BAM" "${BAM}.bai"
+echo ">>> [Step 5/7] Aligning full 30x HG002 HiFi with vg giraffe v1.79.0 at $(date -u)..."
+t_e2e0=$(date +%s)
+/usr/bin/time -v "$VG" giraffe \
+  -Z "$SAMPLED_GBZ" \
+  -d "$DIST_IDX" \
+  -m "$MIN_IDX" \
+  -z "$ZIP_IDX" \
+  --ref-paths "$REF_PATHS" \
+  --sample HG002 \
+  -b hifi \
+  -f "$FQ" \
+  -o sam \
+  -t "$THREADS" \
+  2> "$OUT_DIR/hg002_hifi_vg179.time.log" \
+  | sed -u 's/GRCh38#0#//g' \
+  | samtools sort -@ 16 -m 2G -l 1 -o "$BAM" -
+samtools index -@ 16 "$BAM"
+t_e2e1=$(date +%s)
+echo "$((t_e2e1 - t_e2e0))" > "$OUT_DIR/hg002_hifi_vg179.e2e_sec.txt"
+echo ">>> [vg giraffe v1.79.0] End-to-end align+sort+index finished in $((t_e2e1 - t_e2e0))s"
+samtools flagstat -@ 16 "$BAM" > "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
+cat "$OUT_DIR/hg002_hifi_vg179.flagstat.txt"
+
+# ------------------------------------------------------------------------------
+# 6. 3-Way Parallel Stock DeepVariant 1.8.0 + hap.py v0.3.12 (GIAB v4.2.1 + v3.5)
+# ------------------------------------------------------------------------------
+echo ">>> [Step 6/7] Running 3-way parallel stock DeepVariant 1.8.0 + hap.py v0.3.12..."
+TRUTH_VCF="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz"
+TRUTH_BED="$WORK_DIR/truth/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed"
+p_threads=$(( (THREADS + 2) / 3 ))
+
+awk '$1 ~ /^chr([1-4])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p1.bed"
+awk '$1 ~ /^chr([5-9]|10|11)$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p2.bed"
+awk '$1 ~ /^chr(1[2-9]|2[0-2])$/' "$TRUTH_BED" > "$WORK_DIR/dv/hg002_hifi_vg179_p3.bed"
+
+pids=()
+for part in p1 p2 p3; do
+  (
+    $DOCKER run --rm \
+      -e TF_NUM_INTRAOP_THREADS="$p_threads" \
+      -e TF_NUM_INTEROP_THREADS=2 \
+      -e OMP_NUM_THREADS="$p_threads" \
+      -v "$WORK_DIR/ref:/ref:ro" \
+      -v "$WORK_DIR/bams:/bams:ro" \
+      -v "$WORK_DIR/dv:/dv" \
+      google/deepvariant:1.8.0 \
+      /opt/deepvariant/bin/run_deepvariant \
+        --model_type=PACBIO \
+        --ref=/ref/GRCh38.fa \
+        --reads="/bams/hg002_hifi_vg179.bam" \
+        --regions="/dv/hg002_hifi_vg179_${part}.bed" \
+        --output_vcf="/dv/hg002_hifi_vg179_${part}.vcf.gz" \
+        --num_shards="$p_threads" \
+        > "$WORK_DIR/logs/dv_hg002_hifi_vg179_${part}.log" 2>&1
+  ) &
+  pids+=("$!")
+done
+dv_fail=0
+for idx_p in 0 1 2; do
+  if ! wait "${pids[$idx_p]}"; then
+    echo "ERROR: DeepVariant part p$((idx_p + 1)) failed!" >&2
+    tail -n 30 "$WORK_DIR/logs/dv_hg002_hifi_vg179_p$((idx_p + 1)).log" >&2 || true
+    dv_fail=1
+  fi
+done
+[[ "$dv_fail" -eq 0 ]]
+
+$DOCKER run --rm -v "$WORK_DIR/dv:/dv" google/deepvariant:1.8.0 bash -c \
+  "bcftools concat -O z -o /dv/hg002_hifi_vg179.vcf.gz /dv/hg002_hifi_vg179_p1.vcf.gz /dv/hg002_hifi_vg179_p2.vcf.gz /dv/hg002_hifi_vg179_p3.vcf.gz && tabix -p vcf /dv/hg002_hifi_vg179.vcf.gz && rm -f /dv/hg002_hifi_vg179_p*"
+
+$DOCKER run --rm \
+  -v "$WORK_DIR/ref:/ref:ro" \
+  -v "$WORK_DIR/truth:/truth:ro" \
+  -v "$WORK_DIR/strat:/strat:ro" \
+  -v "$WORK_DIR/dv:/dv:ro" \
+  -v "$WORK_DIR/happy:/happy" \
+  jmcdani20/hap.py:v0.3.12 \
+  /opt/hap.py/bin/hap.py \
+    "/truth/$(basename "$TRUTH_VCF")" \
+    "/dv/hg002_hifi_vg179.vcf.gz" \
+    -f "/truth/$(basename "$TRUTH_BED")" \
+    -r /ref/GRCh38.fa \
+    --stratification /strat/wgs_strat.tsv \
+    --pass-only --no-decompose --no-leftshift \
+    --engine=vcfeval --threads "$THREADS" \
+    -o "/happy/hg002_hifi_vg179"
+
+cp "$WORK_DIR/happy/hg002_hifi_vg179.summary.csv" "$OUT_DIR/hg002_hifi_vg179.summary.csv"
+cp "$WORK_DIR/happy/hg002_hifi_vg179.extended.csv" "$OUT_DIR/hg002_hifi_vg179.extended.csv"
+
+# ------------------------------------------------------------------------------
+# 7. Sniffles2 v2.8.1 + Truvari v5.5.0 (NIST CMRG v1.00 + GIAB v5.0q WGS)
+# ------------------------------------------------------------------------------
+echo ">>> [Step 7/7] Running Sniffles2 v2.8.1 + Truvari v5.5.0 (CMRG v1.00 + GIAB v5.0q WGS)..."
+SV_VCF="$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz"
+SV_BED="$WORK_DIR/truth/HG002_GRCh38_CMRG_SV_v1.00.bed"
+sniffles --input "$BAM" --vcf "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" \
+  --reference "$REF_FA" --threads "$THREADS" --allow-overwrite
+
+rm -rf "$WORK_DIR/sv/truvari_hg002_hifi_vg179"
+truvari bench \
+  -b "$SV_VCF" -c "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" -f "$REF_FA" \
+  --includebed "$SV_BED" -o "$WORK_DIR/sv/truvari_hg002_hifi_vg179" --passonly
+cp "$WORK_DIR/sv/truvari_hg002_hifi_vg179/summary.json" "$OUT_DIR/truvari_hg002_hifi_vg179.json"
+
+V50Q_DIR="$WORK_DIR/truth/v50q_sv"
+mkdir -p "$V50Q_DIR"
+V50Q_BASE="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q"
+[[ -s "$V50Q_DIR/v5.0q_stvar.vcf.gz" ]] || curl -sfL --retry 5 "$V50Q_BASE/HG002_GRCh38_v5.0q_stvar.vcf.gz" -o "$V50Q_DIR/v5.0q_stvar.vcf.gz"
+[[ -s "$V50Q_DIR/v5.0q_stvar.bed" ]] || curl -sfL --retry 5 "$V50Q_BASE/HG002_GRCh38_v5.0q_stvar.benchmark.bed" -o "$V50Q_DIR/v5.0q_stvar.bed"
+if [[ ! -s "$V50Q_DIR/v5.0q_sv50.vcf.gz.tbi" ]]; then
+  zcat "$V50Q_DIR/v5.0q_stvar.vcf.gz" \
+    | awk -F"\t" '/^#/ {print; next} $5!="*" {d=length($4)-length($5); if(d<0) d=-d; if(d>=50) print}' \
+    | bgzip -c > "$V50Q_DIR/v5.0q_sv50.vcf.gz"
+  tabix -f -p vcf "$V50Q_DIR/v5.0q_sv50.vcf.gz"
+fi
+
+rm -rf "$WORK_DIR/sv/truvari_v50q_vg179"
+truvari bench \
+  -b "$V50Q_DIR/v5.0q_sv50.vcf.gz" \
+  -c "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" \
+  -f "$REF_FA" \
+  --includebed "$V50Q_DIR/v5.0q_stvar.bed" \
+  --pick ac --passonly --dup-to-ins -r 2000 -C 5000 \
+  -o "$WORK_DIR/sv/truvari_v50q_vg179"
+cp "$WORK_DIR/sv/truvari_v50q_vg179/summary.json" "$OUT_DIR/truvari_v50q_wgs_vg179.json"
+
+python3 - "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" "$OUT_DIR/sniffles_sv_type_counts_vg179.txt" <<'PY'
+import gzip, re, sys
+from collections import Counter
+svf, outp = sys.argv[1], sys.argv[2]
+c = Counter()
+tot = 0
+with gzip.open(svf, "rt") as fh:
+    for line in fh:
+        if line.startswith("#"):
+            continue
+        parts = line.split("\t", 8)
+        if len(parts) >= 8 and parts[6] == "PASS":
+            tot += 1
+            m = re.search(r"SVTYPE=([^;\s]+)", parts[7])
+            if m:
+                c[m.group(1)] += 1
+row = f"vg179_sampled  | Total PASS={tot:6d} | INS={c['INS']:6d} | DEL={c['DEL']:6d} | DUP={c['DUP']:4d} | INV={c['INV']:4d} | BND={c['BND']:4d}\n"
+print(row, end="")
+open(outp, "w").write(row)
+PY
+
+# Archive VCFs & Truvari outputs cleanly (free ~65 GB BAM)
+tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
+  dv/hg002_hifi_vg179.vcf.gz dv/hg002_hifi_vg179.vcf.gz.tbi \
+  happy/hg002_hifi_vg179.vcf.gz happy/hg002_hifi_vg179.vcf.gz.tbi \
+  sv/hg002_hifi_vg179.sv.vcf.gz \
+  sv/truvari_hg002_hifi_vg179 sv/truvari_v50q_vg179
+rm -f "$BAM" "${BAM}.bai"
+
+echo ">>> vg giraffe v1.79.0 Pass COMPLETE at $(date -u)!"
+ls -lh "$OUT_DIR"
