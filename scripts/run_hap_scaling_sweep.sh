@@ -260,7 +260,7 @@ for pair in "h1:$GFA_1" "h90:$GFA_90" "h458:$GFA_458"; do
   tidx="$WORK_DIR/idx/chr20_tagalign_${lbl}.tidx"
   echo ">>> [Build] TagAlign $lbl..."
   /usr/bin/time -v "$TAGALIGN_BIN" index \
-    --gfa "$gfa" --output "$tidx" --tag-rate 16 --ref-sample GRCh38 \
+    --gfa "$gfa" --out "$tidx" --tag-rate 16 --ref-prefix GRCh38 \
     > "$OUT_DIR/build_tagalign_${lbl}.stdout.log" \
     2> "$OUT_DIR/build_tagalign_${lbl}.time.log"
   stat -c '%s %n' "$tidx" > "$OUT_DIR/size_tagalign_${lbl}.txt"
@@ -378,11 +378,14 @@ run_vg_align_reps() {
   cat "$gbz" "$dist" "$minf" "$zipf" > /dev/null
   for rep in $(seq 1 "$REPS"); do
     echo ">>> [Align] vg v1.79.0 ($mode) $lbl rep $rep/$REPS..."
-    /usr/bin/time -v "$VG" giraffe \
+    if ! /usr/bin/time -v "$VG" giraffe \
       -Z "$gbz" -d "$dist" -m "$minf" -z "$zipf" \
       --ref-paths "$rpaths" --sample HG002 \
       -b hifi -f "$FQ" -o sam -t "$THREADS" > /dev/null \
-      2> "$OUT_DIR/align_vg_${mode}_${lbl}_rep${rep}.time.log"
+      2> "$OUT_DIR/align_vg_${mode}_${lbl}_rep${rep}.time.log"; then
+      echo "WARNING: vg v1.79.0 ($mode) $lbl rep $rep failed (see log)"
+      break
+    fi
   done
 }
 
@@ -422,7 +425,7 @@ def parse_time_log(path):
         "cpu_s": round((user or 0) + (sys_s or 0), 2) if user is not None else None,
         "peak_rss_gib": round(rss_kb / (1024 * 1024), 3) if rss_kb is not None else None,
     }
-    ms = re.search(r"stage CPU:.*?seed=([\d.]+)s\s+chain=([\d.]+)s\s+extend=([\d.]+)s", txt)
+    ms = re.search(r"stage (?:CPU|sum):.*?seed=([\d.]+)s\s+chain=([\d.]+)s\s+extend=([\d.]+)s", txt)
     if ms:
         rec["seed_cpu_s"] = float(ms.group(1))
         rec["chain_cpu_s"] = float(ms.group(2))
