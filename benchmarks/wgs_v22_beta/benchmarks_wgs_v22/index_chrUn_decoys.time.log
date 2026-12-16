@@ -1,0 +1,29 @@
+[tagalign index] Parsed GFA (390 nodes, 1 logical haps, ref=GRCh38#0#chrUn_decoys 12808321 bp, canonicalize=true, tag_rate=16) in 0.03s
+[tagalign index] Building via SA-IS: 12808323 bp across 1 logical haps (12808321 unique graph bases, 390 nodes) | kmer_k=10, sample_rate=16
+[tagalign index] SA-IS built in 1.36s
+[tagalign index] Built 5544664 Sampled Move-TAG rows (88.71 MB, 14.4% sampled, avg run 2.31) in 2.35s
+[tagalign index] Built 10-mer jump table (12.58 MB) in 0.00s
+[tagalign index] Saved /home/arvissulovari/wgs_work/shards_v22/chrUn_decoys.tidx in 0.67s (total 5.33s)
+	Command being timed: "/home/arvissulovari/tagalign/target/release/tagalign index --gfa /home/arvissulovari/wgs_work/gfa_v22_tmp/chrUn_decoys.gfa --ref-prefix GRCh38 --out /home/arvissulovari/wgs_work/shards_v22/chrUn_decoys.tidx"
+	User time (seconds): 5.10
+	System time (seconds): 0.32
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 224392
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 144078
+	Voluntary context switches: 305
+	Involuntary context switches: 114
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 228368
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

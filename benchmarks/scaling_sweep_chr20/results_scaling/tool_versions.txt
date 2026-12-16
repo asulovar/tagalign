@@ -1,0 +1,5 @@
+tagalign=tagalign 2.2.0-dev
+vg=vg version v1.79.0 "Rooter"
+minimap2=2.31-r1302
+threads=32
+reps=3

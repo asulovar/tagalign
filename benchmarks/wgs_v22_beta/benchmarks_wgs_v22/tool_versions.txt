@@ -1,0 +1,10 @@
+timestamp_utc=2026-12-15T23:29:42Z
+git_commit=8eab10c3895feb7b5da0a950424797ac255ff2c3
+git_status_dirty=3
+tagalign=tagalign 2.2.0-dev
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0
+threads=32
+parallel_shards=6
+vg_for_gfa_convert=vg version v1.68.0 "Rimbocchi"

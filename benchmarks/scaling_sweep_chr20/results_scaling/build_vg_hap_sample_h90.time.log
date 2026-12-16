@@ -1,0 +1,55 @@
+warning[vg haplotypes] Thread count (-t) is greater than the maximum number of threads available (16), capping to that value
+Loading GBZ from /home/arvissulovari/scaling_work/idx/chr20_vg_sampbase_h90.gbz
+[vg haplotypes] Loading haplotype information from /home/arvissulovari/scaling_work/idx/chr20_vg_sampbase_h90.hapl
+[vg haplotypes] Updating reference samples
+[vg haplotypes] Updated reference samples in 0.327931 seconds
+Recombinator: 919 fragments for 549 haplotype sequences
+Assigning reference paths to GBWT construction jobs
+Assigned 1 reference paths (0 unassigned) in 2.084e-06 seconds
+Sampling parameters:
+- diploid scoring (absent 0.8, het 0.05, present 0.9)
+- diploid sampling (32 candidates)
+- include reference paths (gref fragments clipped, min length 50)
+- ignore homopolymers of length >= 8
+Reading kmer counts
+Initialized the hash map with 4239888 kmers in 0.763408 seconds
+Read 69278013 kmers in 4.68462 seconds
+Read the kmer counts in 5.44832 seconds
+Estimating kmer coverage
+Coverage: median 28, mean 28.0998, stdev 15.3224, mode 31; using 31
+Estimated kmer coverage in 0.160777 seconds
+Building GBWT
+Running 14 GBWT construction jobs in parallel
+Job 0: 2 haplotypes for 1 chains (0 full, 5861 subchains, 2 fragments); connection rate 0.275465; included 1 reference paths; used 4004491 kmers with average score 0.645667
+Total: 2 haplotypes for 1 chains (0 full, 5861 subchains, 2 fragments); connection rate 0.275465; included 1 reference paths; used 4004491 kmers with average score 0.645667
+Finished the jobs in 132.112 seconds
+Merging the partial indexes
+Merged the indexes in 0.990741 seconds
+Built the GBWT in 133.103 seconds
+[vg haplotypes] Building GBWTGraph
+[vg haplotypes] Built the GBWTGraph in 2.73645 seconds
+Saving GBZ to /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h90.gbz
+[vg haplotypes] Used 145.446 seconds, 1.98285 GiB
+	Command being timed: "/home/arvissulovari/scaling_work/bin/vg_179 haplotypes -v 2 -t 32 --preset hifi --set-reference GRCh38 -i /home/arvissulovari/scaling_work/idx/chr20_vg_sampbase_h90.hapl -k /home/arvissulovari/scaling_work/idx/hg002_chr20_k29.kff -g /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h90.gbz /home/arvissulovari/scaling_work/idx/chr20_vg_sampbase_h90.gbz"
+	User time (seconds): 154.58
+	System time (seconds): 2.23
+	Percent of CPU this job got: 107%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:25.49
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2079164
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 1419319
+	Voluntary context switches: 291
+	Involuntary context switches: 837
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 133504
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

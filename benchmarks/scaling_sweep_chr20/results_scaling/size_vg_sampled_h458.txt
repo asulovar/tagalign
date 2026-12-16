@@ -1,0 +1,5 @@
+68018400 /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h458.dist
+80987424 /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h458.gbz
+179317646 /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h458.longread.withzip.min
+15191816 /home/arvissulovari/scaling_work/idx/chr20_vg_sampled_h458.longread.zipcodes
+244936024 /home/arvissulovari/scaling_work/idx/chr20_vg_sampbase_h458.hapl

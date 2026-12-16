@@ -148,12 +148,19 @@ def latex_inline_to_html(expr):
         r"N_c = \sum_{h=1}^{H_c} |P_h|": "<i>N</i><sub><i>c</i></sub> = &Sigma;<sub><i>h</i>=1</sub><sup><i>H</i><sub><i>c</i></sub></sup> |<i>P</i><sub><i>h</i></sub>|",
         r"\omega_i + o \ge \ell_{i'}": "&omega;<sub><i>i</i></sub> + <i>o</i> &ge; &#x2113;<sub><i>i</i>&prime;</sub>",
         r"\delta_{ji} \le 60\text{ kb}": "&delta;<sub><i>ji</i></sub> &le; 60 kb",
+        r"\bar{\ell} = 94.85\text{ bp}": "&#x2113;&#x0304; = 94.85 bp",
+        r"0 \le \text{ref\_start} < \text{ref\_end} \le \text{ref\_len}": "0 &le; ref_start &lt; ref_end &le; ref_len",
+        r"\mu_{\text{id}}(I_{\text{sub}})": "&mu;<sub>id</sub>(<i>I</i><sub>sub</sub>)",
+        r"\mu_{\text{clip}}(f_{\text{aln}})": "&mu;<sub>clip</sub>(<i>f</i><sub>aln</sub>)",
     }
     if s in exact_map:
         return f'<span class="math-inline">{exact_map[s]}</span>'
 
     # General clean converter for remaining short inline expressions
     s = html.escape(s)
+    s = s.replace(r"\_", "_")
+    s = re.sub(r"\\text\{([^}]+)\}", r"\1", s)
+    s = s.replace(r"\bar{\ell}", "&#x2113;&#x0304;")
     repls = [
         (r"\lvert", "|"), (r"\rvert", "|"),
         (r"\bigl", ""), (r"\bigr", ""),
@@ -161,6 +168,7 @@ def latex_inline_to_html(expr):
         (r"\text{pos}", "pos"), (r"\text{len}", "len"), (r"\text{pfp}", "pfp"),
         (r"\text{hap}", "hap"), (r"\text{decoy}", "decoy"), (r"\text{sub}", "sub"),
         (r"\text{hp}", "hp"), (r"\text{deg}", "deg"),
+        (r"\log", "log"), (r"\cdot", "&middot;"),
         (r"\phi", "&phi;"), (r"\delta", "&delta;"), (r"\Delta", "&Delta;"),
         (r"\sigma", "&sigma;"), (r"\beta", "&beta;"), (r"\gamma", "&gamma;"),
         (r"\alpha", "&alpha;"), (r"\omega", "&omega;"), (r"\mu", "&mu;"),
@@ -292,7 +300,7 @@ def markdown_to_html(md_text, docs_dir):
                 html_parts.append('<div class="abstract-box">')
                 html_parts.append(f'<div class="abstract-label">{h2_html}</div>')
                 in_abstract = True
-            elif h2_raw in ("Online Methods", "Supplementary Material"):
+            elif h2_raw in ("Online Methods", "Methods", "Supplementary Material", "Supplemental Information"):
                 html_parts.append(f'<h2 class="page-break-before">{h2_html}</h2>')
             else:
                 html_parts.append(f"<h2>{h2_html}</h2>")
@@ -325,7 +333,11 @@ def markdown_to_html(md_text, docs_dir):
             while j < n and not lines[j].strip():
                 j += 1
             cap_html = ""
-            if j < n and (lines[j].startswith("**Figure ") or lines[j].startswith("**Supplementary Figure ")):
+            if j < n and (
+                lines[j].startswith("**Figure ")
+                or lines[j].startswith("**Supplementary Figure ")
+                or lines[j].startswith("**Supplemental Figure ")
+            ):
                 cap_html = f"<figcaption>{format_inline(lines[j].strip())}</figcaption>"
                 i = j + 1
             else:
@@ -384,7 +396,11 @@ def markdown_to_html(md_text, docs_dir):
         ):
             para_lines.append(lines[i].strip())
             i += 1
-        html_parts.append(f"<p>{format_inline(' '.join(para_lines))}</p>")
+        para_text = " ".join(para_lines)
+        if re.match(r"^\*\*(?:Supplemental\s+)?Table\s+[S0-9]", para_text):
+            html_parts.append(f'<p class="table-title">{format_inline(para_text)}</p>')
+        else:
+            html_parts.append(f"<p>{format_inline(para_text)}</p>")
 
     if in_abstract:
         html_parts.append("</div>")
@@ -563,8 +579,13 @@ def markdown_to_html(md_text, docs_dir):
   figcaption strong {{
     color: #0F172A;
   }}
+  .table-title {{
+    break-after: avoid;
+    page-break-after: avoid;
+    margin: 8pt 0 4pt 0;
+  }}
   .table-wrap {{
-    margin: 7pt 0 10pt 0;
+    margin: 4pt 0 7pt 0;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
@@ -572,22 +593,22 @@ def markdown_to_html(md_text, docs_dir):
     width: 100%;
     border-collapse: collapse;
     font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 7.6pt;
-    line-height: 1.33;
+    font-size: 7.5pt;
+    line-height: 1.28;
   }}
   thead tr {{
     border-top: 1.5px solid #0F172A;
-    border-bottom: 1px solid #0F172A;
+    border-bottom: 1.5px solid #0F172A;
     background: #F8FAFC;
   }}
   th {{
     text-align: left;
-    padding: 4.5pt 5.5pt;
+    padding: 3.4pt 5pt;
     font-weight: 700;
     color: #0F172A;
   }}
   td {{
-    padding: 4pt 5.5pt;
+    padding: 2.9pt 5pt;
     border-bottom: 0.5px solid #E2E8F0;
     vertical-align: top;
   }}
@@ -608,15 +629,16 @@ def validate_rendered_html(html_str: str) -> None:
     # Strip <code>...</code> and <style>...</style> before checking prose
     stripped = re.sub(r"<style[^>]*>.*?</style>", "", html_str, flags=re.S)
     stripped = re.sub(r"<code>.*?</code>", "", stripped, flags=re.S)
-    bad_macros = re.findall(r"\\(?:frac|text|operatorname|bigl|bigr|left|right|lvert|rvert|bar|lfloor|rfloor|lceil|rceil)", stripped)
+    bad_macros = re.findall(r"\\(?:frac|text|operatorname|bigl|bigr|left|right|lvert|rvert|bar|lfloor|rfloor|lceil|rceil|log|cdot)", stripped)
     if bad_macros:
         raise ValueError(f"Unrendered LaTeX macros leaked into HTML: {bad_macros[:5]}")
     if "@@PH" in stripped:
         raise ValueError("Unexpanded placeholder token found in rendered HTML")
     if "Nature Methods" in stripped or "Brief Communication" in stripped:
         raise ValueError("Forbidden journal label found in rendered white paper HTML")
-    if "negative tax" in stripped.lower() or "negative-tax" in stripped.lower():
-        raise ValueError("Retired causal framing ('negative tax') found in rendered white paper HTML")
+    for banned in ("negative tax", "negative-tax", "gnu time", "tagidx06", "per-sample indexing tax", "competitor"):
+        if banned in stripped.lower():
+            raise ValueError(f"Forbidden/opaque term '{banned}' found in rendered white paper HTML")
 
 
 def resolve_chrome(cli_chrome: str | None) -> str | None:
@@ -641,7 +663,7 @@ def main():
     repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Build TagAlign Technical White Paper PDF offline.")
     parser.add_argument("--md", default=str(repo_root / "docs" / "manuscript.md"))
-    parser.add_argument("--out-pdf", default=str(repo_root / "docs" / "TagAlign_v2.1.2_Manuscript.pdf"))
+    parser.add_argument("--out-pdf", default=str(repo_root / "docs" / "TagAlign_v2.2.0-beta_WhitePaper.pdf"))
     parser.add_argument("--copy-pdf", default="", help="Optional secondary copy destination (e.g. artifact path).")
     parser.add_argument("--chrome", default="", help="Optional path to Chrome/Chromium executable (or CHROME_BIN env var).")
     args = parser.parse_args()
@@ -655,7 +677,7 @@ def main():
     header_tpl = (
         '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7pt;'
         'color:#64748B;padding:0 0.64in;display:flex;justify-content:space-between;">'
-        '<span>Sulovari — TagAlign v2.1.2 (Technical White Paper)</span>'
+        '<span>Sulovari — TagAlign v2.2.0-beta (Technical White Paper)</span>'
         '<span>Sampled Move-TAG long-read pangenome alignment</span></div>'
     )
     footer_tpl = (

@@ -1,0 +1,4 @@
+724849488 /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.dist
+163258184 /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.giraffe.gbz
+299592111 /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.longread.withzip.min
+103007322 /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.longread.zipcodes

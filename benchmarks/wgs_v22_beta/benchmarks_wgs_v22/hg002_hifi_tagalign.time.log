@@ -1,0 +1,26 @@
+[tagalign align-wgs] Loaded 25 zero-copy mmap chrom shards (3101.08 Mb ref, 2671940789 Move-TAG rows, router w=61) in 0.0890s | preset=hifi stride=300 supp=true sec=0
+[tagalign align-wgs] Index section bytes (GiB): rows=39.815 kmer_tbl=1.137 char_ckpts=1.244 nodes=6.555 node_seqs=3.014 hap_walks=16.417 hap_offsets=16.417 hap_ckpts=0.858 total=85.457
+[tagalign align-wgs] Mapped 6834448/7006815 reads (99430.32 Mbp, 233579 supp, multi_chr_disambig=454652, decoy_absorbed=131843, unmapped_no_hit=40524, zero_vote=43, ext_failed=1834734/14574868, mapq_rev=732110) in 3472.201s (28.64 Mbp/s wall) | stage sum: route=2338.243s seed=3527.343s chain=511.643s extend=48694.252s
+	Command being timed: "/home/arvissulovari/tagalign/target/release/tagalign align-wgs --wgs /home/arvissulovari/wgs_work/shards_v22/hprc_v1.1_wgs_v22.wgs --reads /home/arvissulovari/wgs_work/reads/hg002_hifi_30x.fastq.gz -x hifi --format sam --MD -R @RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO -t 32"
+	User time (seconds): 54037.59
+	System time (seconds): 247.03
+	Percent of CPU this job got: 1562%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 57:53.32
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 86703856
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 29107
+	Minor (reclaiming a frame) page faults: 4253810
+	Voluntary context switches: 8704345
+	Involuntary context switches: 1635627
+	Swaps: 0
+	File system inputs: 171653184
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -119,7 +119,7 @@ dependencies = [
 
 [[package]]
 name = "tagalign"
-version = "2.2.0-dev"
+version = "2.2.0-beta"
 dependencies = [
  "bytemuck",
  "memmap2",

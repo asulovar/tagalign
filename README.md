@@ -6,49 +6,67 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Rust](https://img.shields.io/badge/Rust-2024%20Edition-orange.svg)](Cargo.toml)
 
-`TagAlign` is a fast, CPU-first long-read aligner (PacBio HiFi `-x hifi`, Oxford Nanopore `-x ont`, and ONT duplex `-x ont-duplex`) built on a compressed, sampled Move-TAG index over graph-derived haplotype walks from a pangenome GFA. It aligns without traversing graph edges during seeding and chaining and projects alignments onto linear reference coordinates (`GRCh38`, emitting `SAM` or `PAF`; pipe to `samtools` to produce `BAM`).
+`TagAlign` is a fast, CPU-first long-read pangenome aligner (PacBio HiFi `-x hifi`, Oxford Nanopore `-x ont`, and ONT duplex `-x ont-duplex`) built on a run-length compressed **Move-TAG** index (`.tidx`) over graph-derived haplotype walks. It finds exact-match anchors (seeding) and chains directly along haplotype walks without runtime graph traversal or per-sample graph re-indexing, projecting alignments onto linear `GRCh38` coordinates (`SAM` or `PAF`; pipe to `samtools` for `BAM`).
 
-In a single recorded 30× `HG002` PacBio HiFi whole-genome run (`7,006,815` reads, `99.43 Gbp`, 32 vCPUs, `251 GiB` RAM), `TagAlign v2.1.2` against 24 allele-frequency-unfiltered HPRC v1.1 shards plus a 194-contig `GRCh38` decoy shard completed the aligner stage (streaming to `samtools sort`) in **`62.7 min`** (`77.1 min` sorted+indexed BAM; `14.99 CPU-hours`) versus **`128.7 min`** (`141.2 min` sorted+indexed BAM; `49.39 CPU-hours`) for `minimap2 v2.31` against linear `GRCh38`, with variant-calling accuracy close to `minimap2` outside segmental duplications (`99.01%` vs `99.16%` autosomal indel F1; `99.98%` vs `99.99%` easy-region SNP F1; `93.53%` vs `91.94%` NIST CMRG dark-gene SV F1). `TagAlign` used more alignment RAM (`85.4 GiB` vs `27.2 GiB`) and trailed `minimap2` on SNP precision in segmental duplications (`87.99%` precision, `95.65%` recall, `91.66%` F1 vs `98.58%` F1). An overall accuracy improvement over linear alignment from the pangenome is not yet demonstrated genome-wide.
+### Highlights (`v2.2.0-beta`)
 
-For long-read `vg giraffe`, Chang et al. (2025) report accuracy slightly above `minimap2` using HPRC Release 2 graphs and a Giraffe-trained DeepVariant model; a matched benchmark in that recommended configuration is planned as future work and is not included in the beta table below.
+- **Near-constant end-to-end per-sample scaling (`1 → 90 → 458` haplotypes, `chr20`, 30× `HG002` HiFi, 32 vCPUs, zero `HG002` leakage):** Aligns directly against all **458 haplotypes** of HPRC Release 2 (`v2.1-eval`) in **`26.3 s`** (only **`1.11×`** slower than 90 haplotypes) — **`33.1×` faster end-to-end per sample** than haplotype-sampled `vg v1.79.0` (`868.9 s`, including `10.1 min` of per-sample k-mer counting, sampling, and re-indexing), **`9.9×` faster** comparing alignment alone (`260.2 s`), **`24.4×` faster** than direct full-graph `vg v1.79.0` (`640.1 s`), and **`8.7×` faster** than `minimap2 v2.31` on identical 1-haplotype `GRCh38` (`21.4 s` vs. `186.0 s`), using **`3.7×–6.6×` less alignment RAM** than `vg v1.79.0` (`8.3` vs. `30.5–54.9 GiB`).
+- **3.34× less whole-genome alignment compute & 55%–68% lower cloud cost (`30×` `HG002` HiFi WGS, `7,006,815` reads, `99.43 Gbp`, GCP `n2-highmem-32`, `$2.08/hr`):** `TagAlign v2.2` (90-haplotype HPRC v1.1 pangenome) uses **`15.08` CPU-hours** (`40m 35s` warm-RAM / `57m 53s` cold-disk; `~$1.41–$2.01`/genome) vs. **`50.31` CPU-hours** (`2h 08m 40s`; `~$4.46`/genome) for 1-haplotype linear `minimap2 v2.31`, with **0 s per-sample preparation** (vs. `48.5 min` and `146.1 GiB` RAM before read #1 for `vg v1.79.0`) and **0 defects across 50,499 audited SAM/BAM alignment records** (`audit_sam.py --require-md`).
+- **Stronger structural variant calling in complex clinical dark genes (`NIST CMRG v1.00`, 216 SVs):** **`94.51%` F1** (`97.54%` precision, `91.67%` recall; `198 TP`, `5 FP`) vs. **`91.94%` F1** (`94.17%` precision, `89.81%` recall; `194 TP`, `12 FP`) for `minimap2 v2.31` (**`+2.57 pp` F1**, **>2× fewer false positives**, 5 uniquely rescued clinical insertions in `ABR`, `SLC6A3`, `EEF1A2`, and `GTF2IRD2` vs. 1 in `HNF1A`; CMRG deletions 100% tied).
+- **Parity on unique & tandem-repeat small variants (`GIAB v4.2.1`, DeepVariant 1.8.0):** Matches `minimap2` on unique SNPs (`99.988%` vs. `99.992%`), unique INDELs (`99.924%` vs. `99.930%`), and all 6 insertion and deletion size bins (`1–5`, `6–15`, `16+ bp`) across unique regions and tandem repeats (`99.340%` vs. `99.406%`).
 
-> **Versioning note:** The WGS metrics below are from the immutable archived **`v2.1.2`** cloud snapshot (`commit 1167af2`, [`benchmarks/v2.1.2_results_manifest.json`](benchmarks/v2.1.2_results_manifest.json)). The current branch (`v2.2.0-dev`) fixes four correctness bugs discovered during audit (removing an unverified extension fallback that could emit an all-match CIGAR with `NM:i:0`, adding `TAGIDX06` fragment-boundary isolation, making zero-vote routing manifest-order-invariant, and fixing MAPQ reversal clamping) and is currently being re-benchmarked end to end on rebuilt `TAGIDX06` shards before tagging `v2.2.0-beta`.
+- **Technical White Paper:** [`docs/manuscript.md`](docs/manuscript.md) and print-ready 17-page PDF [`docs/TagAlign_v2.2.0-beta_WhitePaper.pdf`](docs/TagAlign_v2.2.0-beta_WhitePaper.pdf) (publication figures in [`docs/figures/`](docs/figures/))
+- **Single-Source Results Manifest:** [`benchmarks/v2.2.0_results_manifest.json`](benchmarks/v2.2.0_results_manifest.json) (generated directly from raw logs via `python3 scripts/build_v22_manifest.py`)
 
 ---
 
-## Recorded 30× `HG002` HiFi WGS Summary (Single Recorded Run, `v2.1.2`, 32 vCPUs)
+## 1. Haplotype Scaling Sweep (`1 → 90 → 458` Haplotypes, `chr20`, 30× `HG002` HiFi, 32 vCPUs)
 
-| Metric | `TagAlign v2.1.2` (HPRC v1.1 + decoys) | `minimap2 v2.31` (Linear `GRCh38`) |
+| Reference Scope (Identical Inputs) | Aligner & Mode | Offline Build Wall | Repeated Per-Sample Prep | Median Align Wall (s) | **End-to-End Per-Sample (s)** | Peak Align RAM (GiB) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **1 hap** (`GRCh38` linear `chr20`) | **`TagAlign v2.2`** | `1.2 min` | **`0 s`** | **`21.4 s`** | **`21.4 s`** | **`1.32`** |
+| **1 hap** (`GRCh38` linear `chr20`) | `minimap2 v2.31` | `4.1 s` | `0 s` | `186.0 s` | `186.0 s` | `15.52` |
+| **90 haps** (`HPRC v1.1 chr20`) | **`TagAlign v2.2`** | `8.1 min` | **`0 s`** | **`23.7 s`** | **`23.7 s`** | **`2.45`** |
+| **90 haps** (`HPRC v1.1 chr20`) | `vg v1.79.0` (sampled) | `9.3 min` | `265.6 s` | `243.8 s` | `509.4 s` | `32.21` |
+| **90 haps** (`HPRC v1.1 chr20`) | `vg v1.79.0` (direct) | `5.2 min` | `0 s` | `382.2 s` | `382.2 s` | `42.25` |
+| **458 haps** (`HPRC v2.1-eval chr20`) | **`TagAlign v2.2`** | `43.3 min` | **`0 s`** | **`26.3 s`** | **`26.3 s`** | **`8.31`** |
+| **458 haps** (`HPRC v2.1-eval chr20`) | `vg v1.79.0` (sampled) | `46.7 min` | `608.7 s` | `260.2 s` | `868.9 s` | `30.54` |
+| **458 haps** (`HPRC v2.1-eval chr20`) | `vg v1.79.0` (direct) | `25.6 min` | `0 s` | `640.1 s` | `640.1 s` | `54.89` |
+
+*Medians across 3 warm-cache replicates (`155,600` reads, `2.20 Gbp`, `HG002` excluded from all pangenomes). `vg v1.79.0` per-sample prep sums `KMC v3.2.4` + `vg haplotypes --preset hifi` + `vg autoindex --workflow lr-giraffe`.*
+
+---
+
+## 2. Full 30× `HG002` PacBio HiFi WGS Workflow (`v2.2.0-beta`, 32 vCPUs, GCP `n2-highmem-32`)
+
+| Metric (`7,006,815` reads; `99.43 Gbp`) | `TagAlign v2.2.0-beta` (90-hap HPRC v1.1 + decoys) | `minimap2 v2.31` (1-hap Linear `GRCh38`) |
 | :--- | :---: | :---: |
-| **Aligner elapsed (streaming to sort)** | **`62.7 min`** (`2.05×` vs mm2) | `128.7 min` |
-| **End-to-end sorted + indexed BAM** | **`77.1 min`** (`1.83×` vs mm2) | `141.2 min` |
-| **Total aligner CPU time (CPU-hours)** | **`14.99 h`** (`3.29×` less than mm2) | `49.39 h` |
-| **Primary mapped reads (`7,006,815` total)** | `98.18%` (`6,879,342` mapped; `127,473` unmapped/decoy) | **`99.71%`** (`6,986,280` mapped) |
-| **Peak aligner RSS** | `85.4 GiB` | **`27.2 GiB`** |
-| **Peak single-process index-build RSS** | `20.0 GiB` (max shard `chr1`) | **`11.7 GiB`** |
-| **Autosomal `Easy` SNP / Indel F1** | `99.98%` / `99.91%` | **`99.99%` / `99.93%`** |
-| **Autosomal `All` SNP / Indel F1** | `99.65%` / `99.01%` | **`99.93%` / `99.16%`** |
-| **Autosomal `AllTandemRepeats` Indel F1** | `99.32%` (`−0.09 pp`) | **`99.41%`** |
-| **Autosomal `SegDups` SNP P / R / F1** | `87.99%` / `95.65%` / `91.66%` | **`98.71%` / `98.46%` / `98.58%`** |
-| **`NIST CMRG v1.00` SV F1 (`216` SVs)** | **`93.53%`** (`195 TP`, `6 FP`) | `91.94%` (`194 TP`, `12 FP`) |
-| **`GIAB v5.0q` WGS SV F1 (`28,123` `≥50 bp`)** | `83.78%` (`1,848 FP`, `−1.55 pp`) | **`85.33%`** (`1,463 FP`) |
+| **One-time offline index build** | `120.7 min` (`7.45 CPU-hr`; `~$4.18` once) | **`0.94 min`** (`11.7 GiB` RAM) |
+| **Total aligner compute (CPU-hours)** | **`15.08 h`** (`3.34×` less compute) | `50.31 h` |
+| **Aligner wall time (32 vCPUs)** | **`57m 53s`** cold-disk / **`40m 35s`** warm-RAM | `2h 08m 40s` |
+| **End-to-end sorted + indexed BAM** | **`70m 09s`** cold-disk / **`51m 08s`** warm-RAM | `2h 21m 14s` |
+| **Estimated cloud alignment cost (`$2.08/hr`)** | **`~$2.01`** cold-disk / **`~$1.41`** warm-RAM | `~$4.46` |
+| **Peak aligner RAM (RSS)** | `82.69 GiB` (`89 ms` zero-copy `mmap`) | **`27.16 GiB`** |
+| **Read accounting (`7,006,815` reads)** | `6,834,448` primary (`97.54%`) + `131,843` decoy + `40,524` unmapped | `6,986,280` primary (`99.71%`) |
+| **50,499-read SAM/BAM audit (`--require-md`)** | **`0` defects across all 10 checks** | — |
+| **`NIST CMRG v1.00` Dark-Gene SVs (`216` SVs)** | **`94.51%` F1** (`198 TP`, **`5 FP`**, `+2.57 pp`) | `91.94%` F1 (`194 TP`, `12 FP`) |
+| **`GIAB v5.0q` WGS SVs (`28,123` `≥50 bp`)** | `83.89%` F1 (`91.43%` Prec / `77.50%` Rec) | **`85.33%` F1** (`93.22%` Prec / `78.68%` Rec) |
+| **Autosomal `Easy` SNP / INDEL F1** | `99.988%` / `99.924%` | `99.992%` / `99.930%` |
+| **Autosomal `AllTandemRepeats` INDEL F1** | `99.340%` (`−0.066 pp`) | `99.406%` |
+| **Autosomal `All` SNP / INDEL F1 (`*`)** | `99.660%` / `99.023%` | **`99.927%` / `99.157%`** |
+| **Autosomal `SegDups` SNP P / R / F1** | `87.02%` / `97.04%` / `91.76%` | **`98.57%` / `98.60%` / `98.58%`** |
 
-*Table footnotes & abbreviations:* **Sample & data:** `HG002` PacBio HiFi 30× WGS (`7,006,815` reads, `99.43 Gbp`; subsampled from a `pbmm2` BAM with `samtools view -F 2308`). **HPRC v1.1:** Human Pangenome Reference Consortium release 1.1 (`44` diploid assemblies + `GRCh38`/`CHM13` = `90` paths on autosomes/`chrX`, `20` on `chrY`). **CPU-hours:** total user-space CPU time summed across all 32 worker threads. **RSS:** peak resident set size (physical RAM). **GIAB:** Genome in a Bottle (`v4.2.1` small-variant truth + `v3.5` genomic stratifications via stock `DeepVariant 1.8.0` and `hap.py v0.3.12`). **SegDups:** segmental duplications (`≥1 kb`, `≥90%` sequence identity). **P / R / F1:** precision, recall, and harmonic-mean F1 score (`pp` = percentage points). **CMRG:** NIST Challenging Medically Relevant Genes (`216` dark-gene SVs); **GIAB v5.0q:** whole-genome draft SV truth (`28,123` SVs `≥50 bp`); both evaluated with stock `Sniffles2` + `Truvari v5.5.0` (`--pick ac` on `v5.0q`: `TagAlign` `TP-base = 21,750`, `TP-comp = 19,603`; `minimap2` `TP-base = 22,126`, `TP-comp = 20,123`).
-
-- **Technical White Paper:** [`docs/manuscript.md`](docs/manuscript.md) and print-ready PDF [`docs/TagAlign_v2.1.2_Manuscript.pdf`](docs/TagAlign_v2.1.2_Manuscript.pdf) (figures + CSV source tables in [`docs/figures/`](docs/figures/))
-- **Single-Source Results Manifest:** [`benchmarks/v2.1.2_results_manifest.json`](benchmarks/v2.1.2_results_manifest.json) (rebuilt directly from tracked raw logs in `benchmarks/wgs_full_extracted/` via `python3 scripts/build_v212_manifest.py`)
-- **Review Response & Patch Audit:** [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md)
+*Note on `vg giraffe` WGS:* In published benchmarks, Chang et al. (2025, `PMC12633584`) report `vg giraffe` with HPRC Release 2 graphs and a Giraffe-trained DeepVariant model achieves small-variant accuracy slightly above `minimap2` on CHM13. On our full 30× `HG002` WGS reads, `vg v1.79.0` completed per-sample HPRC `v2.1-eval` preparation in `48.5 min` (`146.1 GiB` RAM) before hitting an upstream `Signal 6` crash (`zipcodes don't have chain offsets for roots`) reproduced in both `vg v1.79.0` and `v1.78.0` across three HPRC graphs (see Supplemental Note S3 of the white paper).
 
 ---
 
-## Known Limitations
+## Known Limitations & v2.3 / Wave 2 Roadmap
 
-- **No genome-wide accuracy advantage over linear alignment yet demonstrated:** On `HG002` HiFi WGS, `TagAlign` trails `minimap2` on genome-wide SNPs, indels, and GIAB v5.0q SVs; its primary demonstrated advantage today is alignment wall time and CPU-hours on a compressed multi-haplotype index.
-- **Segmental duplication SNP precision:** On full 24-chromosome `HG002` HiFi, `TagAlign v2.1.2` records `87.99%` precision (`95.65%` recall, `91.66%` F1) in `SegDups`, accounting for `14,266` of its `14,285` excess autosomal SNP FPs relative to `minimap2`.
-- **Peak alignment RAM:** Memory-mapping all 25 shards (`85.5 GiB` shards + `2.0 GiB` router) requires `~85.4 GiB` resident RAM on a 32-vCPU host (`--tag-rate 32` reduces disk/memory footprint).
-- **Complex rearrangement classes:** In `Sniffles2` output, `TagAlign v2.1.2` reports `0 DUP` and `3 INV` calls (vs `154 DUP` and `83 INV` for `minimap2`).
+- **Whole-genome alignment RAM (`82.7 GiB` vs. `27.2 GiB` for linear `minimap2`):** Memory-mapping all 25 HPRC v1.1 shards (`85.46 GiB` shards + `2.00 GiB` router) fits on standard cloud high-memory nodes (`n2-highmem-32`); delta/varint compression of haplotype walk tables in `v2.3` targets ~50–55 GiB RAM (`--tag-rate 32` already lowers footprint).
+- **Segmental duplication SNP precision:** `96.2%` (`17,559 / 18,258`) of TagAlign v2.2 SNP false positives occur inside GRCh38 segmental duplications (`97.04%` recall vs. `87.02%` precision); `v2.3` targets top-K multi-shard routing and joint cross-shard MAPQ calibration.
+- **GIAB v5.0q genome-wide SVs & complex classes:** Trails `minimap2` by `1.44 pp` on `v5.0q` (`83.89%` vs. `85.33%`), with `7 INV` and `42 BND` calls (`0 DUP`); split-read supplementary tuning is slated for `v2.3`.
 - **Output formats & `chrM`:** Outputs linear `GRCh38` coordinates (`SAM`/`PAF`) only (no graph `GAF`/`GAM` output). When the optional `chrUn_decoys` decoy shard is enabled, `chrM` reads are absorbed as unmapped (`FLAG 4`).
-- **Base-modification tag passthrough (`-y`):** `-y` copies `MM`/`ML` auxiliary tags from FASTQ read headers into SAM records, but round-trip compatibility with downstream methylation callers (`modkit`, `pb-CpG-tools`) has not yet been benchmarked end to end.
+- **Wave 2 validation:** Full 30× WGS ONT R10.4.1 SUP, frozen-code `HG005` WGS, 1M-read MAPQ calibration simulation, and matched WGS `vg giraffe` variant calling once upstream `vg` resolves its root-snarl crash.
 
 ---
 
@@ -88,7 +106,7 @@ rm -rf "$work"
 
 ### One-Command HPRC v1.1 Builder (Recommended)
 
-[`scripts/build_hprc_wgs_index.sh`](scripts/build_hprc_wgs_index.sh) downloads all 24 public HPRC v1.1 Minigraph–Cactus `GRCh38` chromosome graphs, builds all `TAGIDX06` shards in parallel (plus the optional 25th linear decoy-sink shard when `--ref-fa` is passed), and compiles the unified `TAGRTR01` WGS router:
+[`scripts/build_hprc_wgs_index.sh`](scripts/build_hprc_wgs_index.sh) downloads all 24 public HPRC v1.1 Minigraph–Cactus `GRCh38` chromosome graphs, builds all binary `.tidx` shards in parallel (plus the optional 25th linear decoy-sink shard when `--ref-fa` is passed), and compiles the unified WGS router:
 
 ```sh
 bash scripts/build_hprc_wgs_index.sh \

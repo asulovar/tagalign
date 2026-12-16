@@ -1,0 +1,1 @@
+[audit_sam] total=50499 mapped=49973 checked=49973 unchecked_sec=0 unmapped=526 | bad_ref=0 bad_cigar=0 bad_bounds=0 bad_len=0 bad_eq=0 bad_x=0 bad_nm=0 bad_md=0 bad_sa=0 bad_primary=0

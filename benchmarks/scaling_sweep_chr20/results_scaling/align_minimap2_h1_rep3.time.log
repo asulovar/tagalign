@@ -1,0 +1,35 @@
+[M::main::0.259*1.00] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.333*1.00] mid_occ = 116
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.379*1.00] distinct minimizers: 5343152 (96.79% are singletons); average occurrences: 1.202; average spacing: 10.038; total length: 64444167
+[M::worker_pipeline::21.428*21.54] mapped 35207 sequences
+[M::worker_pipeline::96.665*29.48] mapped 35207 sequences
+[M::worker_pipeline::173.246*30.53] mapped 35419 sequences
+[M::worker_pipeline::181.588*30.50] mapped 35437 sequences
+[M::worker_pipeline::182.820*30.30] mapped 14330 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /home/arvissulovari/scaling_work/bin/minimap2 -ax map-hifi --secondary=no --MD -Y -t 32 /home/arvissulovari/scaling_work/idx/chr20_mm2_hifi.mmi /home/arvissulovari/scaling_work/reads/hg002_chr20_hifi_30x.fastq.gz
+[M::main] Real time: 182.982 sec; CPU: 5539.402 sec; Peak RSS: 14.940 GB
+	Command being timed: "/home/arvissulovari/scaling_work/bin/minimap2 -ax map-hifi --secondary=no --MD -Y -t 32 /home/arvissulovari/scaling_work/idx/chr20_mm2_hifi.mmi /home/arvissulovari/scaling_work/reads/hg002_chr20_hifi_30x.fastq.gz"
+	User time (seconds): 5428.28
+	System time (seconds): 111.24
+	Percent of CPU this job got: 3025%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:03.10
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15665436
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 41788479
+	Voluntary context switches: 7223
+	Involuntary context switches: 36676
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
