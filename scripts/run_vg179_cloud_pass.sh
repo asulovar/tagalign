@@ -256,6 +256,10 @@ if [[ -s /tmp/crash_read.fq ]]; then
 else
   (zcat "$FQ" | grep -A 3 -m 1 "m64012_190920_173625/6030483/ccs" >> "$SMOKE_FQ") || true
 fi
+if ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ"; then
+  echo "ERROR: Known root-snarl regression read missing from $SMOKE_FQ" >&2
+  exit 1
+fi
 
 smoke_test_graph() {
   local gbz="$1" dist="$2" minf="$3" zipf="$4" rpaths="$5"
@@ -269,8 +273,8 @@ smoke_test_graph() {
     | samtools sort -@ 4 -o "$sbam" -; then
     return 1
   fi
-  samtools flagstat "$sbam"
-  python3 - "$sbam" "${REF_FA}.fai" <<'PY'
+  samtools flagstat "$sbam" || return 1
+  python3 - "$sbam" "${REF_FA}.fai" <<'PY' || return 1
 import subprocess, sys
 bam, fai = sys.argv[1], sys.argv[2]
 ref_contigs = {line.split("\t")[0] for line in open(fai)}
