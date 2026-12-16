@@ -27,20 +27,24 @@ set -euo pipefail
 export PATH="$HOME/bioenv/bin:$HOME/.local/bin:$PATH"
 THREADS=32
 DV_THREADS=""
+GRAPH_MODE="v11-sampled"
 WORK_DIR="$HOME/vg179_work"
 GCS_READS=""
 GCS_OUT=""
 INCLUDE_READS=0
 ALLOW_POWEROFF=0
+PREFLIGHT_ONLY=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --threads|-t) THREADS="$2"; shift 2 ;;
     --dv-threads) DV_THREADS="$2"; shift 2 ;;
+    --graph) GRAPH_MODE="$2"; shift 2 ;;
     --work-dir|-w) WORK_DIR="$2"; shift 2 ;;
     --gcs-reads) GCS_READS="$2"; shift 2 ;;
     --gcs-out) GCS_OUT="$2"; shift 2 ;;
     --include-reads) INCLUDE_READS=1; shift ;;
+    --preflight-only) PREFLIGHT_ONLY=1; shift ;;
     --poweroff|--auto-shutdown) ALLOW_POWEROFF=1; shift ;;
     -h|--help)
       sed -n '2,27p' "$0"; exit 0 ;;
@@ -249,15 +253,19 @@ fast_dl() {
     -d "$(dirname "$out")" -o "$(basename "$out")" "$url"
 }
 
-SMOKE_FQ="/tmp/vg179_smoke_plus_crash.fq"
-(zcat "$FQ" | head -n 40 > "$SMOKE_FQ") || true
-if [[ -s /tmp/crash_read.fq ]]; then
-  cat /tmp/crash_read.fq >> "$SMOKE_FQ"
-else
-  (zcat "$FQ" | grep -A 3 -m 1 "m64012_190920_173625/6030483/ccs" >> "$SMOKE_FQ") || true
+SMOKE_FQ="$WORK_DIR/reads/vg179_smoke_5k_plus_crash.fq"
+if [[ ! -s "$SMOKE_FQ" ]] || ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ"; then
+  echo ">>> Building 5,000-read + known root-snarl crash-read stress test ($SMOKE_FQ)..."
+  (bgzip -dc -@ 16 "$FQ" | head -n 20000 > "$SMOKE_FQ") || true
+  (bgzip -dc -@ 16 "$FQ" | awk '
+    /^@m64012_190920_173625\/6030483\/ccs/ || /^@m64012_190921_234837\/39453651\/ccs/ || /^@m64012_190921_234837\/83428804\/ccs/ {
+      c=4; found++
+    }
+    c>0 { print; c--; if (c==0 && found>=3) exit }
+  ' >> "$SMOKE_FQ") || true
 fi
-if ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ"; then
-  echo "ERROR: Known root-snarl regression read missing from $SMOKE_FQ" >&2
+if ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ"; then
+  echo "ERROR: Known root-snarl regression reads missing from $SMOKE_FQ" >&2
   exit 1
 fi
 
@@ -290,42 +298,38 @@ PY
 }
 
 mkdir -p "$WORK_DIR/vg_tmp"
-echo ">>> [Step 3/7] Preparing HPRC v2.1-eval.d46 (HG002 held out) with vg v1.79.0 autoindex --workflow lr-giraffe..."
-HPRC_V21_EVAL="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/benchmark-graphs/hprc-v2.1-mc-grch38-eval"
-D46_PREFIX="$VG_DIR/hprc-v2.1-mc-grch38-eval.d46"
-D46_GBZ="${D46_PREFIX}.gbz"
-fast_dl "$HPRC_V21_EVAL/hprc-v2.1-mc-grch38-eval.d46.gbz" "$D46_GBZ"
-
-DIST_IDX="$(ls "${D46_PREFIX}"*.dist 2>/dev/null | head -n 1 || true)"
-MIN_IDX="$(ls "${D46_PREFIX}"*.min 2>/dev/null | head -n 1 || true)"
-ZIP_IDX="$(ls "${D46_PREFIX}"*.zipcodes 2>/dev/null | head -n 1 || true)"
-if [[ -z "$DIST_IDX" || -z "$MIN_IDX" || -z "$ZIP_IDX" ]]; then
-  echo ">>> [3a] Running vg v1.79.0 autoindex --workflow lr-giraffe on HPRC v2.1-eval.d46..."
-  /usr/bin/time -v "$VG" autoindex \
-    --workflow lr-giraffe \
-    --threads "$THREADS" \
-    --tmp-dir "$WORK_DIR/vg_tmp" \
-    --prefix "$D46_PREFIX" \
-    --gbz "$D46_GBZ" \
-    2> "$OUT_DIR/vg179_d46_autoindex_lrgiraffe.time.log"
-  rm -rf "$WORK_DIR/vg_tmp"/*
-  DIST_IDX="$(ls "${D46_PREFIX}"*.dist | head -n 1)"
-  MIN_IDX="$(ls "${D46_PREFIX}"*.min | head -n 1)"
-  ZIP_IDX="$(ls "${D46_PREFIX}"*.zipcodes | head -n 1)"
+NEED_V11=1
+if [[ "$GRAPH_MODE" == "v21-d46" ]]; then
+  echo ">>> [Step 3/7] Preparing HPRC v2.1-eval.d46 (HG002 held out) with vg v1.79.0 autoindex --workflow lr-giraffe..."
+  HPRC_V21_EVAL="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/benchmark-graphs/hprc-v2.1-mc-grch38-eval"
+  D46_PREFIX="$VG_DIR/hprc-v2.1-mc-grch38-eval.d46"
+  D46_GBZ="${D46_PREFIX}.gbz"
+  fast_dl "$HPRC_V21_EVAL/hprc-v2.1-mc-grch38-eval.d46.gbz" "$D46_GBZ"
+  DIST_IDX="$(ls "${D46_PREFIX}"*.dist 2>/dev/null | head -n 1 || true)"
+  MIN_IDX="$(ls "${D46_PREFIX}"*.min 2>/dev/null | head -n 1 || true)"
+  ZIP_IDX="$(ls "${D46_PREFIX}"*.zipcodes 2>/dev/null | head -n 1 || true)"
+  if [[ -z "$DIST_IDX" || -z "$MIN_IDX" || -z "$ZIP_IDX" ]]; then
+    /usr/bin/time -v "$VG" autoindex --workflow lr-giraffe --threads "$THREADS" --tmp-dir "$WORK_DIR/vg_tmp" --prefix "$D46_PREFIX" --gbz "$D46_GBZ" \
+      2> "$OUT_DIR/vg179_d46_autoindex_lrgiraffe.time.log"
+    rm -rf "$WORK_DIR/vg_tmp"/*
+    DIST_IDX="$(ls "${D46_PREFIX}"*.dist | head -n 1)"
+    MIN_IDX="$(ls "${D46_PREFIX}"*.min | head -n 1)"
+    ZIP_IDX="$(ls "${D46_PREFIX}"*.zipcodes | head -n 1)"
+  fi
+  REF_PATHS="$VG_DIR/grch38_ref_paths_d46.txt"
+  "$VG" paths -x "$D46_GBZ" -L -Q GRCh38 > "$REF_PATHS" || true
+  [[ -s "$REF_PATHS" ]] || "$VG" paths -x "$D46_GBZ" -L | grep -E '^(GRCh38#0#)?chr([0-9]+|X|Y|M)($|#)' > "$REF_PATHS"
+  SAMPLED_GBZ="$D46_GBZ"
+  GRAPH_LABEL="hprc-v2.1-mc-grch38-eval.d46"
+  if smoke_test_graph "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" "$REF_PATHS"; then
+    NEED_V11=0
+  else
+    echo ">>> WARNING: $GRAPH_LABEL failed root-snarl smoke test; falling back to HPRC v1.1 haplotype-sampled..."
+  fi
 fi
 
-REF_PATHS="$VG_DIR/grch38_ref_paths_d46.txt"
-"$VG" paths -x "$D46_GBZ" -L -Q GRCh38 > "$REF_PATHS" || true
-if [[ ! -s "$REF_PATHS" ]]; then
-  "$VG" paths -x "$D46_GBZ" -L | grep -E '^(GRCh38#0#)?chr([0-9]+|X|Y|M)($|#)' > "$REF_PATHS"
-fi
-
-SAMPLED_GBZ="$D46_GBZ"
-GRAPH_LABEL="hprc-v2.1-mc-grch38-eval.d46"
-
-echo ">>> [Step 4/7] Smoke testing $GRAPH_LABEL on 10 reads + known root-snarl read..."
-if ! smoke_test_graph "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" "$REF_PATHS"; then
-  echo ">>> WARNING: $GRAPH_LABEL failed root-snarl smoke test; falling back to HPRC v1.1 haplotype-sampled (--preset hifi)..."
+if [[ "$NEED_V11" -eq 1 ]]; then
+  echo ">>> [Step 3/7] Preparing HPRC v1.1 GRCh38 haplotype-sampled (--preset hifi, matched graph with TagAlign v2.2, zero HG002)..."
   V11_DIR="$WORK_DIR/vg_hprc_v11"
   mkdir -p "$V11_DIR"
   HPRC_V11="https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38"
@@ -343,27 +347,48 @@ if ! smoke_test_graph "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" "$REF_PAT
   V11_SPFX="$V11_DIR/hprc_v11_hg002_hifi_sampled"
   SAMPLED_GBZ="${V11_SPFX}.gbz"
   if [[ ! -s "$SAMPLED_GBZ" ]]; then
-    /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
+    if ! /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
       --preset hifi --set-reference GRCh38 \
       -i "$V11_HAPL" -k "${KFF_PREFIX}.kff" \
       -g "$SAMPLED_GBZ" "$V11_GBZ" \
-      2> "$OUT_DIR/vg179_v11_haplotypes_sample.time.log"
+      2> "$OUT_DIR/vg179_v11_haplotypes_sample.time.log"; then
+      echo ">>> Rebuilding HPRC v1.1 .hapl with vg v1.79.0..."
+      /usr/bin/time -v "$VG" index -j "$V11_DIR/full.dist" --no-nested-distance -t "$THREADS" "$V11_GBZ" \
+        2> "$OUT_DIR/vg179_v11_full_dist.time.log"
+      /usr/bin/time -v "$VG" gbwt -p --num-threads "$THREADS" -r "$V11_DIR/full.ri" -Z "$V11_GBZ" \
+        2> "$OUT_DIR/vg179_v11_full_ri.time.log"
+      /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" -d "$V11_DIR/full.dist" -r "$V11_DIR/full.ri" \
+        -H "$V11_DIR/hprc_v11_v179.hapl" "$V11_GBZ" \
+        2> "$OUT_DIR/vg179_v11_build_hapl.time.log"
+      rm -f "$V11_DIR/full.dist" "$V11_DIR/full.ri"
+      /usr/bin/time -v "$VG" haplotypes -v 2 -t "$THREADS" \
+        --preset hifi --set-reference GRCh38 \
+        -i "$V11_DIR/hprc_v11_v179.hapl" -k "${KFF_PREFIX}.kff" \
+        -g "$SAMPLED_GBZ" "$V11_GBZ" \
+        2> "$OUT_DIR/vg179_v11_haplotypes_sample.time.log"
+    fi
   fi
-  /usr/bin/time -v "$VG" autoindex \
-    --workflow lr-giraffe \
-    --threads "$THREADS" \
-    --tmp-dir "$WORK_DIR/vg_tmp" \
-    --prefix "$V11_SPFX" \
-    --gbz "$SAMPLED_GBZ" \
-    2> "$OUT_DIR/vg179_v11_autoindex_lrgiraffe.time.log"
-  rm -rf "$WORK_DIR/vg_tmp"/*
-  DIST_IDX="$(ls "${V11_SPFX}"*.dist | head -n 1)"
-  MIN_IDX="$(ls "${V11_SPFX}"*.min | head -n 1)"
-  ZIP_IDX="$(ls "${V11_SPFX}"*.zipcodes | head -n 1)"
+  DIST_IDX="$(ls "${V11_SPFX}"*.dist 2>/dev/null | head -n 1 || true)"
+  MIN_IDX="$(ls "${V11_SPFX}"*.min 2>/dev/null | head -n 1 || true)"
+  ZIP_IDX="$(ls "${V11_SPFX}"*.zipcodes 2>/dev/null | head -n 1 || true)"
+  if [[ -z "$DIST_IDX" || -z "$MIN_IDX" || -z "$ZIP_IDX" ]]; then
+    /usr/bin/time -v "$VG" autoindex \
+      --workflow lr-giraffe \
+      --threads "$THREADS" \
+      --tmp-dir "$WORK_DIR/vg_tmp" \
+      --prefix "$V11_SPFX" \
+      --gbz "$SAMPLED_GBZ" \
+      2> "$OUT_DIR/vg179_v11_autoindex_lrgiraffe.time.log"
+    rm -rf "$WORK_DIR/vg_tmp"/*
+    DIST_IDX="$(ls "${V11_SPFX}"*.dist | head -n 1)"
+    MIN_IDX="$(ls "${V11_SPFX}"*.min | head -n 1)"
+    ZIP_IDX="$(ls "${V11_SPFX}"*.zipcodes | head -n 1)"
+  fi
   REF_PATHS="$V11_DIR/grch38_ref_paths_v11.txt"
   "$VG" paths -x "$SAMPLED_GBZ" -L -Q GRCh38 > "$REF_PATHS" || true
   [[ -s "$REF_PATHS" ]] || "$VG" paths -x "$SAMPLED_GBZ" -L | grep -E '^(GRCh38#0#)?chr([0-9]+|X|Y|M)($|#)' > "$REF_PATHS"
   GRAPH_LABEL="hprc-v1.1-mc-grch38-sampled-hifi"
+  echo ">>> [Step 4/7] Smoke testing $GRAPH_LABEL..."
   smoke_test_graph "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" "$REF_PATHS"
 fi
 
@@ -376,8 +401,12 @@ t_warm0=$(date +%s)
 cat "$SAMPLED_GBZ" "$DIST_IDX" "$MIN_IDX" "$ZIP_IDX" > /dev/null
 t_warm1=$(date +%s)
 echo "$((t_warm1 - t_warm0))" > "$OUT_DIR/vg179_prewarm_sec.txt"
-rm -f "$SMOKE_FQ"
-echo ">>> Smoke test PASSED on $GRAPH_LABEL! Launching full 30x HG002 HiFi WGS alignment..."
+echo ">>> Smoke test PASSED on $GRAPH_LABEL! (5,000 reads + 3 root-snarl regression reads + GRCh38 @SQ check)"
+if [[ "$PREFLIGHT_ONLY" -eq 1 ]]; then
+  echo ">>> --preflight-only requested -> stopping cleanly before full 30x alignment."
+  exit 0
+fi
+echo ">>> Launching full 30x HG002 HiFi WGS alignment..."
 
 # ------------------------------------------------------------------------------
 # 5. Full 30x HG002 HiFi WGS Alignment with vg giraffe v1.79.0
@@ -590,10 +619,10 @@ truvari bench \
   -o "$WORK_DIR/sv/truvari_v50q_vg179"
 cp "$WORK_DIR/sv/truvari_v50q_vg179/summary.json" "$OUT_DIR/truvari_v50q_wgs_vg179.json"
 
-python3 - "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" "$OUT_DIR/sniffles_sv_type_counts_vg179.txt" <<'PY'
+python3 - "$WORK_DIR/sv/hg002_hifi_vg179.sv.vcf.gz" "$OUT_DIR/sniffles_sv_type_counts_vg179.txt" "$GRAPH_LABEL" <<'PY'
 import gzip, re, sys
 from collections import Counter
-svf, outp = sys.argv[1], sys.argv[2]
+svf, outp, glabel = sys.argv[1], sys.argv[2], sys.argv[3]
 c = Counter()
 tot = 0
 with gzip.open(svf, "rt") as fh:
@@ -606,7 +635,7 @@ with gzip.open(svf, "rt") as fh:
             m = re.search(r"SVTYPE=([^;\s]+)", parts[7])
             if m:
                 c[m.group(1)] += 1
-row = f"vg179_v21_eval | Total PASS={tot:6d} | INS={c['INS']:6d} | DEL={c['DEL']:6d} | DUP={c['DUP']:4d} | INV={c['INV']:4d} | BND={c['BND']:4d}\n"
+row = f"vg179_{glabel} | Total PASS={tot:6d} | INS={c['INS']:6d} | DEL={c['DEL']:6d} | DUP={c['DUP']:4d} | INV={c['INV']:4d} | BND={c['BND']:4d}\n"
 print(row, end="")
 open(outp, "w").write(row)
 PY
@@ -617,5 +646,5 @@ tar -C "$WORK_DIR" -czf "$WORK_DIR/wgs_vcfs.tar.gz" \
   sv/truvari_hg002_hifi_vg179 sv/truvari_v50q_vg179
 rm -f "$BAM" "${BAM}.bai"
 
-echo ">>> vg giraffe v1.79.0 (HPRC v2.1-eval) Pass COMPLETE at $(date -u)!"
+echo ">>> vg giraffe v1.79.0 ($GRAPH_LABEL) Pass COMPLETE at $(date -u)!"
 ls -lh "$OUT_DIR"
