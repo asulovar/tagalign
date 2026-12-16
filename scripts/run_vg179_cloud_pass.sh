@@ -254,8 +254,12 @@ fast_dl() {
 }
 
 SMOKE_FQ="$WORK_DIR/reads/vg179_smoke_5k_plus_crash.fq"
-if [[ ! -s "$SMOKE_FQ" ]] || ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ"; then
-  echo ">>> Building 5,000-read + known root-snarl crash-read stress test ($SMOKE_FQ)..."
+if [[ ! -s "$SMOKE_FQ" ]] \
+  || ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" \
+  || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ" \
+  || ! grep -q "m64012_190921_234837/83428804/ccs" "$SMOKE_FQ" \
+  || [[ "$(wc -l < "$SMOKE_FQ")" -lt 20012 ]]; then
+  echo ">>> Building 5,000-read + 3 known root-snarl crash-read stress test ($SMOKE_FQ)..."
   (bgzip -dc -@ 16 "$FQ" | head -n 20000 > "$SMOKE_FQ") || true
   (bgzip -dc -@ 16 "$FQ" | awk '
     /^@m64012_190920_173625\/6030483\/ccs/ || /^@m64012_190921_234837\/39453651\/ccs/ || /^@m64012_190921_234837\/83428804\/ccs/ {
@@ -264,8 +268,13 @@ if [[ ! -s "$SMOKE_FQ" ]] || ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOK
     c>0 { print; c--; if (c==0 && found>=3) exit }
   ' >> "$SMOKE_FQ") || true
 fi
-if ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ"; then
-  echo "ERROR: Known root-snarl regression reads missing from $SMOKE_FQ" >&2
+SMOKE_READS=$(( $(wc -l < "$SMOKE_FQ") / 4 ))
+echo ">>> Preflight FASTQ verified: $SMOKE_READS reads in $SMOKE_FQ"
+if [[ "$SMOKE_READS" -lt 5003 ]] \
+  || ! grep -q "m64012_190920_173625/6030483/ccs" "$SMOKE_FQ" \
+  || ! grep -q "m64012_190921_234837/39453651/ccs" "$SMOKE_FQ" \
+  || ! grep -q "m64012_190921_234837/83428804/ccs" "$SMOKE_FQ"; then
+  echo "ERROR: Preflight FASTQ incomplete (reads=$SMOKE_READS) or missing one of the 3 root-snarl regression reads" >&2
   exit 1
 fi
 
