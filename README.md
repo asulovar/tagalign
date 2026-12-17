@@ -16,7 +16,10 @@ The repository includes a [miniature pangenome and 13 reads](testdata). You need
 git clone https://github.com/asulovar/tagalign.git
 cd tagalign
 cargo build --release --locked
+./target/release/tagalign --help
 ```
+
+To put `tagalign` on your `PATH`, run `cargo install --path . --locked`. Each command documents its own options, for example `tagalign align --help`.
 
 Build the four-haplotype index, align the reads and check the SAM records against the miniature reference.
 

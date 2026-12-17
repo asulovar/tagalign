@@ -1,5 +1,12 @@
 # TagAlign Changelog
 
+## Unreleased
+
+### Command-line help
+- Each command (`index`, `align`, `align-wgs`, `build-wgs`, `upgrade`) now has its own `--help` that describes every option and its default. `tagalign help <command>` prints the same text.
+- `--help` output goes to standard output, so it can be piped to a pager. Usage shown after an error still goes to standard error.
+- A stray flag in command position is reported as an unknown option instead of an unknown subcommand, and every usage error points to `--help`.
+
 ## v2.2.0-beta (December 2026)
 
 ### Alignment Correctness & Audit Fixes (relative to `v2.1.2`)
