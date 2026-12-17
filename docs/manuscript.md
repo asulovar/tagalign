@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/tagalign-banner-dark.svg">
-  <img src="assets/tagalign-banner-light.svg" alt="TagAlign — a long-read pangenome aligner" width="100%">
-</picture>
+<img src="assets/tagalign-banner.svg" alt="TagAlign — a long-read pangenome aligner" width="100%">
 
 # TagAlign: Fast Long-Read Alignment Across Hundreds of Human Haplotypes
 

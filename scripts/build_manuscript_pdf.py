@@ -261,12 +261,15 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             i += 1
             continue
 
-        # Skip GitHub-only <picture>...</picture> banner blocks (PDF renders its own print masthead)
+        # Skip GitHub-only <picture>...</picture> or top banner <img> blocks (PDF renders its own print masthead)
         if ln.strip().startswith("<picture>"):
             while i < n and "</picture>" not in lines[i]:
                 i += 1
             if i < n:
                 i += 1
+            continue
+        if ln.strip().startswith('<img src="assets/tagalign-banner'):
+            i += 1
             continue
 
         # Horizontal rules
