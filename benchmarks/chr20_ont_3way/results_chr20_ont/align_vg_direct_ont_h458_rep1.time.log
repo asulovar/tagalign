@@ -1,0 +1,738 @@
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for e3001cb4-4ab3-4588-b854-cce5508a9c9c!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 52394 bp right tail against 6047-4 in 63fc721f-7adf-4e6f-b880-0b25278f5b90
+T25:	warning[MinimizerMapper::map_from_chains]: No seeds found for 97e3ee40-01ff-4812-bfce-dc745e2ffa85!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46401 bp right tail against 39303+31 in 692530d8-a6b2-42c6-8ae4-661af7b6cbc8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37428 bp left tail against 52355+0 in 1be20ee2-3765-4f65-b6c7-dbae19c17d2a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42552 bp right tail against 58738+1 in e7541f7f-a9fb-449d-973c-d394603faadc
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46993 bp left tail against 58741-4 in e7541f7f-a9fb-449d-973c-d394603faadc
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for a845c4e6-36b6-4488-a736-5cfa6f75b680!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39910 bp left tail against 57102+0 in d510ba99-e4ea-4965-be7d-b81da8e0ba7c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30370 bp right tail against 71023+31 in af38006f-6382-4370-b6f2-705cd78ce068
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39537 bp right tail against 57089-10 in d510ba99-e4ea-4965-be7d-b81da8e0ba7c
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for a6a8134a-1bf5-44b5-8d49-ec3d02a8d7c5!
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for 47fa20bb-5847-4bdf-a48e-9d2530ef8893!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30297 bp right tail against 100774+2 in 9424b0a3-e14a-48b2-9d55-1c049157b020
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32006 bp left tail against 125614-4 in e397499e-e061-42d6-8772-8cd1caf48dbe
+T27:	warning[MinimizerMapper::map_from_chains]: No seeds found for 2724ef4f-7cbe-4dcf-8e59-b5597e1ff4ae!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33422 bp left tail against 133229+9 in 36fb6393-497d-4e7c-9e04-1b4b1a8e4db6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32675 bp right tail against 133227-31 in 36fb6393-497d-4e7c-9e04-1b4b1a8e4db6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46422 bp left tail against 168520-26 in 00976f7c-02bc-4332-8098-fb670a5523e8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46491 bp right tail against 168520+5 in 420e94db-c4e2-41fc-91c4-549febf934f4
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for 1d39a279-fc6d-48b7-ad36-eb9566851e5f!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 58434 bp right tail against 194062+9 in f5a6865a-d5bb-4f7f-9628-3b05394f9ff9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44987 bp right tail against 200636+12 in 91e834aa-a9a2-4971-b1f6-a0f17c201e6f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45548 bp left tail against 200642-0 in 91e834aa-a9a2-4971-b1f6-a0f17c201e6f
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for c1db115c-e43e-4d9f-b5a0-98b618b5f664!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42501 bp right tail against 212773-31 in 5e187ac8-407c-45b0-817b-f7dbd897eb3e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43855 bp left tail against 212780+0 in 5e187ac8-407c-45b0-817b-f7dbd897eb3e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30485 bp left tail against 257366-2 in 73c66ee4-3870-4a51-8237-ebfbdcc34f4d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30358 bp right tail against 257371+31 in 73c66ee4-3870-4a51-8237-ebfbdcc34f4d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42010 bp left tail against 269157-8 in 8ed2354e-16ea-4472-804d-b8f7bf04e1e4
+T27:	warning[MinimizerMapper::map_from_chains]: No seeds found for d0df718f-6468-4ef7-b2b7-a5d1e2e49e20!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34552 bp left tail against 286212-18 in 2e259cc6-b235-4f04-abb7-8b0d1ad54a0c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38026 bp left tail against 288131+0 in 297e6ffc-0f72-4fdc-8bb2-8671eef5cb0c
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for f510a61c-4ad8-44bb-9c30-04d6b74c72da!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 75512 bp left tail against 307445+0 in ce2b1ca0-1804-42b1-a92c-fe1a5163e2b9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 68176 bp left tail against 309976+13 in a12324ed-e4e6-4939-988c-e04a4d3be9c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34527 bp right tail against 313402+3 in 9daa9f9f-9f4f-4bb8-9695-df32695ea4d0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 340689 bp right tail against 222882+6 in 3febb276-8e65-4e0d-861b-6d6b65f91352
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 118512 bp left tail against 2477342-1 in 3febb276-8e65-4e0d-861b-6d6b65f91352
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46320 bp right tail against 359185+1 in c44f6ecd-dc79-4a77-aefd-18acc496a902
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46759 bp left tail against 359192-8 in c44f6ecd-dc79-4a77-aefd-18acc496a902
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 244160 bp right tail against 2475991-31 in 3febb276-8e65-4e0d-861b-6d6b65f91352
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33269 bp right tail against 386938+30 in 00851b47-93d0-4d18-b529-d12021e5c52c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41386 bp right tail against 405793-31 in 5b716556-69c6-4658-9d87-b39a4e773122
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41743 bp left tail against 405828+0 in 5b716556-69c6-4658-9d87-b39a4e773122
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34858 bp right tail against 406286-5 in 3acb4369-a643-4635-a3f4-835cb5d9bd3c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35278 bp left tail against 406286+3 in 3acb4369-a643-4635-a3f4-835cb5d9bd3c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32491 bp right tail against 398892+31 in 37b0e5b6-a9b7-4d1f-9b6f-83f9e3bf96fe
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for f61af472-7504-4c6b-b04f-35a057bb40fb!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35406 bp left tail against 476083-4 in da8772b5-48de-41b8-b90a-9eb645dba542
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30066 bp right tail against 473639+31 in df343118-2d8b-46da-9c88-78b9538572aa
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for 671d3cd8-2e11-42ea-9ec4-45eb490fb845!
+T12:	warning[MinimizerMapper::map_from_chains]: No seeds found for f9ec55c8-067a-4537-951c-74ab98934dd5!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39475 bp left tail against 544441-0 in 4f4b98ee-9a3a-4187-a2a2-5ed288a3dccb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 177801 bp right tail against 541085-15 in 4f4b98ee-9a3a-4187-a2a2-5ed288a3dccb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32041 bp right tail against 557567+31 in ea7d2581-d87a-4609-91cb-07b40075b524
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32548 bp left tail against 557567-0 in ea7d2581-d87a-4609-91cb-07b40075b524
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 93996 bp right tail against 565118+31 in ea9f3bd9-2d1b-4520-9a84-ade804d27cd2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39289 bp right tail against 569261+31 in 82f40994-6345-477c-94dd-db1b7da24c09
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39092 bp left tail against 569250-0 in 82f40994-6345-477c-94dd-db1b7da24c09
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31735 bp right tail against 580826+31 in ec268293-9396-4c8a-a7c9-e16db596524f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 50134 bp left tail against 556438-0 in aeba4d1b-9023-45ec-b64b-8cf87d6667ed
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36594 bp right tail against 615595+14 in 82ca004a-2289-44e2-ad61-3049cc1ed53a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36586 bp left tail against 615595-17 in 82ca004a-2289-44e2-ad61-3049cc1ed53a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 182011 bp left tail against 613493+6 in 607dc3b2-87d8-4808-bd89-74cd2470bcb7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32923 bp right tail against 614891+13 in 2a042bca-1962-4fc2-95fb-bac9e2d1c536
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 68957 bp right tail against 616787+30 in 607dc3b2-87d8-4808-bd89-74cd2470bcb7
+T20:	warning[MinimizerMapper::map_from_chains]: No seeds found for 53f14e8f-817f-4b08-a713-9933e2c5b290!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45840 bp right tail against 638700+14 in aba425b8-3b4a-47b2-b7a4-6435161df44f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30079 bp left tail against 661659+0 in 23152f59-7152-48f2-99b8-d71834ae13c0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32819 bp left tail against 659209+0 in c1c72287-767b-4902-b486-a5bcfa8e11fd
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45104 bp right tail against 663334+31 in d64124b1-6a9c-4142-a034-f90f61d8979e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 107430 bp right tail against 663523+31 in bcce56e9-77f8-444d-997a-8a06f49fca50
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 100753 bp right tail against 661295+20 in 8de1db89-4c29-41f0-8f2e-c291f1b03c73
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45279 bp left tail against 664229+0 in f55405cf-1be5-4ee8-9efb-b3d92a41114d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41006 bp right tail against 662887-30 in 928f3ff8-0e83-4b1a-80df-865d545a31f4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41988 bp left tail against 662891+0 in 928f3ff8-0e83-4b1a-80df-865d545a31f4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45218 bp right tail against 664229-31 in e855d06d-6067-4107-bb32-aa23b90c9635
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31304 bp right tail against 666420+23 in 57881a61-34db-4241-b6a1-8e2db515e98f
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for 221d1c71-074d-435c-ab5a-a5ea052f8bf9!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 67744 bp right tail against 708480-31 in 11e5e0f3-e024-43fa-900f-03f6b3b2136f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30107 bp right tail against 709472-13 in 3e6d6fa3-4c38-4471-91a1-1cacdef9f4aa
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 82025 bp left tail against 712182+0 in 4979a7e2-5edf-4fbb-8da6-00f7db473f16
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33277 bp left tail against 716011+16 in f0ad2a33-83ca-4a24-852b-e0cf34b2331a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 76421 bp right tail against 714411+22 in 4979a7e2-5edf-4fbb-8da6-00f7db473f16
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 118210 bp left tail against 714411-2 in 4979a7e2-5edf-4fbb-8da6-00f7db473f16
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40355 bp right tail against 712184-31 in 4979a7e2-5edf-4fbb-8da6-00f7db473f16
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39210 bp left tail against 723569-13 in 5c5efe53-9fd4-4a9e-acf4-7e7b42e8dba5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31669 bp right tail against 724678-31 in d78c0532-0b4f-46e3-bc4b-3d64273e34ef
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for 6f1cc0dd-4741-4747-9e45-118dacb64ba6!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 47512 bp left tail against 740647-0 in 3799b070-b901-4e78-8044-454d2a8c9c8e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 47074 bp right tail against 745536-31 in cc8ad634-2e34-4e01-8834-be16944eaa81
+T1:	warning[MinimizerMapper::map_from_chains]: No seeds found for 639360f2-4989-42a2-a9f3-13dde1d6ff25!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 59868 bp right tail against 756496+4 in bec08f1e-8e8b-43c7-ae58-6fe093ac4848
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 60465 bp left tail against 756496-22 in bec08f1e-8e8b-43c7-ae58-6fe093ac4848
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31869 bp right tail against 760237+18 in bf51d4d0-9a60-4571-bef3-e8c20bc5343d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35196 bp right tail against 753242+20 in 2bbcfb88-1805-4a81-ad5a-7df03ca6484c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31081 bp right tail against 782124+30 in 6e65ee9b-cb68-474c-8143-fde2f59c2f80
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30290 bp left tail against 782108-0 in 6e65ee9b-cb68-474c-8143-fde2f59c2f80
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31904 bp right tail against 786079+28 in 5ccd24d5-533b-4a87-971c-1a4a0dfb8b5e
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for 2122139b-ad20-422c-8ccf-02926e3da4e6!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36025 bp right tail against 793215+19 in 838c039b-12c4-4bf3-b969-abe752dbca4f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36443 bp left tail against 793213-8 in 838c039b-12c4-4bf3-b969-abe752dbca4f
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for 5da0a53e-3edb-4f11-8365-5588754b8117!
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for 15335957-5861-4103-a250-23d2f721d12b!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31497 bp right tail against 898013-31 in be806ba8-a05b-4e8f-af97-fc78769ae707
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 454965 bp right tail against 826667-31 in 579a1f3b-740c-4233-a84d-0983e82d61df
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 311396 bp left tail against 2546296-29 in 579a1f3b-740c-4233-a84d-0983e82d61df
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34739 bp right tail against 849654-31 in f9ae13fe-fb12-4856-bf7a-6821fc93e94c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35340 bp left tail against 849654+0 in f9ae13fe-fb12-4856-bf7a-6821fc93e94c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 198066 bp right tail against 2545214-26 in 579a1f3b-740c-4233-a84d-0983e82d61df
+T7:	warning[MinimizerMapper::map_from_chains]: No seeds found for 042a4519-6b11-4d5a-837c-3ebe371402f6!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31410 bp left tail against 861751-19 in 45bde06d-eefe-4ccd-b45f-61d75bbd3187
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34972 bp left tail against 864487+28 in 09a8972f-0728-463f-9337-0260bd2b30ef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32008 bp left tail against 864547+4 in 14de5e61-c94c-4442-abf3-4dd80c0d7770
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34245 bp right tail against 892271-2 in 570f92c5-b487-424b-b9f1-8e6cf0d565a6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34847 bp left tail against 892271+29 in 570f92c5-b487-424b-b9f1-8e6cf0d565a6
+T5:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0c14099d-2afb-4ea8-9aec-a6afaf233ef5!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31321 bp right tail against 918364+2 in a090d8c0-a2a6-4ba3-b6f5-eb6acca11dd5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30076 bp right tail against 915905+31 in be17eb8b-30e9-468d-9ddc-a0065d12d11f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32157 bp left tail against 915915-14 in be17eb8b-30e9-468d-9ddc-a0065d12d11f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36617 bp right tail against 925524+31 in 10ddfdea-7639-4ce6-8944-957dc6c09b71
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46215 bp left tail against 949277+30 in 2c469b9b-cf38-4e4c-9fdb-5e7cdd6c9b46
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45677 bp right tail against 949271-31 in 2c469b9b-cf38-4e4c-9fdb-5e7cdd6c9b46
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for b6c1d065-0e02-4122-bf25-aa3cba91b9ff!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 126541 bp right tail against 984567+31 in e0f93a8f-36a8-4fff-91ad-207a998d494f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30435 bp left tail against 992014+0 in 6e489ee2-6b3e-4ccc-9928-a9202778ca51
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31115 bp left tail against 1017954-21 in 9a4493b8-3e7a-4ba6-b227-29444df744d2
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0381f1a5-4bf0-4742-9084-796ad2dd68dd!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37404 bp right tail against 1021346-25 in 2386028b-983e-420a-bfaf-0493b799e80f
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for df530daf-d146-4e48-b89f-5403bd437299!
+T31:	warning[MinimizerMapper::map_from_chains]: No seeds found for a823bfbe-e09e-4b6c-9186-5da7963c8709!
+T29:	warning[MinimizerMapper::map_from_chains]: No seeds found for 79f8b36c-15cf-475f-865c-2597f2148f69!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32448 bp right tail against 1037869-31 in 7eb4c508-7bca-4fd0-afb7-5eb0450873f9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32922 bp left tail against 1037873+0 in 7eb4c508-7bca-4fd0-afb7-5eb0450873f9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 126562 bp left tail against 1045650+26 in 85526dad-db00-494d-a9bb-056e9ef9a65f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 76329 bp right tail against 1041865+31 in 99defb8b-0150-447f-809f-e563c51edc1d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 227380 bp right tail against 1048465+31 in 85526dad-db00-494d-a9bb-056e9ef9a65f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 168606 bp left tail against 1048467-18 in 85526dad-db00-494d-a9bb-056e9ef9a65f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 184969 bp right tail against 1045643-31 in 85526dad-db00-494d-a9bb-056e9ef9a65f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42269 bp left tail against 1053770+0 in 6a11d7e7-e407-4fb1-a30b-ab358d790f5e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31441 bp right tail against 1063791-31 in 0997377f-180a-4011-b20f-ec7bdaf05cf6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31719 bp left tail against 1063791+0 in 0997377f-180a-4011-b20f-ec7bdaf05cf6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 103045 bp left tail against 1072480-0 in c9f0517d-16ed-4cef-b463-2374aa6bec3b
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for c91d4c12-7716-45b8-899c-a5038495a15a!
+T8:	warning[MinimizerMapper::map_from_chains]: No seeds found for 42bc48e3-23ad-4681-b701-255259d8a4c7!
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for 2a5aa552-8fa8-4bfa-8851-7e8cc93783e1!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 153324 bp right tail against 1070127-17 in c9f0517d-16ed-4cef-b463-2374aa6bec3b
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0fe456d8-a9be-4bed-98a1-a1ed7993b019!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 85133 bp right tail against 1096087+31 in 2abded95-69b5-4219-9f84-e148860d3d21
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39959 bp left tail against 1120883-9 in 945dbb36-dc62-4cd4-8a32-53df547ccafb
+T27:	warning[MinimizerMapper::map_from_chains]: No seeds found for 72f06767-f36a-4c43-8524-6984ab68c6eb!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40733 bp left tail against 1140538-15 in ed4b99b1-d13e-42a8-a619-880c770de633
+T10:	warning[MinimizerMapper::map_from_chains]: No seeds found for f5d640c9-059d-4e74-823e-d3577165ef10!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31803 bp left tail against 1147860+0 in bea92adb-3ba7-4c58-a82f-4250a3bc62af
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31817 bp left tail against 1154702+0 in bea92adb-3ba7-4c58-a82f-4250a3bc62af
+T1:	warning[MinimizerMapper::map_from_chains]: No seeds found for 842eee67-192f-43a8-af5c-7977d6c4ceb0!
+T1:	warning[MinimizerMapper::map_from_chains]: No seeds found for f6d5d14e-a8c8-46f9-aa31-1d9885b0d1f6!
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 514cfe31-955a-48f6-8632-639a58a4331d!
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for ce984f0e-a287-4cad-88ff-cd275db5fe32!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 153133 bp left tail against 1201273+14 in 57718e1d-1251-4a91-8c4c-aec8a5c421c5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 62565 bp right tail against 1203524+31 in 57718e1d-1251-4a91-8c4c-aec8a5c421c5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37087 bp left tail against 1213397+20 in 1c667e2a-96c8-428e-acda-e8ff08cff87f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37087 bp right tail against 1744290-28 in a495e568-9aba-4f76-b5ec-f68e384a80a3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36618 bp right tail against 1213403-31 in 1c667e2a-96c8-428e-acda-e8ff08cff87f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33856 bp left tail against 1196474+15 in cca32b83-51bf-441e-bd25-23c6efe50e1e
+T9:	warning[MinimizerMapper::map_from_chains]: No seeds found for 3a4b4643-6179-4455-a3f9-3f1227ea3f12!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31609 bp right tail against 1289947+28 in f7e1593e-984e-4039-8bd1-cd3e83296f5d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31864 bp right tail against 1296704+31 in a25d4451-5f4d-47e6-991b-545283de85ac
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41215 bp left tail against 1319914-31 in aa8fc043-64c8-4834-9329-c7187d38994e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 79362 bp right tail against 1317196-24 in aa8fc043-64c8-4834-9329-c7187d38994e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36336 bp right tail against 1310470+31 in 5ebe9fe5-5ee8-4bb9-803b-3d32a7a6afae
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 82002 bp left tail against 1317196+0 in aa8fc043-64c8-4834-9329-c7187d38994e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36336 bp right tail against 1315027+29 in 5ebe9fe5-5ee8-4bb9-803b-3d32a7a6afae
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39866 bp right tail against 1319822+31 in aa8fc043-64c8-4834-9329-c7187d38994e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 56743 bp left tail against 1338168-1 in 8097031c-34e3-4844-91a6-a134eb48f188
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35599 bp right tail against 1340065+10 in 983c7800-8bf5-48c1-862c-6ca7080d5ea9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37880 bp right tail against 1334725+11 in 66147ba1-690c-433e-a2c8-9cf952745164
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36331 bp left tail against 1340064-17 in 983c7800-8bf5-48c1-862c-6ca7080d5ea9
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 766c0088-39e6-4025-bcfb-e6f34003e551!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37524 bp right tail against 1341727-10 in 6fbb0acc-6399-44fe-90ee-287b951ac3ff
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 60039 bp right tail against 1351417+18 in ab73b18c-216b-469b-b1c0-fbfba5049e83
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 63874 bp left tail against 1351417-13 in ab73b18c-216b-469b-b1c0-fbfba5049e83
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 4e803418-1ec2-4c8d-87a4-996bce7f0efc!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 147057 bp right tail against 1353568+24 in eeead48d-c90d-49fb-aa9f-43e5bdd590ec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31649 bp right tail against 1353050+31 in 37e04c1a-4f9b-4bca-a82d-d3b0fc013358
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32203 bp left tail against 1353047-5 in 37e04c1a-4f9b-4bca-a82d-d3b0fc013358
+T12:	warning[MinimizerMapper::map_from_chains]: No seeds found for 477f9a59-9db8-49be-946a-9059b47638be!
+T29:	warning[MinimizerMapper::map_from_chains]: No seeds found for c6a91abb-194d-4fed-9a16-296b1cffcb42!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 48711 bp left tail against 1330280-8 in c7476adb-9fa4-48e0-8a19-a817410ec184
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 87241 bp right tail against 1328240-31 in c7476adb-9fa4-48e0-8a19-a817410ec184
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 140184 bp right tail against 2462695+19 in c7476adb-9fa4-48e0-8a19-a817410ec184
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 48609 bp right tail against 1398448-31 in d7b29f1f-6e98-4f8d-b77d-896ddcd664d2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42152 bp right tail against 1401696-31 in ca08c32b-0ef9-46ca-add3-d8873eff4124
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42628 bp left tail against 1401696+0 in ca08c32b-0ef9-46ca-add3-d8873eff4124
+T13:	warning[MinimizerMapper::map_from_chains]: No seeds found for 85228101-276f-45c9-9498-fbbb61e8eda7!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36018 bp left tail against 1420557+30 in cb610deb-3ff0-441e-a90a-c384fb17ef3f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35386 bp right tail against 1420527-20 in cb610deb-3ff0-441e-a90a-c384fb17ef3f
+T13:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0c61dbe8-9956-40f7-9af7-39197034ec0a!
+T8:	warning[MinimizerMapper::map_from_chains]: No seeds found for e3037d77-54e8-4d53-940c-c47e6a174fd1!
+T5:	warning[MinimizerMapper::map_from_chains]: No seeds found for 4f1f1d17-abbb-43c8-b8f2-5e09a3385302!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 105790 bp right tail against 1441804-22 in 5a542599-5db2-4c01-b0d2-58706edaa9ab
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for 6873084b-1e8a-485b-af8f-9653a74d6c7b!
+T25:	warning[MinimizerMapper::map_from_chains]: No seeds found for ce501a6a-105d-464b-ad30-4e981ec306d3!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34828 bp right tail against 1463294+14 in 75ef02c6-8862-455e-95a2-d3bb5a420edc
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for 68f11cbd-d4f3-473a-b892-8a06502bb753!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 58830 bp left tail against 1489165-18 in 113f2bd0-85e5-4c5a-a9de-0b543a86181b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 66470 bp right tail against 1502766+31 in 6d498ce8-4830-4667-b5b7-e150420d4d7f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 98075 bp left tail against 1502822+0 in 6d498ce8-4830-4667-b5b7-e150420d4d7f
+T30:	warning[MinimizerMapper::map_from_chains]: No seeds found for 734729d5-ebde-408d-baa7-f39e237fa081!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41022 bp left tail against 1527683-0 in e51593cf-7ba2-4b54-b284-cac45da80675
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for cd545e49-5754-4b65-9589-c102e5af2905!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 51263 bp left tail against 1535052+1 in cd9f5233-759e-4c2f-ad52-f7ca75555c00
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 84863 bp right tail against 1537689+13 in cd9f5233-759e-4c2f-ad52-f7ca75555c00
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54395 bp right tail against 1555168+23 in 4e1861f0-e97b-4dc4-95a0-29470fabef6d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 55517 bp left tail against 1555166-0 in 4e1861f0-e97b-4dc4-95a0-29470fabef6d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33781 bp right tail against 1535280-14 in 5b080990-88f4-4185-a6a0-2fc6a48cda90
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 108961 bp right tail against 1547124-31 in d347c53f-d6d7-438b-80ad-dfae875a921e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 78759 bp left tail against 1547130+0 in d347c53f-d6d7-438b-80ad-dfae875a921e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40369 bp left tail against 1567214-0 in 315a8be9-4006-4dc1-b935-ee8abbe3b1b6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 59282 bp right tail against 1550348+6 in d347c53f-d6d7-438b-80ad-dfae875a921e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34697 bp right tail against 1577117-31 in b52c0c0b-ee85-4dd1-85d2-bbe5cbad749d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35482 bp left tail against 1577117+0 in b52c0c0b-ee85-4dd1-85d2-bbe5cbad749d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39797 bp right tail against 1567211+14 in 315a8be9-4006-4dc1-b935-ee8abbe3b1b6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42395 bp left tail against 1578162-0 in 34514fc2-29c5-4acd-829a-231fb3f9deb4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 63309 bp right tail against 1576064-31 in 34514fc2-29c5-4acd-829a-231fb3f9deb4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34777 bp left tail against 1576072+0 in 34514fc2-29c5-4acd-829a-231fb3f9deb4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 93184 bp right tail against 1576578+31 in 34514fc2-29c5-4acd-829a-231fb3f9deb4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 55070 bp right tail against 1583899+15 in dc08a19e-aeab-403d-a0ea-df030114f2df
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30117 bp right tail against 1595206-4 in db9d64a8-0388-4cb3-8b8c-48a9d22b3ed9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36830 bp right tail against 1603648+31 in e18650f0-bbfc-4f81-a916-7fb529b6e7c2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32511 bp right tail against 1603290+8 in 53a174da-dc8f-4525-9ac7-80cd22cb21c3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30474 bp left tail against 1611011+25 in 4648f550-5c51-422d-ac3b-753559ffd4f0
+T13:	warning[MinimizerMapper::map_from_chains]: No seeds found for 33ee3542-4c4e-4c69-9ea5-0f878e59b4ee!
+T1:	warning[MinimizerMapper::map_from_chains]: No seeds found for 88459806-7802-4f23-9956-a62a060bed7d!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41642 bp right tail against 1630597+15 in 9caf3f9d-eb57-4a85-948c-0774f1d5732c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41755 bp left tail against 1630590-0 in 9caf3f9d-eb57-4a85-948c-0774f1d5732c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39068 bp left tail against 1630374+18 in 3a026b1f-411e-42a3-a3fe-eea2639df64f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31524 bp left tail against 1622976+0 in 8e23542b-3e9d-401a-a6a0-648c302b2315
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for 279726ce-f686-414b-8a65-9f8bdde38c8b!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39746 bp right tail against 1515314+1 in e30ec29e-3c4c-4eb4-a5f5-debe5743f01a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33314 bp right tail against 1640082+0 in 7597509b-439f-4b82-bfe2-b3715b475568
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35356 bp left tail against 1640066-0 in 7597509b-439f-4b82-bfe2-b3715b475568
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 67045 bp left tail against 1677562+0 in b2dcc66e-3030-4cf5-9dc0-fad008cd0dd3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32603 bp left tail against 1681335+0 in 30e7158a-00ac-4c38-a221-e48c78a108d6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 65944 bp right tail against 1677562-14 in b2dcc66e-3030-4cf5-9dc0-fad008cd0dd3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39947 bp right tail against 1709149+2 in 72ed0f71-b7c7-4969-96a1-c5bbd4cc1eb0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41281 bp left tail against 1709149-22 in 72ed0f71-b7c7-4969-96a1-c5bbd4cc1eb0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30477 bp left tail against 1715013+4 in 1a89989a-ba38-458d-a6be-a57862c13ed1
+T4:	warning[MinimizerMapper::map_from_chains]: No seeds found for c88f4012-c950-411c-ab4a-858a96682d16!
+T29:	warning[MinimizerMapper::map_from_chains]: No seeds found for 60e9b223-747a-44d1-ac81-2c1fc9e15810!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37871 bp right tail against 1742345-24 in 06b59c90-0320-419a-907f-cc0cc1e353e7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38272 bp left tail against 1742345+7 in 06b59c90-0320-419a-907f-cc0cc1e353e7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30503 bp left tail against 1758475-0 in 55d5d5e5-01b6-4045-9261-5c5cafec59b8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32836 bp right tail against 1756901-31 in 2353baed-416f-4751-a185-de175028ac82
+T6:	warning[MinimizerMapper::map_from_chains]: No seeds found for e8eba496-d10b-4495-8213-432a4dcc59ec!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39194 bp right tail against 1760396+31 in 19c72893-3e7f-4c1d-bcc2-f6ef1cde9ac7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39353 bp left tail against 1760387-0 in 19c72893-3e7f-4c1d-bcc2-f6ef1cde9ac7
+T26:	warning[MinimizerMapper::map_from_chains]: No seeds found for 9308e61d-505b-4f14-aa0d-4e11c3ee2242!
+T23:	warning[MinimizerMapper::map_from_chains]: No seeds found for 844335d3-f8b1-44fc-81c5-b42930b2177b!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30705 bp right tail against 2396116+26 in a2c9ab0c-6e60-4354-9f84-6b9918c4980a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30950 bp left tail against 2396109-4 in a2c9ab0c-6e60-4354-9f84-6b9918c4980a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 49450 bp left tail against 2445288-0 in 0ea658ff-340d-4c06-bd0a-e15666812f67
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39351 bp left tail against 2466110-0 in 0ea658ff-340d-4c06-bd0a-e15666812f67
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30226 bp right tail against 2462965+31 in eaf0bd4b-889d-4c83-884d-75bda7c069ba
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30218 bp right tail against 2462707+31 in eaf0bd4b-889d-4c83-884d-75bda7c069ba
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38702 bp right tail against 2463284+31 in fb2a96e6-45ce-4cc2-bc15-ffe66b283973
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38701 bp right tail against 2464533+31 in fb2a96e6-45ce-4cc2-bc15-ffe66b283973
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 100532 bp right tail against 4623784+28 in 158096e2-f3b6-4ee3-bc8f-73614cd81f36
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44095 bp right tail against 2475445-31 in ad338e61-9198-4d45-b993-0661e9deaf1d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44242 bp right tail against 2484909-4 in ad338e61-9198-4d45-b993-0661e9deaf1d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38577 bp right tail against 4642240+16 in d9f39412-c945-49bb-b588-f12b005a8b11
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37165 bp right tail against 2490952+27 in d1afe170-ef74-4a93-b029-9d207444a711
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37493 bp right tail against 2477111+31 in d1afe170-ef74-4a93-b029-9d207444a711
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37132 bp right tail against 2479327+31 in d1afe170-ef74-4a93-b029-9d207444a711
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 4d7831c4-2da4-4329-a7d6-373ca46e0278!
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for abdf3935-9b72-428e-9fe2-992578649bac!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34204 bp left tail against 16338+0 in 0f30ff78-8ee8-4999-9565-65756b8b8772
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30943 bp right tail against 4666398+16 in df186101-8a7b-44ca-b8d9-f43948b42586
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30970 bp left tail against 4666398-15 in df186101-8a7b-44ca-b8d9-f43948b42586
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 2e36f346-a2ff-4bec-a220-85bf3909eb94!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45405 bp right tail against 2483875-31 in f0da7609-0c50-4530-a3b6-68c439643584
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45387 bp right tail against 2482738-31 in f0da7609-0c50-4530-a3b6-68c439643584
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 127731 bp right tail against 4746921+31 in 46673ff1-d8ef-4eae-8dd2-095793cbf995
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 52573 bp left tail against 4759978-3 in 6b54a9dc-7abc-423f-9183-eb49ced8684f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 52341 bp right tail against 4759988+13 in 6b54a9dc-7abc-423f-9183-eb49ced8684f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 128980 bp left tail against 4774281-0 in b9e45136-f15a-4f29-afea-45c75f6b6819
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36410 bp left tail against 4775911-19 in 05844844-8853-4ae0-813a-afc4ea6aa9c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35846 bp right tail against 4775911+0 in 05844844-8853-4ae0-813a-afc4ea6aa9c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39907 bp right tail against 2483347-10 in 683da696-5efc-4793-a454-614b440a00eb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39907 bp right tail against 2484648-4 in 683da696-5efc-4793-a454-614b440a00eb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40062 bp left tail against 4789308+3 in 6b60f0a1-8e66-401b-871a-aa2b2c7df40f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38148 bp right tail against 4791994-25 in 14c99a36-251a-49e6-be2f-faaad516ef73
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38373 bp left tail against 4791985+0 in 14c99a36-251a-49e6-be2f-faaad516ef73
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38238 bp left tail against 4793710+5 in ce995e85-9fc7-43d5-8434-eef52be79933
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 79601da8-331e-47f7-b186-688ceb10f3af!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 100604 bp right tail against 4814188-8 in d3d0b7d9-aa0d-4417-9f2d-28121b5826ec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32969 bp right tail against 4828609+31 in fbce8efa-8f5a-418d-b7b9-72fca528c7da
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35083 bp left tail against 4828603-0 in fbce8efa-8f5a-418d-b7b9-72fca528c7da
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33504 bp left tail against 2529945-0 in b0f8f811-5b11-4794-b100-6cadf4c347a9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31393 bp right tail against 2529953+31 in c10db27d-0132-454a-962d-525f58c75080
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34107 bp right tail against 2528103-12 in 458a8b92-07dd-4e9b-ae01-36a4ef8d1ccf
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35421 bp left tail against 2528103+19 in 458a8b92-07dd-4e9b-ae01-36a4ef8d1ccf
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44590 bp left tail against 2529623-0 in 92031967-aba7-4fca-a1c6-eb10ccc3c7ef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44257 bp left tail against 2897690-10 in 92031967-aba7-4fca-a1c6-eb10ccc3c7ef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34633 bp left tail against 2529875-0 in 5ef489ae-b7b4-414e-af18-e72e18aafa9c
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for 410a8b1b-6da3-4df9-92ce-99fc92fed64e!
+T1:	warning[MinimizerMapper::map_from_chains]: No seeds found for 1a3288c5-adc2-4ae0-b336-73f26f71ab8d!
+T8:	warning[MinimizerMapper::map_from_chains]: No seeds found for 14c7cc7b-b4a9-4185-92b4-34f234742757!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35768 bp right tail against 2897889+14 in 1ec8cf6e-f713-4741-a732-bdb38f5e8f6f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43406 bp right tail against 2529872+16 in db673f78-c654-43a5-adc0-ec7ec96f4dfa
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34898 bp right tail against 2559330-28 in 69632920-6fb3-4462-9da3-c907d097f14e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39218 bp right tail against 2568744-19 in ed01e4a5-42d2-4874-b48b-b11a86c34c20
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31545 bp left tail against 2825526+0 in 2a11100f-646f-446e-9175-e14728e6e93a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31082 bp left tail against 2568744+12 in b00b78b2-6ec9-424a-8fc0-c983b4b9541b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32716 bp left tail against 2571057-16 in f481014a-cfef-4f7d-9fb9-d481c46c62d4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32706 bp right tail against 2571057+15 in f481014a-cfef-4f7d-9fb9-d481c46c62d4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34011 bp left tail against 2578432+2 in a98c75f9-6d89-414e-845e-d40df879858c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36460 bp left tail against 2756182-29 in 6473417a-2bf6-464a-9e46-2d2a0bb6abe3
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 115+ and 2753626-0 as 66+ leaving 45 nodes and 2 tips for read 04c24fdc-ef2e-45c8-a57a-231bd416e9d2
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 9067848075 DP cells in tail with Xdrop for read b3e86b81-e824-4654-b4a9-f697acbd03fb
+warning[MinimizerMapper::align_sequence_between]: error:[BandedGlobalAligner] Would need to fill 11640740960 cells but limited to 8000000000
+warning[MinimizerMapper::find_link_alignment]: BGA alignment too big for 15345 bp connection between chain items 261 and 112 which are 3511 apart at 2756801+2 and 2809246+0 in ba743a67-0d4d-4013-bad7-076a2f9a028c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34827 bp right tail against 2756392+31 in 5aa0754c-c0a9-457e-ab44-9a356c392caf
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 30484616240 DP cells in tail with Xdrop for read c2014168-32be-4b72-9f7c-0632fd2438a5
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 9098464329 DP cells in tail with Xdrop for read a93f4276-dd40-4675-802f-17526a24fbc6
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 15763307470 DP cells in tail with Xdrop for read de77a5e4-3001-481c-be55-e5f6e40016bd
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 89+ and 2753613-0 as 53+ leaving 32 nodes and 2 tips for read 0ba4adf2-b2aa-415d-a68d-dc6baf147460
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 30296234752 DP cells in tail with Xdrop for read ba743a67-0d4d-4013-bad7-076a2f9a028c
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 13535511648 DP cells in tail with Xdrop for read b3e86b81-e824-4654-b4a9-f697acbd03fb
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 12112651677 DP cells in tail with Xdrop for read 66623252-4ca6-46c1-bc31-a88fa185a643
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31900 bp left tail against 2778965+0 in 75a9a507-da96-41dd-86b8-ecf9061aa6dc
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 13616732760 DP cells in tail with Xdrop for read 38b3fb87-4d3c-40c6-a674-61047796416f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 88863 bp right tail against 2816101-31 in c9c7ce3e-7fb8-4cce-a202-fb48832c34cd
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 90859 bp left tail against 2816096+3 in c9c7ce3e-7fb8-4cce-a202-fb48832c34cd
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34107 bp right tail against 2817628-24 in d3f54b7f-d3f9-4546-a535-0285d3820700
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35090 bp left tail against 2817728-0 in d3f54b7f-d3f9-4546-a535-0285d3820700
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36856 bp right tail against 2568732-7 in 2031e54c-5f5a-456a-ac52-52e843550888
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 43439890284 DP cells in tail with Xdrop for read 2baa0055-b88c-439a-aa1e-83ddb7164d18
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32367 bp right tail against 2840497-31 in 1592155c-c787-4f17-b9ce-ecd1dab44456
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32690 bp left tail against 2840513+21 in 1592155c-c787-4f17-b9ce-ecd1dab44456
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30110 bp right tail against 2846206+20 in 3a9ac4f6-eba0-4808-88d3-8af4f015cc09
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30131 bp left tail against 2846205-0 in 3a9ac4f6-eba0-4808-88d3-8af4f015cc09
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32769 bp left tail against 2843064+11 in b91cb5a4-76d0-42f1-ab07-ab24a3903e7e
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for 11d18f46-9aee-4d33-ad60-54581324cf97!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 19363097684 DP cells in tail with Xdrop for read 2b52aefe-f516-4fad-8079-66be256537c5
+T23:	warning[MinimizerMapper::map_from_chains]: No seeds found for f3bf9190-05cc-4ece-b41c-4892bf36c731!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41250 bp left tail against 2868766-0 in 9d208913-5911-4070-89ad-f59fad728d84
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 21889784128 DP cells in tail with Xdrop for read 319ce279-418b-4119-a97e-79e8ff54cf48
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30984 bp right tail against 2751778-31 in 5accf600-c40e-4744-a71d-a7fb1c00ca42
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 7e30e71b-0841-4eb1-9508-ce4aaca0b1f2!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39844 bp right tail against 2756392+31 in 5accf600-c40e-4744-a71d-a7fb1c00ca42
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40757 bp right tail against 2683116+0 in 06828b62-65bc-45fd-a583-265e100c2f90
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 80694 bp left tail against 2890877+22 in e96d10a7-8956-45e9-8e40-c142e11a3a23
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 115+ and 2753626-3 as 66+ leaving 45 nodes and 2 tips for read e06b9c2f-f4ec-48e8-9d10-b44c302f439a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 80694 bp left tail against 2820071-23 in e96d10a7-8956-45e9-8e40-c142e11a3a23
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 27795086888 DP cells in tail with Xdrop for read e2249880-922e-49c4-a833-52de3db5615e
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 842820bf-7bee-45da-a99c-bab08b2a7e33!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43096 bp right tail against 2863779+4 in d3185723-522d-4387-8246-43543d85ca4f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44402 bp left tail against 2863779-27 in d3185723-522d-4387-8246-43543d85ca4f
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 31581365250 DP cells in tail with Xdrop for read 47732673-306a-46b6-8cbc-d7248728fd8f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33068 bp right tail against 3135424-21 in a87db82e-b4ca-48e7-8e25-787dac9f2e88
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33820 bp left tail against 2880776+21 in 1186ea15-4cd1-4bb1-abc5-a25987c7be29
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for f6ad36b1-f88b-4b2f-9d94-e0ef1f9268b4!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 47602 bp right tail against 2930190-31 in 0165820f-5e45-464f-b1a7-d0fbbc25bbbe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32185 bp left tail against 2930190+0 in 7c8535e0-842d-46f7-b100-db4c2657cff6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31455 bp right tail against 2980383+4 in 63daeea9-50e9-4d62-a3e9-d6a1067ee065
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41934 bp left tail against 2957572-3 in a3b5b478-7f85-43ed-83a0-0c9c1134985d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 129627 bp right tail against 2959947-30 in a3b5b478-7f85-43ed-83a0-0c9c1134985d
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 14178581710 DP cells in tail with Xdrop for read 9dd6af87-9682-45e7-97f6-1dfa0a58cbdb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54076 bp left tail against 2909118+0 in 13af17b2-69d8-4a2c-816c-457a83a30d95
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54169 bp right tail against 2916118+2 in 13af17b2-69d8-4a2c-816c-457a83a30d95
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54047 bp left tail against 2952910-0 in 13af17b2-69d8-4a2c-816c-457a83a30d95
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54169 bp right tail against 2956369-12 in 13af17b2-69d8-4a2c-816c-457a83a30d95
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 10581280704 DP cells in tail with Xdrop for read 4cf7b93a-dd09-40af-a151-dd5b02fc8e7a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33624 bp left tail against 2946121+1 in a3897fd0-1348-44d7-82b2-94b0f2cbf40c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33650 bp left tail against 2901600-0 in a3897fd0-1348-44d7-82b2-94b0f2cbf40c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34388 bp right tail against 2980489-11 in eefc325e-0ef3-4725-8b64-a46998c77882
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34395 bp left tail against 2980490+0 in eefc325e-0ef3-4725-8b64-a46998c77882
+T7:	warning[MinimizerMapper::map_from_chains]: No seeds found for 5c56078c-3c01-45f8-a2a5-9dfc6bf75bee!
+T7:	warning[MinimizerMapper::map_from_chains]: No seeds found for e7be1161-5a50-4e42-831e-aae26850165d!
+T13:	warning[MinimizerMapper::map_from_chains]: No seeds found for 241c6a93-3f5a-4d9d-838b-95c78d4ba972!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38912 bp left tail against 2527173+29 in 7f24f771-ab49-4f70-9f4d-aec38c786960
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37121 bp right tail against 2863787+31 in 7db0ea19-bc5a-452a-a2c0-93e91382a8a5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37366 bp right tail against 2559991-31 in 7db0ea19-bc5a-452a-a2c0-93e91382a8a5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34916 bp left tail against 1888543+0 in ed22a78a-a8c0-419b-9793-01fd6397e689
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35327 bp right tail against 2562957-31 in 7816079e-a14a-4b4e-8190-3fdebdba6bef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35510 bp left tail against 2562957+1 in 7816079e-a14a-4b4e-8190-3fdebdba6bef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30410 bp right tail against 2709020+25 in 36175cae-39f9-44d7-9190-5e2cf3fea5b0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31013 bp left tail against 4971797+0 in 51cc6cd8-2bc9-4bad-808b-fc7d5f31ed12
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30816 bp right tail against 1911451+31 in ed3fac25-0d38-4089-8ae0-b4f506e6253c
+warning[vg::Watchdog]: Thread 9 has been checked in for 30 seconds processing: 599d7606-930d-456a-b1a2-3880f1a5e4d6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32965 bp right tail against 2567001-11 in 803c41e4-d235-4ba6-8631-eeb96955ee32
+warning[vg::Watchdog]: Thread 19 has been checked in for 30 seconds processing: d87f16cf-6c97-4eeb-a1e2-7a78d3813a0a
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 12454899360 DP cells in tail with Xdrop for read 897a54b0-decb-4c9b-a051-696fba63a449
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for f0581d59-347a-44c1-a7ed-a88c33f4b651!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 14856311412 DP cells in tail with Xdrop for read d87f16cf-6c97-4eeb-a1e2-7a78d3813a0a
+warning[vg::Watchdog]: Thread 19 finally checked out after 36 seconds and 3842104 kb memory growth processing: d87f16cf-6c97-4eeb-a1e2-7a78d3813a0a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31292 bp right tail against 1946395-31 in 70bb750c-b564-4d1f-9b04-13f080692aee
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 17440295439 DP cells in tail with Xdrop for read 9a333552-5edd-4a2a-8c18-a120220f072c
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 26002622898 DP cells in tail with Xdrop for read 292a18a0-21c9-4f58-a671-a0ed32b8eab9
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 6cfd4cb7-361f-470d-95f5-7261b73ee36d!
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 9f20b47c-b48e-4b7e-bc89-2da001dc5642!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31507 bp right tail against 1976845+6 in c2a7ecac-d817-4433-bf9b-8e1ec806093f
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 10863219288 DP cells in tail with Xdrop for read ac86d93c-b40c-4515-86a8-5e7bff781911
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34215 bp right tail against 1977504-16 in 91d0c7ba-ddb6-428b-85cc-92db317d6a1a
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8800803915 DP cells in tail with Xdrop for read 72c06490-c17c-421c-9a2c-79fb4aa71e74
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31281 bp right tail against 5028480-15 in 90107c0a-e0a7-4d8a-b8c2-f96a084a35b4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 53168 bp right tail against 1991464+10 in 5340284d-2e77-49b8-9a5f-a1deb7eb5974
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 53979 bp left tail against 1991464-21 in 5340284d-2e77-49b8-9a5f-a1deb7eb5974
+warning[vg::Watchdog]: Thread 9 finally checked out after 76 seconds and 5447120 kb memory growth processing: 599d7606-930d-456a-b1a2-3880f1a5e4d6
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41747 bp left tail against 1998667-0 in 9900feaf-bba1-4e3f-946b-4bd9656f961d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33293 bp left tail against 4988475-12 in 31fc311c-8480-4568-82b7-372e28c9fd6e
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 70730378-ece5-45cb-bfe8-e2becbb44031!
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for bb10faa1-2599-4b63-81f0-968c4b8502a6!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 28583901028 DP cells in tail with Xdrop for read dd5b7bf1-5d11-483e-a51b-3fa36a61be3a
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 69144bab-bbdb-40d5-9188-32793bfb3f15!
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 71539e74-cde1-48fc-8ce9-5eb156c4ad88!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35716 bp right tail against 2030741-18 in 9f907c70-35da-49ad-9d62-deb4f00f5084
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35892 bp left tail against 2030741+0 in 9f907c70-35da-49ad-9d62-deb4f00f5084
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33065 bp left tail against 4988475-12 in 20a4226c-5cd6-4435-8439-492834792448
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40299 bp right tail against 2041834+31 in 4ac9044c-ee29-45fe-ab56-549e94b9107e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45571 bp left tail against 2041819-6 in 4ac9044c-ee29-45fe-ab56-549e94b9107e
+warning[vg::Watchdog]: Thread 30 has been checked in for 30 seconds processing: 4ffddab4-6c7d-4c49-abe3-a550ef793a82
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 25267056308 DP cells in tail with Xdrop for read 8c8122d2-1f4a-40dd-baae-2e44239cab3e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 66103 bp left tail against 2053659-0 in eb9f2191-8b40-41f3-a5da-c6efdf193252
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 24f8a228-433e-4eea-863d-6d19380a9540!
+warning[vg::Watchdog]: Thread 30 finally checked out after 41 seconds and 8326408 kb memory growth processing: 4ffddab4-6c7d-4c49-abe3-a550ef793a82
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30774 bp left tail against 2059720+4 in 35715e53-6e2e-4e23-b1bc-15453f3d7f3c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 57018 bp left tail against 2077620+0 in 7d6ce3d6-8249-4939-8fe6-822d5213d497
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 28269637368 DP cells in tail with Xdrop for read a644a87c-2b49-4bfe-9f72-21015442e1cf
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38191 bp right tail against 2567089-21 in 6b990f11-d6dd-44a7-b369-9c8db23a377e
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 316adc15-8b6b-41dd-a5d2-0b82a30b51ed!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 257433 bp right tail against 2094450+31 in 762307d4-b260-4183-b219-a79cddf9d554
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 269965 bp left tail against 2094461+0 in 762307d4-b260-4183-b219-a79cddf9d554
+warning[vg::Watchdog]: Thread 22 has been checked in for 30 seconds processing: 6fb5f54e-be9c-47b5-8155-5b06a98b7bfe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 55920 bp left tail against 5027809+0 in 6fb5f54e-be9c-47b5-8155-5b06a98b7bfe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33454 bp right tail against 2103021+31 in ef9f70a0-5053-4be0-a410-7961112c216f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33964 bp left tail against 2103021-0 in ef9f70a0-5053-4be0-a410-7961112c216f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31576 bp right tail against 2104158+22 in 6e46dcbf-7888-4cd4-a20b-5f3c57533938
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30628 bp left tail against 4988475-12 in 7a91ec9a-3a2c-44cd-83a0-a7645f638a6a
+warning[vg::Watchdog]: Thread 22 finally checked out after 45 seconds and 0 kb memory growth processing: 6fb5f54e-be9c-47b5-8155-5b06a98b7bfe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 185204 bp left tail against 2130104-0 in 4446f277-167c-4a64-adac-d50f4643b897
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32492 bp right tail against 2128016-23 in 4446f277-167c-4a64-adac-d50f4643b897
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8179882170 DP cells in tail with Xdrop for read e9c106f9-e8cf-4435-8d6f-b49f7895fd19
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8465013969 DP cells in tail with Xdrop for read 63318376-53ee-44b8-b1a0-086374594c80
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8296613409 DP cells in tail with Xdrop for read 42e6c953-ac12-4c2d-93e3-4d142a8e21df
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32678 bp left tail against 2147366+0 in 2b81b272-c278-4461-9efc-9dc6290b4702
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32670 bp right tail against 2147366-0 in 6b8d07ec-531c-4c9c-8942-c47a8038c372
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30269 bp right tail against 2150500-18 in 111df3d1-235f-44d5-b4a7-27f6d938cd32
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 13955828874 DP cells in tail with Xdrop for read 424eb8ba-eaaf-4688-878e-b74e28a6e357
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30115 bp left tail against 2156570-0 in 3e5774d6-f91e-406c-b7cf-3d09c27762ba
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31733 bp right tail against 2153966-31 in 3e5774d6-f91e-406c-b7cf-3d09c27762ba
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8409143806 DP cells in tail with Xdrop for read 424eb8ba-eaaf-4688-878e-b74e28a6e357
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38138 bp right tail against 4569637+20 in cb01e90a-2a51-4d99-833e-39d45c2145e3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 137511 bp right tail against 4565179+9 in 7fccfedc-1524-4a65-b050-1927da9c6264
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 144271 bp right tail against 4938944+31 in 7fccfedc-1524-4a65-b050-1927da9c6264
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38147 bp right tail against 4568153+4 in cb01e90a-2a51-4d99-833e-39d45c2145e3
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 85138 bp left tail against 2185049-18 in 07f358b3-d259-4d66-8378-6f4ad09d4dc8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 75779 bp right tail against 2182062-15 in 07f358b3-d259-4d66-8378-6f4ad09d4dc8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31427 bp right tail against 4942962+1 in 0ebf2ecd-d572-47ed-a808-9b591b73ae20
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31453 bp left tail against 5013945-0 in 2eca3150-c2ef-4f80-9da5-9a0502879ba9
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 6f089966-ffff-4d23-8e3c-bffd0b4f093e!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35768 bp left tail against 2220001-21 in 57b6a7f2-1957-4c74-9fe0-e4b54167fa26
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35415 bp right tail against 2220015+31 in 57b6a7f2-1957-4c74-9fe0-e4b54167fa26
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 5bd238cb-0eaa-4697-bebb-548656aded5c!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 23466284301 DP cells in tail with Xdrop for read d4b54bbf-469e-49c8-baf2-7858a477dbb7
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 7ec43a5d-8932-4e9e-ac3f-0a69499d1757!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 10011084138 DP cells in tail with Xdrop for read d30aed46-8c09-4c6a-b3b7-0ae0533aedb2
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 23570138036 DP cells in tail with Xdrop for read d4b54bbf-469e-49c8-baf2-7858a477dbb7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30201 bp right tail against 2247474+8 in 442116e3-b0f5-4c45-b7c1-72760ed8e12e
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 13277099416 DP cells in tail with Xdrop for read 6038fad5-929c-4abd-91b2-89443dd34cf2
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for c099b713-7338-4478-9b43-da826183cb1b!
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for f725fd82-d2f0-4b77-babc-9bf0b35677c5!
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for 9356b8b5-5039-42f8-be3b-08f4550f8396!
+T3:	warning[MinimizerMapper::map_from_chains]: No seeds found for 90ead8ef-594a-44fe-9418-b7ae44ad1e8e!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 67883 bp left tail against 2263764+0 in 0bad324b-0fb9-4416-b8f4-0f9fd39fa09c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39402 bp right tail against 2266387+23 in 0bad324b-0fb9-4416-b8f4-0f9fd39fa09c
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 19360886580 DP cells in tail with Xdrop for read 7d613b3f-38c3-4831-a4a7-bd1b81003471
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 251865 bp left tail against 2298839-0 in 5b9ce9f2-7db2-4f76-907c-5ccfcdfe1a1d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 79422 bp right tail against 2293634-0 in 5b9ce9f2-7db2-4f76-907c-5ccfcdfe1a1d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43567 bp right tail against 2296237-9 in ddde7aa4-f70e-475e-b396-927480a80c48
+T16:	warning[MinimizerMapper::map_from_chains]: No seeds found for 91c6f210-799b-4f09-ac7b-46bf33c1de75!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32638 bp left tail against 2567007+19 in c7d83718-71bb-4a82-8a71-f57d521df32b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33553 bp right tail against 2325159+31 in 5e8a391f-66c7-49d2-895e-ee56fed26b96
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for ad05b447-ccb4-4630-8dd8-76d32fc7d0be!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 65584 bp left tail against 2334394-0 in 81947bf6-767a-4ed9-b548-d769a81e2715
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31779 bp right tail against 4571924-31 in ad3c25c3-efd4-4c80-a9b6-b87e524ac8b7
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 010aa642-9b7b-4564-8c6b-72302f9e90ba!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41064 bp right tail against 4571598-6 in 2d7eea48-0d0f-41f9-aeb2-71a389232e15
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for b515eeed-69c9-4c10-9e8a-3aed0a09e23c!
+T20:	warning[MinimizerMapper::map_from_chains]: No seeds found for 7df600e2-8500-440c-9e3f-40641d6f6e0c!
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 19901433814 DP cells in tail with Xdrop for read 48eba583-7999-4ff1-a1f2-42f30af05ccd
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 14177595012 DP cells in tail with Xdrop for read 7a995c87-d1dc-4b0a-801a-0272950478a8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31412 bp left tail against 4571605+21 in 4b2f571f-84d6-4b45-b11e-eb0c1fe42cd4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33282 bp left tail against 4571605+21 in de8b4814-db61-4675-b0cd-17f9496c990e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32365 bp right tail against 4570696+11 in 6f65f850-fef7-4675-8ab3-34fcbacec7e8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45424 bp right tail against 3171621+26 in caa6e51c-d72f-4b4b-bfd6-edf462d873c2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32264 bp left tail against 3182431-0 in e371b0fa-4e90-4fa1-8c78-7add428a2d56
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31682 bp right tail against 3182431+31 in e371b0fa-4e90-4fa1-8c78-7add428a2d56
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30451 bp left tail against 3197874+9 in 7f3d7ae1-8847-43de-bc0b-9a786a38d742
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30483 bp left tail against 920610-19 in 86c012a6-3c79-4d01-a66a-66995056507b
+T23:	warning[MinimizerMapper::map_from_chains]: No seeds found for 907f4097-c6c2-431c-9552-79b37376e1be!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39219 bp right tail against 4607996-31 in c788b63d-e06b-4717-8c63-d344d4461b8c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40865 bp left tail against 4607996+0 in c788b63d-e06b-4717-8c63-d344d4461b8c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30176 bp left tail against 4619441+0 in 327bd0ed-fed6-4323-920f-b9cb18ebb85e
+T30:	warning[MinimizerMapper::map_from_chains]: No seeds found for d06d95ed-378a-4a4c-80ec-5b908ecf4907!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33835 bp left tail against 4637971+0 in 6bf9b3b6-d8e4-49e4-b862-c011b51a38f1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40673 bp left tail against 4671869-10 in afc88fcb-644e-483c-8d74-fb1d1e1d4c3e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40125 bp right tail against 4671878+26 in afc88fcb-644e-483c-8d74-fb1d1e1d4c3e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40583 bp right tail against 4676561-20 in 472280ab-3a0a-4473-a35a-ff02e65640b2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40700 bp left tail against 4676561+6 in 472280ab-3a0a-4473-a35a-ff02e65640b2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 107893 bp right tail against 4700118-21 in e05315fd-42fd-4ba7-a49a-ca6641e83883
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30566 bp right tail against 4723250+30 in 7403b4fc-3b4b-4328-8ecf-99b641aa8671
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34467 bp right tail against 4723925-31 in 299e4c1d-69fe-4f9c-b159-76b00ddbb7c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35171 bp left tail against 4723923+10 in 299e4c1d-69fe-4f9c-b159-76b00ddbb7c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30124 bp right tail against 4723549+31 in 0fcf4fd4-40ad-45d8-bbe1-a119da8c66da
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30531 bp left tail against 4723518-9 in 0fcf4fd4-40ad-45d8-bbe1-a119da8c66da
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31765 bp right tail against 4727456+28 in 9f25e793-bedd-461b-834c-ace445037224
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32115 bp left tail against 4727456-3 in 9f25e793-bedd-461b-834c-ace445037224
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36197 bp left tail against 4737574+0 in 9780ee0a-adfe-48bf-8d00-82be706c5589
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36652 bp right tail against 4739239+10 in 66753d1a-a921-4726-8a63-21ccd4de7810
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34706 bp right tail against 4741271+25 in 86b9cd0a-0efa-42db-a55b-25b9e31909b7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35471 bp left tail against 4741271-0 in 86b9cd0a-0efa-42db-a55b-25b9e31909b7
+T31:	warning[MinimizerMapper::map_from_chains]: No seeds found for 6a4894d1-2c82-4888-9940-a427c41c409a!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 61341 bp left tail against 4809526+0 in 4d800bec-43f5-4b1f-af6f-fefe1c1a4a8f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 244787 bp right tail against 4812384+25 in 4d800bec-43f5-4b1f-af6f-fefe1c1a4a8f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 251833 bp left tail against 1916424-15 in 4d800bec-43f5-4b1f-af6f-fefe1c1a4a8f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 73992 bp right tail against 1914564-2 in 4d800bec-43f5-4b1f-af6f-fefe1c1a4a8f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 49451 bp right tail against 4817064-20 in f53896d9-8a44-444b-9fa7-300d3c937bf9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 51460 bp left tail against 4817073+0 in f53896d9-8a44-444b-9fa7-300d3c937bf9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43022 bp right tail against 4837049-18 in 3e5232de-be2f-4b32-afad-e125df6660fe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43088 bp left tail against 4837049+13 in 3e5232de-be2f-4b32-afad-e125df6660fe
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33049 bp right tail against 4839529+11 in e2679bc2-ddfb-4e96-b06b-01d13c337dc8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33870 bp left tail against 4839519-0 in e2679bc2-ddfb-4e96-b06b-01d13c337dc8
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34415 bp right tail against 4845744+1 in e47b6472-146d-4faa-b08c-8a6b82e5eff4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34545 bp left tail against 4845744-0 in e47b6472-146d-4faa-b08c-8a6b82e5eff4
+T19:	warning[MinimizerMapper::map_from_chains]: No seeds found for 81df7232-c5c7-4abd-9521-5905378f9e4e!
+T24:	warning[MinimizerMapper::map_from_chains]: No seeds found for 91ce5c41-d777-4e15-8677-d6a2e845ed04!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 120731 bp right tail against 4867989+31 in d14d8df2-ad4d-404a-906c-af9a7d819214
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 47997 bp right tail against 4868613+17 in c1038138-24dc-4b8f-8d24-fd96959bcb3b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36700 bp right tail against 4879659-15 in 958996ae-68f0-440c-9f12-5cbccc235235
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33589 bp right tail against 4913110+31 in 20b9f5e4-c356-41d2-a72c-b52652250181
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33832 bp left tail against 4913102-0 in 20b9f5e4-c356-41d2-a72c-b52652250181
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32812 bp right tail against 4915240-31 in 2954d774-2567-42d5-84d0-f187ebae84ff
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34843 bp left tail against 4915240+0 in 2954d774-2567-42d5-84d0-f187ebae84ff
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for 3b6fa1b7-974d-4d06-bdf0-312ddf80a0a5!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31394 bp right tail against 4924051-24 in 02dfc08c-3458-4355-a58e-8b69db538e0e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31607 bp left tail against 4924054+1 in 02dfc08c-3458-4355-a58e-8b69db538e0e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32992 bp right tail against 3061479+31 in 949886c0-7380-44bb-a932-dddf7a5cc8b2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34464 bp left tail against 3061467-0 in 949886c0-7380-44bb-a932-dddf7a5cc8b2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 58315 bp right tail against 3064451-20 in 8f9646f8-5d9f-4ca3-92e0-2ffa1e9c9916
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 67648 bp left tail against 3065646-0 in 16e99918-a0d0-40cd-85ac-e49216cba872
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 185852 bp right tail against 3090943+31 in 2ef92bdc-a9ef-4268-9b63-c5e61b408a32
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 204424 bp left tail against 2568744+12 in 2ef92bdc-a9ef-4268-9b63-c5e61b408a32
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44723 bp left tail against 2567135+0 in dfe54e03-33e8-46cc-b050-4576075b8b5b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30925 bp left tail against 3120196+0 in d578bb5d-603f-430a-ae2a-cb45d0b033d4
+T30:	warning[MinimizerMapper::map_from_chains]: No seeds found for c333ba63-e8ee-49e9-9605-0d02381a2146!
+T30:	warning[MinimizerMapper::map_from_chains]: No seeds found for a4699463-a54f-495e-a8e3-089ff4afb38d!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 117404 bp left tail against 1793141-0 in 0d5e4800-426d-44bf-8d75-3e6f4aacf3ed
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35566 bp left tail against 3130930-3 in fa0f7e0a-b7d3-4587-85da-14f5ace9ecd1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 59926 bp left tail against 2533956+28 in 0d5e4800-426d-44bf-8d75-3e6f4aacf3ed
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39425 bp right tail against 1795370+22 in 0e6134ef-c6c7-4a48-81a0-7d5038786040
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39222 bp left tail against 1795370-0 in 0e6134ef-c6c7-4a48-81a0-7d5038786040
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0e75e2f4-5240-4115-880f-9705bfb36e5e!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43920 bp left tail against 95211+0 in 2bf7b7ae-5723-4350-9278-749ed3a32e50
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 49682 bp right tail against 1794893+31 in 2dbbff76-978a-4437-bd62-a385abd3fc4f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 51210 bp left tail against 1794881-15 in 2dbbff76-978a-4437-bd62-a385abd3fc4f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 81686 bp right tail against 2535893+25 in 0d5e4800-426d-44bf-8d75-3e6f4aacf3ed
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32767 bp left tail against 1804861+3 in d3508574-b238-459c-8caa-091a8accae8a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39788 bp left tail against 1847435-23 in 1f95a588-a9f3-497d-94ed-1ab0e7c15a9f
+T9:	warning[MinimizerMapper::map_from_chains]: No seeds found for 3c27c593-e7b6-4201-88bd-555b7354acc1!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32626 bp left tail against 1866622+8 in 7c9630ac-2707-476f-95dc-e6c607c5195d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 101502 bp left tail against 1872096+5 in 39f1c4e0-ce66-491a-a128-b45e944b76e7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36526 bp right tail against 1874468+10 in 39f1c4e0-ce66-491a-a128-b45e944b76e7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32597 bp right tail against 1866622-11 in 7c031d26-65f9-4602-8a7b-a86ea9376b49
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 54738 bp left tail against 1919811-11 in bfce96ba-6c20-4bb8-87df-6a855e6fa4bc
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 94230 bp right tail against 1918154-30 in bfce96ba-6c20-4bb8-87df-6a855e6fa4bc
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31081 bp left tail against 1902547+23 in 2b7f2647-5358-442a-b82b-c76318a40f3a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33528 bp right tail against 1920844-31 in 26061da4-d979-4734-95e9-76326263c6ec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43427 bp left tail against 1946340-20 in 3d597a04-2d70-419a-8ff5-87d83ba1590f
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 45090 bp right tail against 1946300+31 in 3d597a04-2d70-419a-8ff5-87d83ba1590f
+T21:	warning[MinimizerMapper::map_from_chains]: No seeds found for c65b8802-d4ee-4cfe-8492-11a82362e343!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32829 bp right tail against 2022702-4 in 5ac4757b-7eeb-4abc-ba74-4758cd2210d9
+warning[vg::Watchdog]: Thread 5 has been checked in for 30 seconds processing: dfe54e03-33e8-46cc-b050-4576075b8b5b
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for 215b6d12-8961-44ff-bbcb-c93d7ebd5873!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37090 bp right tail against 2127412+26 in 6fa12b77-66e5-49d1-906a-891206aec02d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 79875 bp left tail against 2135007+0 in b211c4cf-96da-4e33-aeba-47b6b050d94a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 59579 bp right tail against 2126175-21 in 6fa12b77-66e5-49d1-906a-891206aec02d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 83128 bp right tail against 2136973+16 in b211c4cf-96da-4e33-aeba-47b6b050d94a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38389 bp right tail against 2133628+8 in a695acdc-b7c3-4b4c-932b-59b63f959921
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38453 bp left tail against 2133628-1 in a695acdc-b7c3-4b4c-932b-59b63f959921
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33522 bp left tail against 2216647-0 in 48d99fd5-a926-4f26-a90f-71397f208f88
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33336 bp right tail against 2216640+22 in 48d99fd5-a926-4f26-a90f-71397f208f88
+T8:	warning[MinimizerMapper::map_from_chains]: No seeds found for 1270d1fc-5d32-4c39-b0a3-d6d8cd966942!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 57350 bp right tail against 3187704+8 in 257eeb2e-ebf3-4506-9519-705ff17d9ecb
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 56836 bp left tail against 3187695-0 in 257eeb2e-ebf3-4506-9519-705ff17d9ecb
+T4:	warning[MinimizerMapper::map_from_chains]: No seeds found for 34acb857-293b-4aac-856e-23cbe7051339!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 334688 bp right tail against 2318418-31 in 71fe84b0-3ced-4a34-b0ab-58b24611ddca
+T31:	warning[MinimizerMapper::map_from_chains]: No seeds found for 452b6d0c-e12d-471e-80c5-856e6511c262!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31879 bp right tail against 3268484-31 in dfeaf68e-85d1-43f7-8060-442f8c4ac6d7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43365 bp left tail against 3268484+0 in dfeaf68e-85d1-43f7-8060-442f8c4ac6d7
+warning[vg::Watchdog]: Thread 5 finally checked out after 38 seconds and 0 kb memory growth processing: dfe54e03-33e8-46cc-b050-4576075b8b5b
+T4:	warning[MinimizerMapper::map_from_chains]: No seeds found for 4c07c23e-d182-486f-a499-db472a2b10c1!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 71847 bp right tail against 3325230+31 in 4d35f0be-6150-4d29-9daa-10fe5891ac97
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37133 bp right tail against 3356745-30 in ec585dc5-4067-4ec5-827a-b522684d9b48
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42408 bp right tail against 3384761-31 in 666bae61-8286-4891-993f-3d6d0b69da4c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42819 bp left tail against 3384765+0 in 666bae61-8286-4891-993f-3d6d0b69da4c
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35509 bp right tail against 3418466-9 in 3bc15515-c827-4622-ba62-06bb063a20e7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37035 bp right tail against 3431116-15 in 6a92824a-26ed-41dd-bff0-f7266c5ae236
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37533 bp left tail against 3431116+16 in 6a92824a-26ed-41dd-bff0-f7266c5ae236
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40778 bp right tail against 3438364+31 in 3d855cab-b2cf-47d1-be36-e025726bb0c2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41521 bp left tail against 3438364-0 in 3d855cab-b2cf-47d1-be36-e025726bb0c2
+warning[MinimizerMapper::align_sequence_between]: error:[BandedGlobalAligner] Would need to fill 15827817787 cells but limited to 8000000000
+warning[MinimizerMapper::find_link_alignment]: BGA alignment too big for 12460 bp connection between chain items 84 and 241 which are 2986 apart at 3270267+14 and 3287636+0 in fade317f-a3af-4490-9058-741d54ca620d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 51817 bp right tail against 3270267+13 in fade317f-a3af-4490-9058-741d54ca620d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40431 bp right tail against 3453901+6 in 68df4f77-6d78-42d7-89cc-39e9d449f2b4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41129 bp left tail against 3453898-0 in 68df4f77-6d78-42d7-89cc-39e9d449f2b4
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30738 bp left tail against 3445292-0 in e4df3771-eaaf-4cd0-9967-2aa3ee58c481
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 277695 bp left tail against 3462591-4 in c61ac76b-b49f-4711-8a9a-345ad9f005c1
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 77735 bp right tail against 3460158-28 in c61ac76b-b49f-4711-8a9a-345ad9f005c1
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for 16ebdfe1-96c4-4bac-9a15-359f9868bade!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31929 bp left tail against 3449228+0 in 4baa6080-3590-48a2-8af2-3d1a98009f69
+T26:	warning[MinimizerMapper::map_from_chains]: No seeds found for 8ea99465-ce0c-4ee7-a13a-1f43e0d78777!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34059 bp right tail against 3484094+31 in 39fb723c-7dca-4d55-8ef3-80ce190c472a
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for 17ea246d-50a4-428b-ba65-c94d8fb05f24!
+T30:	warning[MinimizerMapper::map_from_chains]: No seeds found for 9e3caf1f-64df-4a2b-a7cf-e27994fcfce5!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32961 bp right tail against 3480366+4 in ee0f7e3f-c1e9-4520-8b07-25e21483f23b
+T26:	warning[MinimizerMapper::map_from_chains]: No seeds found for a3c67a0b-5069-44a6-aa97-faa477fd5772!
+T4:	warning[MinimizerMapper::map_from_chains]: No seeds found for bf654c2b-fe68-44b2-8af7-4cd36350b4a9!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 504198 bp right tail against 3491713-2 in fd3eb19b-0881-435b-a1bb-38db5d54801e
+T27:	warning[MinimizerMapper::map_from_chains]: No seeds found for e43967a5-1925-4c5c-99ed-2a4c5b680b3d!
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for 9b0ca919-dc3c-44eb-89ac-dbb3d8622ba9!
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for 5f43b7ec-9579-48e0-b448-43334c931389!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42683 bp right tail against 3563385+31 in a8bc637a-12e4-42b1-899f-b044f5de568b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43348 bp left tail against 3563368-16 in a8bc637a-12e4-42b1-899f-b044f5de568b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37477 bp left tail against 3578598+0 in ea0648be-8efd-4a6b-aae1-6a039ee2e224
+T29:	warning[MinimizerMapper::map_from_chains]: No seeds found for 49d2a73b-9e41-4977-860a-1adcb03b80dd!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41883 bp right tail against 3606658+23 in 698e49ee-e265-40c9-b40e-a9f680a18ea2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42169 bp left tail against 3606668-0 in 698e49ee-e265-40c9-b40e-a9f680a18ea2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31962 bp right tail against 3646730-5 in 926b706d-2c12-4785-abdb-85f5ba591ae9
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34523 bp right tail against 3655594+18 in 3da05a8e-4344-402a-a0e7-cdce3c160414
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35129 bp left tail against 3655593-28 in 3da05a8e-4344-402a-a0e7-cdce3c160414
+T26:	warning[MinimizerMapper::map_from_chains]: No seeds found for 900a2c8c-de14-4f15-af32-a9ea91f1f536!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32740 bp left tail against 3712950+14 in 9da5bfa3-ea1c-439b-98e5-50d4bd3ef59a
+T28:	warning[MinimizerMapper::map_from_chains]: No seeds found for 87175df1-f0ea-45cf-8987-24d8cf0bdd88!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35503 bp left tail against 939757-0 in 11aa75f2-35c7-4362-9273-228cdf586ea0
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31799 bp left tail against 3745457-0 in a9ac44ce-27ea-4ad0-a7af-5813da40d3ef
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31754 bp left tail against 3743408-0 in 4f8dad72-efbd-4f34-9869-959e36343c0a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37123 bp left tail against 3745636-12 in a498a5f1-5521-4094-b625-75dc162e6ef2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 80934 bp right tail against 3741379-19 in 4f8dad72-efbd-4f34-9869-959e36343c0a
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39972 bp right tail against 3755562+31 in 8bae0634-f945-4655-9e04-2e60c36ee8ea
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39163 bp left tail against 3755562-0 in 8bae0634-f945-4655-9e04-2e60c36ee8ea
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 48569 bp left tail against 4041787+0 in d3193386-d54f-493c-a823-60a817de08a7
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 52064 bp left tail against 3796546-0 in 5c5b4541-723e-4953-b599-dc4706977b94
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30467 bp left tail against 3797858-0 in ef4dccb7-0f16-4f99-bd79-fcaf10611579
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 46341 bp right tail against 3792832-11 in 5c5b4541-723e-4953-b599-dc4706977b94
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41477 bp left tail against 3793477+0 in cddae1c9-e8a8-4278-be0f-a77b3adc9e36
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40927 bp right tail against 3793477-6 in cddae1c9-e8a8-4278-be0f-a77b3adc9e36
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33628 bp right tail against 3827569-4 in 04c65385-d712-4500-ae7e-1a44c0e3f64e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 38621 bp right tail against 3797574+11 in 6e10b841-ffba-4699-98f7-bd5bdbb9032e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 61400 bp right tail against 3853652+31 in 8577d8f9-8164-4c95-b51f-82ebecac59a2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 33819 bp left tail against 3898628-0 in bf866ee5-60d4-46e3-afa1-12003acba83e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44309 bp left tail against 3909317+9 in 6fdb230b-37bf-4c40-a5a8-94b1b3b136ec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 44187 bp right tail against 3909317-22 in 6fdb230b-37bf-4c40-a5a8-94b1b3b136ec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43112 bp right tail against 3911598-20 in 496f379d-af66-4577-b751-929448363b30
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43641 bp left tail against 3911598+11 in 496f379d-af66-4577-b751-929448363b30
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 43025 bp left tail against 3942394-0 in 9874b64f-ee10-401d-ac1c-b1b75e830d62
+T14:	warning[MinimizerMapper::map_from_chains]: No seeds found for 4792b717-8b76-4053-afd1-151a4486e97d!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42936 bp right tail against 3942394+31 in 9874b64f-ee10-401d-ac1c-b1b75e830d62
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34547 bp left tail against 3947516-0 in 9f5f5ccf-d6e2-4b4d-9207-01ec80061031
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 74d04b6d-5b9a-4b2d-925b-8209cd6b49b3!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37359 bp right tail against 3946240-31 in c16cbc88-35bc-490b-a17d-982190eda2f2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 37951 bp left tail against 3946234+0 in c16cbc88-35bc-490b-a17d-982190eda2f2
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35034 bp left tail against 733936+0 in 242c758e-4b25-4cfe-aeaf-079f7034f205
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35802 bp right tail against 3967253+20 in 6ef14c15-da1c-4032-8208-b9edaf21b55e
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30099 bp left tail against 3991900-2 in edb8c005-9b18-43df-8327-070e32fcad17
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for 930c64f1-b6dd-4430-b80c-546e7ac4fd83!
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for 00f87d3b-21ef-484c-a333-d9ee972d1674!
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for dc27a165-8800-4aa9-9c4a-a94677775f27!
+T22:	warning[MinimizerMapper::map_from_chains]: No seeds found for 46fcb853-44ad-4ae2-bfda-c2cce5e10621!
+T28:	warning[MinimizerMapper::map_from_chains]: No seeds found for bd021474-893f-4599-b2b6-317754a75bc8!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 42637 bp right tail against 4040889-31 in 75c878d8-11bf-42fb-9a25-c12429d222a3
+T12:	warning[MinimizerMapper::map_from_chains]: No seeds found for 2609d0ba-61e5-4982-bed1-e66aee1003e6!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 121376 bp right tail against 4062862-31 in 27f07f84-c07c-4f56-a7cd-26b6140a65c5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 40300 bp left tail against 4073845+0 in 347a4c8e-0a91-4c5a-8ae3-5ea310785191
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 70 times on graph between 4081430+20 as 260+ and 4081584+0 as 1+ leaving 221 nodes and 2 tips for read 642a0a6b-ab10-41bd-9d6d-b9231d9730ea
+T24:	warning[MinimizerMapper::map_from_chains]: No seeds found for 747eac63-4aa1-41c9-9a2f-365ab7daf8c7!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35750 bp left tail against 4095141+0 in c65db849-6cc6-47d8-8327-732bd3f12a31
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 41373 bp right tail against 4098884-31 in 2eedfe0e-d271-477b-ac20-3791ac9bd959
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36016 bp left tail against 4135274-0 in 369c2239-b222-4469-86c6-2f71a364de5b
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for 7cf8e87e-85e5-4d07-aa16-2435a05bd2fb!
+T16:	warning[MinimizerMapper::map_from_chains]: No seeds found for 693cb010-410e-4fd3-ad01-e04b9614a0c0!
+T0:	warning[MinimizerMapper::map_from_chains]: No seeds found for 7409d610-8ad1-42bb-a80f-0ec174e0b0ac!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35057 bp left tail against 4153000+0 in 0f168188-805c-46a7-861e-c5aa487135a5
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34140 bp right tail against 4167686-1 in 66fd03e2-781d-4dc9-a371-d039bddfeb24
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34195 bp left tail against 4167686+30 in 66fd03e2-781d-4dc9-a371-d039bddfeb24
+T29:	warning[MinimizerMapper::map_from_chains]: No seeds found for 0206f3da-f3aa-492b-87fe-b96c35c67fc7!
+T31:	warning[MinimizerMapper::map_from_chains]: No seeds found for 1c8ee8e0-100c-403e-8953-69e5524626bc!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30246 bp left tail against 4321909-0 in db5c18d9-4aed-40c4-b525-eaeaa08c66fd
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 35059 bp right tail against 4307048+16 in c712c426-2a3b-4d1b-bc0a-81b8a42c1bec
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 36451 bp left tail against 4307048-15 in c712c426-2a3b-4d1b-bc0a-81b8a42c1bec
+T28:	warning[MinimizerMapper::map_from_chains]: No seeds found for 226cf1b0-6b78-440e-817a-9d20faa801f0!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39654 bp right tail against 4388571+31 in 23bc95ff-72a9-4411-b571-0089ce303827
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 30431 bp left tail against 4405615-0 in 4b6f2d25-2c8e-4010-9fab-dac571a7255b
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34010 bp left tail against 4407941+17 in c819d080-81ca-4460-8cf8-05f9f3a7d910
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for d147fb27-4973-4884-83d0-1b9ead6cb95f!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 64274 bp right tail against 4425544-0 in f71fcf52-4e8c-4343-9b08-ff2e2045148d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 159477 bp right tail against 4407150-2 in 66fe6ebc-366b-42e0-850f-5deeaeea9cdf
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 39637 bp left tail against 4388571-0 in 5f6ea883-a6c7-4a8c-81fa-d8fa52036c85
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for 34a13c0b-0547-4f3d-92b3-6922e289a953!
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32853 bp left tail against 4491043+0 in 732cabe4-34de-4c81-98e3-c8c942ba0a8d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 32689 bp right tail against 4491043-17 in 732cabe4-34de-4c81-98e3-c8c942ba0a8d
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 34407 bp right tail against 4512908+7 in dbbbd5c0-389a-42cc-9335-ea69f3142c60
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for 61d93acb-6dc8-4385-b537-2d0fbc77459f!
+	Command being timed: "/home/arvissulovari/scaling_work/bin/vg_179 giraffe -Z /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.giraffe.gbz -d /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.dist -m /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.longread.withzip.min -z /home/arvissulovari/scaling_work/idx/chr20_vg_direct_h458.longread.zipcodes --ref-paths /home/arvissulovari/scaling_work/ont_work/tmp/refpaths_vg_direct_ont_h458.txt --sample HG002 -b r10 -f /home/arvissulovari/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz -o sam -t 32"
+	User time (seconds): 19565.32
+	System time (seconds): 2423.56
+	Percent of CPU this job got: 2904%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 12:37.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 67282400
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 869995558
+	Voluntary context switches: 480830
+	Involuntary context switches: 662942
+	Swaps: 0
+	File system inputs: 8632
+	File system outputs: 344
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

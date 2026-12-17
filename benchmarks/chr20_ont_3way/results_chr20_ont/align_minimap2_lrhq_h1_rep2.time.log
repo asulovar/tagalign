@@ -1,0 +1,34 @@
+[M::main::0.192*1.00] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.252*1.00] mid_occ = 116
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.293*1.00] distinct minimizers: 5343152 (96.79% are singletons); average occurrences: 1.202; average spacing: 10.038; total length: 64444167
+[M::worker_pipeline::23.474*22.98] mapped 27241 sequences
+[M::worker_pipeline::140.025*30.30] mapped 25802 sequences
+[M::worker_pipeline::163.101*30.49] mapped 27165 sequences
+[M::worker_pipeline::169.687*30.12] mapped 23504 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /home/arvissulovari/scaling_work/bin/minimap2 -ax lr:hq --secondary=no --MD -Y -t 32 /home/arvissulovari/scaling_work/ont_work/idx/chr20_mm2_lrhq.mmi /home/arvissulovari/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+[M::main] Real time: 169.862 sec; CPU: 5111.629 sec; Peak RSS: 15.481 GB
+	Command being timed: "/home/arvissulovari/scaling_work/bin/minimap2 -ax lr:hq --secondary=no --MD -Y -t 32 /home/arvissulovari/scaling_work/ont_work/idx/chr20_mm2_lrhq.mmi /home/arvissulovari/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz"
+	User time (seconds): 4989.03
+	System time (seconds): 122.63
+	Percent of CPU this job got: 3008%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:49.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 16232584
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 61261536
+	Voluntary context switches: 14218
+	Involuntary context switches: 36193
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

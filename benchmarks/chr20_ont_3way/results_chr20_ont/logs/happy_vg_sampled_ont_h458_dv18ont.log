@@ -1,0 +1,15 @@
+2026-12-17 01:03:18,612 WARNING  No reference file found at default locations. You can set the environment variable 'HGREF' or 'HG19' to point to a suitable Fasta file.
+[I] Total VCF records:         85951
+[I] Non-reference VCF records: 85951
+[W] overlapping records at chr20:2443385 for sample 0
+[W] Variants that overlap on the reference allele: 23
+[I] Total VCF records:         294426
+[I] Non-reference VCF records: 134786
+Hap.py 
+2026-12-17 01:03:25,712 WARNING  Creating template for vcfeval. You can speed this up by supplying a SDF template that corresponds to /ref/chr20_grch38.fa
+Benchmarking Summary:
+Type Filter  TRUTH.TOTAL  TRUTH.TP  TRUTH.FN  QUERY.TOTAL  QUERY.FP  QUERY.UNK  FP.gt  FP.al  METRIC.Recall  METRIC.Precision  METRIC.Frac_NA  METRIC.F1_Score  TRUTH.TOTAL.TiTv_ratio  QUERY.TOTAL.TiTv_ratio  TRUTH.TOTAL.het_hom_ratio  QUERY.TOTAL.het_hom_ratio
+INDEL    ALL        11256      9047      2209        18410      1352       7951    591    273       0.803749          0.870733        0.431885         0.835901                     NaN                     NaN                   1.561710                   2.006127
+INDEL   PASS        11256      9047      2209        18410      1352       7951    591    273       0.803749          0.870733        0.431885         0.835901                     NaN                     NaN                   1.561710                   2.006127
+  SNP    ALL        71333     71288        45       116376       122      44911     22     70       0.999369          0.998293        0.385913         0.998831                2.314904                  1.6694                   1.715978                   1.917031
+  SNP   PASS        71333     71288        45       116376       122      44911     22     70       0.999369          0.998293        0.385913         0.998831                2.314904                  1.6694                   1.715978                   1.917031

@@ -238,16 +238,15 @@
       ]
     },
     "vg_direct_h1": {
-      "median_wall_s": 0.69,
-      "median_cpu_s": 2.81,
-      "peak_rss_gib": 0.396,
-      "replicates": [
-        {
-          "wall_s": 0.69,
-          "cpu_s": 2.81,
-          "peak_rss_gib": 0.396
-        }
-      ]
+      "status": "failed",
+      "exit_codes": [
+        1
+      ],
+      "median_wall_s": null,
+      "median_cpu_s": null,
+      "peak_rss_gib": null,
+      "error_exit_wall_s": 0.69,
+      "note": "Exited with status 1 in 0.69s due to 1-haplotype linear GFA walk naming (GRCh38#0#chr20#0); excluded from alignment timings."
     },
     "vg_direct_h90": {
       "median_wall_s": 382.24,

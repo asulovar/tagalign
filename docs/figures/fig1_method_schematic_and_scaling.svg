@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="113.5944mm" viewBox="0 0 518.74 322"><title>Alignment in haplotype coordinates and projection onto GRCh38</title>
+<rect x="0" y="0" width="518.74" height="322" fill="#ffffff" stroke="none" stroke-width="0.5"/>
+<text x="2" y="9" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">a</text>
+<text x="67" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chromosome routing</text>
+<text x="67" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Minimizer votes</text>
+<line x1="119" y1="41" x2="139" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M142 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="196" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Exact matching</text>
+<text x="196" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Graph anchors</text>
+<line x1="248" y1="41" x2="268" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M271 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="325" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chaining and voting</text>
+<text x="325" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Selected haplotype</text>
+<line x1="377" y1="41" x2="397" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M400 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="454" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Alignment and projection</text>
+<text x="454" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">GRCh38 alignment</text>
+<line x1="21" y1="24" x2="113" y2="24" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<rect x="22.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="25" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="38.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="41" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="59.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="62" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="71.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="74" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="98.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="101" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="20" y="53" width="26" height="4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="33" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1</text>
+<rect x="54" y="53" width="26" height="4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="67" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">20</text>
+<rect x="88" y="53" width="26" height="4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="101" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">X</text>
+<line x1="151" y1="24" x2="241" y2="24" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="157" y="22.3" width="13" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="191" y="22.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="229" y="22.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="35" x2="241" y2="35" stroke="#95ABBC" stroke-width="0.8" stroke-dasharray="none"/>
+<rect x="152" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="164" y="33.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="186" y="33.3" width="16" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="208" y="33.3" width="12" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="229" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="46" x2="241" y2="46" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="155" y="44.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="174" y="44.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="215" y="44.3" width="14" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="57" x2="241" y2="57" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="156" y="55.3" width="5" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="197" y="55.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="222" y="55.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="24" x2="370" y2="24" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="286" y="22.3" width="13" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="320" y="22.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="358" y="22.3" width="8" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="35" x2="370" y2="35" stroke="#007C78" stroke-width="0.8" stroke-dasharray="none"/>
+<rect x="281" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="293" y="33.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="315" y="33.3" width="16" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="337" y="33.3" width="12" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="358" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="46" x2="370" y2="46" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="284" y="44.3" width="8" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="303" y="44.3" width="10" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="344" y="44.3" width="14" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="57" x2="370" y2="57" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="285" y="55.3" width="5" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="326" y="55.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="351" y="55.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<path d="M410 34H432Q437 34 437 29V24Q437 20 442 20H467Q472 20 472 24V29Q472 34 477 34H500" fill="none" stroke="#007C78" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none"/>
+<line x1="410" y1="36" x2="410" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="416" y1="36" x2="416" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="422" y1="36" x2="422" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="428" y1="36" x2="428" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="434" y1="36" x2="434" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="476" y1="36" x2="476" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="482" y1="36" x2="482" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="488" y1="36" x2="488" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="494" y1="36" x2="494" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="500" y1="36" x2="500" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="410" y1="51" x2="500" y2="51" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<line x1="455" y1="45" x2="455" y2="57" stroke="#CC6419" stroke-width="1" stroke-dasharray="none"/>
+<text x="455" y="41" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Insertion</text>
+<text x="2" y="96" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">b</text>
+<text x="21" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Workflow</text>
+<text x="119" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Once per reference</text>
+<text x="267" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">For each sample</text>
+<text x="407" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">For each read</text>
+<text x="21" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2</text>
+<text x="119" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Linear index</text>
+<line x1="230" y1="111" x2="251" y2="111" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 111l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="111" x2="391" y2="111" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 111l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to GRCh38</text>
+<text x="21" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, direct</text>
+<text x="119" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Graph indexes</text>
+<line x1="230" y1="126" x2="251" y2="126" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 126l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="126" x2="391" y2="126" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 126l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to full graph</text>
+<text x="21" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, sampled</text>
+<text x="119" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Graph and sampling indexes</text>
+<line x1="230" y1="141" x2="251" y2="141" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 141l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="267" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Select and index subgraph</text>
+<line x1="370" y1="141" x2="391" y2="141" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 141l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to sampled graph</text>
+<text x="21" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">TagAlign</text>
+<text x="119" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Move-TAG index and router</text>
+<line x1="230" y1="156" x2="251" y2="156" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 156l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="156" x2="391" y2="156" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 156l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Select and extend walks</text>
+<text x="2" y="182" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">c</text>
+<text x="267" y="182" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">d</text>
+<rect x="43" y="177" width="6" height="5" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="53" y="182" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Move-TAG rows</text>
+<rect x="119" y="177" width="6" height="5" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="129" y="182" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Walk tables and other data</text>
+<text x="12" y="242" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle" transform="rotate(-90 12 242)">Haplotypes</text>
+<text x="37" y="209.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<rect x="42" y="200.6" width="13.64" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="55.64" y="200.6" width="2.926" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="62.566" y="209.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">0.75</text>
+<text x="37" y="243.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<rect x="42" y="234.6" width="18.7" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="60.7" y="234.6" width="23.099999999999994" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="87.8" y="243.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">1.90</text>
+<text x="37" y="277.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<rect x="42" y="268.6" width="28.16" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="70.16" y="268.6" width="150.062" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="224.222" y="277.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">8.10</text>
+<text x="56.08" y="277" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#ffffff" text-anchor="middle">1.28</text>
+<text x="145.191" y="277" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6.82</text>
+<line x1="42" y1="191" x2="42" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="42" y1="292" x2="240" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="42" y1="292" x2="42" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="42" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">0</text>
+<line x1="86" y1="292" x2="86" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="86" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">2</text>
+<line x1="130" y1="292" x2="130" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="130" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">4</text>
+<line x1="174" y1="292" x2="174" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="174" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6</text>
+<line x1="218" y1="292" x2="218" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="218" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">8</text>
+<text x="141.0" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chromosome 20 index size (GiB)</text>
+<text x="393" y="182" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">chr20:25,544,091</text>
+<circle cx="302.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="302.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="307.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="317.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="322.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="312.0" cy="216.2" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<text x="312" y="208.2" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 76</text>
+<circle cx="359.5" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<circle cx="364.5" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
+<text x="362" y="279.0" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 2</text>
+<circle cx="426.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="431.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="436.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="441.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="446.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="436" y="279.0" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 5</text>
+<circle cx="476.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="481.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="486.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="491.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="496.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<circle cx="486.0" cy="282.28" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="486" y="274.28" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 6</text>
+<line x1="288" y1="292" x2="511" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="312" y1="292" x2="312" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="312" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1,913</text>
+<line x1="362" y1="292" x2="362" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="362" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1,914</text>
+<line x1="436" y1="292" x2="436" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="436" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10,287</text>
+<line x1="486" y1="292" x2="486" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="486" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10,288</text>
+<text x="399.5" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Path length between flanking nodes (bp)</text>
+<text x="337.0" y="194" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Short paths</text>
+<path d="M296 200v-2h82v2" fill="none" stroke="#424950" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="461.0" y="194" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Long paths</text>
+<path d="M420 200v-2h82v2" fill="none" stroke="#424950" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="none"/>
+</svg>

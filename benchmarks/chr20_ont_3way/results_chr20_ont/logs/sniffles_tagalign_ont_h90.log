@@ -1,0 +1,115 @@
+2026-12-17 00:17:56,859 INFO sniffles.main (3508): Running Sniffles2, build 2.8.1
+2026-12-17 00:17:56,859 INFO sniffles.main (3508):   Run Mode: call_sample
+2026-12-17 00:17:56,859 INFO sniffles.main (3508):   Start on: 2026/12/17 00:17:56
+2026-12-17 00:17:56,859 INFO sniffles.main (3508):   Working dir: /home/arvissulovari
+2026-12-17 00:17:56,859 INFO sniffles.main (3508):   Used command: /home/arvissulovari/bioenv/bin/sniffles --input /home/arvissulovari/scaling_work/ont_work/bams/tagalign_ont_h90.bam --vcf /home/arvissulovari/scaling_work/ont_work/sv/tagalign_ont_h90.sv.vcf.gz --reference /home/arvissulovari/scaling_work/gfa/chr20_grch38.fa --threads 32 --allow-overwrite
+2026-12-17 00:17:56,859 INFO sniffles.main (3508): ==============================
+2026-12-17 00:17:56,881 INFO sniffles.main (3508): Opening for reading: /home/arvissulovari/scaling_work/ont_work/bams/tagalign_ont_h90.bam
+2026-12-17 00:17:56,883 INFO sniffles.main (3508): Opening for reading: /home/arvissulovari/scaling_work/gfa/chr20_grch38.fa
+2026-12-17 00:17:56,883 INFO sniffles.main (3508): Opening for writing: /home/arvissulovari/scaling_work/ont_work/sv/tagalign_ont_h90.sv.vcf.gz (single-sample, sorted, bgzipped, tabix-indexed)
+2026-12-17 00:17:56,887 INFO sniffles.main (3508): 
+2026-12-17 00:17:56,887 INFO sniffles.main (3508): Analyzing 108804 alignments total...
+2026-12-17 00:17:56,887 INFO sniffles.main (3508): 
+2026-12-17 00:17:56,887 INFO sniffles.worker (3508): Starting worker 0
+2026-12-17 00:17:56,890 INFO sniffles.worker (3508): Starting worker 1
+2026-12-17 00:17:56,891 INFO sniffles.worker (3508): Starting worker 2
+2026-12-17 00:17:56,893 INFO sniffles.worker (3508): Starting worker 3
+2026-12-17 00:17:56,895 INFO sniffles.worker (3508): Starting worker 4
+2026-12-17 00:17:56,897 INFO sniffles.worker (3508): Starting worker 5
+2026-12-17 00:17:56,899 INFO sniffles.worker (3508): Starting worker 6
+2026-12-17 00:17:56,900 INFO sniffles.worker (3508): Starting worker 7
+2026-12-17 00:17:56,902 INFO sniffles.worker (3508): Starting worker 8
+2026-12-17 00:17:56,904 INFO sniffles.worker (3508): Starting worker 9
+2026-12-17 00:17:56,906 INFO sniffles.worker (3508): Starting worker 10
+2026-12-17 00:17:56,907 INFO sniffles.worker (3508): Starting worker 11
+2026-12-17 00:17:56,909 INFO sniffles.worker (3508): Starting worker 12
+2026-12-17 00:17:56,911 INFO sniffles.worker (3508): Starting worker 13
+2026-12-17 00:17:56,913 INFO sniffles.worker (3508): Starting worker 14
+2026-12-17 00:17:56,914 INFO sniffles.worker (3508): Starting worker 15
+2026-12-17 00:17:56,916 INFO sniffles.worker (3508): Starting worker 16
+2026-12-17 00:17:56,918 INFO sniffles.worker (3508): Starting worker 17
+2026-12-17 00:17:56,920 INFO sniffles.worker (3508): Starting worker 18
+2026-12-17 00:17:56,922 INFO sniffles.worker (3508): Starting worker 19
+2026-12-17 00:17:56,923 INFO sniffles.worker (3508): Starting worker 20
+2026-12-17 00:17:56,925 INFO sniffles.worker (3508): Starting worker 21
+2026-12-17 00:17:56,927 INFO sniffles.worker (3508): Starting worker 22
+2026-12-17 00:17:56,928 INFO sniffles.worker (3508): Starting worker 23
+2026-12-17 00:17:56,930 INFO sniffles.worker (3508): Starting worker 24
+2026-12-17 00:17:56,932 INFO sniffles.worker (3508): Starting worker 25
+2026-12-17 00:17:56,934 INFO sniffles.worker (3508): Starting worker 26
+2026-12-17 00:17:56,936 INFO sniffles.worker (3508): Starting worker 27
+2026-12-17 00:17:56,938 INFO sniffles.worker (3508): Starting worker 28
+2026-12-17 00:17:56,939 INFO sniffles.worker (3508): Starting worker 29
+2026-12-17 00:17:56,941 INFO sniffles.worker (3508): Starting worker 30
+2026-12-17 00:17:56,943 INFO sniffles.worker (3508): Starting worker 31
+2026-12-17 00:17:56,945 INFO sniffles.worker (3508): Dispatched task #0|chr20 to worker 0 (0  tasks left)
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 1 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 2 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 3 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 4 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 5 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 6 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 7 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 8 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 9 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 10 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 11 shutting down...
+2026-12-17 00:17:56,946 INFO sniffles.worker (3508): Worker 12 shutting down...
+2026-12-17 00:17:56,947 INFO sniffles.worker (3508): Worker 13 shutting down...
+2026-12-17 00:17:56,947 INFO sniffles.worker (3508): Worker 14 shutting down...
+2026-12-17 00:17:56,947 INFO sniffles.worker (3508): Worker 15 shutting down...
+2026-12-17 00:17:56,947 INFO sniffles.worker (3508): Worker 16 shutting down...
+2026-12-17 00:17:56,950 INFO sniffles.worker (3508): Worker 17 shutting down...
+2026-12-17 00:17:56,950 INFO sniffles.worker (3508): Worker 18 shutting down...
+2026-12-17 00:17:56,950 INFO sniffles.worker (3508): Worker 19 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 20 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 21 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 22 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 23 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 24 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 25 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 26 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 27 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 28 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 29 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 30 shutting down...
+2026-12-17 00:17:56,951 INFO sniffles.worker (3508): Worker 31 shutting down...
+2026-12-17 00:18:35,668 INFO sniffles.worker (3508): Worker 0 got result for task #0
+2026-12-17 00:18:35,768 INFO sniffles.worker (3508): Worker 0 shutting down...
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 0 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 1 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 2 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 3 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 4 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 5 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 6 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 7 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 8 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 9 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 10 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 11 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 12 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 13 done (code 0).
+2026-12-17 00:18:35,789 INFO sniffles.worker (3508): Worker 14 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 15 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 16 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 17 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 18 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 19 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 20 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 21 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 22 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 23 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 24 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 25 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 26 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 27 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 28 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 29 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 30 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.worker (3508): Worker 31 done (code 0).
+2026-12-17 00:18:35,790 INFO sniffles.main (3508): Took 38.90s.
+2026-12-17 00:18:35,790 INFO sniffles.main (3508): 
+2026-12-17 00:18:35,812 INFO sniffles.main (3508): Generating index for /home/arvissulovari/scaling_work/ont_work/sv/tagalign_ont_h90.sv.vcf.gz...
+2026-12-17 00:18:35,866 INFO sniffles.main (3508): Indexing VCF output took 0.05s.
+2026-12-17 00:18:35,866 INFO sniffles.main (3508): Wrote 895 called SVs to /home/arvissulovari/scaling_work/ont_work/sv/tagalign_ont_h90.sv.vcf.gz (single-sample, sorted, bgzipped, tabix-indexed)

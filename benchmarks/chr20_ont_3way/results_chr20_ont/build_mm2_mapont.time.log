@@ -1,0 +1,31 @@
+[M::mm_idx_gen::1.576*1.00] collected minimizers
+[M::mm_idx_gen::1.657*2.02] sorted minimizers
+[M::main::1.967*1.86] loaded/built the index for 1 target sequence(s)
+[M::mm_idx_stat] kmer size: 15; skip: 10; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::2.062*1.82] distinct minimizers: 8512566 (87.32% are singletons); average occurrences: 1.413; average spacing: 5.357; total length: 64444167
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /home/arvissulovari/scaling_work/bin/minimap2 -x map-ont -t 32 -d /home/arvissulovari/scaling_work/ont_work/idx/chr20_mm2_mapont.mmi /home/arvissulovari/scaling_work/gfa/chr20_grch38.fa
+[M::main] Real time: 2.083 sec; CPU: 3.777 sec; Peak RSS: 0.638 GB
+	Command being timed: "/home/arvissulovari/scaling_work/bin/minimap2 -x map-ont -t 32 -d /home/arvissulovari/scaling_work/ont_work/idx/chr20_mm2_mapont.mmi /home/arvissulovari/scaling_work/gfa/chr20_grch38.fa"
+	User time (seconds): 2.78
+	System time (seconds): 1.00
+	Percent of CPU this job got: 180%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.09
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 669372
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 269898
+	Voluntary context switches: 9588
+	Involuntary context switches: 17
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 401040
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
