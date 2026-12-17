@@ -398,9 +398,11 @@ An earlier simulation in the major histocompatibility complex (MHC) tested place
 
 ### 4.4 Generalization beyond HG002
 
-We excluded HG002 from both pangenome panels but used its reads to tune TagAlign. Testing generalization requires fixing the software and parameters before evaluating donors whose data played no role in development. For HG002 itself, repeating the small-variant analysis with GIAB v5.0q [25] would test whether the concentration of errors in duplicated regions persists beyond the intervals evaluated with v4.2.1.
+We evaluated a single donor of Ashkenazi Jewish ancestry (`HG002` / `NA24385`, the son of the NIST GIAB Ashkenazi Jewish trio). Although we excluded HG002 from both pangenome panels, we used its reads to tune TagAlign. Testing generalization requires fixing the software and parameters before evaluating independent, ancestrally diverse donors — including genomes with greater genetic diversity and divergence from GRCh38, such as held-out African-ancestry (`NA19240`) and East Asian (`HG005`) benchmarks. For HG002 itself, repeating the small-variant analysis with GIAB v5.0q [25] would test whether the concentration of errors in duplicated regions persists beyond the intervals evaluated with v4.2.1.
 
 The whole-genome comparison used one HiFi run per workflow and excluded reads that had failed to map to GRCh38 in an earlier analysis. The minimap2 run retained secondary alignments, whereas TagAlign emitted none. A reproducible graph-distance exception prevented a whole-genome comparison with Giraffe (Supplementary Note S2). Future comparisons should use replicate runs with matched output settings, drawing both HiFi and ONT reads before any alignment-based selection.
+
+Looking further ahead, the real test of pangenome alignment is not a single reference genome, but calling variants across large, ancestrally diverse long-read cohorts — and asking which polymorphic structural variants and complex indels missed or fragmented by other aligners associate with human medical outcomes. An aligner does not discover a medicine on its own, yet genetically validated biology begins with seeing the variants that were previously invisible; closing those blind spots across clinical cohorts is one way sharper genomic instruments can help surface the targets behind the next novel therapy.
 
 TagAlign allows a cohort to share one pangenome index while choosing an alignment template separately for each read. The challenge now is to use the thousands of bases that can identify a structural allele without overlooking the few that distinguish one copy of a recently duplicated gene from another.
 
@@ -428,7 +430,7 @@ TagAlign screens both strands and processes up to 16 probes in parallel. For HiF
 
 ### 5.2 Read selection and reference panels
 
-We selected 30× HG002 HiFi reads from the NIST GIAB Sequel II 15–20 kb CCS dataset using `samtools view -F 2308 -s 42.60` on a GRCh38 `pbmm2` BAM. The filter excludes unmapped, secondary and supplementary records. The whole-genome dataset comprised 7,006,815 reads (99.43 Gbp). Restricting the same selection to primary alignments on chromosome 20 yielded 155,600 reads (2.20 Gbp). The chromosome 20 experiment therefore measures realignment of previously placed reads and cannot assess genome-wide chromosome assignment.
+We selected 30× HG002 (`NA24385`, Ashkenazi Jewish ancestry; son of the NIST GIAB Ashkenazi Jewish trio) HiFi reads from the NIST GIAB Sequel II 15–20 kb CCS dataset using `samtools view -F 2308 -s 42.60` on a GRCh38 `pbmm2` BAM. The filter excludes unmapped, secondary and supplementary records. The whole-genome dataset comprised 7,006,815 reads (99.43 Gbp). Restricting the same selection to primary alignments on chromosome 20 yielded 155,600 reads (2.20 Gbp). The chromosome 20 experiment therefore measures realignment of previously placed reads and cannot assess genome-wide chromosome assignment.
 
 We used a 30× chromosome 20 subsample of HG002 ONT R10.4.1 SUP reads from EPI2ME GIAB 2025.01 (PAW70337, 5 kHz, SUP model v5.0.0). Sampling with seed 42 and a minimum length of 200 bp yielded 103,712 reads (1.933 Gbp, N50 29,343 bp, maximum 542,235 bp).
 
