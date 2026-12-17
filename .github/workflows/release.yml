@@ -38,6 +38,8 @@ jobs:
         run: cargo test --release --locked
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Self-test the release binary
+        run: target/${{ matrix.target }}/release/tagalign selftest
       - name: Package release archive
         run: |
           mkdir -p dist/${{ matrix.asset }}

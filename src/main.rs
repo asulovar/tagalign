@@ -102,14 +102,15 @@ Usage:
 
 Commands:
   index       Build a single-chromosome index (.tidx) from a pangenome GFA
-  align       Align reads to one .tidx index
+  align       Align reads to an index (.tidx or whole-genome .wgs)
   build-wgs   Combine per-chromosome .tidx indexes into a whole-genome index (.wgs)
-  align-wgs   Align reads to a whole-genome .wgs index
+  align-wgs   Same as 'align'; kept for existing pipelines
   upgrade     Rewrite an older .tidx in the current on-disk format
+  selftest    Check this installation on a built-in miniature pangenome
 
 Quick start:
   tagalign index --gfa panel.gfa --ref-prefix GRCh38 --out panel.tidx
-  tagalign align --index panel.tidx --reads reads.fastq.gz -x hifi -t 8 --format sam > out.sam
+  tagalign align --index panel.tidx --reads reads.fastq.gz -x hifi --format sam > out.sam
 
 Presets (-x / --preset):
   hifi        PacBio HiFi / CCS reads (default: stride 300, affine +2/-8, O1=12,E1=4,O2=52,E2=2)
@@ -148,7 +149,7 @@ Example:
 
 const ALIGN_COMMON_OPTS: &str = "\
 \x20 -x, --preset <P>      Read type: hifi, ont or ont-duplex [hifi]
-  -t, --threads <N>     Worker threads [2]
+  -t, --threads <N>     Worker threads [all available cores]
   -f, --format <F>      Output format: paf or sam [paf]
       --MD              Add the MD tag to SAM records
   -R, --rg <LINE>       SAM read group, e.g. '@RG\\tID:run1\\tSM:HG002'
@@ -178,16 +179,19 @@ fn command_help(cmd: &str) -> Option<String> {
     match cmd {
         "index" => Some(HELP_INDEX.to_string()),
         "align" => Some(format!(
-            "Align reads to one .tidx index. Output goes to standard output.\n\
+            "Align reads to a .tidx or whole-genome .wgs index. Output goes to standard output.\n\
              \n\
-             Usage:\n  tagalign align --index <in.tidx> --reads <in.fastq[.gz]|-> [options]\n\
+             Usage:\n  tagalign align --index <in.tidx|genome.wgs> --reads <reads|-> [options]\n\
              \n\
              Required:\n\
-             \x20 -i, --index <FILE>    Index built by 'tagalign index'\n\
-             \x20 -r, --reads <FILE>    FASTQ, optionally gzipped; '-' reads standard input\n\
+             \x20 -i, --index <FILE>    Index from 'tagalign index' (.tidx) or 'tagalign build-wgs'\n\
+             \x20                       (.wgs). The kind is detected from the file\n\
+             \x20 -r, --reads <FILE>    FASTQ, FASTA or BAM, optionally gzipped; '-' reads\n\
+             \x20                       standard input. The format is detected from the content\n\
              \n\
              Options:\n{}\n\
              \x20     --ref-name <NAME> Reference name to write instead of the indexed path name\n\
+             \x20                       (.tidx indexes only)\n\
              \x20 -h, --help            Show this help and exit\n\
              \n{}\n\
              \n\
@@ -199,11 +203,12 @@ fn command_help(cmd: &str) -> Option<String> {
         "align-wgs" => Some(format!(
             "Align reads to a whole-genome .wgs index. Output goes to standard output.\n\
              \n\
-             Usage:\n  tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [options]\n\
+             Usage:\n  tagalign align-wgs --wgs <genome.wgs> --reads <reads|-> [options]\n\
              \n\
              Required:\n\
-             \x20 -w, --wgs <FILE>      Index built by 'tagalign build-wgs'\n\
-             \x20 -r, --reads <FILE>    FASTQ, optionally gzipped; '-' reads standard input\n\
+             \x20 -w, --wgs <FILE>      Index from 'tagalign build-wgs' (.wgs). A .tidx is accepted too\n\
+             \x20 -r, --reads <FILE>    FASTQ, FASTA or BAM, optionally gzipped; '-' reads\n\
+             \x20                       standard input. The format is detected from the content\n\
              \n\
              Options:\n{}\n\
              \x20 -h, --help            Show this help and exit\n\
@@ -242,8 +247,166 @@ fn command_help(cmd: &str) -> Option<String> {
              \x20 -h, --help            Show this help and exit"
                 .to_string(),
         ),
+        "selftest" => Some(
+            "Check this installation. Builds an index from a built-in miniature pangenome,\n\
+             aligns 13 built-in reads and verifies the result. Takes under a second and\n\
+             needs no input files or network access.\n\
+             \n\
+             Usage:\n  tagalign selftest\n\
+             \n\
+             Exit status is 0 on PASS and 1 on FAIL."
+                .to_string(),
+        ),
         _ => None,
     }
+}
+
+/// Worker threads when `-t` is not given: every core the process may use.
+fn default_threads() -> usize {
+    thread::available_parallelism().map(|n| n.get()).unwrap_or(2)
+}
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+enum IndexKind {
+    Tidx,
+    Wgs,
+}
+
+/// Decide whether a path is a single `.tidx` index or a whole-genome `.wgs` manifest by
+/// looking at its first bytes. `None` if it is unreadable or neither (the loader reports it).
+fn sniff_index_kind(path: &str) -> Option<IndexKind> {
+    use std::io::Read;
+    let mut head = [0u8; 13];
+    let n = std::fs::File::open(path).ok()?.read(&mut head).ok()?;
+    let head = &head[..n];
+    if head.starts_with(b"#TAGIDX05_WGS") {
+        Some(IndexKind::Wgs)
+    } else if head.starts_with(b"TAGIDX") {
+        Some(IndexKind::Tidx)
+    } else {
+        None
+    }
+}
+
+/// `align` and `align-wgs` accept either index kind. If the file given to one command is the
+/// other kind, return the arguments rewritten for the command that handles it.
+fn reroute_align_args(args: &[String], from_wgs_cmd: bool) -> Option<Vec<String>> {
+    let (flags, want, to_flag): (&[&str], IndexKind, &str) = if from_wgs_cmd {
+        (&["--wgs", "-w"], IndexKind::Tidx, "--index")
+    } else {
+        (&["--index", "-i"], IndexKind::Wgs, "--wgs")
+    };
+    let pos = args.iter().position(|a| flags.contains(&a.as_str()))?;
+    if sniff_index_kind(args.get(pos + 1)?) != Some(want) {
+        return None;
+    }
+    if !from_wgs_cmd && args.iter().any(|a| a == "--ref-name") {
+        cli_err("--ref-name applies to a single .tidx index, not a whole-genome .wgs index");
+    }
+    let mut out = args.to_vec();
+    out[pos] = to_flag.to_string();
+    Some(out)
+}
+
+const SELFTEST_GFA: &[u8] = include_bytes!("../testdata/mini_pangenome.gfa");
+const SELFTEST_READS: &[u8] = include_bytes!("../testdata/mini_reads.fastq.gz");
+
+/// Index and align the built-in miniature dataset with this binary and verify the output.
+fn cmd_selftest(args: &[String]) -> io::Result<()> {
+    for a in args {
+        match a.as_str() {
+            "-h" | "--help" => help_exit("selftest"),
+            other => cli_err(&format!("unknown argument '{}' for selftest", other)),
+        }
+    }
+    let t0 = Instant::now();
+    let dir = env::temp_dir().join(format!("tagalign_selftest_{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    let result = selftest_in(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
+    match result {
+        Ok(summary) => {
+            println!(
+                "tagalign selftest: PASS ({}) in {:.2}s",
+                summary,
+                t0.elapsed().as_secs_f64()
+            );
+            Ok(())
+        }
+        Err(e) => {
+            println!("tagalign selftest: FAIL");
+            Err(e)
+        }
+    }
+}
+
+fn selftest_in(dir: &std::path::Path) -> io::Result<String> {
+    use std::process::Command;
+    let fail = |msg: String| io::Error::new(io::ErrorKind::Other, msg);
+    let exe = env::current_exe()?;
+    let gfa = dir.join("mini.gfa");
+    let reads = dir.join("mini_reads.fastq.gz");
+    let idx = dir.join("mini.tidx");
+    std::fs::write(&gfa, SELFTEST_GFA)?;
+    std::fs::write(&reads, SELFTEST_READS)?;
+
+    let o = Command::new(&exe)
+        .args(["index", "--ref-prefix", "REF", "--gfa"])
+        .arg(&gfa)
+        .arg("--out")
+        .arg(&idx)
+        .output()?;
+    if !o.status.success() {
+        return Err(fail(format!(
+            "selftest: index step failed:\n{}",
+            String::from_utf8_lossy(&o.stderr)
+        )));
+    }
+    let o = Command::new(&exe)
+        .args(["align", "-x", "hifi", "-t", "2", "--format", "sam", "--MD", "--index"])
+        .arg(&idx)
+        .arg("--reads")
+        .arg(&reads)
+        .output()?;
+    if !o.status.success() {
+        return Err(fail(format!(
+            "selftest: align step failed:\n{}",
+            String::from_utf8_lossy(&o.stderr)
+        )));
+    }
+    let sam = String::from_utf8_lossy(&o.stdout);
+    let (mut primary, mut mapped, mut found_ins) = (0usize, 0usize, false);
+    for line in sam.lines().filter(|l| !l.starts_with('@')) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f.len() < 11 {
+            return Err(fail(format!("selftest: malformed SAM record: {}", line)));
+        }
+        let flag: u32 = f[1]
+            .parse()
+            .map_err(|_| fail(format!("selftest: bad SAM flag in: {}", line)))?;
+        if flag & 0x900 != 0 {
+            continue;
+        }
+        primary += 1;
+        if flag & 4 == 0 {
+            mapped += 1;
+        }
+        if f[0] == "read_09_hap2_fwd" && f[5].contains("120I") {
+            found_ins = true;
+        }
+    }
+    if primary != 13 || mapped != 12 {
+        return Err(fail(format!(
+            "selftest: expected 12 of 13 reads mapped, got {} of {}",
+            mapped, primary
+        )));
+    }
+    if !found_ins {
+        return Err(fail(
+            "selftest: the 120 bp insertion in read_09_hap2_fwd was not reported".to_string(),
+        ));
+    }
+    Ok("12 of 13 reads mapped, 120 bp insertion found".to_string())
 }
 
 /// Print a subcommand's help to stdout and exit 0 (the user asked for it).
@@ -457,10 +620,17 @@ fn main() {
             std::process::exit(0);
         }
         "index" => cmd_index(&args[2..]),
-        "align" => cmd_align(&args[2..], &full_cmd),
+        "align" => match reroute_align_args(&args[2..], false) {
+            Some(wgs_args) => cmd_align_wgs(&wgs_args, &full_cmd),
+            None => cmd_align(&args[2..], &full_cmd),
+        },
         "upgrade" => cmd_upgrade(&args[2..]),
         "build-wgs" => cmd_build_wgs(&args[2..]),
-        "align-wgs" => cmd_align_wgs(&args[2..], &full_cmd),
+        "align-wgs" => match reroute_align_args(&args[2..], true) {
+            Some(tidx_args) => cmd_align(&tidx_args, &full_cmd),
+            None => cmd_align_wgs(&args[2..], &full_cmd),
+        },
+        "selftest" => cmd_selftest(&args[2..]),
         other if other.starts_with('-') => cli_err(&format!(
             "unknown option '{}' (expected a command first, e.g. 'tagalign align ...')",
             other
@@ -603,7 +773,7 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
 fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut idx_path: Option<PathBuf> = None;
     let mut reads_path: Option<PathBuf> = None;
-    let mut threads: usize = 2;
+    let mut threads: usize = default_threads();
     let mut preset = Preset::Hifi;
     let mut stride_override: Option<usize> = None;
     let mut out_fmt = String::from("paf");
@@ -929,7 +1099,7 @@ fn cmd_build_wgs(args: &[String]) -> io::Result<()> {
 fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut wgs_path: Option<PathBuf> = None;
     let mut reads_path: Option<PathBuf> = None;
-    let mut threads: usize = 2;
+    let mut threads: usize = default_threads();
     let mut preset = Preset::Hifi;
     let mut stride_override: Option<usize> = None;
     let mut out_fmt = String::from("paf");

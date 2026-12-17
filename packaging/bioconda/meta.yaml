@@ -2,7 +2,7 @@
 # Before submitting a tagged release, fill in the exact release tarball sha256
 # and validate with `conda-build` / `bioconda-utils lint`.
 {% set name = "tagalign" %}
-{% set version = "2.1.2" %}
+{% set version = "2.2.0-beta" %}
 
 package:
   name: {{ name }}
@@ -23,7 +23,7 @@ requirements:
     - {{ compiler('c') }}
     - cargo-bundle-licenses
   run:
-    - gzip
+    - htslib  # optional at runtime: bgzip gives faster parallel decompression
 
 script:
   - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
@@ -33,6 +33,7 @@ test:
   commands:
     - tagalign --version
     - tagalign --help
+    - tagalign selftest
 
 about:
   home: https://github.com/asulovar/tagalign

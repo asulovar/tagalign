@@ -10,16 +10,20 @@ Build a pangenome index once and reuse it across samples. TagAlign uses CPUs to 
 
 ## Try the example
 
-The repository includes a [miniature pangenome and 13 reads](testdata). You need Rust 1.85 or newer, Python 3.10 or newer, and gzip, bgzip or pigz.
+The repository includes a [miniature pangenome and 13 reads](testdata). You need Rust 1.85 or newer to build, and Python 3.10 or newer for the optional audit step.
 
 ```bash
 git clone https://github.com/asulovar/tagalign.git
 cd tagalign
 cargo build --release --locked
-./target/release/tagalign --help
+./target/release/tagalign selftest
 ```
 
+`selftest` indexes a built-in miniature pangenome, aligns 13 reads and prints `PASS`. It needs no input files.
+
 To put `tagalign` on your `PATH`, run `cargo install --path . --locked`. Each command documents its own options, for example `tagalign align --help`.
+
+Reads can be FASTQ, FASTA or BAM, gzipped or not, from a file or standard input. `align` accepts a single-chromosome `.tidx` index or a whole-genome `.wgs` index, and uses every available core unless you pass `-t`.
 
 Build the four-haplotype index, align the reads and check the SAM records against the miniature reference.
 

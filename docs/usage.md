@@ -42,7 +42,7 @@ samtools index sample.bam
 | Oxford Nanopore R10.4.1 simplex | `-x ont` | `PL:ONT` |
 | Oxford Nanopore R10.4.1 duplex | `-x ont-duplex` | `PL:ONT` |
 
-For gzipped FASTQ, install gzip, pigz or bgzip. To read uncompressed FASTQ from standard input, use `--reads -`. Use `--format paf` for PAF output without the BAM pipeline.
+Reads can be FASTQ, FASTA or BAM (unaligned or aligned), gzipped or not. TagAlign detects the format from the content. Gzip is decoded in-process; if bgzip or pigz is on your `PATH`, TagAlign uses it for faster parallel decompression. From a BAM, secondary and supplementary records are skipped and reverse-strand records are restored to the sequenced orientation, but tags such as `MM`/`ML` are not carried over. CRAM is not supported. To read from standard input, use `--reads -`. `align` and `align-wgs` are interchangeable: each accepts a `.tidx` or a `.wgs` index. Without `-t`, TagAlign uses every available core. Use `--format paf` for PAF output without the BAM pipeline.
 
 ## Interpret a record
 

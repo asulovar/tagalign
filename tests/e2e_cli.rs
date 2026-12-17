@@ -657,3 +657,199 @@ fn test_decoy_sink_shard_absorption_and_sq_header() {
     let _ = fs::remove_dir_all(&tmp_dir);
 }
 
+
+// ---- New-user paths: input formats, index auto-detection, selftest, clean errors ----
+
+fn run_ok(cmd: &mut Command) -> std::process::Output {
+    let o = cmd.output().unwrap();
+    assert!(
+        o.status.success(),
+        "command failed: {:?}\n{}",
+        cmd,
+        String::from_utf8_lossy(&o.stderr)
+    );
+    o
+}
+
+/// SAM records without the header, keeping columns 1-11 (through QUAL) or 1-10, sorted.
+fn sam_core(stdout: &[u8], cols: usize) -> Vec<String> {
+    let mut v: Vec<String> = String::from_utf8_lossy(stdout)
+        .lines()
+        .filter(|l| !l.starts_with('@'))
+        .map(|l| l.split('\t').take(cols).collect::<Vec<_>>().join("\t"))
+        .collect();
+    v.sort();
+    v
+}
+
+fn gz(data: &[u8]) -> Vec<u8> {
+    use std::io::Write;
+    let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    e.write_all(data).unwrap();
+    e.finish().unwrap()
+}
+
+/// Append one BAM alignment record. `seq`/`qual` are given as stored in the BAM.
+fn push_bam_record(out: &mut Vec<u8>, name: &str, flag: u16, seq: &[u8], qual: &[u8]) {
+    let mut rec = Vec::new();
+    rec.extend((-1i32).to_le_bytes()); // refID
+    rec.extend((-1i32).to_le_bytes()); // pos
+    rec.push(name.len() as u8 + 1); // l_read_name incl. NUL
+    rec.push(0); // mapq
+    rec.extend(4680u16.to_le_bytes()); // bin
+    rec.extend(0u16.to_le_bytes()); // n_cigar_op
+    rec.extend(flag.to_le_bytes());
+    rec.extend((seq.len() as u32).to_le_bytes());
+    rec.extend((-1i32).to_le_bytes()); // next refID
+    rec.extend((-1i32).to_le_bytes()); // next pos
+    rec.extend(0i32.to_le_bytes()); // tlen
+    rec.extend(name.as_bytes());
+    rec.push(0);
+    let code = |b: u8| b"=ACMGRSVTWYHKDBN".iter().position(|&c| c == b).unwrap() as u8;
+    for pair in seq.chunks(2) {
+        let hi = code(pair[0]);
+        let lo = if pair.len() == 2 { code(pair[1]) } else { 0 };
+        rec.push((hi << 4) | lo);
+    }
+    rec.extend(qual.iter().map(|q| q - 33));
+    rec.extend(b"RGZgrp\0"); // one aux tag, to check trailing data is skipped
+    out.extend((rec.len() as u32).to_le_bytes());
+    out.extend(rec);
+}
+
+#[test]
+fn test_e2e_new_user_paths() {
+    use std::io::Read;
+    let bin = bin_path();
+    let root = manifest_dir();
+    let gfa = root.join("testdata/mini_pangenome.gfa");
+    let reads_gz = root.join("testdata/mini_reads.fastq.gz");
+    let tmp = std::env::temp_dir().join(format!("tagalign_e2e_newuser_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).unwrap();
+    let idx = tmp.join("mini.tidx");
+
+    // selftest passes on its own embedded data
+    let st = run_ok(Command::new(&bin).arg("selftest"));
+    assert!(String::from_utf8_lossy(&st.stdout).contains("PASS"));
+
+    // A wrong --ref-prefix (here the default, GRCh38) is a clean error naming the paths.
+    let bad = Command::new(&bin)
+        .args(["index", "--gfa"])
+        .arg(&gfa)
+        .arg("--out")
+        .arg(&idx)
+        .output()
+        .unwrap();
+    assert_eq!(bad.status.code(), Some(1));
+    let bad_err = String::from_utf8_lossy(&bad.stderr);
+    assert!(!bad_err.contains("panicked"), "{}", bad_err);
+    assert!(bad_err.contains("--ref-prefix") && bad_err.contains("REF#0"), "{}", bad_err);
+
+    run_ok(Command::new(&bin)
+        .args(["index", "--ref-prefix", "REF", "--gfa"])
+        .arg(&gfa)
+        .arg("--out")
+        .arg(&idx));
+    let align = |index: &PathBuf, reads: &PathBuf, cmd: &str, flag: &str| {
+        let mut c = Command::new(&bin);
+        c.args([cmd, "-x", "hifi", "-t", "2", "--format", "sam", "--MD", flag])
+            .arg(index)
+            .arg("--reads")
+            .arg(reads);
+        c
+    };
+    let base = run_ok(&mut align(&idx, &reads_gz, "align", "--index")).stdout;
+    let base11 = sam_core(&base, 11);
+    let base10 = sam_core(&base, 10);
+    assert_eq!(base11.len(), 13);
+
+    // Gzip input is decoded in-process when no gzip/bgzip/pigz is on PATH.
+    let native = run_ok(align(&idx, &reads_gz, "align", "--index").env("PATH", "")).stdout;
+    assert_eq!(sam_core(&native, 11), base11, "built-in gzip decoder changed the output");
+
+    // Parse the FASTQ so the same reads can be rewritten as FASTA and BAM.
+    let mut fq = String::new();
+    flate2::read::MultiGzDecoder::new(fs::File::open(&reads_gz).unwrap())
+        .read_to_string(&mut fq)
+        .unwrap();
+    let lines: Vec<&str> = fq.lines().collect();
+    let recs: Vec<(&str, &[u8], &[u8])> = lines
+        .chunks(4)
+        .map(|c| (c[0][1..].split_whitespace().next().unwrap(), c[1].as_bytes(), c[3].as_bytes()))
+        .collect();
+    assert_eq!(recs.len(), 13);
+
+    // FASTA with wrapped sequence lines, plain and gzipped: same alignments, QUAL '*'.
+    let mut fa = String::new();
+    for (name, seq, _) in &recs {
+        fa.push_str(&format!(">{}\n", name));
+        for chunk in seq.chunks(60) {
+            fa.push_str(std::str::from_utf8(chunk).unwrap());
+            fa.push('\n');
+        }
+    }
+    let fa_path = tmp.join("reads.fa");
+    let fa_gz_path = tmp.join("reads.fa.gz");
+    fs::write(&fa_path, &fa).unwrap();
+    fs::write(&fa_gz_path, gz(fa.as_bytes())).unwrap();
+    for p in [&fa_path, &fa_gz_path] {
+        let out = run_ok(&mut align(&idx, p, "align", "--index")).stdout;
+        assert_eq!(sam_core(&out, 10), base10, "FASTA input {:?} changed the output", p);
+        assert!(sam_core(&out, 11).iter().all(|l| l.ends_with("\t*")));
+    }
+
+    // BAM: every other read is stored reverse-complemented (flag 16), and a supplementary
+    // record (flag 2048) is added that must be ignored. Output must match FASTQ incl. QUAL.
+    let mut bam = Vec::new();
+    bam.extend(b"BAM\x01");
+    let text = b"@HD\tVN:1.6\tSO:unsorted\n";
+    bam.extend((text.len() as u32).to_le_bytes());
+    bam.extend(text);
+    bam.extend(1u32.to_le_bytes()); // one reference, to check the dictionary is skipped
+    bam.extend(5u32.to_le_bytes());
+    bam.extend(b"chr1\0");
+    bam.extend(1000u32.to_le_bytes());
+    for (i, (name, seq, qual)) in recs.iter().enumerate() {
+        if i % 2 == 1 {
+            let rq: Vec<u8> = qual.iter().rev().copied().collect();
+            push_bam_record(&mut bam, name, 16, &revcomp(seq), &rq);
+        } else {
+            push_bam_record(&mut bam, name, 4, seq, qual);
+        }
+        if i == 0 {
+            push_bam_record(&mut bam, name, 2048, &seq[..50], &qual[..50]);
+        }
+    }
+    let bam_path = tmp.join("reads.bam");
+    fs::write(&bam_path, gz(&bam)).unwrap();
+    let out = run_ok(&mut align(&idx, &bam_path, "align", "--index")).stdout;
+    assert_eq!(sam_core(&out, 11), base11, "BAM input changed the output");
+    let out = run_ok(align(&idx, &bam_path, "align", "--index").env("PATH", "")).stdout;
+    assert_eq!(sam_core(&out, 11), base11, "BAM input via built-in decoder changed the output");
+
+    // Unrecognized input is a clean error.
+    let junk = tmp.join("junk.txt");
+    fs::write(&junk, "not reads\n").unwrap();
+    let o = align(&idx, &junk, "align", "--index").output().unwrap();
+    assert_eq!(o.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&o.stderr).contains("Unrecognized read input"));
+
+    // `align` takes a .wgs index and `align-wgs` takes a .tidx.
+    let manifest = tmp.join("chroms.tsv");
+    fs::write(&manifest, "chrMini\tmini.tidx\n").unwrap();
+    let wgs = tmp.join("genome.wgs");
+    run_ok(Command::new(&bin)
+        .args(["build-wgs", "--manifest"])
+        .arg(&manifest)
+        .arg("--out")
+        .arg(&wgs));
+    let wgs_ref = sam_core(&run_ok(&mut align(&wgs, &reads_gz, "align-wgs", "--wgs")).stdout, 11);
+    assert_eq!(wgs_ref.len(), 13);
+    let via_align = run_ok(&mut align(&wgs, &reads_gz, "align", "--index")).stdout;
+    assert_eq!(sam_core(&via_align, 11), wgs_ref);
+    let via_wgs = run_ok(&mut align(&idx, &reads_gz, "align-wgs", "--wgs")).stdout;
+    assert_eq!(sam_core(&via_wgs, 11), base11);
+
+    let _ = fs::remove_dir_all(&tmp);
+}
