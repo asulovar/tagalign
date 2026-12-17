@@ -261,6 +261,14 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             i += 1
             continue
 
+        # Skip GitHub-only <picture>...</picture> banner blocks (PDF renders its own print masthead)
+        if ln.strip().startswith("<picture>"):
+            while i < n and "</picture>" not in lines[i]:
+                i += 1
+            if i < n:
+                i += 1
+            continue
+
         # Horizontal rules
         if ln.strip() == "---":
             if in_abstract:
@@ -274,8 +282,13 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             raw_title = ln[2:].strip()
             doc_title = raw_title
             title = format_inline(raw_title)
+            banner_path = os.path.join(docs_dir, "assets", "tagalign-banner-light.svg")
             html_parts.append('<div class="title-block">')
-            html_parts.append('<div class="journal-kicker">TECHNICAL WHITE PAPER</div>')
+            if os.path.exists(banner_path):
+                banner_uri = img_to_data_uri(banner_path)
+                html_parts.append(
+                    f'<div class="brand-masthead"><img class="brand-banner" src="{banner_uri}" alt="TagAlign" /></div>'
+                )
             html_parts.append(f"<h1>{title}</h1>")
             i += 1
             while i < n and not lines[i].strip():
@@ -295,29 +308,45 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
                 html_parts.append("</div>")
                 in_abstract = False
             h2_raw = ln[3:].strip()
+            h2_id = re.sub(r"[^a-z0-9\s-]", "", h2_raw.lower()).strip().replace(" ", "-")
             h2_html = format_inline(h2_raw)
             if h2_raw == "Abstract":
-                html_parts.append('<div class="abstract-box">')
+                html_parts.append(f'<div id="{h2_id}" class="abstract-box">')
                 html_parts.append(f'<div class="abstract-label">{h2_html}</div>')
                 in_abstract = True
             elif h2_raw in ("Online Methods", "Methods", "5. Methods and Reproducibility", "Supplementary Information", "Supplemental Information"):
-                html_parts.append(f'<h2 class="page-break-before">{h2_html}</h2>')
+                html_parts.append(f'<h2 id="{h2_id}" class="page-break-before">{h2_html}</h2>')
             else:
-                html_parts.append(f"<h2>{h2_html}</h2>")
+                html_parts.append(f'<h2 id="{h2_id}">{h2_html}</h2>')
             i += 1
             continue
 
         # H3 subsection headers
         if ln.startswith("### "):
-            h3_html = format_inline(ln[4:].strip())
-            html_parts.append(f"<h3>{h3_html}</h3>")
+            h3_raw = ln[4:].strip()
+            h3_id = re.sub(r"[^a-z0-9\s-]", "", h3_raw.lower()).strip().replace(" ", "-")
+            h3_html = format_inline(h3_raw)
+            extra = ""
+            m_sn = re.match(r"^Supplementary Note (S\d+)\.", h3_raw)
+            m_st = re.match(r"^Supplementary Table (S\d+)\.", h3_raw)
+            if m_sn:
+                extra = f'<span id="note-{m_sn.group(1)}"></span>'
+            elif m_st:
+                extra = f'<span id="table-{m_st.group(1)}"></span>'
+            html_parts.append(f'<h3 id="{h3_id}">{extra}{h3_html}</h3>')
             i += 1
             continue
 
         # H4 sub-subsection headers
         if ln.startswith("#### "):
-            h4_html = format_inline(ln[5:].strip())
-            html_parts.append(f"<h4>{h4_html}</h4>")
+            h4_raw = ln[5:].strip()
+            h4_id = re.sub(r"[^a-z0-9\s-]", "", h4_raw.lower()).strip().replace(" ", "-")
+            h4_html = format_inline(h4_raw)
+            extra = ""
+            m_sub = re.match(r"^(S\d+[a-z])\.", h4_raw)
+            if m_sub:
+                extra = f'<span id="table-{m_sub.group(1)}"></span>'
+            html_parts.append(f'<h4 id="{h4_id}">{extra}{h4_html}</h4>')
             i += 1
             continue
 
@@ -353,7 +382,11 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             key = normalize_eq_key(expr)
             if key not in DISPLAY_EQUATIONS:
                 raise ValueError(f"Unmapped display equation: {key}")
-            html_parts.append(DISPLAY_EQUATIONS[key])
+            eq_html = DISPLAY_EQUATIONS[key]
+            m_eq = re.search(r'<span class="eq-num">\((\d+)\)</span>', eq_html)
+            if m_eq:
+                eq_html = eq_html.replace('<div class="eq-block">', f'<div id="eq-{m_eq.group(1)}" class="eq-block">', 1)
+            html_parts.append(eq_html)
             continue
 
         # Figure + caption grouped cleanly in a non-breaking <figure>
@@ -366,17 +399,22 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             while j < n and not lines[j].strip():
                 j += 1
             cap_html = ""
+            fig_id = ""
             if j < n and (
                 lines[j].startswith("**Figure ")
                 or lines[j].startswith("**Supplementary Figure ")
                 or lines[j].startswith("**Supplemental Figure ")
             ):
-                cap_html = f"<figcaption>{format_inline(lines[j].strip())}</figcaption>"
+                cap_line = lines[j].strip()
+                m_fig = re.match(r"^\*\*(?:Supplementary\s+|Supplemental\s+)?Figure\s+(S?\d+)\.", cap_line)
+                if m_fig:
+                    fig_id = f' id="fig-{m_fig.group(1)}"'
+                cap_html = f"<figcaption>{format_inline(cap_line)}</figcaption>"
                 i = j + 1
             else:
                 i += 1
             html_parts.append(
-                f'<figure class="paper-figure"><img src="{data_uri}" alt="{html.escape(alt_txt)}" />{cap_html}</figure>'
+                f'<figure{fig_id} class="paper-figure"><img src="{data_uri}" alt="{html.escape(alt_txt)}" />{cap_html}</figure>'
             )
             continue
 
@@ -436,7 +474,7 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
 
         # Ordered list (compact styling automatically under References)
         if re.match(r"^\d+\.\s+", ln):
-            is_refs = bool(html_parts and html_parts[-1] == "<h2>References</h2>")
+            is_refs = bool(html_parts and html_parts[-1].endswith(">References</h2>"))
             items = []
             while i < n and re.match(r"^\d+\.\s+", lines[i]):
                 items.append(f"<li>{format_inline(re.sub(r'^\d+\.\s+', '', lines[i]).strip())}</li>")
@@ -462,8 +500,9 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
         while k_next < n and not lines[k_next].strip():
             k_next += 1
         next_is_table = bool(k_next < n and lines[k_next].lstrip().startswith("|"))
-        if re.match(r"^\*\*(?:Supplementary\s+|Supplemental\s+)?Table\s+[S0-9]", para_text):
-            html_parts.append(f'<p class="table-title">{format_inline(para_text)}</p>')
+        m_tbl_title = re.match(r"^\*\*(?:Supplementary\s+|Supplemental\s+)?Table\s+(S?\d+[a-z]?)\.", para_text)
+        if m_tbl_title:
+            html_parts.append(f'<p id="table-{m_tbl_title.group(1)}" class="table-title">{format_inline(para_text)}</p>')
         elif next_is_table:
             html_parts.append(f'<p class="table-intro">{format_inline(para_text)}</p>')
         elif prev_was_table and para_text.startswith("*") and para_text.endswith("*") and not para_text.startswith("**"):
@@ -478,7 +517,74 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
     if in_abstract:
         html_parts.append("</div>")
 
+    logo_path = os.path.join(docs_dir, "assets", "tagalign-logo-light.svg")
+    if os.path.exists(logo_path):
+        logo_uri = img_to_data_uri(logo_path)
+        html_parts.append(
+            '<div class="doc-colophon">'
+            f'<img class="colophon-logo" src="{logo_uri}" alt="TagAlign" />'
+            '<span><strong>TagAlign v2.2.0-beta</strong> &middot; '
+            'Fast Long-Read Alignment Across Hundreds of Human Haplotypes &middot; '
+            '<a href="https://github.com/asulovar/tagalign">github.com/asulovar/tagalign</a></span>'
+            '</div>'
+        )
+
     body_html = "\n".join(html_parts)
+
+    # Auto-link internal Table/Figure/Note/Equation mentions in body paragraphs and captions
+    # without touching existing <a> links, headings, or table titles.
+    def _autolink_text(seg: str) -> str:
+        seg = re.sub(
+            r"\b(Supplementary\s+Note\s+(S\d+))\b",
+            r'<a class="xref" href="#note-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"\b(Supplementary\s+Figure\s+(S\d+)(?:[a-e](?:[,–-][a-e])*)?)\b",
+            r'<a class="xref" href="#fig-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"\b(Supplementary\s+Table\s+(S\d+[a-z]?))\b",
+            r'<a class="xref" href="#table-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"(?<!Supplementary )(?<!Supplemental )\b(Figure\s+(\d+)(?:[a-e](?:[,–-][a-e])*)?)\b",
+            r'<a class="xref" href="#fig-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"(?<!Supplementary )(?<!Supplemental )\b(Tables?\s+(\d+[a-z]?)(?:[–-][a-z])?)\b",
+            r'<a class="xref" href="#table-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"\b(Equation\s+\((\d+)\))",
+            r'<a class="xref" href="#eq-\2">\1</a>',
+            seg,
+        )
+        return seg
+
+    def _autolink_html(doc: str) -> str:
+        # Split out protected blocks (existing links, headings, table-titles, strong figure labels, HTML tags)
+        token_re = re.compile(
+            r"(<a\b[^>]*>.*?</a>|<h[1-4]\b[^>]*>.*?</h[1-4]>|<p\b[^>]*class=\"table-title\"[^>]*>.*?</p>|<strong>(?:Supplementary\s+|Supplemental\s+)?Figure\s+S?\d+\.[^<]*</strong>|<[^>]+>)",
+            re.DOTALL,
+        )
+        parts = token_re.split(doc)
+        for idx in range(0, len(parts), 2):
+            if parts[idx]:
+                parts[idx] = _autolink_text(parts[idx])
+        return "".join(parts)
+
+    body_html = _autolink_html(body_html)
+
+    # Fail-closed check: every internal #anchor href must resolve to a real id in the document
+    all_ids = set(re.findall(r'\bid="([^"]+)"', body_html))
+    broken_anchors = [h for h in re.findall(r'href="#([^"]+)"', body_html) if h not in all_ids]
+    assert not broken_anchors, f"Broken internal PDF anchors: {sorted(set(broken_anchors))}"
+
     plain_check = re.sub(r"<[^>]+>", " ", body_html)
     assert "$$" not in plain_check, "Found unrendered $$ in HTML!"
     assert r"\text{" not in plain_check and r"\lvert" not in plain_check, "Found unrendered LaTeX macro in HTML!"
@@ -506,17 +612,36 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
     padding: 0;
   }}
   .title-block {{
-    border-top: 3px solid #122D3F;
-    padding-top: 9pt;
     margin-bottom: 10pt;
   }}
-  .journal-kicker {{
-    font-family: "DM Mono", "DejaVu Sans Mono", monospace;
+  .brand-masthead {{
+    display: flex;
+    align-items: center;
+    padding-bottom: 7pt;
+    margin-bottom: 10pt;
+    border-bottom: 1.5px solid #122D3F;
+  }}
+  .brand-banner {{
+    display: block;
+    height: 32pt;
+    width: auto;
+  }}
+  .doc-colophon {{
+    display: flex;
+    align-items: center;
+    gap: 7pt;
+    margin-top: 12pt;
+    padding-top: 7pt;
+    border-top: 0.75px solid #DAE4EA;
+    font-family: "DM Sans", "Liberation Sans", sans-serif;
     font-size: 7.4pt;
-    font-weight: 400;
-    letter-spacing: 0.12em;
-    color: #00776E;
-    margin-bottom: 5pt;
+    color: #3F596B;
+    break-inside: avoid;
+  }}
+  .colophon-logo {{
+    height: 15pt;
+    width: 15pt;
+    flex-shrink: 0;
   }}
   h1 {{
     font-family: "Lora", "Liberation Serif", Georgia, serif;
@@ -616,6 +741,10 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
   }}
   a {{
     color: #00776E;
+    text-decoration: none;
+  }}
+  a.xref {{
+    color: #005C56;
     text-decoration: none;
   }}
   .math-inline {{
@@ -781,7 +910,7 @@ def validate_rendered_html(html_str: str, repo_root=None) -> None:
         raise ValueError("Unexpanded placeholder token found in rendered HTML")
     if "{,}" in stripped:
         raise ValueError("Unrendered LaTeX '{,}' grouping found in rendered HTML")
-    body_before_refs = stripped.split("<h2>References</h2>", 1)[0]
+    body_before_refs = re.split(r"<h2\b[^>]*>References</h2>", stripped, maxsplit=1)[0]
     if "Nature Methods" in body_before_refs or "Brief Communication" in body_before_refs:
         raise ValueError("Forbidden journal label found in rendered white paper body")
     for banned in ("negative tax", "negative-tax", "gnu time", "tagidx06", "per-sample indexing tax", "competitor", "prior art", "edlib"):
@@ -922,10 +1051,18 @@ def main():
     html_str = markdown_to_html(md_text, docs_dir)
     validate_rendered_html(html_str, repo_root=repo_root)
 
+    header_logo_path = os.path.join(docs_dir, "assets", "tagalign-logo-light.svg")
+    header_logo_html = ""
+    if os.path.exists(header_logo_path):
+        header_logo_uri = img_to_data_uri(header_logo_path)
+        header_logo_html = (
+            f'<img src="{header_logo_uri}" style="width:11px;height:11px;vertical-align:-2px;margin-right:4.5px;" />'
+        )
     header_tpl = (
         '<div style="width:100%;font-family:DM Sans,Liberation Sans,sans-serif;font-size:6.9pt;'
-        'color:#3F596B;padding:0 0.64in;display:flex;justify-content:space-between;">'
-        '<span>Sulovari — TagAlign Technical White Paper (v2.2.0-beta)</span>'
+        'color:#3F596B;padding:0 0.64in;display:flex;justify-content:space-between;align-items:center;">'
+        f'<span style="display:inline-flex;align-items:center;">{header_logo_html}'
+        '<span>Sulovari — TagAlign (v2.2.0-beta)</span></span>'
         '<span>Fast Long-Read Alignment Across Hundreds of Human Haplotypes</span></div>'
     )
     footer_tpl = (

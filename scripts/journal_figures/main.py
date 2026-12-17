@@ -99,16 +99,27 @@ def first():
     line(42,191,42,292)
     axis(42,240,292,[(42+22*i,i) for i in range(0,9,2)],'Chromosome 20 index size (GiB)')
     hist=P['bubble']['walk_length_histogram']
-    mid(393,182,'chr20:25,544,091',b=True)
-    for j,(v,n) in enumerate(hist.items()):
-        x=[312,362,436,486][j]
-        col=M if j<2 else T
-        for k in range(n):
-            circ(x+(k%5-(min(5,n-5*(k//5))-1)/2)*5,287-(k//5)*4.72,1.92,col)
-        mid(x,279-((n-1)//5)*4.72,f'n = {n}',sz=6)
-    axis(288,511,292,[(x,f'{int(v):,}') for x,v in zip([312,362,436,486],hist)],'Path length between flanking nodes (bp)')
-    for x1,x2,z in [(296,378,'Short paths'),(420,502,'Long paths')]:
-        mid((x1+x2)/2,194,z);path(f'M{x1} 200v-2h{x2-x1}v2',M,.45)
+    n_short=sum(v for k,v in hist.items() if int(k)<5000)
+    n_long=sum(v for k,v in hist.items() if int(k)>=5000)
+    short_kb=1.913; long_kb=10.287; delta_kb=long_kb-short_kb
+    mid(398,182,'GRCh38 chr20:25,544,091 (89 HPRC v1.1 haplotypes)',b=True)
+    x0=294; x1=510; sc=(x1-x0)/12.0
+    xs=x0+short_kb*sc; xl=x0+long_kb*sc
+    # Row 1: Reference-length haplotypes (GRCh38 + 77 haplotypes)
+    y1=218
+    text(x0+3,y1-9,f'GRCh38 + {n_short-1} haplotypes (n = {n_short}; 1,913–1,914 bp)',sz=6,b=True,c=M)
+    rect(x0,y1-5,xs-x0,12,M)
+    line(xs,y1+1,xl,y1+1,O,.75,'2.5,2')
+    line(xl,y1-3,xl,y1+5,O,.7)
+    mid((xs+xl)/2,y1+11,f'+{delta_kb:.2f} kb absent from GRCh38',sz=5.8,c=O,b=True)
+    # Row 2: Insertion-bearing donor haplotypes (e.g. HG00741#2)
+    y2=264
+    text(x0+3,y2-9,f'{n_long} donor haplotypes, e.g. HG00741#2 (n = {n_long}; 10,287–10,288 bp)',sz=6,b=True,c=T)
+    rect(x0,y2-5,xs-x0,12,G)
+    rect(xs,y2-5,xl-xs,12,T)
+    mid((xs+xl)/2,y2+3,'+8.37 kb alignment template (0 bp gap)',sz=5.8,c=white,b=True)
+    line(x0,196,x0,292)
+    axis(x0,x1,292,[(x0+i*sc,i) for i in range(0,13,2)],'Path length between shared flanking nodes (kb)')
     end(1)
 
 def second():

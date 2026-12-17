@@ -153,112 +153,31 @@
 <line x1="218" y1="292" x2="218" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
 <text x="218" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">8</text>
 <text x="141.0" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chromosome 20 index size (GiB)</text>
-<text x="393" y="182" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">chr20:25,544,091</text>
-<circle cx="302.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="282.28" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="277.56" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="272.84" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="268.12" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="263.4" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="258.68" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="253.96" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="249.24" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="244.52" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="239.8" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="235.08" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="230.36" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="225.64" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="302.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="307.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="317.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="322.0" cy="220.92000000000002" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="312.0" cy="216.2" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<text x="312" y="208.2" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 76</text>
-<circle cx="359.5" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<circle cx="364.5" cy="287.0" r="1.92" fill="#424950" stroke="none" stroke-width="0.5"/>
-<text x="362" y="279.0" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 2</text>
-<circle cx="426.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="431.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="436.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="441.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="446.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<text x="436" y="279.0" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 5</text>
-<circle cx="476.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="481.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="486.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="491.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="496.0" cy="287.0" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<circle cx="486.0" cy="282.28" r="1.92" fill="#007C78" stroke="none" stroke-width="0.5"/>
-<text x="486" y="274.28" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">n = 6</text>
-<line x1="288" y1="292" x2="511" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
-<line x1="312" y1="292" x2="312" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
-<text x="312" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1,913</text>
-<line x1="362" y1="292" x2="362" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
-<text x="362" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1,914</text>
-<line x1="436" y1="292" x2="436" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
-<text x="436" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10,287</text>
-<line x1="486" y1="292" x2="486" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
-<text x="486" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10,288</text>
-<text x="399.5" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Path length between flanking nodes (bp)</text>
-<text x="337.0" y="194" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Short paths</text>
-<path d="M296 200v-2h82v2" fill="none" stroke="#424950" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="none"/>
-<text x="461.0" y="194" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Long paths</text>
-<path d="M420 200v-2h82v2" fill="none" stroke="#424950" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="398" y="182" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">GRCh38 chr20:25,544,091 (89 HPRC v1.1 haplotypes)</text>
+<text x="297" y="209" font-size="6" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#424950" text-anchor="start">GRCh38 + 77 haplotypes (n = 78; 1,913–1,914 bp)</text>
+<rect x="294" y="213" width="34.43399999999997" height="12" fill="#424950" stroke="none" stroke-width="0.5"/>
+<line x1="328.43399999999997" y1="219" x2="479.16600000000005" y2="219" stroke="#CC6419" stroke-width="0.75" stroke-dasharray="2.5,2"/>
+<line x1="479.16600000000005" y1="215" x2="479.16600000000005" y2="223" stroke="#CC6419" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="403.8" y="229" font-size="5.8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#CC6419" text-anchor="middle">+8.37 kb absent from GRCh38</text>
+<text x="297" y="255" font-size="6" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#007C78" text-anchor="start">11 donor haplotypes, e.g. HG00741#2 (n = 11; 10,287–10,288 bp)</text>
+<rect x="294" y="259" width="34.43399999999997" height="12" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="328.43399999999997" y="259" width="150.73200000000008" height="12" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="403.8" y="267" font-size="5.8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#ffffff" text-anchor="middle">+8.37 kb alignment template (0 bp gap)</text>
+<line x1="294" y1="196" x2="294" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="294" y1="292" x2="510" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="294.0" y1="292" x2="294.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="294.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">0</text>
+<line x1="330.0" y1="292" x2="330.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="330.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">2</text>
+<line x1="366.0" y1="292" x2="366.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="366.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">4</text>
+<line x1="402.0" y1="292" x2="402.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="402.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6</text>
+<line x1="438.0" y1="292" x2="438.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="438.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">8</text>
+<line x1="474.0" y1="292" x2="474.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="474.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10</text>
+<line x1="510.0" y1="292" x2="510.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="510.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">12</text>
+<text x="402.0" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Path length between shared flanking nodes (kb)</text>
 </svg>
