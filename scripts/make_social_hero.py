@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate a minimalist, editorial 16:9 social launch graphic (2400x1350 PNG)
+Generate a minimalist, zero-ambiguity 16:9 social launch graphic (2400x1350 PNG)
 for TagAlign v2.2.0-beta directly from benchmarks/v2.2.0_results_manifest.json.
 """
 
@@ -50,7 +50,7 @@ def main():
     delta_hifi = r_hu(ta_h458 - ta_h1, 1)
     delta_ont = r_hu(ta_o458 - ta_o1, 1)
 
-    # Verified headline comparisons (458 haps HiFi & 90 haps WGS)
+    # Verified headline comparisons
     spd_vg = h_t["vg_sampled_h458"]["median_wall_s"] / h_t["tagalign_h458"]["median_wall_s"]
     spd_vg_tot = (
         h_t["vg_sampled_h458"]["median_wall_s"]
@@ -76,12 +76,12 @@ def main():
     mm_wgs_min = round(mm_wgs["e2e_sorted_indexed_bam_min"])
     cpu_red = round((1 - ta_wgs["aligner_process"]["total_cpu_hrs"] / mm_wgs["aligner_process"]["total_cpu_hrs"]) * 100)
     ta_usd = ta_wgs["est_e2e_gcp_usd_n2_highmem_32"]
+    mm_usd = mm_wgs["est_e2e_gcp_usd_n2_highmem_32"]
 
     # SVG scaling chart geometry (viewBox 0 0 685 385)
-    # Linear x-axis from 1 to 458 haplotypes so the 436x jump is visually truthful!
     x0, x1 = 58.0, 468.0
     y_top, y_bot = 42.0, 326.0
-    y_max = 290.0  # covers 0 to 290 s cleanly (vg sampled 260.2s sits comfortably below top)
+    y_max = 290.0
 
     def sx(h: float) -> float:
         return x0 + (h - 1.0) / (458.0 - 1.0) * (x1 - x0)
@@ -89,7 +89,6 @@ def main():
     def sy(sec: float) -> float:
         return y_bot - (sec / y_max) * (y_bot - y_top)
 
-    # Precompute points
     x_1, x_90, x_458 = sx(1), sx(90), sx(458)
     y_ta_h1, y_ta_h90, y_ta_h458 = sy(ta_h1), sy(ta_h90), sy(ta_h458)
     y_ta_o1, y_ta_o90, y_ta_o458 = sy(ta_o1), sy(ta_o90), sy(ta_o458)
@@ -107,7 +106,7 @@ def main():
         )
 
     chart_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 385" width="100%" height="100%">
-      <text x="{x0:.1f}" y="22" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.5" fill="#526875">Alignment time (lower is faster)</text>
+      <text x="{x0:.1f}" y="22" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.5" fill="#526875">Chromosome 20 alignment time (lower is faster)</text>
       {''.join(grid_lines)}
 
       <!-- X-axis ticks & labels -->
@@ -122,8 +121,8 @@ def main():
       <!-- minimap2 GRCh38 single-genome baseline -->
       <line x1="{x0:.1f}" y1="{y_mm:.1f}" x2="{x1+10:.1f}" y2="{y_mm:.1f}" stroke="#879BA8" stroke-width="1.8" stroke-dasharray="6 5"/>
       <circle cx="{x_1:.1f}" cy="{y_mm:.1f}" r="5.5" fill="#FFFFFF" stroke="#647885" stroke-width="2.4"/>
-      <text x="{x1+18:.1f}" y="{y_mm-2:.1f}" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.5" fill="#526875">minimap2</text>
-      <text x="{x1+18:.1f}" y="{y_mm+14:.1f}" font-family="DM Sans, sans-serif" font-size="11.2" fill="#738A98">186.0 s (1 hap · GRCh38)</text>
+      <text x="{x1+18:.1f}" y="{y_mm-2:.1f}" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.5" fill="#526875">minimap2 · HiFi</text>
+      <text x="{x1+18:.1f}" y="{y_mm+14:.1f}" font-family="DM Sans, sans-serif" font-size="11.2" fill="#738A98">{mm_h1:.1f} s (1 hap · GRCh38)</text>
 
       <!-- vg Giraffe sampled (90 -> 458 haps, alignment only) -->
       <line x1="{x_90:.1f}" y1="{y_vg_90:.1f}" x2="{x_458:.1f}" y2="{y_vg_458:.1f}" stroke="#8B5E83" stroke-width="2.6" stroke-linecap="round"/>
@@ -150,11 +149,6 @@ def main():
       <circle cx="{x_458:.1f}" cy="{y_ta_h458:.1f}" r="6.5" fill="#007B77" stroke="#FFFFFF" stroke-width="2"/>
       <text x="{x1+18:.1f}" y="{y_ta_h458+16:.1f}" font-family="DM Sans, sans-serif" font-weight="700" font-size="13.5" fill="#006662">TagAlign · HiFi</text>
       <text x="{x1+18:.1f}" y="{y_ta_h458+32:.1f}" font-family="DM Mono, monospace" font-size="11.2" fill="#006662">{ta_h1:.1f} → {ta_h458:.1f}s (+{delta_hifi:.1f}s)</text>
-
-      <!-- Clean inline gap callout between minimap2 and TagAlign -->
-      <line x1="{x_458-54:.1f}" y1="{y_mm+8:.1f}" x2="{x_458-54:.1f}" y2="{y_ta_o458-22:.1f}" stroke="#007B77" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
-      <text x="{x_458-64:.1f}" y="{(y_mm + y_ta_o458)/2 - 4:.1f}" text-anchor="end" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.2" fill="#007B77">7.1× faster than linear minimap2</text>
-      <text x="{x_458-64:.1f}" y="{(y_mm + y_ta_o458)/2 + 12:.1f}" text-anchor="end" font-family="DM Sans, sans-serif" font-size="11.2" fill="#5A7383">while searching 458 haplotypes</text>
     </svg>"""
 
     logo_uri = f"data:image/svg+xml;base64,{b64_file(ASSETS / 'tagalign-logo-light.svg')}"
@@ -219,22 +213,14 @@ def main():
   h1 {{
     font-family: 'Lora', serif;
     font-weight: 700;
-    font-size: 36px;
+    font-size: 38px;
     line-height: 1.14;
     letter-spacing: -0.015em;
     color: #102735;
-    margin-bottom: 6px;
+    margin-bottom: 24px;
   }}
   h1 span {{
     color: #007B77;
-  }}
-  .deck {{
-    font-size: 15.5px;
-    color: #4D6777;
-    margin-bottom: 24px;
-  }}
-  .deck strong {{
-    color: #102735;
   }}
   .main {{
     display: grid;
@@ -245,7 +231,7 @@ def main():
     min-height: 0;
   }}
   .chart-wrap {{
-    height: 385px;
+    height: 410px;
     display: flex;
     align-items: center;
   }}
@@ -255,19 +241,27 @@ def main():
     justify-content: center;
     border-left: 1.5px solid #E5EDF1;
     padding-left: 36px;
-    height: 340px;
-    gap: 26px;
+    height: 376px;
+    gap: 24px;
   }}
   .stat {{
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
+  }}
+  .eyebrow {{
+    font-family: 'DM Mono', monospace;
+    font-size: 10.8px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6B8291;
+    margin-bottom: 1px;
   }}
   .stat-num {{
     font-family: 'DM Sans', sans-serif;
     font-weight: 700;
     font-size: 29px;
-    line-height: 1.1;
+    line-height: 1.12;
     letter-spacing: -0.02em;
     color: #102735;
   }}
@@ -275,8 +269,8 @@ def main():
     color: #007B77;
   }}
   .stat-label {{
-    font-size: 13.5px;
-    line-height: 1.38;
+    font-size: 13.8px;
+    line-height: 1.4;
     color: #4E6878;
   }}
   .stat-label strong {{
@@ -288,20 +282,15 @@ def main():
     width: 100%;
   }}
   .footer {{
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #E8EFF3;
+    margin-top: 10px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    font-size: 12px;
-    color: #6B8291;
   }}
   .footer-url {{
     font-family: 'DM Mono', monospace;
-    font-size: 12.5px;
+    font-size: 13px;
     color: #007B77;
-    font-weight: 400;
   }}
 </style>
 </head>
@@ -316,9 +305,6 @@ def main():
   </div>
 
   <h1>Search <span>458 human haplotypes</span> almost as fast as one</h1>
-  <div class="deck">
-    <strong>436× more reference sequence</strong> on chromosome 20 added just <strong>+{delta_hifi:.1f} s</strong> (HiFi) and <strong>+{delta_ont:.1f} s</strong> (ONT) — with zero per-sample re-indexing.
-  </div>
 
   <div class="main">
     <div class="chart-wrap">
@@ -327,38 +313,40 @@ def main():
 
     <div class="stats">
       <div class="stat">
+        <div class="eyebrow">Chr20 · vs. sampled vg Giraffe (458 haps)</div>
         <div class="stat-num"><span>{spd_vg:.1f}×</span> faster · <span>{ram_red}%</span> less RAM</div>
-        <div class="stat-label">vs. sampled vg Giraffe at 458 haplotypes on HiFi (<strong>{spd_vg_tot:.0f}×</strong> faster including sample prep).</div>
+        <div class="stat-label">Alignment time on HiFi (<strong>{spd_vg_tot:.0f}×</strong> faster including sample prep).</div>
       </div>
 
       <div class="divider"></div>
 
       <div class="stat">
+        <div class="eyebrow">Chr20 · Variant calling vs. sampled vg</div>
         <div class="stat-num"><span>{ind_red}%</span> fewer indel errors</div>
-        <div class="stat-label"><strong>{tr_red}%</strong> fewer in tandem repeats and <strong>{sv_fp_red}%</strong> fewer SV false positives vs. sampled vg (unmodified GRCh38 callers).</div>
+        <div class="stat-label"><strong>{tr_red}%</strong> fewer in tandem repeats · <strong>{sv_fp_red}%</strong> fewer SV FPs.</div>
       </div>
 
       <div class="divider"></div>
 
       <div class="stat">
-        <div class="stat-num"><span>2×</span> faster whole genome</div>
-        <div class="stat-label"><strong>{ta_wgs_min} vs. {mm_wgs_min} min</strong> to sorted 30× HiFi BAM (90 haps vs. minimap2) · <strong>{cpu_red}%</strong> fewer CPU-hrs · ~${ta_usd:.2f} GCP.</div>
+        <div class="eyebrow">Whole genome · vs. linear minimap2</div>
+        <div class="stat-num"><span>{ta_wgs_min}</span> vs. {mm_wgs_min} min to BAM</div>
+        <div class="stat-label">90 haps vs. GRCh38 · <strong>{cpu_red}%</strong> fewer CPU-hrs · ~${ta_usd:.2f}.</div>
       </div>
     </div>
   </div>
 
   <div class="footer">
-    <span>Single-donor beta (HG002) · Open v2.3 priorities: segmental-duplication SNPs &amp; WGS memory</span>
     <span class="footer-url">github.com/asulovar/tagalign</span>
   </div>
 </body>
 </html>"""
 
-    tmp_html = Path("/tmp/tagalign_launch_card_min.html")
+    tmp_html = Path("/tmp/tagalign_launch_card_final.html")
     tmp_html.write_text(html, encoding="utf-8")
 
     out_repo = ASSETS / "tagalign_launch_card.png"
-    out_art = Path("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/c62e25de-2a6a-43e3-bcf0-2a1293ce1b8c/tagalign_launch_card.png")
+    art_dir = Path("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/c62e25de-2a6a-43e3-bcf0-2a1293ce1b8c")
 
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox"])
@@ -367,8 +355,9 @@ def main():
         page.screenshot(path=str(out_repo))
         b.close()
 
-    shutil.copy2(out_repo, out_art)
-    print(f"Rendered minimalist 2400x1350 launch card -> {out_repo} ({out_repo.stat().st_size/1024:.1f} KiB)")
+    shutil.copy2(out_repo, art_dir / "tagalign_launch_card.png")
+    shutil.copy2(out_repo, art_dir / "tagalign_launch_card_final.png")
+    print(f"Rendered ultra-clean minimalist launch card -> {out_repo} ({out_repo.stat().st_size/1024:.1f} KiB)")
 
 
 if __name__ == "__main__":
