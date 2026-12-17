@@ -21,6 +21,36 @@ fn test_cli_help_version_and_missing_args_no_panic() {
 
     let h = Command::new(&bin).arg("--help").output().unwrap();
     assert!(h.status.success());
+    let h_out = String::from_utf8_lossy(&h.stdout);
+    assert!(h_out.contains("Commands:"), "--help must print to stdout: {}", h_out);
+
+    // Every subcommand has its own help that documents its own flags.
+    for (cmd, flag) in [
+        ("index", "--tag-rate"),
+        ("align", "--copy-comment"),
+        ("align-wgs", "--wgs"),
+        ("build-wgs", "--manifest"),
+        ("upgrade", "--in"),
+    ] {
+        for argv in [vec![cmd, "--help"], vec!["help", cmd]] {
+            let o = Command::new(&bin).args(&argv).output().unwrap();
+            assert!(o.status.success(), "{:?} should exit 0", argv);
+            let text = String::from_utf8_lossy(&o.stdout);
+            assert!(
+                text.contains(&format!("tagalign {}", cmd)) && text.contains(flag),
+                "{:?} help is missing '{}': {}",
+                argv,
+                flag,
+                text
+            );
+        }
+    }
+
+    // A stray flag in command position is reported as an option, not a subcommand.
+    let bogus = Command::new(&bin).arg("--bogus").output().unwrap();
+    assert_eq!(bogus.status.code(), Some(2));
+    let bogus_err = String::from_utf8_lossy(&bogus.stderr);
+    assert!(bogus_err.contains("unknown option '--bogus'"), "{}", bogus_err);
 
     // Missing required flags must exit cleanly with code 2, NOT panic!
     let bad = Command::new(&bin).arg("align").arg("--index").output().unwrap();
