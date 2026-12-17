@@ -96,31 +96,165 @@ fn spawn_stdout_writer(
     (tx, handle)
 }
 
-fn print_usage() {
-    eprintln!(
-        "tagalign v{} — Graphless Compressed Pangenome Long-Read Aligner (HiFi & ONT)\n\
-         \n\
-         Usage:\n\
-           tagalign index     --gfa <in.gfa> --out <out.tidx> [--ref-prefix GRCh38] [--max-haps N] [--tag-rate 16] [--pfp|--sais] [--no-canonicalize]\n\
-           tagalign align     --index <in.tidx> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-y] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N] [--ref-name NAME]\n\
-           tagalign upgrade   --in <old.tidx> --out <new_v5.tidx>\n\
-           tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [--window 61]\n\
-           tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [-x hifi|ont|ont-duplex] [-t <threads>] [--format paf|sam] [--MD] [-y] [-R <@RG>] [--cigar-m] [--secondary N] [--no-supplementary] [--stride N]\n\
-         \n\
-         Presets (-x / --preset):\n\
-           hifi               PacBio HiFi / CCS reads (default: stride 300, affine +2/-8, O1=12,E1=4,O2=52,E2=2)\n\
-           ont                Oxford Nanopore R10.4.1 simplex reads (stride 80, k_min=15, affine +2/-4, O1=4,E1=2,O2=24,E2=1)\n\
-           ont-duplex         Oxford Nanopore R10.4.1 duplex reads (stride 180, k_min=17, affine +2/-6, O1=8,E1=4,O2=48,E2=2)\n\
-         \n\
-         Options:\n\
-           -h, --help         Show this help message and exit\n\
-           -V, --version      Show version and exit",
-        env!("CARGO_PKG_VERSION")
-    );
+const USAGE_BODY: &str = "\
+Usage:
+  tagalign <command> [options]
+
+Commands:
+  index       Build a single-chromosome index (.tidx) from a pangenome GFA
+  align       Align reads to one .tidx index
+  build-wgs   Combine per-chromosome .tidx indexes into a whole-genome index (.wgs)
+  align-wgs   Align reads to a whole-genome .wgs index
+  upgrade     Rewrite an older .tidx in the current on-disk format
+
+Quick start:
+  tagalign index --gfa panel.gfa --ref-prefix GRCh38 --out panel.tidx
+  tagalign align --index panel.tidx --reads reads.fastq.gz -x hifi -t 8 --format sam > out.sam
+
+Presets (-x / --preset):
+  hifi        PacBio HiFi / CCS reads (default: stride 300, affine +2/-8, O1=12,E1=4,O2=52,E2=2)
+  ont         Oxford Nanopore R10.4.1 simplex reads (stride 80, k_min=15, affine +2/-4, O1=4,E1=2,O2=24,E2=1)
+  ont-duplex  Oxford Nanopore R10.4.1 duplex reads (stride 180, k_min=17, affine +2/-6, O1=8,E1=4,O2=48,E2=2)
+
+Options:
+  -h, --help     Show this help and exit
+  -V, --version  Show version and exit
+
+Run 'tagalign <command> --help' for the options of one command.";
+
+const HELP_INDEX: &str = "\
+Build a single-chromosome index (.tidx) from a pangenome GFA.
+
+Usage:
+  tagalign index --gfa <in.gfa> --out <out.tidx> [options]
+
+Required:
+  -g, --gfa <FILE>      Input GFA with S lines and P or W haplotype paths
+  -o, --out <FILE>      Output index file
+
+Options:
+      --ref-prefix <S>  Text that identifies the reference path name [GRCh38]
+      --max-haps <N>    Keep only the first N haplotypes, reference included [all]
+      --tag-rate <N>    Store one position tag every N bases, 1 to 128. Larger
+                        values give a smaller index and slower lookups [16]
+      --pfp             Force the prefix-free parsing builder (low RAM, large panels)
+      --sais            Force the SA-IS builder (fast, small panels)
+                        The builder is chosen from the panel size by default.
+      --no-canonicalize Keep the GFA's node orientations as written
+  -h, --help            Show this help and exit
+
+Example:
+  tagalign index --gfa chr20.gfa --ref-prefix GRCh38 --out chr20.tidx";
+
+const ALIGN_COMMON_OPTS: &str = "\
+\x20 -x, --preset <P>      Read type: hifi, ont or ont-duplex [hifi]
+  -t, --threads <N>     Worker threads [2]
+  -f, --format <F>      Output format: paf or sam [paf]
+      --MD              Add the MD tag to SAM records
+  -R, --rg <LINE>       SAM read group, e.g. '@RG\\tID:run1\\tSM:HG002'
+  -y, --copy-comment    Copy FASTQ header comments to the output records
+      --cigar-m         Write M in CIGAR strings instead of = and X
+      --secondary <N>   Emit up to N secondary alignments (FLAG 256) [0]
+      --no-supplementary
+                        Do not emit split-read supplementary records (FLAG 2048)
+      --stride <N>      Distance in bases between seed probes on a read.
+                        Overrides the preset; smaller is more sensitive and slower";
+
+const ALIGN_ADVANCED_OPTS: &str = "\
+Advanced:
+      --single-piece-gap  Use a one-piece affine gap model instead of two-piece
+      --no-polish         Skip the alignment polishing step";
+
+fn usage_text() -> String {
+    format!(
+        "tagalign v{} — Graphless Compressed Pangenome Long-Read Aligner (HiFi & ONT)\n\n{}",
+        env!("CARGO_PKG_VERSION"),
+        USAGE_BODY
+    )
+}
+
+/// Help text for one subcommand, or `None` if the name is not a subcommand.
+fn command_help(cmd: &str) -> Option<String> {
+    match cmd {
+        "index" => Some(HELP_INDEX.to_string()),
+        "align" => Some(format!(
+            "Align reads to one .tidx index. Output goes to standard output.\n\
+             \n\
+             Usage:\n  tagalign align --index <in.tidx> --reads <in.fastq[.gz]|-> [options]\n\
+             \n\
+             Required:\n\
+             \x20 -i, --index <FILE>    Index built by 'tagalign index'\n\
+             \x20 -r, --reads <FILE>    FASTQ, optionally gzipped; '-' reads standard input\n\
+             \n\
+             Options:\n{}\n\
+             \x20     --ref-name <NAME> Reference name to write instead of the indexed path name\n\
+             \x20 -h, --help            Show this help and exit\n\
+             \n{}\n\
+             \n\
+             Example:\n\
+             \x20 tagalign align --index chr20.tidx --reads reads.fastq.gz -x hifi -t 8 \\\n\
+             \x20   --format sam --MD | samtools sort -o out.bam -",
+            ALIGN_COMMON_OPTS, ALIGN_ADVANCED_OPTS
+        )),
+        "align-wgs" => Some(format!(
+            "Align reads to a whole-genome .wgs index. Output goes to standard output.\n\
+             \n\
+             Usage:\n  tagalign align-wgs --wgs <genome.wgs> --reads <in.fastq[.gz]|-> [options]\n\
+             \n\
+             Required:\n\
+             \x20 -w, --wgs <FILE>      Index built by 'tagalign build-wgs'\n\
+             \x20 -r, --reads <FILE>    FASTQ, optionally gzipped; '-' reads standard input\n\
+             \n\
+             Options:\n{}\n\
+             \x20 -h, --help            Show this help and exit\n\
+             \n{}\n\
+             \n\
+             Example:\n\
+             \x20 tagalign align-wgs --wgs genome.wgs --reads reads.fastq.gz -x hifi -t 24 \\\n\
+             \x20   --format sam --MD | samtools sort -o out.bam -",
+            ALIGN_COMMON_OPTS, ALIGN_ADVANCED_OPTS
+        )),
+        "build-wgs" => Some(
+            "Combine per-chromosome .tidx indexes into one whole-genome index (.wgs).\n\
+             \n\
+             Usage:\n  tagalign build-wgs --manifest <chroms.tsv> --out <genome.wgs> [options]\n\
+             \n\
+             Required:\n\
+             \x20 -m, --manifest <FILE> Tab-separated file: chromosome name, then .tidx path.\n\
+             \x20                       Relative paths are resolved from the manifest's folder\n\
+             \x20 -o, --out <FILE>      Output whole-genome index\n\
+             \n\
+             Options:\n\
+             \x20 -w, --window <N>      Minimizer window used to route reads to chromosomes [61]\n\
+             \x20 -h, --help            Show this help and exit"
+                .to_string(),
+        ),
+        "upgrade" => Some(
+            "Rewrite an older .tidx index in the current on-disk format.\n\
+             \n\
+             Usage:\n  tagalign upgrade --in <old.tidx> --out <new.tidx>\n\
+             \n\
+             Required:\n\
+             \x20 -i, --in <FILE>       Existing index\n\
+             \x20 -o, --out <FILE>      Upgraded index to write\n\
+             \n\
+             Options:\n\
+             \x20 -h, --help            Show this help and exit"
+                .to_string(),
+        ),
+        _ => None,
+    }
+}
+
+/// Print a subcommand's help to stdout and exit 0 (the user asked for it).
+fn help_exit(cmd: &str) -> ! {
+    println!("{}", command_help(cmd).unwrap_or_else(usage_text));
+    std::process::exit(0);
 }
 
 fn cli_err(msg: &str) -> ! {
     eprintln!("tagalign: error: {}", msg);
+    eprintln!("Run 'tagalign --help' or 'tagalign <command> --help' for usage.");
     std::process::exit(2);
 }
 
@@ -299,16 +433,25 @@ fn emit_read_records(
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        print_usage();
+        eprintln!("{}", usage_text());
         std::process::exit(2);
     }
     let full_cmd = args.join(" ");
 
     let res = match args[1].as_str() {
-        "-h" | "--help" | "help" => {
-            print_usage();
+        "-h" | "--help" => {
+            println!("{}", usage_text());
             std::process::exit(0);
         }
+        // `tagalign help` and `tagalign help <command>`
+        "help" => match args.get(2) {
+            None => {
+                println!("{}", usage_text());
+                std::process::exit(0);
+            }
+            Some(c) if command_help(c).is_some() => help_exit(c),
+            Some(c) => cli_err(&format!("unknown command '{}'", c)),
+        },
         "-V" | "--version" => {
             println!("tagalign {}", env!("CARGO_PKG_VERSION"));
             std::process::exit(0);
@@ -318,11 +461,11 @@ fn main() {
         "upgrade" => cmd_upgrade(&args[2..]),
         "build-wgs" => cmd_build_wgs(&args[2..]),
         "align-wgs" => cmd_align_wgs(&args[2..], &full_cmd),
-        other => {
-            eprintln!("tagalign: error: unknown subcommand '{}'\n", other);
-            print_usage();
-            std::process::exit(2);
-        }
+        other if other.starts_with('-') => cli_err(&format!(
+            "unknown option '{}' (expected a command first, e.g. 'tagalign align ...')",
+            other
+        )),
+        other => cli_err(&format!("unknown command '{}'", other)),
     };
 
     if let Err(e) = res {
@@ -337,10 +480,7 @@ fn cmd_upgrade(args: &[String]) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-h" | "--help" => {
-                print_usage();
-                std::process::exit(0);
-            }
+            "-h" | "--help" => help_exit("upgrade"),
             "--in" | "-i" => {
                 let v = next_arg(args, &mut i, "--in");
                 in_path = Some(PathBuf::from(v));
@@ -386,10 +526,7 @@ fn cmd_index(args: &[String]) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-h" | "--help" => {
-                print_usage();
-                std::process::exit(0);
-            }
+            "-h" | "--help" => help_exit("index"),
             "--gfa" | "-g" => {
                 let v = next_arg(args, &mut i, "--gfa");
                 gfa_path = Some(PathBuf::from(v));
@@ -482,10 +619,7 @@ fn cmd_align(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-h" | "--help" => {
-                print_usage();
-                std::process::exit(0);
-            }
+            "-h" | "--help" => help_exit("align"),
             "--index" | "-i" => {
                 let v = next_arg(args, &mut i, "--index");
                 idx_path = Some(PathBuf::from(v));
@@ -760,10 +894,7 @@ fn cmd_build_wgs(args: &[String]) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-h" | "--help" => {
-                print_usage();
-                std::process::exit(0);
-            }
+            "-h" | "--help" => help_exit("build-wgs"),
             "--manifest" | "-m" => {
                 let v = next_arg(args, &mut i, "--manifest");
                 manifest_path = Some(PathBuf::from(v));
@@ -813,10 +944,7 @@ fn cmd_align_wgs(args: &[String], full_cmd: &str) -> io::Result<()> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-h" | "--help" => {
-                print_usage();
-                std::process::exit(0);
-            }
+            "-h" | "--help" => help_exit("align-wgs"),
             "--wgs" | "-w" => {
                 let v = next_arg(args, &mut i, "--wgs");
                 wgs_path = Some(PathBuf::from(v));
