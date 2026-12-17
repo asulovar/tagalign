@@ -228,9 +228,22 @@ def format_inline(text: str) -> str:
     # 3. Links [label](url)
     def repl_link(m):
         lbl = html.escape(m.group(1))
-        url = html.escape(m.group(2), quote=True)
-        return stash(f'<a href="{url}">{lbl}</a>')
+        raw_url = m.group(2)
+        url = html.escape(raw_url, quote=True)
+        cls = ' class="xref"' if raw_url.startswith("#") else ""
+        return stash(f'<a{cls} href="{url}">{lbl}</a>')
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
+
+    # 3b. Bare http(s) URLs outside existing markdown links
+    def repl_bare_url(m):
+        raw_url = m.group(0)
+        trail = ""
+        while raw_url and raw_url[-1] in ".,;:)]":
+            trail = raw_url[-1] + trail
+            raw_url = raw_url[:-1]
+        esc = html.escape(raw_url, quote=True)
+        return stash(f'<a href="{esc}">{html.escape(raw_url)}</a>') + trail
+    text = re.sub(r"https?://[^\s<>]+", repl_bare_url, text)
 
     # Escape remaining raw text (decode &#124; if present so phased genotypes render as '|')
     text = text.replace("&#124;", "|")
@@ -475,12 +488,15 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             html_parts.append("<ul>" + "".join(items) + "</ul>")
             continue
 
-        # Ordered list (compact styling automatically under References)
+        # Ordered list (compact styling + #ref-N anchors automatically under References)
         if re.match(r"^\d+\.\s+", ln):
             is_refs = bool(html_parts and html_parts[-1].endswith(">References</h2>"))
             items = []
             while i < n and re.match(r"^\d+\.\s+", lines[i]):
-                items.append(f"<li>{format_inline(re.sub(r'^\d+\.\s+', '', lines[i]).strip())}</li>")
+                m_item = re.match(r"^(\d+)\.\s+(.*)$", lines[i])
+                ref_num, ref_body = m_item.group(1), m_item.group(2).strip()
+                li_id = f' id="ref-{ref_num}"' if is_refs else ""
+                items.append(f"<li{li_id}>{format_inline(ref_body)}</li>")
                 i += 1
             cls = ' class="refs-list"' if is_refs else ""
             html_parts.append(f"<ol{cls}>" + "".join(items) + "</ol>")
@@ -534,12 +550,27 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
 
     body_html = "\n".join(html_parts)
 
-    # Auto-link internal Table/Figure/Note/Equation mentions in body paragraphs and captions
-    # without touching existing <a> links, headings, or table titles.
+    # Auto-link internal Table/Figure/Note/Equation mentions and bracketed reference citations
+    # without touching existing <a> links, code/pre/math blocks, headings, or table titles.
+    def _link_citation_group(m: re.Match) -> str:
+        inner = m.group(1)
+        linked = re.sub(r"\d+", lambda nm: f'<a class="cite" href="#ref-{nm.group(0)}">{nm.group(0)}</a>', inner)
+        return f"[{linked}]"
+
     def _autolink_text(seg: str) -> str:
         seg = re.sub(
             r"\b(Supplementary\s+Note\s+(S\d+))\b",
             r'<a class="xref" href="#note-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"(?<!Supplementary )(?<!Supplemental )\b(Note\s+(S\d+))\b",
+            r'<a class="xref" href="#note-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"\b(Supplementary\s+Figures\s+(S\d+))\s+and\s+(S\d+)\b",
+            r'<a class="xref" href="#fig-\2">\1</a> and <a class="xref" href="#fig-\3">\3</a>',
             seg,
         )
         seg = re.sub(
@@ -550,6 +581,11 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
         seg = re.sub(
             r"\b(Supplementary\s+Table\s+(S\d+[a-z]?))\b",
             r'<a class="xref" href="#table-\2">\1</a>',
+            seg,
+        )
+        seg = re.sub(
+            r"(?<!Supplementary )(?<!Supplemental )\b(Figures\s+(\d+)[a-e]?),\s*(\d+)\b",
+            r'<a class="xref" href="#fig-\2">\1</a>, <a class="xref" href="#fig-\3">\3</a>',
             seg,
         )
         seg = re.sub(
@@ -567,12 +603,13 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
             r'<a class="xref" href="#eq-\2">\1</a>',
             seg,
         )
+        seg = re.sub(r"\[(\d+(?:(?:,\s*|[–-])\d+)*)\]", _link_citation_group, seg)
         return seg
 
     def _autolink_html(doc: str) -> str:
-        # Split out protected blocks (existing links, headings, table-titles, strong figure labels, HTML tags)
+        # Split out protected blocks (existing links, code/pre/math, headings, table-titles, strong figure labels, HTML tags)
         token_re = re.compile(
-            r"(<a\b[^>]*>.*?</a>|<h[1-4]\b[^>]*>.*?</h[1-4]>|<p\b[^>]*class=\"table-title\"[^>]*>.*?</p>|<strong>(?:Supplementary\s+|Supplemental\s+)?Figure\s+S?\d+\.[^<]*</strong>|<[^>]+>)",
+            r"(<a\b[^>]*>.*?</a>|<pre\b[^>]*>.*?</pre>|<code\b[^>]*>.*?</code>|<math\b[^>]*>.*?</math>|<h[1-4]\b[^>]*>.*?</h[1-4]>|<p\b[^>]*class=\"table-title\"[^>]*>.*?</p>|<strong>(?:Supplementary\s+|Supplemental\s+)?Figure\s+S?\d+\.[^<]*</strong>|<[^>]+>)",
             re.DOTALL,
         )
         parts = token_re.split(doc)
@@ -587,6 +624,19 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
     all_ids = set(re.findall(r'\bid="([^"]+)"', body_html))
     broken_anchors = [h for h in re.findall(r'href="#([^"]+)"', body_html) if h not in all_ids]
     assert not broken_anchors, f"Broken internal PDF anchors: {sorted(set(broken_anchors))}"
+
+    # Fail-closed check: every reference in <ol class="refs-list"> must have an external link,
+    # and no bare http(s):// or doi:10. text may remain outside <a> tags
+    refs_match = re.search(r'<ol class="refs-list">(.*?)</ol>', body_html, flags=re.S)
+    assert refs_match, "Missing <ol class='refs-list'> block in rendered HTML!"
+    ref_lis = re.findall(r'<li id="(ref-\d+)">(.*?)</li>', refs_match.group(1), flags=re.S)
+    unlinked_refs = [rid for rid, rhtml in ref_lis if 'href="http' not in rhtml]
+    assert not unlinked_refs, f"References missing external hyperlinks: {unlinked_refs}"
+
+    no_links_html = re.sub(r"<a\b[^>]*>.*?</a>|<pre\b[^>]*>.*?</pre>|<code\b[^>]*>.*?</code>", " ", body_html, flags=re.S)
+    no_links_text = re.sub(r"<[^>]+>", " ", no_links_html)
+    bare_url_leaks = re.findall(r"(?:https?://\S+|doi:10\.\S+|github\.com/\S+)", no_links_text, flags=re.I)
+    assert not bare_url_leaks, f"Unlinked URL/DOI text found outside <a> tags: {bare_url_leaks}"
 
     plain_check = re.sub(r"<[^>]+>", " ", body_html)
     assert "$$" not in plain_check, "Found unrendered $$ in HTML!"
@@ -662,7 +712,10 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
   }}
   .author-meta a {{
     color: #00776E;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 119, 110, 0.50);
+    text-underline-offset: 1.5pt;
+    text-decoration-thickness: 0.65pt;
   }}
   .abstract-box {{
     background: #F3F7F9;
@@ -744,11 +797,28 @@ def markdown_to_html(md_text: str, docs_dir: str) -> str:
   }}
   a {{
     color: #00776E;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 119, 110, 0.45);
+    text-underline-offset: 1.4pt;
+    text-decoration-thickness: 0.6pt;
+  }}
+  a code {{
+    color: inherit;
   }}
   a.xref {{
-    color: #005C56;
-    text-decoration: none;
+    color: #006B63;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: rgba(0, 107, 99, 0.50);
+    text-underline-offset: 1.4pt;
+    text-decoration-thickness: 0.6pt;
+  }}
+  a.cite {{
+    color: #00776E;
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 119, 110, 0.38);
+    text-underline-offset: 1.2pt;
+    text-decoration-thickness: 0.5pt;
   }}
   .math-inline {{
     font-family: "Liberation Serif", "DejaVu Serif", serif;
@@ -1071,7 +1141,7 @@ def main():
     footer_tpl = (
         '<div style="width:100%;font-family:DM Mono,Liberation Mono,monospace;font-size:6.8pt;'
         'color:#3F596B;padding:0 0.64in;display:flex;justify-content:space-between;">'
-        '<span>github.com/asulovar/tagalign</span>'
+        '<span>TagAlign v2.2.0-beta</span>'
         '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'
     )
 
@@ -1100,13 +1170,30 @@ def main():
             )
             browser.close()
 
+    # Verify PDF Link annotations and named destinations directly in generated PDF bytes
+    pdf_bytes = out_pdf.read_bytes()
+    n_links = len(re.findall(rb"/Subtype\s*/Link", pdf_bytes))
+    n_uris = len(re.findall(rb"/S\s*/URI", pdf_bytes))
+    dest_links = [d.decode("latin1") for d in re.findall(rb"/Dest\s*/([^\s>\]/]+)", pdf_bytes)]
+    m_dests_ref = re.search(rb"/Dests\s+(\d+)\s+0\s+R", pdf_bytes)
+    assert m_dests_ref, "Generated PDF is missing a /Dests catalog entry!"
+    dests_obj_id = m_dests_ref.group(1)
+    m_dests_obj = re.search(rb"(?:^|\n)" + dests_obj_id + rb"\s+0\s+obj(.*?)endobj", pdf_bytes, flags=re.S)
+    assert m_dests_obj, f"Missing /Dests object {dests_obj_id.decode()} in PDF!"
+    defined_dests = set(d.decode("latin1") for d in re.findall(rb"/([^\s\[/>]+)\s*\[", m_dests_obj.group(1)))
+    missing_dests = sorted(set(dest_links) - defined_dests)
+    assert not missing_dests, f"PDF Link annotations point to undefined /Dests: {missing_dests}"
+
     if args.copy_pdf:
         dst = Path(args.copy_pdf).resolve()
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out_pdf, dst)
 
     sz = out_pdf.stat().st_size / (1024 * 1024)
-    print(f"Generated print-ready PDF -> {out_pdf} ({sz:.2f} MiB)")
+    print(
+        f"Generated print-ready PDF -> {out_pdf} ({sz:.2f} MiB) | "
+        f"clickable links: {n_links} ({n_uris} external URIs, {len(dest_links)} internal jumps)"
+    )
 
 
 if __name__ == "__main__":

@@ -426,7 +426,7 @@ TagAlign screens both strands and processes up to 16 probes in parallel. For HiF
 
 **Extension and projection.** TagAlign uses banded affine-gap alignment with Z-drop for read tails (match +2, mismatch −4, gap opening 6, extension 1). Between anchors it uses two affine gap costs, taking the lower cost for a given gap length. HiFi uses match and mismatch scores of +2 and −8 with gap opening and extension penalties of (12, 4) and (52, 2). ONT simplex uses +2 and −4 with penalties of (4, 2) and (24, 1). Each matrix is limited to 1.5 million cells. For large discrepancies, TagAlign can extend inward from both flanks. A projected alignment must consume at least one GRCh38 base and remain within chromosome bounds.
 
-**Mapping quality.** Let the relative margin be the positive part of the difference between the leading and competing scores divided by the leading score. Identity is the fraction of matches among matches, mismatches and bases in indels shorter than 30 bp. A nonpositive leading score gives MAPQ 0, as does a chain without unique anchors when the runner-up exceeds 90% of its score. A margin of at least 0.85 and at least four unique anchors yield an initial MAPQ of 60 if identity reaches 0.96 for HiFi or 0.88 for ONT simplex. Other reads follow Equation (4). Additional caps account for clipping, unique-anchor support and competing alignments. The implementation is in [`src/extend.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/extend.rs#L2161-L2206), [`src/wgs.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/wgs.rs#L351-L360) and [`src/main.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/main.rs#L1184-L1190).
+**Mapping quality.** Let the relative margin be the positive part of the difference between the leading and competing scores divided by the leading score. Identity is the fraction of matches among matches, mismatches and bases in indels shorter than 30 bp. A nonpositive leading score gives MAPQ 0, as does a chain without unique anchors when the runner-up exceeds 90% of its score. A margin of at least 0.85 and at least four unique anchors yield an initial MAPQ of 60 if identity reaches 0.96 for HiFi or 0.88 for ONT simplex. Other reads follow Equation (4). Additional caps account for clipping, unique-anchor support and competing alignments. The implementation is in [`src/extend.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/extend.rs#L2161-L2206), [`src/wgs.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/wgs.rs#L351-L360) and [`src/main.rs`](https://github.com/asulovar/tagalign/blob/v2.2.0-beta/src/main.rs#L1482-L1488).
 
 ### 5.2 Read selection and reference panels
 
@@ -454,41 +454,41 @@ We ran the chromosome 20 scaling and whole-genome benchmarks on Google Cloud `n2
 
 ### 5.5 Structural checks and data availability
 
-We audited 50,499 SAM records from 50,000 whole-genome reads with `bench/audit_sam.py --require-md`. Of these, 49,973 records were mapped and 526 were unmapped. The audit found no violations of the ten structural checks on CIGAR strings, coordinates and alignment tags. These checks assess record consistency. They cannot establish that a read was placed at the correct locus.
+We audited 50,499 SAM records from 50,000 whole-genome reads with [`bench/audit_sam.py`](https://github.com/asulovar/tagalign/blob/main/bench/audit_sam.py) (`--require-md`). Of these, 49,973 records were mapped and 526 were unmapped. The audit found no violations of the ten structural checks on CIGAR strings, coordinates and alignment tags. These checks assess record consistency. They cannot establish that a read was placed at the correct locus.
 
-The single-source benchmark manifest ([`benchmarks/v2.2.0_results_manifest.json`](https://github.com/asulovar/tagalign/blob/main/benchmarks/v2.2.0_results_manifest.json)) consolidates the whole-genome results, the chromosome 20 HiFi and ONT scaling sweeps, the chromosome 20 three-way variant benchmarks, the pangenome holdout audit and the earlier locus analyses, and is verified programmatically during PDF generation (`scripts/build_manuscript_pdf.py`). Reproducible figure generators, vector sources and ready-to-load IGV BAM slices for the `GRCh38 chr20:25,544,091` locus are archived in `scripts/journal_figures/`, `docs/figures/` and `benchmarks/bubble_locus/snp_evidence/`.
+The single-source benchmark manifest ([`benchmarks/v2.2.0_results_manifest.json`](https://github.com/asulovar/tagalign/blob/main/benchmarks/v2.2.0_results_manifest.json)) consolidates the whole-genome results, the chromosome 20 HiFi and ONT scaling sweeps, the chromosome 20 three-way variant benchmarks, the pangenome holdout audit and the earlier locus analyses, and is verified programmatically during PDF generation ([`scripts/build_manuscript_pdf.py`](https://github.com/asulovar/tagalign/blob/main/scripts/build_manuscript_pdf.py)). Reproducible figure generators, vector sources and ready-to-load IGV BAM slices for the `GRCh38 chr20:25,544,091` locus are archived in [`scripts/journal_figures/`](https://github.com/asulovar/tagalign/tree/main/scripts/journal_figures), [`docs/figures/`](https://github.com/asulovar/tagalign/tree/main/docs/figures) and [`benchmarks/bubble_locus/snp_evidence/`](https://github.com/asulovar/tagalign/tree/main/benchmarks/bubble_locus/snp_evidence).
 
 ---
 
 ## References
 
-1. Wenger, A. M. et al. Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature Biotechnology* **37**, 1155–1162 (2019).
-2. Logsdon, G. A., Vollger, M. R. & Eichler, E. E. Long-read human genome sequencing and its applications. *Nature Reviews Genetics* **21**, 597–614 (2020).
-3. Li, H. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* **34**, 3094–3100 (2018).
-4. Liao, W.-W. et al. A draft human pangenome reference. *Nature* **617**, 312–324 (2023).
-5. Hickey, G. et al. Pangenome graph construction from genome alignments with Minigraph-Cactus. *Nature Biotechnology* **42**, 663–673 (2024).
+1. Wenger, A. M. et al. Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature Biotechnology* **37**, 1155–1162 (2019). [doi:10.1038/s41587-019-0217-9](https://doi.org/10.1038/s41587-019-0217-9).
+2. Logsdon, G. A., Vollger, M. R. & Eichler, E. E. Long-read human genome sequencing and its applications. *Nature Reviews Genetics* **21**, 597–614 (2020). [doi:10.1038/s41576-020-0236-x](https://doi.org/10.1038/s41576-020-0236-x).
+3. Li, H. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* **34**, 3094–3100 (2018). [doi:10.1093/bioinformatics/bty191](https://doi.org/10.1093/bioinformatics/bty191).
+4. Liao, W.-W. et al. A draft human pangenome reference. *Nature* **617**, 312–324 (2023). [doi:10.1038/s41586-023-05896-x](https://doi.org/10.1038/s41586-023-05896-x).
+5. Hickey, G. et al. Pangenome graph construction from genome alignments with Minigraph-Cactus. *Nature Biotechnology* **42**, 663–673 (2024). [doi:10.1038/s41587-023-01793-w](https://doi.org/10.1038/s41587-023-01793-w).
 6. Human Pangenome Reference Consortium. Minigraph-Cactus pangenome graphs and evaluation panels. [Release 1](https://github.com/human-pangenomics/hpp_pangenome_resources/blob/main/README-v1.md) and [Release 2](https://github.com/human-pangenomics/hpp_pangenome_resources/blob/main/README.md), including `hprc-v2.1-mc-grch38-eval`.
-7. Sirén, J. et al. Pangenomics enables genotyping of known structural variants in 5202 diverse genomes. *Science* **374**, abg8871 (2021).
+7. Sirén, J. et al. Pangenomics enables genotyping of known structural variants in 5202 diverse genomes. *Science* **374**, abg8871 (2021). [doi:10.1126/science.abg8871](https://doi.org/10.1126/science.abg8871).
 8. Chang, X. et al. Rapid, accurate long- and short-read mapping to large pangenome graphs with vg Giraffe. *bioRxiv* (2025). [doi:10.1101/2025.09.29.678807](https://doi.org/10.1101/2025.09.29.678807).
-9. Sirén, J. et al. Personalized pangenome references. *Nature Methods* **21**, 2017–2023 (2024).
-10. Gagie, T., Navarro, G. & Prezza, N. Fully functional suffix trees and optimal text searching in BWT-runs bounded space. *Journal of the ACM* **67**, 1–54 (2020).
-11. Boucher, C. et al. Prefix-free parsing for building big BWTs. *Algorithms for Molecular Biology* **14**, 13 (2019).
+9. Sirén, J. et al. Personalized pangenome references. *Nature Methods* **21**, 2017–2023 (2024). [doi:10.1038/s41592-024-02407-2](https://doi.org/10.1038/s41592-024-02407-2).
+10. Gagie, T., Navarro, G. & Prezza, N. Fully functional suffix trees and optimal text searching in BWT-runs bounded space. *Journal of the ACM* **67**, 1–54 (2020). [doi:10.1145/3375890](https://doi.org/10.1145/3375890).
+11. Boucher, C. et al. Prefix-free parsing for building big BWTs. *Algorithms for Molecular Biology* **14**, 13 (2019). [doi:10.1186/s13015-019-0148-5](https://doi.org/10.1186/s13015-019-0148-5).
 12. Nishimoto, T. & Tabei, Y. Optimal-time queries on BWT-runs compressed indexes. *ICALP*, LIPIcs **198**, 101:1–101:15 (2021). [doi:10.4230/LIPIcs.ICALP.2021.101](https://doi.org/10.4230/LIPIcs.ICALP.2021.101).
-13. Zakeri, M., Brown, N. K., Ahmed, O. Y., Gagie, T. & Langmead, B. Movi: a fast and cache-efficient full-text pangenome index. *iScience* **27**, 111464 (2024).
+13. Zakeri, M., Brown, N. K., Ahmed, O. Y., Gagie, T. & Langmead, B. Movi: a fast and cache-efficient full-text pangenome index. *iScience* **27**, 111464 (2024). [doi:10.1016/j.isci.2024.111464](https://doi.org/10.1016/j.isci.2024.111464).
 14. Zakeri, M., Brown, N. K., Gagie, T. & Langmead, B. Movi 2: fast and space-efficient queries on pangenomes. *Bioinformatics* **42**, btag362 (2026). [doi:10.1093/bioinformatics/btag362](https://doi.org/10.1093/bioinformatics/btag362).
 15. Eskandar, P., Paten, B. & Sirén, J. Lossless pangenome indexing using tag arrays. *Algorithms for Molecular Biology* **21**, 12 (2026). [doi:10.1186/s13015-026-00301-4](https://doi.org/10.1186/s13015-026-00301-4).
-16. Li, H. BWT construction and search at the terabase scale (`ropebwt3`). *Bioinformatics* **40**, btae717 (2024).
+16. Li, H. BWT construction and search at the terabase scale (`ropebwt3`). *Bioinformatics* **40**, btae717 (2024). [doi:10.1093/bioinformatics/btae717](https://doi.org/10.1093/bioinformatics/btae717).
 17. Chandra, G., Gibney, D. & Jain, C. Haplotype-aware sequence alignment to pangenome graphs. *Genome Research* **34**, 1265–1275 (2024). [doi:10.1101/gr.279143.124](https://doi.org/10.1101/gr.279143.124).
-18. Poplin, R. et al. A universal SNP and small-indel variant caller using deep neural networks. *Nature Biotechnology* **36**, 983–987 (2018).
-19. Smolka, M. et al. Detection of mosaic and population-level structural variants with Sniffles2. *Nature Biotechnology* **42**, 1571–1580 (2024).
-20. Wagner, J. et al. Curated variation benchmarks for challenging medically relevant autosomal genes. *Nature Biotechnology* **40**, 672–680 (2022).
+18. Poplin, R. et al. A universal SNP and small-indel variant caller using deep neural networks. *Nature Biotechnology* **36**, 983–987 (2018). [doi:10.1038/nbt.4235](https://doi.org/10.1038/nbt.4235).
+19. Smolka, M. et al. Detection of mosaic and population-level structural variants with Sniffles2. *Nature Biotechnology* **42**, 1571–1580 (2024). [doi:10.1038/s41587-023-02024-y](https://doi.org/10.1038/s41587-023-02024-y).
+20. Wagner, J. et al. Curated variation benchmarks for challenging medically relevant autosomal genes. *Nature Biotechnology* **40**, 672–680 (2022). [doi:10.1038/s41587-021-01158-1](https://doi.org/10.1038/s41587-021-01158-1).
 21. The vg team. Release notes for [vg v1.75.0](https://github.com/vgteam/vg/releases/tag/v1.75.0) and [vg v1.79.0](https://github.com/vgteam/vg/releases/tag/v1.79.0).
-22. Li, H. New strategies to improve minimap2 alignment accuracy. *Bioinformatics* **37**, 4572–4574 (2021).
+22. Li, H. New strategies to improve minimap2 alignment accuracy. *Bioinformatics* **37**, 4572–4574 (2021). [doi:10.1093/bioinformatics/btab705](https://doi.org/10.1093/bioinformatics/btab705).
 23. Gotoh, O. An improved algorithm for matching biological sequences. *Journal of Molecular Biology* **162**, 705–708 (1982). [doi:10.1016/0022-2836(82)90398-9](https://doi.org/10.1016/0022-2836%2882%2990398-9).
 24. Wagner, J. et al. Benchmarking challenging small variants with linked and long reads. *Cell Genomics* **2**, 100128 (2022). [doi:10.1016/j.xgen.2022.100128](https://doi.org/10.1016/j.xgen.2022.100128).
 25. NIST Genome in a Bottle Consortium. [HG002 GRCh38 benchmark resources](https://www.nist.gov/programs-projects/genome-bottle), v4.2.1 and v5.0q.
 26. Krusche, P. et al. Best practices for benchmarking germline small-variant calls in human genomes. *Nature Biotechnology* **37**, 555–560 (2019). [doi:10.1038/s41587-019-0054-x](https://doi.org/10.1038/s41587-019-0054-x).
-27. English, A. C. et al. Truvari: refined structural variant comparison preserves allelic diversity. *Genome Biology* **23**, 271 (2022).
+27. English, A. C. et al. Truvari: refined structural variant comparison preserves allelic diversity. *Genome Biology* **23**, 271 (2022). [doi:10.1186/s13059-022-02840-6](https://doi.org/10.1186/s13059-022-02840-6).
 
 ---
 
