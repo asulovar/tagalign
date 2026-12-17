@@ -250,9 +250,35 @@ impl PangenomeGraph {
             }
         }
 
-        let ref_key = ref_key.unwrap_or_else(|| {
-            panic!("Reference path matching '{}' not found in GFA", ref_prefix)
-        });
+        let ref_key = match ref_key {
+            Some(k) => k,
+            None => {
+                // Tell the user which names exist so they can pick the reference.
+                const SHOW: usize = 12;
+                let names: Vec<&str> = hap_order.iter().take(SHOW).map(|s| s.as_str()).collect();
+                let msg = if hap_order.is_empty() {
+                    format!(
+                        "'{}' has no P (path) or W (walk) lines, so there is no reference to index",
+                        path.display()
+                    )
+                } else {
+                    format!(
+                        "no path or walk in '{}' has a name containing '{}'. \
+                         Pass --ref-prefix with text from the reference path's name. \
+                         Names in this GFA: {}{}",
+                        path.display(),
+                        ref_prefix,
+                        names.join(", "),
+                        if hap_order.len() > SHOW {
+                            format!(" ... ({} in total)", hap_order.len())
+                        } else {
+                            String::new()
+                        }
+                    )
+                };
+                return Err(io::Error::new(io::ErrorKind::InvalidInput, msg));
+            }
+        };
 
         // Build ordered logical haplotypes: reference first (h_idx = 0), then up to max_haps
         let mut ordered_haps: Vec<(String, Vec<RawFrag>)> = Vec::new();

@@ -20,6 +20,7 @@ jobs:
         run: |
           ./target/release/tagalign --version
           ./target/release/tagalign --help
+          ./target/release/tagalign selftest
           ./target/release/tagalign index --gfa testdata/mini_pangenome.gfa --out /tmp/mini.tidx --ref-prefix REF
           ./target/release/tagalign align --index /tmp/mini.tidx --reads testdata/mini_reads.fastq.gz --format sam -t 2 > /tmp/mini.sam
           python3 bench/audit_sam.py --sam /tmp/mini.sam --ref testdata/mini_ref.fa
