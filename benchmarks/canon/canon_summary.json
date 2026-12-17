@@ -1,0 +1,28 @@
+{
+  "raw": {
+    "total_hap_mbp": 5379.49,
+    "unique_phrases": 2144904,
+    "dict_mb": 331.39,
+    "locus_unique_pct": 97.8,
+    "rows": 103879082,
+    "table_mb": 1662.07,
+    "avg_bp_per_row": 51.79,
+    "disk_bytes": 2693178624,
+    "disk_gb": 2.693,
+    "peak_rss_kb": 7312204,
+    "peak_rss_gib": 6.973
+  },
+  "canonicalized": {
+    "total_hap_mbp": 5379.49,
+    "unique_phrases": 1242001,
+    "dict_mb": 202.86,
+    "locus_unique_pct": 97.9,
+    "rows": 56817558,
+    "table_mb": 909.08,
+    "avg_bp_per_row": 94.68,
+    "disk_bytes": 1926864736,
+    "disk_gb": 1.927,
+    "peak_rss_kb": 4418828,
+    "peak_rss_gib": 4.214
+  }
+}

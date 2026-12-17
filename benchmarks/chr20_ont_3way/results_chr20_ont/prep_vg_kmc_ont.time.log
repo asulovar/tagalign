@@ -1,0 +1,23 @@
+	Command being timed: "/workspace/scaling_work/bin/kmc -k29 -m64 -okff -t32 -hp -fq /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz /workspace/scaling_work/ont_work/idx/hg002_chr20_ont_k29 /workspace/scaling_work/ont_work/tmp/kmc_ont"
+	User time (seconds): 112.41
+	System time (seconds): 12.15
+	Percent of CPU this job got: 767%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 13019928
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 4441462
+	Voluntary context switches: 42637
+	Involuntary context switches: 4367
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 4970888
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

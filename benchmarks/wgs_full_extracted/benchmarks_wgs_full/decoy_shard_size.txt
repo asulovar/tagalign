@@ -1,0 +1,1 @@
+-rw-rw-r-- 1 user docker 112M Dec 12 06:14 /workspace/wgs_work/shards/chrUn_decoys.tidx

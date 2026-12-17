@@ -1,0 +1,48 @@
+[tagalign build-wgs] Indexed chr1 (248.96 Mb ref, 6072699 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr2 (242.19 Mb ref, 12390426 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr3 (198.30 Mb ref, 17482928 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr4 (190.21 Mb ref, 22278060 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr5 (181.54 Mb ref, 26734648 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr6 (170.81 Mb ref, 30946027 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr7 (159.35 Mb ref, 34673450 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr8 (145.14 Mb ref, 38195978 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr9 (138.39 Mb ref, 40936496 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr10 (133.80 Mb ref, 44100865 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr11 (135.09 Mb ref, 47254756 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr12 (133.28 Mb ref, 50341073 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr13 (114.36 Mb ref, 52701148 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr14 (107.04 Mb ref, 54792055 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr15 (101.99 Mb ref, 56661072 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr16 (90.34 Mb ref, 58419044 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr17 (83.26 Mb ref, 60164472 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr18 (80.37 Mb ref, 61983906 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr19 (58.62 Mb ref, 63096647 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr20 (64.44 Mb ref, 64538955 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr21 (46.71 Mb ref, 65362320 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chr22 (50.82 Mb ref, 66136575 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chrX (156.04 Mb ref, 69368533 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Indexed chrY (57.23 Mb ref, 69693782 unique minimizers so far, table=268M slots)
+[tagalign build-wgs] Built multi-chromosome WGS index /workspace/wgs_work/shards/hprc_v1.1_wgs.wgs (w=61) in 48.23s
+	Command being timed: "/workspace/src/tagalign/target/release/tagalign build-wgs --manifest /workspace/wgs_work/shards/wgs_chroms.tsv --out /workspace/wgs_work/shards/hprc_v1.1_wgs.wgs --window 61"
+	User time (seconds): 45.01
+	System time (seconds): 3.21
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:48.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 12797264
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1146151
+	Voluntary context switches: 1
+	Involuntary context switches: 247
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 4194336
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

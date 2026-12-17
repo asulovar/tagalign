@@ -1,0 +1,55 @@
+warning[vg haplotypes] Thread count (-t) is greater than the maximum number of threads available (16), capping to that value
+Loading GBZ from /workspace/scaling_work/idx/chr20_vg_sampbase_h458.gbz
+[vg haplotypes] Loading haplotype information from /workspace/scaling_work/idx/chr20_vg_sampbase_h458.hapl
+[vg haplotypes] Updating reference samples
+[vg haplotypes] Updated reference samples in 0.290313 seconds
+Recombinator: 2607 fragments for 565 haplotype sequences
+Assigning reference paths to GBWT construction jobs
+Assigned 1 reference paths (0 unassigned) in 2.742e-06 seconds
+Sampling parameters:
+- diploid scoring (absent 0.8, het 0.05, present 0.9)
+- diploid sampling (32 candidates)
+- include reference paths (gref fragments clipped, min length 50)
+- ignore homopolymers of length >= 8
+Reading kmer counts
+Initialized the hash map with 7293016 kmers in 1.19294 seconds
+Read 68865771 kmers in 3.61941 seconds
+Read the kmer counts in 4.81255 seconds
+Estimating kmer coverage
+Coverage: median 22, mean 22.4432, stdev 12.241, mode 23; using 23
+Estimated kmer coverage in 0.210917 seconds
+Building GBWT
+Running 14 GBWT construction jobs in parallel
+Job 0: 2 haplotypes for 1 chains (0 full, 5626 subchains, 2 fragments); connection rate 0.192677; included 1 reference paths; used 6962060 kmers with average score 0.666795
+Total: 2 haplotypes for 1 chains (0 full, 5626 subchains, 2 fragments); connection rate 0.192677; included 1 reference paths; used 6962060 kmers with average score 0.666795
+Finished the jobs in 164.544 seconds
+Merging the partial indexes
+Merged the indexes in 0.708579 seconds
+Built the GBWT in 165.253 seconds
+[vg haplotypes] Building GBWTGraph
+[vg haplotypes] Built the GBWTGraph in 2.42886 seconds
+Saving GBZ to /workspace/scaling_work/ont_work/idx/chr20_vg_sampled_ont_h458.gbz
+[vg haplotypes] Used 177.086 seconds, 2.74768 GiB
+	Command being timed: "/workspace/scaling_work/bin/vg_179 haplotypes -v 2 -t 32 --preset ont --set-reference GRCh38 -i /workspace/scaling_work/idx/chr20_vg_sampbase_h458.hapl -k /workspace/scaling_work/ont_work/idx/hg002_chr20_ont_k29.kff -g /workspace/scaling_work/ont_work/idx/chr20_vg_sampled_ont_h458.gbz /workspace/scaling_work/idx/chr20_vg_sampbase_h458.gbz"
+	User time (seconds): 186.78
+	System time (seconds): 2.37
+	Percent of CPU this job got: 106%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:57.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2881152
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1852981
+	Voluntary context switches: 282
+	Involuntary context switches: 1026
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 158120
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

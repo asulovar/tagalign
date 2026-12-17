@@ -1,0 +1,361 @@
+============================================================
+TagAlign v2.0.0 Final Pass (Fast-IO + SegDup MAPQ + Biological Rescue)
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | RAM: 251Gi
+Started: Fri Dec 11 01:21:53 UTC 2026
+============================================================
+   Compiling tagalign v2.0.0 (/workspace/src/tagalign)
+    Finished `release` profile [optimized] target(s) in 27.04s
+tagalign 2.0.0
+>>> [Step 1/5] Pre-warming 24-chr TagAlign index into OS RAM page cache...
+============================================================
+TagAlign v2.0.0 Final Pass (Fast-IO + SegDup MAPQ + Biological Rescue)
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | RAM: 251Gi
+Started: Fri Dec 11 01:32:06 UTC 2026
+============================================================
+    Finished `release` profile [optimized] target(s) in 0.03s
+tagalign 2.0.0
+>>> [Step 1/5] Pre-warming 24-chr TagAlign index into OS RAM page cache...
+>>> Index pre-warm complete in 501s
+>>> [Step 2/5] Aligning full 24-chr 30x HG002 HiFi with upgraded TagAlign v2.0.0 at Fri Dec 11 01:40:27 UTC 2026...
+[bam_sort_core] merging from 4 files and 16 in-memory blocks...
+>>> [TagAlign Fast-IO] End-to-end align+sort+index finished in 4473s
+>>> [Step 3/5] Running 3-way parallel DeepVariant 1.8.0 (32 CPUs) + hap.py + Sniffles2/Truvari...
+Checking the headers and starting positions of 3 files
+Concatenating /dv/hg002_hifi_tagalign_p1.vcf.gz	2.413312 seconds
+Concatenating /dv/hg002_hifi_tagalign_p2.vcf.gz	3.041233 seconds
+Concatenating /dv/hg002_hifi_tagalign_p3.vcf.gz	2.453641 seconds
+2026-12-11 04:19:31,692 WARNING  No reference file found at default locations. You can set the environment variable 'HGREF' or 'HG19' to point to a suitable Fasta file.
+[W] overlapping records at chr6:29747433 for sample 0
+[W] Variants that overlap on the reference allele: 5
+[I] Total VCF records:         4048342
+[I] Non-reference VCF records: 4048342
+[W] overlapping records at chr2:147084992 for sample 0
+[W] Variants that overlap on the reference allele: 5
+[I] Total VCF records:         4548747
+[I] Non-reference VCF records: 3905400
+Hap.py 
+2026-12-11 04:23:30,545 WARNING  Creating template for vcfeval. You can speed this up by supplying a SDF template that corresponds to /ref/GRCh38.fa
+Benchmarking Summary:
+Type Filter  TRUTH.TOTAL  TRUTH.TP  TRUTH.FN  QUERY.TOTAL  QUERY.FP  QUERY.UNK  FP.gt  FP.al  METRIC.Recall  METRIC.Precision  METRIC.Frac_NA  METRIC.F1_Score  TRUTH.TOTAL.TiTv_ratio  QUERY.TOTAL.TiTv_ratio  TRUTH.TOTAL.het_hom_ratio  QUERY.TOTAL.het_hom_ratio
+INDEL    ALL       525469    518247      7222       524047      7460          3   3836   1812       0.986256          0.985765        0.000006         0.986010                     NaN                     NaN                   1.528276                   1.537129
+INDEL   PASS       525469    518247      7222       524047      7460          3   3836   1812       0.986256          0.985765        0.000006         0.986010                     NaN                     NaN                   1.528276                   1.537129
+  SNP    ALL      3365127   3358116      7011      3381353     19900          0   1901   1140       0.997917          0.994115        0.000000         0.996012                2.100136                2.096406                   1.581196                   1.589592
+  SNP   PASS      3365127   3358116      7011      3381353     19900          0   1901   1140       0.997917          0.994115        0.000000         0.996012                2.100136                2.096406                   1.581196                   1.589592
+2026-12-11 04:28:28,206 INFO sniffles.main (975427): Running Sniffles2, build 2.8.1
+2026-12-11 04:28:28,206 INFO sniffles.main (975427):   Run Mode: call_sample
+2026-12-11 04:28:28,206 INFO sniffles.main (975427):   Start on: 2026/12/11 04:28:28
+2026-12-11 04:28:28,206 INFO sniffles.main (975427):   Working dir: /workspace/src/tagalign
+2026-12-11 04:28:28,206 INFO sniffles.main (975427):   Used command: /workspace/bioenv/bin/sniffles --input /workspace/wgs_work/bams/hg002_hifi_tagalign_v2.bam --vcf /workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz --reference /workspace/wgs_work/ref/GRCh38.fa --threads 32 --allow-overwrite
+2026-12-11 04:28:28,206 INFO sniffles.main (975427): ==============================
+2026-12-11 04:28:28,308 INFO sniffles.main (975427): Opening for reading: /workspace/wgs_work/bams/hg002_hifi_tagalign_v2.bam
+2026-12-11 04:28:28,394 INFO sniffles.main (975427): Opening for reading: /workspace/wgs_work/ref/GRCh38.fa
+2026-12-11 04:28:28,394 INFO sniffles.main (975427): Opening for writing: /workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz (single-sample, sorted, bgzipped, tabix-indexed)
+2026-12-11 04:28:28,400 INFO sniffles.main (975427): 
+2026-12-11 04:28:28,400 INFO sniffles.main (975427): Analyzing 7307211 alignments total...
+2026-12-11 04:28:28,400 INFO sniffles.main (975427): 
+2026-12-11 04:28:28,400 INFO sniffles.worker (975427): Starting worker 0
+2026-12-11 04:28:28,404 INFO sniffles.worker (975427): Starting worker 1
+2026-12-11 04:28:28,407 INFO sniffles.worker (975427): Starting worker 2
+2026-12-11 04:28:28,409 INFO sniffles.worker (975427): Starting worker 3
+2026-12-11 04:28:28,410 INFO sniffles.worker (975427): Starting worker 4
+2026-12-11 04:28:28,412 INFO sniffles.worker (975427): Starting worker 5
+2026-12-11 04:28:28,414 INFO sniffles.worker (975427): Starting worker 6
+2026-12-11 04:28:28,416 INFO sniffles.worker (975427): Starting worker 7
+2026-12-11 04:28:28,417 INFO sniffles.worker (975427): Starting worker 8
+2026-12-11 04:28:28,419 INFO sniffles.worker (975427): Starting worker 9
+2026-12-11 04:28:28,421 INFO sniffles.worker (975427): Starting worker 10
+2026-12-11 04:28:28,423 INFO sniffles.worker (975427): Starting worker 11
+2026-12-11 04:28:28,425 INFO sniffles.worker (975427): Starting worker 12
+2026-12-11 04:28:28,426 INFO sniffles.worker (975427): Starting worker 13
+2026-12-11 04:28:28,428 INFO sniffles.worker (975427): Starting worker 14
+2026-12-11 04:28:28,430 INFO sniffles.worker (975427): Starting worker 15
+2026-12-11 04:28:28,432 INFO sniffles.worker (975427): Starting worker 16
+2026-12-11 04:28:28,434 INFO sniffles.worker (975427): Starting worker 17
+2026-12-11 04:28:28,435 INFO sniffles.worker (975427): Starting worker 18
+2026-12-11 04:28:28,437 INFO sniffles.worker (975427): Starting worker 19
+2026-12-11 04:28:28,439 INFO sniffles.worker (975427): Starting worker 20
+2026-12-11 04:28:28,441 INFO sniffles.worker (975427): Starting worker 21
+2026-12-11 04:28:28,443 INFO sniffles.worker (975427): Starting worker 22
+2026-12-11 04:28:28,444 INFO sniffles.worker (975427): Starting worker 23
+2026-12-11 04:28:28,446 INFO sniffles.worker (975427): Starting worker 24
+2026-12-11 04:28:28,448 INFO sniffles.worker (975427): Starting worker 25
+2026-12-11 04:28:28,450 INFO sniffles.worker (975427): Starting worker 26
+2026-12-11 04:28:28,452 INFO sniffles.worker (975427): Starting worker 27
+2026-12-11 04:28:28,454 INFO sniffles.worker (975427): Starting worker 28
+2026-12-11 04:28:28,455 INFO sniffles.worker (975427): Starting worker 29
+2026-12-11 04:28:28,457 INFO sniffles.worker (975427): Starting worker 30
+2026-12-11 04:28:28,459 INFO sniffles.worker (975427): Starting worker 31
+2026-12-11 04:28:28,462 INFO sniffles.worker (975427): Dispatched task #0|chr1 to worker 0 (23  tasks left)
+2026-12-11 04:28:28,462 INFO sniffles.worker (975427): Dispatched task #1|chr2 to worker 1 (22  tasks left)
+2026-12-11 04:28:28,462 INFO sniffles.worker (975427): Dispatched task #2|chr3 to worker 2 (21  tasks left)
+2026-12-11 04:28:28,462 INFO sniffles.worker (975427): Dispatched task #3|chr4 to worker 3 (20  tasks left)
+2026-12-11 04:28:28,462 INFO sniffles.worker (975427): Dispatched task #4|chr5 to worker 4 (19  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #5|chr6 to worker 5 (18  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #6|chr7 to worker 6 (17  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #7|chr8 to worker 7 (16  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #8|chr9 to worker 8 (15  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #9|chr10 to worker 9 (14  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #10|chr11 to worker 10 (13  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #11|chr12 to worker 11 (12  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #12|chr13 to worker 12 (11  tasks left)
+2026-12-11 04:28:28,463 INFO sniffles.worker (975427): Dispatched task #13|chr14 to worker 13 (10  tasks left)
+2026-12-11 04:28:28,464 INFO sniffles.worker (975427): Dispatched task #14|chr15 to worker 14 (9  tasks left)
+2026-12-11 04:28:28,464 INFO sniffles.worker (975427): Dispatched task #15|chr16 to worker 15 (8  tasks left)
+2026-12-11 04:28:28,464 INFO sniffles.worker (975427): Dispatched task #16|chr17 to worker 16 (7  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #17|chr18 to worker 17 (6  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #18|chr19 to worker 18 (5  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #19|chr20 to worker 19 (4  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #20|chr21 to worker 20 (3  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #21|chr22 to worker 21 (2  tasks left)
+2026-12-11 04:28:28,468 INFO sniffles.worker (975427): Dispatched task #22|chrX to worker 22 (1  tasks left)
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Dispatched task #23|chrY to worker 23 (0  tasks left)
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 24 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 25 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 26 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 27 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 28 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 29 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 30 shutting down...
+2026-12-11 04:28:28,469 INFO sniffles.worker (975427): Worker 31 shutting down...
+2026-12-11 04:28:52,876 INFO sniffles.worker (975427): Worker 23 got result for task #23
+2026-12-11 04:28:53,210 INFO sniffles.worker (975427): Worker 23 shutting down...
+2026-12-11 04:29:01,873 INFO sniffles.worker (975427): Worker 21 got result for task #21
+2026-12-11 04:29:02,196 INFO sniffles.worker (975427): Worker 21 shutting down...
+2026-12-11 04:29:14,490 INFO sniffles.worker (975427): Worker 20 got result for task #20
+2026-12-11 04:29:14,803 INFO sniffles.worker (975427): Worker 20 shutting down...
+2026-12-11 04:29:16,667 INFO sniffles.worker (975427): Worker 17 got result for task #17
+2026-12-11 04:29:16,971 INFO sniffles.worker (975427): Worker 17 shutting down...
+2026-12-11 04:29:18,190 INFO sniffles.worker (975427): Worker 15 got result for task #15
+2026-12-11 04:29:18,484 INFO sniffles.worker (975427): Worker 15 shutting down...
+2026-12-11 04:29:20,262 INFO sniffles.worker (975427): Worker 16 got result for task #16
+2026-12-11 04:29:20,545 INFO sniffles.worker (975427): Worker 16 shutting down...
+2026-12-11 04:29:21,410 INFO sniffles.worker (975427): Worker 18 got result for task #18
+2026-12-11 04:29:21,683 INFO sniffles.worker (975427): Worker 18 shutting down...
+2026-12-11 04:29:26,064 INFO sniffles.worker (975427): Worker 19 got result for task #19
+2026-12-11 04:29:26,327 INFO sniffles.worker (975427): Worker 19 shutting down...
+2026-12-11 04:29:29,231 INFO sniffles.worker (975427): Worker 22 got result for task #22
+2026-12-11 04:29:29,484 INFO sniffles.worker (975427): Worker 22 shutting down...
+2026-12-11 04:29:33,526 INFO sniffles.worker (975427): Worker 14 got result for task #14
+2026-12-11 04:29:33,768 INFO sniffles.worker (975427): Worker 14 shutting down...
+2026-12-11 04:29:35,194 INFO sniffles.worker (975427): Worker 10 got result for task #10
+2026-12-11 04:29:35,426 INFO sniffles.worker (975427): Worker 10 shutting down...
+2026-12-11 04:29:36,112 INFO sniffles.worker (975427): Worker 8 got result for task #8
+2026-12-11 04:29:36,334 INFO sniffles.worker (975427): Worker 8 shutting down...
+2026-12-11 04:29:45,641 INFO sniffles.worker (975427): Worker 7 got result for task #7
+2026-12-11 04:29:45,852 INFO sniffles.worker (975427): Worker 7 shutting down...
+2026-12-11 04:29:50,941 INFO sniffles.worker (975427): Worker 9 got result for task #9
+2026-12-11 04:29:50,965 INFO sniffles.worker (975427): Worker 12 got result for task #12
+2026-12-11 04:29:51,146 INFO sniffles.worker (975427): Worker 9 shutting down...
+2026-12-11 04:29:51,156 INFO sniffles.worker (975427): Worker 12 shutting down...
+2026-12-11 04:29:51,165 INFO sniffles.worker (975427): Worker 13 got result for task #13
+2026-12-11 04:29:51,346 INFO sniffles.worker (975427): Worker 13 shutting down...
+2026-12-11 04:30:01,132 INFO sniffles.worker (975427): Worker 5 got result for task #5
+2026-12-11 04:30:01,303 INFO sniffles.worker (975427): Worker 5 shutting down...
+2026-12-11 04:30:03,556 INFO sniffles.worker (975427): Worker 6 got result for task #6
+2026-12-11 04:30:03,718 INFO sniffles.worker (975427): Worker 6 shutting down...
+2026-12-11 04:30:07,565 INFO sniffles.worker (975427): Worker 2 got result for task #2
+2026-12-11 04:30:07,716 INFO sniffles.worker (975427): Worker 2 shutting down...
+2026-12-11 04:30:10,764 INFO sniffles.worker (975427): Worker 11 got result for task #11
+2026-12-11 04:30:10,905 INFO sniffles.worker (975427): Worker 11 shutting down...
+2026-12-11 04:30:23,554 INFO sniffles.worker (975427): Worker 3 got result for task #3
+2026-12-11 04:30:23,685 INFO sniffles.worker (975427): Worker 3 shutting down...
+2026-12-11 04:30:27,094 INFO sniffles.worker (975427): Worker 4 got result for task #4
+2026-12-11 04:30:27,214 INFO sniffles.worker (975427): Worker 4 shutting down...
+2026-12-11 04:30:31,068 INFO sniffles.worker (975427): Worker 0 got result for task #0
+2026-12-11 04:30:31,178 INFO sniffles.worker (975427): Worker 0 shutting down...
+2026-12-11 04:30:35,502 INFO sniffles.worker (975427): Worker 1 got result for task #1
+2026-12-11 04:30:35,603 INFO sniffles.worker (975427): Worker 1 shutting down...
+2026-12-11 04:30:35,603 INFO sniffles.worker (975427): Worker 0 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 1 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 2 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 3 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 4 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 5 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 6 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 7 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 8 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 9 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 10 done (code 0).
+2026-12-11 04:30:35,681 INFO sniffles.worker (975427): Worker 11 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 12 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 13 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 14 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 15 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 16 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 17 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 18 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 19 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 20 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 21 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 22 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 23 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 24 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 25 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 26 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 27 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 28 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 29 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 30 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.worker (975427): Worker 31 done (code 0).
+2026-12-11 04:30:35,682 INFO sniffles.main (975427): Took 127.28s.
+2026-12-11 04:30:35,683 INFO sniffles.main (975427): 
+2026-12-11 04:30:36,338 INFO sniffles.main (975427): Generating index for /workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz...
+2026-12-11 04:30:37,588 INFO sniffles.main (975427): Indexing VCF output took 1.25s.
+2026-12-11 04:30:37,588 INFO sniffles.main (975427): Wrote 25627 called SVs to /workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz (single-sample, sorted, bgzipped, tabix-indexed)
+2026-12-11 04:30:42,283 [INFO] Truvari v5.5.0
+2026-12-11 04:30:42,283 [INFO] Command /workspace/bioenv/bin/truvari bench -b /workspace/wgs_work/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz -c /workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz -f /workspace/wgs_work/ref/GRCh38.fa --includebed /workspace/wgs_work/truth/HG002_GRCh38_CMRG_SV_v1.00.bed -o /workspace/wgs_work/sv/truvari_hg002_hifi_tagalign --passonly
+2026-12-11 04:30:42,283 [INFO] Params:
+{
+    "base": "/workspace/wgs_work/truth/HG002_GRCh38_CMRG_SV_v1.00.vcf.gz",
+    "comp": "/workspace/wgs_work/sv/hg002_hifi_tagalign.sv.vcf.gz",
+    "output": "/workspace/wgs_work/sv/truvari_hg002_hifi_tagalign",
+    "includebed": "/workspace/wgs_work/truth/HG002_GRCh38_CMRG_SV_v1.00.bed",
+    "extend": 0,
+    "debug": false,
+    "reference": "/workspace/wgs_work/ref/GRCh38.fa",
+    "refdist": 500,
+    "pctseq": 0.7,
+    "pctsize": 0.7,
+    "pctovl": 0.0,
+    "typeignore": false,
+    "no_roll": false,
+    "chunksize": 1000,
+    "bSample": "HG002",
+    "cSample": "SAMPLE",
+    "dup_to_ins": false,
+    "bnddist": 100,
+    "sizemin": 50,
+    "sizefilt": 30,
+    "sizemax": 50000,
+    "passonly": true,
+    "no_ref": false,
+    "pick": "single",
+    "ignore_monref": true,
+    "check_multi": true,
+    "check_monref": true,
+    "no_single_bnd": true,
+    "write_resolved": false,
+    "decompose": true,
+    "short_circuit": false,
+    "skip_gt": false,
+    "max_resolve": 25000,
+    "dynthresh": null
+}
+2026-12-11 04:30:42,323 [INFO] Including 545 bed regions
+2026-12-11 04:30:42,512 [INFO] Zipped 420 variants Counter({'base': 216, 'comp': 204})
+2026-12-11 04:30:42,512 [INFO] 197 chunks of 420 variants Counter({'base': 216, 'comp': 201, '__filtered': 3})
+2026-12-11 04:30:42,598 [INFO] Stats: {
+    "TP-base": 194,
+    "TP-comp": 194,
+    "FP": 7,
+    "FN": 22,
+    "precision": 0.9651741293532339,
+    "recall": 0.8981481481481481,
+    "f1": 0.9304556354916067,
+    "base cnt": 216,
+    "comp cnt": 201,
+    "TP-comp_TP-gt": 178,
+    "TP-comp_FP-gt": 16,
+    "TP-base_TP-gt": 178,
+    "TP-base_FP-gt": 16,
+    "gt_concordance": 0.9175257731958762,
+    "gt_matrix": {
+        "(1, 1)": {
+            "(0, 1)": 5,
+            "(1, 1)": 74
+        },
+        "(1, 0)": {
+            "(0, 1)": 40,
+            "(1, 1)": 5
+        },
+        "(0, 1)": {
+            "(0, 1)": 64,
+            "(1, 1)": 6
+        }
+    }
+}
+2026-12-11 04:30:42,598 [INFO] Finished bench
+>>> [Step 4/5] Running biological gene-rescue & CMRG clinical annotation...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  8034  100  8034    0     0  53361      0 --:--:-- --:--:-- --:--:-- 53560
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (7) Failed to connect to ftp.ebi.ac.uk port 443 after 215 ms: Couldn't connect to server
+============================================================
+[TagAlign Final Pass] Exiting with status 7 at Fri Dec 11 04:30:43 UTC 2026
+Copying file:///workspace/wgs_work/wgs_full_benchmarks.tar.gz to gs://example-tagalign-results/wgs_full/wgs_full_benchmarks.tar.gz
+  
+.
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_vg_giraffe.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_vg_giraffe.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/minimap2_index_hifi.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/minimap2_index_hifi.time.log
+  
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/minimap2_index_lrhq.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/minimap2_index_lrhq.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/vg_minimizer_wgs.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/vg_minimizer_wgs.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr13.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr13.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr7.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr7.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/vg_dist_wgs.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/vg_dist_wgs.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chrY.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chrY.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr20.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr20.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/vg_wgs_index_sizes.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/vg_wgs_index_sizes.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr3.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr3.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr9.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr9.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/final_pass.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/final_pass.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hprc_r2_chr21_index.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hprc_r2_chr21_index.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr4.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr4.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg005_hifi_vg_giraffe.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg005_hifi_vg_giraffe.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr21.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr21.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.extended.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.extended.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr18.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr18.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.summary.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.summary.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.flagstat.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.flagstat.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr14.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr14.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr11.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr11.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.extended.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.extended.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/vg_autoindex_wgs.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/vg_autoindex_wgs.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr19.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr19.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr22.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr22.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_ont_tagalign.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_ont_tagalign.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/wgs_index_sizes.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/wgs_index_sizes.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_ont_vg_giraffe.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_ont_vg_giraffe.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg005_hifi_tagalign.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg005_hifi_tagalign.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/master_run.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/master_run.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/build_wgs_router.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/build_wgs_router.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr17.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr17.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr6.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr6.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr8.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr8.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr1.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr1.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/truvari_hg002_hifi_minimap2.json to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/truvari_hg002_hifi_minimap2.json
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr2.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr2.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg005_hifi_minimap2.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg005_hifi_minimap2.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.summary.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.summary.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr10.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr10.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr16.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr16.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/truvari_hg002_hifi_tagalign.json to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/truvari_hg002_hifi_tagalign.json
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.flagstat.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.flagstat.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr12.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr12.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr15.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr15.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hprc_r2_chr21_size.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hprc_r2_chr21_size.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_tagalign.e2e_sec.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_tagalign.e2e_sec.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_ont_minimap2.done to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_ont_minimap2.done
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chrX.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chrX.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/hg002_hifi_minimap2.e2e_sec.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/hg002_hifi_minimap2.e2e_sec.txt
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/index_chr5.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/index_chr5.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.time.log to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.time.log
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.extended.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.extended.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.summary.csv to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.summary.csv
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/pre_segdup_fix/truvari_hg002_hifi_tagalign.json to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/pre_segdup_fix/truvari_hg002_hifi_tagalign.json
+Copying file:///workspace/wgs_work/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.flagstat.txt to gs://example-tagalign-results/wgs_full/benchmarks_wgs_full/pre_segdup_fix/hg002_hifi_tagalign.flagstat.txt
+..
+
+Average throughput: 7.2MiB/s
+[TagAlign Final Pass] Uploads complete -> powering off VM in 30s...

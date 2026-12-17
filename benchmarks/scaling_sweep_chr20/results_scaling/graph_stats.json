@@ -1,0 +1,23 @@
+{
+  "h1_grch38": {
+    "nodes": 62934,
+    "edges": 62933,
+    "walks": 1,
+    "unique_haplotypes": 1,
+    "contains_HG002": false
+  },
+  "h90_v11": {
+    "nodes": 1859947,
+    "edges": 2574969,
+    "walks": 919,
+    "unique_haplotypes": 90,
+    "contains_HG002": false
+  },
+  "h458_v21eval": {
+    "nodes": 3267427,
+    "edges": 4518483,
+    "walks": 2607,
+    "unique_haplotypes": 458,
+    "contains_HG002": false
+  }
+}

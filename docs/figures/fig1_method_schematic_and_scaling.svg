@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="113.5944mm" viewBox="0 0 518.74 322"><title>Alignment in haplotype coordinates and projection onto GRCh38</title>
+<rect x="0" y="0" width="518.74" height="322" fill="#ffffff" stroke="none" stroke-width="0.5"/>
+<text x="2" y="9" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">a</text>
+<text x="67" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chromosome routing</text>
+<text x="67" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Minimizer votes</text>
+<line x1="119" y1="41" x2="139" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M142 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="196" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Exact matching</text>
+<text x="196" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Graph anchors</text>
+<line x1="248" y1="41" x2="268" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M271 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="325" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chaining and voting</text>
+<text x="325" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Selected haplotype</text>
+<line x1="377" y1="41" x2="397" y2="41" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M400 41l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="454" y="10" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Alignment and projection</text>
+<text x="454" y="75" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">GRCh38 alignment</text>
+<line x1="21" y1="24" x2="113" y2="24" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<rect x="22.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="25" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="38.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="41" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="59.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="62" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="71.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="74" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="98.5" y="21.4" width="5" height="5.2" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="101" y1="28" x2="67" y2="51" stroke="#007C78" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="20" y="53" width="26" height="4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="33" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1</text>
+<rect x="54" y="53" width="26" height="4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="67" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">20</text>
+<rect x="88" y="53" width="26" height="4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="101" y="65" font-size="5.7" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">X</text>
+<line x1="151" y1="24" x2="241" y2="24" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="157" y="22.3" width="13" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="191" y="22.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="229" y="22.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="35" x2="241" y2="35" stroke="#95ABBC" stroke-width="0.8" stroke-dasharray="none"/>
+<rect x="152" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="164" y="33.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="186" y="33.3" width="16" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="208" y="33.3" width="12" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="229" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="46" x2="241" y2="46" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="155" y="44.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="174" y="44.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="215" y="44.3" width="14" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="151" y1="57" x2="241" y2="57" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="156" y="55.3" width="5" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="197" y="55.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="222" y="55.3" width="9" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="24" x2="370" y2="24" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="286" y="22.3" width="13" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="320" y="22.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="358" y="22.3" width="8" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="35" x2="370" y2="35" stroke="#007C78" stroke-width="0.8" stroke-dasharray="none"/>
+<rect x="281" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="293" y="33.3" width="10" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="315" y="33.3" width="16" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="337" y="33.3" width="12" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="358" y="33.3" width="8" height="3.4" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="46" x2="370" y2="46" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="284" y="44.3" width="8" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="303" y="44.3" width="10" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="344" y="44.3" width="14" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<line x1="280" y1="57" x2="370" y2="57" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<rect x="285" y="55.3" width="5" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="326" y="55.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="351" y="55.3" width="9" height="3.4" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<path d="M410 34H432Q437 34 437 29V24Q437 20 442 20H467Q472 20 472 24V29Q472 34 477 34H500" fill="none" stroke="#007C78" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none"/>
+<line x1="410" y1="36" x2="410" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="416" y1="36" x2="416" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="422" y1="36" x2="422" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="428" y1="36" x2="428" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="434" y1="36" x2="434" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="476" y1="36" x2="476" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="482" y1="36" x2="482" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="488" y1="36" x2="488" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="494" y1="36" x2="494" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="500" y1="36" x2="500" y2="49" stroke="#95ABBC" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="410" y1="51" x2="500" y2="51" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<line x1="455" y1="45" x2="455" y2="57" stroke="#CC6419" stroke-width="1" stroke-dasharray="none"/>
+<text x="455" y="41" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Insertion</text>
+<text x="2" y="96" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">b</text>
+<text x="21" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Workflow</text>
+<text x="119" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Once per reference</text>
+<text x="267" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">For each sample</text>
+<text x="407" y="96" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">For each read</text>
+<text x="21" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2</text>
+<text x="119" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Linear index</text>
+<line x1="230" y1="111" x2="251" y2="111" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 111l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="111" x2="391" y2="111" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 111l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="113" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to GRCh38</text>
+<text x="21" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, direct</text>
+<text x="119" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Graph indexes</text>
+<line x1="230" y1="126" x2="251" y2="126" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 126l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="126" x2="391" y2="126" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 126l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="128" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to full graph</text>
+<text x="21" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, sampled</text>
+<text x="119" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Graph and sampling indexes</text>
+<line x1="230" y1="141" x2="251" y2="141" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 141l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="267" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Select and index subgraph</text>
+<line x1="370" y1="141" x2="391" y2="141" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 141l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="143" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Align to sampled graph</text>
+<text x="21" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">TagAlign</text>
+<text x="119" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Move-TAG index and router</text>
+<line x1="230" y1="156" x2="251" y2="156" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M254 156l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="305" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">—</text>
+<line x1="370" y1="156" x2="391" y2="156" stroke="#424950" stroke-width="0.65" stroke-dasharray="none"/>
+<path d="M394 156l-3.3 -1.5v3Z" fill="#424950" stroke="#424950" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="407" y="158" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Select and extend walks</text>
+<text x="2" y="182" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">c</text>
+<text x="267" y="182" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">d</text>
+<rect x="43" y="177" width="6" height="5" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="53" y="182" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Move-TAG rows</text>
+<rect x="119" y="177" width="6" height="5" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="129" y="182" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Walk tables and other data</text>
+<text x="12" y="242" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle" transform="rotate(-90 12 242)">Haplotypes</text>
+<text x="37" y="209.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<rect x="42" y="200.6" width="13.64" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="55.64" y="200.6" width="2.926" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="62.566" y="209.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">0.75</text>
+<text x="37" y="243.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<rect x="42" y="234.6" width="18.7" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="60.7" y="234.6" width="23.099999999999994" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="87.8" y="243.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">1.90</text>
+<text x="37" y="277.1" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<rect x="42" y="268.6" width="28.16" height="12.8" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<rect x="70.16" y="268.6" width="150.062" height="12.8" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<text x="224.222" y="277.2" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">8.10</text>
+<text x="56.08" y="277" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#ffffff" text-anchor="middle">1.28</text>
+<text x="145.191" y="277" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6.82</text>
+<line x1="42" y1="191" x2="42" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="42" y1="292" x2="240" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="42" y1="292" x2="42" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="42" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">0</text>
+<line x1="86" y1="292" x2="86" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="86" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">2</text>
+<line x1="130" y1="292" x2="130" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="130" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">4</text>
+<line x1="174" y1="292" x2="174" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="174" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6</text>
+<line x1="218" y1="292" x2="218" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="218" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">8</text>
+<text x="141.0" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Chromosome 20 index size (GiB)</text>
+<text x="398" y="182" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">GRCh38 chr20:25,544,091 (89 HPRC v1.1 haplotypes)</text>
+<text x="297" y="209" font-size="6" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#424950" text-anchor="start">GRCh38 + 77 haplotypes (n = 78; 1,913–1,914 bp)</text>
+<rect x="294" y="213" width="34.43399999999997" height="12" fill="#424950" stroke="none" stroke-width="0.5"/>
+<line x1="328.43399999999997" y1="219" x2="479.16600000000005" y2="219" stroke="#CC6419" stroke-width="0.75" stroke-dasharray="2.5,2"/>
+<line x1="479.16600000000005" y1="215" x2="479.16600000000005" y2="223" stroke="#CC6419" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="403.8" y="229" font-size="5.8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#CC6419" text-anchor="middle">+8.37 kb absent from GRCh38</text>
+<text x="297" y="255" font-size="6" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#007C78" text-anchor="start">11 donor haplotypes, e.g. HG00741#2 (n = 11; 10,287–10,288 bp)</text>
+<rect x="294" y="259" width="34.43399999999997" height="12" fill="#95ABBC" stroke="none" stroke-width="0.5"/>
+<rect x="328.43399999999997" y="259" width="150.73200000000008" height="12" fill="#007C78" stroke="none" stroke-width="0.5"/>
+<text x="403.8" y="267" font-size="5.8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#ffffff" text-anchor="middle">+8.37 kb alignment template (0 bp gap)</text>
+<line x1="294" y1="196" x2="294" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="294" y1="292" x2="510" y2="292" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="294.0" y1="292" x2="294.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="294.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">0</text>
+<line x1="330.0" y1="292" x2="330.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="330.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">2</text>
+<line x1="366.0" y1="292" x2="366.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="366.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">4</text>
+<line x1="402.0" y1="292" x2="402.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="402.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">6</text>
+<line x1="438.0" y1="292" x2="438.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="438.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">8</text>
+<line x1="474.0" y1="292" x2="474.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="474.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">10</text>
+<line x1="510.0" y1="292" x2="510.0" y2="294.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="510.0" y="302" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">12</text>
+<text x="402.0" y="313" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Path length between shared flanking nodes (kb)</text>
+</svg>

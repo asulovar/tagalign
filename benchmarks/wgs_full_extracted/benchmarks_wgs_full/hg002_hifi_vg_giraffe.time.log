@@ -1,0 +1,320 @@
+T28:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64015_190920_185703/96405897/ccs!
+T8:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64015_190920_185703/15861841/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 1534362+98 as 35+ and 1534379+0 as 1+ leaving 13 nodes and 2 tips for read m64012_190921_234837/132449269/ccs
+T17:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190901_095311/45744925/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 37 times on graph between 25308013+112 as 42+ and 25308118+113 as 1+ leaving 68 nodes and 2 tips for read m64015_190922_010918/75040193/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 26709016+146 as 4+ and 26709023+0 as 1+ leaving 6 nodes and 2 tips for read m64012_190920_173625/11666643/ccs
+warning[vg::Watchdog]: Thread 25 has been checked in for 30 seconds processing: m64011_190901_095311/29820900/ccs
+warning[vg::Watchdog]: Thread 25 finally checked out after 34 seconds and 974152 kb memory growth processing: m64011_190901_095311/29820900/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/92472532/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 16+ and 57351841-0 as 8+ leaving 7 nodes and 2 tips for read m64012_190921_234837/14158004/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 3 times on graph between 29962799+340 as 7+ and 29962818+0 as 1+ leaving 17 nodes and 2 tips for read m64011_190830_220126/35456558/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 3 times on graph between 29962799+363 as 7+ and 29962818+0 as 1+ leaving 17 nodes and 2 tips for read m64011_190901_095311/127730863/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 3 times on graph between 29962799+363 as 7+ and 29962818+0 as 1+ leaving 17 nodes and 2 tips for read m64015_190922_010918/56034998/ccs
+T27:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64012_190920_173625/14615299/ccs!
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190830_220126/111938380/ccs!
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64012_190920_173625/150733531/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 37116947+159 as 5+ and 37116958+154 as 1+ leaving 7 nodes and 2 tips for read m64011_190901_095311/81527519/ccs
+warning[vg::Watchdog]: Thread 0 has been checked in for 30 seconds processing: m64011_190901_095311/127141389/ccs
+warning[vg::Watchdog]: Thread 10 has been checked in for 125 seconds processing: m64011_190901_095311/16320095/ccs
+warning[vg::Watchdog]: Thread 0 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/127141389/ccs
+warning[vg::Watchdog]: Thread 11 has been checked in for 125 seconds processing: m64011_190901_095311/72812802/ccs
+warning[vg::Watchdog]: Thread 12 has been checked in for 125 seconds processing: m64012_190921_234837/61998773/ccs
+warning[vg::Watchdog]: Thread 13 has been checked in for 125 seconds processing: m64012_190921_234837/16384131/ccs
+warning[vg::Watchdog]: Thread 14 has been checked in for 116 seconds processing: m64012_190920_173625/4786512/ccs
+warning[vg::Watchdog]: Thread 15 has been checked in for 125 seconds processing: m64015_190922_010918/26347823/ccs
+warning[vg::Watchdog]: Thread 16 has been checked in for 125 seconds processing: m64011_190901_095311/125437943/ccs
+warning[vg::Watchdog]: Thread 17 has been checked in for 124 seconds processing: m64015_190920_185703/123076868/ccs
+warning[vg::Watchdog]: Thread 18 has been checked in for 125 seconds processing: m64012_190920_173625/64292376/ccs
+warning[vg::Watchdog]: Thread 19 has been checked in for 124 seconds processing: m64015_190920_185703/173017602/ccs
+warning[vg::Watchdog]: Thread 20 has been checked in for 125 seconds processing: m64011_190901_095311/139791135/ccs
+warning[vg::Watchdog]: Thread 21 has been checked in for 125 seconds processing: m64015_190920_185703/104792080/ccs
+warning[vg::Watchdog]: Thread 22 has been checked in for 125 seconds processing: m64012_190921_234837/121375499/ccs
+warning[vg::Watchdog]: Thread 23 has been checked in for 124 seconds processing: m64015_190920_185703/156041802/ccs
+warning[vg::Watchdog]: Thread 24 has been checked in for 125 seconds processing: m64015_190922_010918/39585625/ccs
+warning[vg::Watchdog]: Thread 25 has been checked in for 124 seconds processing: m64011_190901_095311/89457177/ccs
+warning[vg::Watchdog]: Thread 26 has been checked in for 125 seconds processing: m64012_190921_234837/51119005/ccs
+warning[vg::Watchdog]: Thread 27 has been checked in for 125 seconds processing: m64011_190830_220126/119212146/ccs
+warning[vg::Watchdog]: Thread 28 has been checked in for 124 seconds processing: m64012_190920_173625/31654316/ccs
+warning[vg::Watchdog]: Thread 29 has been checked in for 125 seconds processing: m64015_190920_185703/163645581/ccs
+warning[vg::Watchdog]: Thread 30 has been checked in for 125 seconds processing: m64015_190922_010918/39781166/ccs
+warning[vg::Watchdog]: Thread 31 has been checked in for 125 seconds processing: m64011_190901_095311/44435804/ccs
+warning[vg::Watchdog]: Thread 10 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/16320095/ccs
+warning[vg::Watchdog]: Thread 13 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190921_234837/16384131/ccs
+warning[vg::Watchdog]: Thread 11 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/72812802/ccs
+warning[vg::Watchdog]: Thread 12 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190921_234837/61998773/ccs
+warning[vg::Watchdog]: Thread 14 finally checked out after 116 seconds and 0 kb memory growth processing: m64012_190920_173625/4786512/ccs
+warning[vg::Watchdog]: Thread 17 finally checked out after 124 seconds and 0 kb memory growth processing: m64015_190920_185703/123076868/ccs
+warning[vg::Watchdog]: Thread 15 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190922_010918/26347823/ccs
+warning[vg::Watchdog]: Thread 16 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/125437943/ccs
+warning[vg::Watchdog]: Thread 18 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190920_173625/64292376/ccs
+warning[vg::Watchdog]: Thread 19 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190920_185703/173017602/ccs
+warning[vg::Watchdog]: Thread 20 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/139791135/ccs
+warning[vg::Watchdog]: Thread 21 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190920_185703/104792080/ccs
+warning[vg::Watchdog]: Thread 22 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190921_234837/121375499/ccs
+warning[vg::Watchdog]: Thread 23 finally checked out after 124 seconds and 0 kb memory growth processing: m64015_190920_185703/156041802/ccs
+warning[vg::Watchdog]: Thread 24 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190922_010918/39585625/ccs
+warning[vg::Watchdog]: Thread 25 finally checked out after 124 seconds and 0 kb memory growth processing: m64011_190901_095311/89457177/ccs
+warning[vg::Watchdog]: Thread 26 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190921_234837/51119005/ccs
+warning[vg::Watchdog]: Thread 27 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190830_220126/119212146/ccs
+warning[vg::Watchdog]: Thread 28 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190920_173625/31654316/ccs
+warning[vg::Watchdog]: Thread 29 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190920_185703/163645581/ccs
+warning[vg::Watchdog]: Thread 30 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190922_010918/39781166/ccs
+warning[vg::Watchdog]: Thread 31 finally checked out after 125 seconds and 0 kb memory growth processing: m64011_190901_095311/44435804/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 163 times on graph between 36773772+65 as 725+ and 36774174+0 as 219+ leaving 573 nodes and 2 tips for read m64011_190830_220126/125503742/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 75 times on graph between 36773889+26 as 492+ and 36774174+1 as 102+ leaving 456 nodes and 2 tips for read m64011_190830_220126/114230633/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 163 times on graph between 36773772+65 as 725+ and 36774174+1 as 219+ leaving 573 nodes and 2 tips for read m64011_190830_220126/28901652/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 75 times on graph between 36773889+26 as 492+ and 36774174+1 as 102+ leaving 456 nodes and 2 tips for read m64011_190901_095311/69665251/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 4 times on graph between 37540202+244 as 9+ and 37540211+0 as 1+ leaving 6 nodes and 2 tips for read m64012_190921_234837/165806624/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 7 times on graph between 41123818-31 as 88+ and 41123909-12 as 1+ leaving 170 nodes and 2 tips for read m64015_190920_185703/98764389/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 41945409+51 as 23+ and 41945420+0 as 1+ leaving 6 nodes and 2 tips for read m64015_190922_010918/125700669/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 41945409+51 as 27+ and 41945422+16 as 1+ leaving 8 nodes and 2 tips for read m64015_190920_185703/131268893/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 26 times on graph between 42643642+60 as 160+ and 42643881+0 as 1+ leaving 447 nodes and 2 tips for read m64011_190901_095311/147522597/ccs
+T7:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190830_220126/26805967/ccs!
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64015_190920_185703/143656391/ccs!
+T7:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64015_190920_185703/148833562/ccs!
+T11:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64012_190921_234837/112723929/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 11 times on graph between 46881968+134 as 54+ and 46881995+9 as 1+ leaving 14 nodes and 2 tips for read m64012_190920_173625/25822258/ccs
+warning[vg::Watchdog]: Thread 3 has been checked in for 30 seconds processing: m64015_190922_010918/149687033/ccs
+warning[vg::Watchdog]: Thread 4 has been checked in for 124 seconds processing: m64011_190830_220126/177014078/ccs
+warning[vg::Watchdog]: Thread 30 has been checked in for 124 seconds processing: m64012_190921_234837/19203522/ccs
+warning[vg::Watchdog]: Thread 3 finally checked out after 124 seconds and 0 kb memory growth processing: m64015_190922_010918/149687033/ccs
+warning[vg::Watchdog]: Thread 4 finally checked out after 124 seconds and 0 kb memory growth processing: m64011_190830_220126/177014078/ccs
+warning[vg::Watchdog]: Thread 30 finally checked out after 124 seconds and 0 kb memory growth processing: m64012_190921_234837/19203522/ccs
+T26:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64012_190921_234837/174916811/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 3 times on graph between 53877267-287 as 47+ and 53877301-12 as 36+ leaving 32 nodes and 2 tips for read m64012_190921_234837/98762768/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+204 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64012_190921_234837/73140020/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+204 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64015_190920_185703/54919897/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+230 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64011_190830_220126/6161918/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+230 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64015_190922_010918/158205757/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+230 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64012_190921_234837/63177663/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 54346647+204 as 8+ and 54346660+0 as 1+ leaving 9 nodes and 2 tips for read m64012_190921_234837/54068037/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 52217255+8 as 8+ and 52217262+95 as 1+ leaving 7 nodes and 2 tips for read m64011_190901_095311/84214377/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 52217255+76 as 8+ and 52217262+101 as 1+ leaving 7 nodes and 2 tips for read m64015_190922_010918/59771193/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 52217255+8 as 8+ and 52217262+95 as 1+ leaving 7 nodes and 2 tips for read m64011_190901_095311/11011559/ccs
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190901_095311/144115796/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/94046424/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190901_095311/94831392/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-38 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/74581893/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/97454063/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/3803349/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 16+ and 57351841-0 as 8+ leaving 7 nodes and 2 tips for read m64012_190921_234837/53281227/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/69732805/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190922_010918/166199813/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/173934004/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190920_173625/80742768/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190830_220126/21366093/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/81397028/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-38 as 6+ leaving 5 nodes and 2 tips for read m64015_190920_185703/134152528/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/25100343/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-90 as 21+ and 7339248-135 as 1+ leaving 68 nodes and 2 tips for read m64011_190830_220126/94374619/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-225 as 21+ and 7339248-135 as 1+ leaving 68 nodes and 2 tips for read m64011_190830_220126/174524990/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 7339205-149 as 21+ and 7339250-115 as 1+ leaving 74 nodes and 2 tips for read m64011_190830_220126/46663309/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-90 as 21+ and 7339248-135 as 1+ leaving 68 nodes and 2 tips for read m64011_190830_220126/47580815/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-78 as 21+ and 7339248-135 as 1+ leaving 68 nodes and 2 tips for read m64012_190921_234837/5310113/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 7339205-149 as 21+ and 7339250-115 as 1+ leaving 74 nodes and 2 tips for read m64015_190922_010918/166920365/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-78 as 21+ and 7339248-147 as 1+ leaving 68 nodes and 2 tips for read m64012_190921_234837/88605882/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 20 times on graph between 7339209-90 as 105+ and 7339263-364 as 7+ leaving 83 nodes and 2 tips for read m64012_190921_234837/101779262/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 5 times on graph between 7339209-90 as 21+ and 7339248-147 as 1+ leaving 68 nodes and 2 tips for read m64015_190922_010918/47581887/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 16 times on graph between 7445703-70 as 145+ and 9591747-23 as 1+ leaving 304 nodes and 2 tips for read m64015_190922_010918/55707261/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 37 times on graph between 9579142-66 as 322+ and 9839784-4 as 1+ leaving 602 nodes and 2 tips for read m64011_190901_095311/87490815/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 43 times on graph between 9755273+10 as 53+ and 9755402+0 as 1+ leaving 83 nodes and 2 tips for read m64015_190922_010918/85263297/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 43 times on graph between 9755273+6 as 53+ and 9755402+0 as 1+ leaving 83 nodes and 2 tips for read m64011_190901_095311/85917974/ccs
+warning[vg::Watchdog]: Thread 0 has been checked in for 30 seconds processing: m64015_190922_010918/3015047/ccs
+warning[vg::Watchdog]: Thread 1 has been checked in for 126 seconds processing: m64012_190920_173625/106694389/ccs
+warning[vg::Watchdog]: Thread 2 has been checked in for 126 seconds processing: m64012_190920_173625/156238486/ccs
+warning[vg::Watchdog]: Thread 3 has been checked in for 126 seconds processing: m64011_190901_095311/31852938/ccs
+warning[vg::Watchdog]: Thread 4 has been checked in for 126 seconds processing: m64011_190901_095311/103745241/ccs
+warning[vg::Watchdog]: Thread 5 has been checked in for 126 seconds processing: m64012_190920_173625/21103386/ccs
+warning[vg::Watchdog]: Thread 6 has been checked in for 126 seconds processing: m64015_190922_010918/137953609/ccs
+warning[vg::Watchdog]: Thread 7 has been checked in for 126 seconds processing: m64015_190922_010918/39913891/ccs
+warning[vg::Watchdog]: Thread 8 has been checked in for 126 seconds processing: m64015_190920_185703/15271464/ccs
+warning[vg::Watchdog]: Thread 9 has been checked in for 126 seconds processing: m64012_190920_173625/53478153/ccs
+warning[vg::Watchdog]: Thread 10 has been checked in for 126 seconds processing: m64012_190921_234837/83820785/ccs
+warning[vg::Watchdog]: Thread 11 has been checked in for 126 seconds processing: m64011_190901_095311/169806067/ccs
+warning[vg::Watchdog]: Thread 12 has been checked in for 126 seconds processing: m64011_190901_095311/64684161/ccs
+warning[vg::Watchdog]: Thread 13 has been checked in for 126 seconds processing: m64015_190920_185703/64686754/ccs
+warning[vg::Watchdog]: Thread 14 has been checked in for 121 seconds processing: m64015_190922_010918/122684852/ccs
+warning[vg::Watchdog]: Thread 15 has been checked in for 126 seconds processing: m64012_190921_234837/150014108/ccs
+warning[vg::Watchdog]: Thread 16 has been checked in for 126 seconds processing: m64015_190922_010918/40110560/ccs
+warning[vg::Watchdog]: Thread 17 has been checked in for 126 seconds processing: m64015_190920_185703/15075830/ccs
+warning[vg::Watchdog]: Thread 18 has been checked in for 125 seconds processing: m64015_190920_185703/97058985/ccs
+warning[vg::Watchdog]: Thread 25 has been checked in for 125 seconds processing: m64015_190922_010918/116719990/ccs
+warning[vg::Watchdog]: Thread 26 has been checked in for 125 seconds processing: m64012_190920_173625/45875266/ccs
+warning[vg::Watchdog]: Thread 27 has been checked in for 125 seconds processing: m64012_190920_173625/117901717/ccs
+warning[vg::Watchdog]: Thread 28 has been checked in for 126 seconds processing: m64012_190921_234837/32048466/ccs
+warning[vg::Watchdog]: Thread 29 has been checked in for 126 seconds processing: m64011_190830_220126/101976658/ccs
+warning[vg::Watchdog]: Thread 30 has been checked in for 126 seconds processing: m64011_190901_095311/138019679/ccs
+warning[vg::Watchdog]: Thread 31 has been checked in for 126 seconds processing: m64015_190922_010918/461585/ccs
+warning[vg::Watchdog]: Thread 26 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190920_173625/45875266/ccs
+warning[vg::Watchdog]: Thread 25 finally checked out after 125 seconds and 0 kb memory growth processing: m64015_190922_010918/116719990/ccs
+warning[vg::Watchdog]: Thread 27 finally checked out after 125 seconds and 0 kb memory growth processing: m64012_190920_173625/117901717/ccs
+warning[vg::Watchdog]: Thread 28 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190921_234837/32048466/ccs
+warning[vg::Watchdog]: Thread 29 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190830_220126/101976658/ccs
+warning[vg::Watchdog]: Thread 30 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190901_095311/138019679/ccs
+warning[vg::Watchdog]: Thread 31 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190922_010918/461585/ccs
+warning[vg::Watchdog]: Thread 0 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190922_010918/3015047/ccs
+warning[vg::Watchdog]: Thread 1 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190920_173625/106694389/ccs
+warning[vg::Watchdog]: Thread 2 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190920_173625/156238486/ccs
+warning[vg::Watchdog]: Thread 3 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190901_095311/31852938/ccs
+warning[vg::Watchdog]: Thread 4 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190901_095311/103745241/ccs
+warning[vg::Watchdog]: Thread 5 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190920_173625/21103386/ccs
+warning[vg::Watchdog]: Thread 6 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190922_010918/137953609/ccs
+warning[vg::Watchdog]: Thread 7 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190922_010918/39913891/ccs
+warning[vg::Watchdog]: Thread 8 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190920_185703/15271464/ccs
+warning[vg::Watchdog]: Thread 9 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190920_173625/53478153/ccs
+warning[vg::Watchdog]: Thread 10 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190921_234837/83820785/ccs
+warning[vg::Watchdog]: Thread 11 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190901_095311/169806067/ccs
+warning[vg::Watchdog]: Thread 12 finally checked out after 126 seconds and 0 kb memory growth processing: m64011_190901_095311/64684161/ccs
+warning[vg::Watchdog]: Thread 13 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190920_185703/64686754/ccs
+warning[vg::Watchdog]: Thread 14 finally checked out after 121 seconds and 0 kb memory growth processing: m64015_190922_010918/122684852/ccs
+warning[vg::Watchdog]: Thread 15 finally checked out after 126 seconds and 0 kb memory growth processing: m64012_190921_234837/150014108/ccs
+warning[vg::Watchdog]: Thread 16 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190922_010918/40110560/ccs
+warning[vg::Watchdog]: Thread 17 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190920_185703/15075830/ccs
+warning[vg::Watchdog]: Thread 18 finally checked out after 126 seconds and 0 kb memory growth processing: m64015_190920_185703/97058985/ccs
+T16:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190901_095311/53675233/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 11 times on graph between 13205206+107 as 23+ and 14060867+0 as 1+ leaving 142 nodes and 2 tips for read m64015_190922_010918/104532006/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 57 times on graph between 13909316+53 as 448+ and 13910214+13 as 1+ leaving 842 nodes and 2 tips for read m64012_190920_173625/73927308/ccs
+T2:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190901_095311/105644167/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 16837059+104 as 27+ and 16837083+1 as 25+ leaving 15 nodes and 2 tips for read m64015_190922_010918/11862976/ccs
+T16:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64015_190922_010918/121242109/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 154 times on graph between 19703343-15 as 807+ and 19703897-2 as 495+ leaving 313 nodes and 2 tips for read m64011_190901_095311/36898551/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 21741795+292 as 66+ and 22118019+341 as 1+ leaving 192 nodes and 2 tips for read m64015_190922_010918/37945585/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 21741795+292 as 66+ and 22118019+493 as 1+ leaving 192 nodes and 2 tips for read m64012_190920_173625/144901227/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 21741795+292 as 66+ and 22118019+493 as 1+ leaving 192 nodes and 2 tips for read m64012_190921_234837/45089696/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 9 times on graph between 21741795+292 as 66+ and 22118019+493 as 1+ leaving 192 nodes and 2 tips for read m64015_190920_185703/135138122/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 259 times on graph between 21760790-1 as 390+ and 21761113+20 as 1+ leaving 398 nodes and 2 tips for read m64015_190922_010918/56363048/ccs
+T18:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190901_095311/60098446/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 185 times on graph between 23139005+347 as 362+ and 23139913+0 as 1+ leaving 644 nodes and 2 tips for read m64011_190901_095311/89456925/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 23205588+71 as 121+ and 23205723+0 as 1+ leaving 134 nodes and 2 tips for read m64015_190922_010918/145492630/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 23205588+71 as 106+ and 23205708+0 as 1+ leaving 119 nodes and 2 tips for read m64011_190901_095311/53676848/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 23205588+71 as 106+ and 23205708+0 as 1+ leaving 119 nodes and 2 tips for read m64011_190830_220126/78906946/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 23205588+20 as 106+ and 23205708+0 as 1+ leaving 119 nodes and 2 tips for read m64011_190901_095311/104335866/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 3 times on graph between 24621239+20 as 55+ and 24621266+3 as 1+ leaving 25 nodes and 2 tips for read m64011_190830_220126/33751076/ccs
+warning[vg::Watchdog]: Thread 0 has been checked in for 30 seconds processing: m64015_190920_185703/31655716/ccs
+warning[vg::Watchdog]: Thread 1 has been checked in for 127 seconds processing: m64015_190920_185703/127599398/ccs
+warning[vg::Watchdog]: Thread 2 has been checked in for 128 seconds processing: m64011_190830_220126/16450204/ccs
+warning[vg::Watchdog]: Thread 3 has been checked in for 128 seconds processing: m64012_190920_173625/156435072/ccs
+warning[vg::Watchdog]: Thread 4 has been checked in for 127 seconds processing: m64012_190920_173625/102892139/ccs
+warning[vg::Watchdog]: Thread 5 has been checked in for 127 seconds processing: m64011_190830_220126/113052358/ccs
+warning[vg::Watchdog]: Thread 6 has been checked in for 128 seconds processing: m64012_190921_234837/45877575/ccs
+warning[vg::Watchdog]: Thread 7 has been checked in for 128 seconds processing: m64012_190920_173625/90243723/ccs
+warning[vg::Watchdog]: Thread 8 has been checked in for 127 seconds processing: m64012_190920_173625/141690460/ccs
+warning[vg::Watchdog]: Thread 9 has been checked in for 127 seconds processing: m64011_190830_220126/46598672/ccs
+warning[vg::Watchdog]: Thread 10 has been checked in for 127 seconds processing: m64015_190922_010918/96077176/ccs
+warning[vg::Watchdog]: Thread 11 has been checked in for 127 seconds processing: m64011_190830_220126/148768120/ccs
+warning[vg::Watchdog]: Thread 12 has been checked in for 127 seconds processing: m64011_190830_220126/135661376/ccs
+warning[vg::Watchdog]: Thread 13 has been checked in for 128 seconds processing: m64015_190922_010918/151979625/ccs
+warning[vg::Watchdog]: Thread 14 has been checked in for 121 seconds processing: m64012_190921_234837/27658119/ccs
+warning[vg::Watchdog]: Thread 15 has been checked in for 127 seconds processing: m64011_190901_095311/8650811/ccs
+warning[vg::Watchdog]: Thread 16 has been checked in for 127 seconds processing: m64011_190901_095311/156237856/ccs
+warning[vg::Watchdog]: Thread 17 has been checked in for 127 seconds processing: m64011_190901_095311/9700878/ccs
+warning[vg::Watchdog]: Thread 18 has been checked in for 128 seconds processing: m64015_190922_010918/100403257/ccs
+warning[vg::Watchdog]: Thread 19 has been checked in for 128 seconds processing: m64015_190922_010918/127533167/ccs
+warning[vg::Watchdog]: Thread 20 has been checked in for 128 seconds processing: m64012_190920_173625/161547512/ccs
+warning[vg::Watchdog]: Thread 21 has been checked in for 128 seconds processing: m64011_190830_220126/658148/ccs
+warning[vg::Watchdog]: Thread 22 has been checked in for 127 seconds processing: m64011_190901_095311/6226016/ccs
+warning[vg::Watchdog]: Thread 23 has been checked in for 128 seconds processing: m64011_190830_220126/96077470/ccs
+warning[vg::Watchdog]: Thread 24 has been checked in for 128 seconds processing: m64012_190921_234837/106824288/ccs
+warning[vg::Watchdog]: Thread 25 has been checked in for 128 seconds processing: m64011_190830_220126/105450249/ccs
+warning[vg::Watchdog]: Thread 26 has been checked in for 128 seconds processing: m64015_190922_010918/83363994/ccs
+warning[vg::Watchdog]: Thread 27 has been checked in for 128 seconds processing: m64015_190920_185703/110035780/ccs
+warning[vg::Watchdog]: Thread 28 has been checked in for 128 seconds processing: m64011_190830_220126/89195345/ccs
+warning[vg::Watchdog]: Thread 29 has been checked in for 128 seconds processing: m64012_190921_234837/112394543/ccs
+warning[vg::Watchdog]: Thread 30 has been checked in for 128 seconds processing: m64011_190901_095311/155517071/ccs
+warning[vg::Watchdog]: Thread 31 has been checked in for 128 seconds processing: m64011_190901_095311/104399519/ccs
+warning[vg::Watchdog]: Thread 29 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190921_234837/112394543/ccs
+warning[vg::Watchdog]: Thread 4 finally checked out after 127 seconds and 0 kb memory growth processing: m64012_190920_173625/102892139/ccs
+warning[vg::Watchdog]: Thread 30 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190901_095311/155517071/ccs
+warning[vg::Watchdog]: Thread 8 finally checked out after 127 seconds and 0 kb memory growth processing: m64012_190920_173625/141690460/ccs
+warning[vg::Watchdog]: Thread 0 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190920_185703/31655716/ccs
+warning[vg::Watchdog]: Thread 3 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190920_173625/156435072/ccs
+warning[vg::Watchdog]: Thread 1 finally checked out after 127 seconds and 0 kb memory growth processing: m64015_190920_185703/127599398/ccs
+warning[vg::Watchdog]: Thread 31 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190901_095311/104399519/ccs
+warning[vg::Watchdog]: Thread 5 finally checked out after 127 seconds and 0 kb memory growth processing: m64011_190830_220126/113052358/ccs
+warning[vg::Watchdog]: Thread 6 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190921_234837/45877575/ccs
+warning[vg::Watchdog]: Thread 7 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190920_173625/90243723/ccs
+warning[vg::Watchdog]: Thread 2 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/16450204/ccs
+warning[vg::Watchdog]: Thread 9 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/46598672/ccs
+warning[vg::Watchdog]: Thread 10 finally checked out after 127 seconds and 0 kb memory growth processing: m64015_190922_010918/96077176/ccs
+warning[vg::Watchdog]: Thread 11 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/148768120/ccs
+warning[vg::Watchdog]: Thread 12 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/135661376/ccs
+warning[vg::Watchdog]: Thread 13 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190922_010918/151979625/ccs
+warning[vg::Watchdog]: Thread 14 finally checked out after 121 seconds and 0 kb memory growth processing: m64012_190921_234837/27658119/ccs
+warning[vg::Watchdog]: Thread 15 finally checked out after 127 seconds and 0 kb memory growth processing: m64011_190901_095311/8650811/ccs
+warning[vg::Watchdog]: Thread 16 finally checked out after 127 seconds and 0 kb memory growth processing: m64011_190901_095311/156237856/ccs
+warning[vg::Watchdog]: Thread 18 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190922_010918/100403257/ccs
+warning[vg::Watchdog]: Thread 19 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190922_010918/127533167/ccs
+warning[vg::Watchdog]: Thread 17 finally checked out after 127 seconds and 0 kb memory growth processing: m64011_190901_095311/9700878/ccs
+warning[vg::Watchdog]: Thread 20 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190920_173625/161547512/ccs
+warning[vg::Watchdog]: Thread 21 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/658148/ccs
+warning[vg::Watchdog]: Thread 22 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190901_095311/6226016/ccs
+warning[vg::Watchdog]: Thread 24 finally checked out after 128 seconds and 0 kb memory growth processing: m64012_190921_234837/106824288/ccs
+warning[vg::Watchdog]: Thread 23 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/96077470/ccs
+warning[vg::Watchdog]: Thread 25 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/105450249/ccs
+warning[vg::Watchdog]: Thread 26 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190922_010918/83363994/ccs
+warning[vg::Watchdog]: Thread 27 finally checked out after 128 seconds and 0 kb memory growth processing: m64015_190920_185703/110035780/ccs
+warning[vg::Watchdog]: Thread 28 finally checked out after 128 seconds and 0 kb memory growth processing: m64011_190830_220126/89195345/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64015_190922_010918/151980447/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 31119165+86 as 4+ and 31119182+36 as 1+ leaving 17 nodes and 2 tips for read m64011_190830_220126/50922648/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 31119165+29 as 4+ and 31119182+27 as 1+ leaving 17 nodes and 2 tips for read m64015_190920_185703/16254937/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 71 times on graph between 32073603+143 as 319+ and 32321770+6 as 101+ leaving 306 nodes and 2 tips for read m64011_190901_095311/138412238/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 71 times on graph between 32073603+143 as 319+ and 32321770+6 as 101+ leaving 306 nodes and 2 tips for read m64011_190830_220126/88539601/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 71 times on graph between 32073603+143 as 319+ and 32321770+6 as 101+ leaving 306 nodes and 2 tips for read m64015_190922_010918/85263402/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 32 times on graph between 32073659+7 as 263+ and 32321770+6 as 1+ leaving 250 nodes and 2 tips for read m64015_190920_185703/171836456/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+178 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64012_190921_234837/125503380/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+178 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64015_190920_185703/131336197/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64012_190920_173625/10290341/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 37+ and 31473334+0 as 1+ leaving 235 nodes and 2 tips for read m64011_190830_220126/86901971/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 127+ and 31473247+9 as 1+ leaving 148 nodes and 2 tips for read m64011_190830_220126/65144523/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 127+ and 31473247+9 as 1+ leaving 148 nodes and 2 tips for read m64015_190922_010918/108332169/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 37+ and 31473334+0 as 1+ leaving 235 nodes and 2 tips for read m64015_190920_185703/5833410/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64012_190920_173625/150538900/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 37+ and 31473334+0 as 1+ leaving 235 nodes and 2 tips for read m64012_190920_173625/54788984/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 127+ and 31473247+9 as 1+ leaving 148 nodes and 2 tips for read m64015_190922_010918/100795581/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64012_190920_173625/153157817/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+200 as 127+ and 31473247+9 as 1+ leaving 148 nodes and 2 tips for read m64011_190830_220126/67177139/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 4+ and 32598474+0 as 1+ leaving 6 nodes and 2 tips for read m64015_190922_010918/22940220/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 4+ and 32598474+0 as 1+ leaving 6 nodes and 2 tips for read m64015_190922_010918/120456689/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 4+ and 32598474+0 as 1+ leaving 6 nodes and 2 tips for read m64011_190830_220126/159254777/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 4+ and 32598474+0 as 1+ leaving 6 nodes and 2 tips for read m64015_190922_010918/89260262/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 4+ and 32598474+0 as 1+ leaving 6 nodes and 2 tips for read m64011_190830_220126/169936966/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 2 times on graph between 32598467+45 as 10+ and 32598480+8 as 1+ leaving 12 nodes and 2 tips for read m64012_190920_173625/5177947/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 26 times on graph between 58441467+20 as 34+ and 59738378+3 as 1+ leaving 315 nodes and 2 tips for read m64015_190920_185703/137038330/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 26 times on graph between 58441464+56 as 34+ and 59738378+3 as 1+ leaving 318 nodes and 2 tips for read m64012_190920_173625/134744878/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 26 times on graph between 58441467+20 as 34+ and 59738378+3 as 1+ leaving 315 nodes and 2 tips for read m64015_190922_010918/131663590/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 26 times on graph between 58441467+20 as 34+ and 59738378+3 as 1+ leaving 315 nodes and 2 tips for read m64012_190921_234837/104531298/ccs
+T15:	warning[MinimizerMapper::map_from_chains]: No seeds found for m64011_190830_220126/80414525/ccs!
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/93521742/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190920_173625/63307789/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64015_190922_010918/126683333/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190901_095311/153616808/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190830_220126/23922455/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190830_220126/87821045/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190921_234837/154994193/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64012_190920_173625/75958105/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 1 times on graph between 57351834-112 as 12+ and 57351839-4 as 6+ leaving 5 nodes and 2 tips for read m64011_190830_220126/114426813/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 29 times on graph between 31473071+178 as 40+ and 31473337+7 as 1+ leaving 238 nodes and 2 tips for read m64015_190922_010918/165544480/ccs
+	Command being timed: "/workspace/wgs_work/bin/vg_168 giraffe -Z /workspace/wgs_work/shards/hprc_v1.1_d9.gbz -d /workspace/wgs_work/shards/hprc_v1.1_d9.dist -m /workspace/wgs_work/shards/hprc_v1.1_d9.longread.withzip.min -z /workspace/wgs_work/shards/hprc_v1.1_d9.longread.zipcodes --ref-paths /workspace/wgs_work/shards/vg_d9_ref_paths.txt -b hifi -f /workspace/wgs_work/reads/hg002_hifi_30x.fastq.gz -o sam --named-coordinates --prune-low-cplx -t 32"
+	User time (seconds): 221569.35
+	System time (seconds): 19357.88
+	Percent of CPU this job got: 2984%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:14:32
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 77319292
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 31
+	Minor (reclaiming a frame) page faults: 3832385035
+	Voluntary context switches: 36865132
+	Involuntary context switches: 155897027
+	Swaps: 0
+	File system inputs: 152021984
+	File system outputs: 480
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

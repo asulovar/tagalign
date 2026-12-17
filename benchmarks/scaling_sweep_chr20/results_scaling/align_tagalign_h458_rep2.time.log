@@ -1,0 +1,25 @@
+[tagalign align] Loaded mmap index (85803094 Move-TAG rows, k=11, rate=16, 458 haps) in 0.0092s | preset=hifi stride=300 supp=true sec=0
+[tagalign align] Mapped 155547/155600 reads (2201.15 Mbp, 3576 supp, ext_failed=4716/195051, mapq_rev=4614) in 26.212s (83.98 Mbp/s wall) | stage sum: seed=54.123s chain=15.688s extend=707.783s
+	Command being timed: "/workspace/scaling_work/bin/tagalign align --index /workspace/scaling_work/idx/chr20_tagalign_h458.tidx --reads /workspace/scaling_work/reads/hg002_chr20_hifi_30x.fastq.gz -x hifi --format sam --MD -t 32"
+	User time (seconds): 786.73
+	System time (seconds): 5.73
+	Percent of CPU this job got: 3016%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:26.27
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8696884
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 759192
+	Voluntary context switches: 207926
+	Involuntary context switches: 95120
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

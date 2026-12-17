@@ -1,0 +1,54 @@
+{
+  "indel_ablation_giab_v4_2_1": [
+    {
+      "stage": "Unit WFA\n(o=0)",
+      "indel_f1_pct": 77.06
+    },
+    {
+      "stage": "1-Piece\n(raw)",
+      "indel_f1_pct": 78.28
+    },
+    {
+      "stage": "1-Piece\n+ Left-Align",
+      "indel_f1_pct": 93.196
+    },
+    {
+      "stage": "2-Piece\n+ SV Polish",
+      "indel_f1_pct": 93.232
+    }
+  ],
+  "sv_ablation_giab_v5q": {
+    "one_piece_gotoh": {
+      "TP": 74,
+      "FP": 12,
+      "FN": 43,
+      "f1_pct": 72.91
+    },
+    "two_piece_sv_split": {
+      "TP": 80,
+      "FP": 5,
+      "FN": 37,
+      "f1_pct": 79.21
+    }
+  },
+  "tier3_timing_and_ram": {
+    "vg_giraffe": {
+      "wall_s": 931.42,
+      "peak_rss_mb": 2901.0
+    },
+    "minimap2": {
+      "wall_s": 406.56,
+      "peak_rss_mb": 2018.0
+    },
+    "tagalign_warm": {
+      "wall_s": 24.7,
+      "load_s": 0.0004,
+      "peak_rss_mb": 1235.0
+    },
+    "tagalign_cold": {
+      "wall_s": 30.44,
+      "load_s": 0.0003,
+      "peak_rss_mb": 1217.8
+    }
+  }
+}

@@ -1,0 +1,42 @@
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31303 bp right tail against 1502008-31 in m64011_190830_220126/127402579/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 12852541198 DP cells in tail with Xdrop for read m64011_190830_220126/54460790/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 8221992492 DP cells in tail with Xdrop for read m64011_190830_220126/64291600/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 63+ and 2753610-0 as 50+ leaving 29 nodes and 2 tips for read m64015_190922_010918/151980447/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 177+ and 2753656-0 as 97+ leaving 76 nodes and 2 tips for read m64015_190922_010918/45810367/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 177+ and 2753656-0 as 97+ leaving 76 nodes and 2 tips for read m64015_190922_010918/135989972/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 249+ and 2753703-5 as 146+ leaving 126 nodes and 2 tips for read m64011_190901_095311/167642123/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 177+ and 2753656-0 as 97+ leaving 76 nodes and 2 tips for read m64015_190922_010918/15466528/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 249+ and 2753703-5 as 146+ leaving 126 nodes and 2 tips for read m64015_190922_010918/5833081/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 177+ and 2753656-0 as 97+ leaving 76 nodes and 2 tips for read m64015_190920_185703/162726163/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 123+ and 2753629-0 as 70+ leaving 49 nodes and 2 tips for read m64015_190920_185703/116328092/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 249+ and 2753703-5 as 146+ leaving 126 nodes and 2 tips for read m64011_190830_220126/115346068/ccs
+warning[MinimizerMapper::align_sequence_between]: Trimmed back tips 19 times on graph between 2753560-5 as 89+ and 2753613-0 as 53+ leaving 32 nodes and 2 tips for read m64012_190921_234837/140968673/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 13844692976 DP cells in tail with Xdrop for read m64011_190830_220126/140968787/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 14715530540 DP cells in tail with Xdrop for read m64011_190901_095311/42142220/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 12824690680 DP cells in tail with Xdrop for read m64011_190901_095311/51840849/ccs
+warning[MinimizerMapper::align_sequence_between]: Refusing to fill 14516519452 DP cells in tail with Xdrop for read m64011_190830_220126/26674667/ccs
+warning[vg::Watchdog]: Thread 19 has been checked in for 30 seconds processing: m64011_190830_220126/32507605/ccs
+warning[vg::Watchdog]: Thread 19 finally checked out after 48 seconds and 11552084 kb memory growth processing: m64011_190830_220126/32507605/ccs
+	Command being timed: "/workspace/scaling_work/bin/vg_179 giraffe -Z /workspace/scaling_work/idx/chr20_vg_direct_h458.giraffe.gbz -d /workspace/scaling_work/idx/chr20_vg_direct_h458.dist -m /workspace/scaling_work/idx/chr20_vg_direct_h458.longread.withzip.min -z /workspace/scaling_work/idx/chr20_vg_direct_h458.longread.zipcodes --ref-paths /workspace/scaling_work/tmp/refpaths_direct_h458.txt --sample HG002 -b hifi -f /workspace/scaling_work/reads/hg002_chr20_hifi_30x.fastq.gz -o sam -t 32"
+	User time (seconds): 17728.31
+	System time (seconds): 2362.73
+	Percent of CPU this job got: 3085%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 10:51.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 57553524
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 694157414
+	Voluntary context switches: 11246
+	Involuntary context switches: 487485
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

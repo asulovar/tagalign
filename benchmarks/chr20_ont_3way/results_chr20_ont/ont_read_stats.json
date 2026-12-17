@@ -1,0 +1,14 @@
+{
+  "raw_valid_reads": 187952,
+  "raw_valid_gbp": 3.5194,
+  "dropped_short_or_malformed": 188,
+  "subsampled_reads": 103712,
+  "subsampled_bp": 1933337950,
+  "subsampled_gbp": 1.9333,
+  "chr20_depth_x": 30.0,
+  "read_n50_bp": 29343,
+  "median_read_len_bp": 17809,
+  "mean_read_len_bp": 18641,
+  "max_read_len_bp": 542235,
+  "sample5k_median_mean_q": 44.47
+}

@@ -1,0 +1,64 @@
+{
+  "dataset": "data/tier1_mhc",
+  "num_reads": 6669,
+  "total_mbp": 99.936,
+  "threads": 2,
+  "tools": {
+    "minimap2_linear": {
+      "index": {
+        "wall_s": 0.285,
+        "cpu_s": 0.29,
+        "max_rss_mb": 30.75,
+        "size_mb": 10.28
+      },
+      "map": {
+        "wall_s": 37.924,
+        "cpu_s": 66.77,
+        "max_rss_mb": 1120.24,
+        "mbp_per_s": 2.64,
+        "mbp_per_cpu_s": 1.5
+      },
+      "accuracy": {
+        "total_reads": 6669,
+        "mapped_reads": 6669,
+        "mapped_pct": 100.0,
+        "acc_50bp_pct": 96.566,
+        "acc_250bp_pct": 97.316,
+        "acc_ov50_pct": 97.361,
+        "mapq60_reads": 6587,
+        "mapq60_wrong": 124,
+        "mapq60_fp_pct": 1.8825,
+        "clipped_bases_pct": 2.034,
+        "unmapped_bases_pct": 0.0
+      }
+    },
+    "vg_giraffe_hifi": {
+      "index": {
+        "wall_s": 6.924,
+        "cpu_s": 10.09,
+        "max_rss_mb": 182.07,
+        "size_mb": 34.38
+      },
+      "map": {
+        "wall_s": 80.329,
+        "cpu_s": 157.87,
+        "max_rss_mb": 1965.06,
+        "mbp_per_s": 1.24,
+        "mbp_per_cpu_s": 0.63
+      },
+      "accuracy": {
+        "total_reads": 6669,
+        "mapped_reads": 6636,
+        "mapped_pct": 99.505,
+        "acc_50bp_pct": 97.346,
+        "acc_250bp_pct": 97.811,
+        "acc_ov50_pct": 97.901,
+        "mapq60_reads": 5928,
+        "mapq60_wrong": 85,
+        "mapq60_fp_pct": 1.4339,
+        "clipped_bases_pct": 1.71,
+        "unmapped_bases_pct": 0.466
+      }
+    }
+  }
+}

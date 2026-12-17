@@ -1,0 +1,25 @@
+[tagalign align] Loaded mmap index (42157982 Move-TAG rows, k=11, rate=16, 1 haps) in 0.0003s | preset=hifi stride=300 supp=true sec=0
+[tagalign align] Mapped 23935/24637 reads (349.34 Mbp, 378 supp, ext_failed=6545/35700, mapq_rev=1769) in 65.703s (5.32 Mbp/s wall) | stage sum: seed=20.115s chain=4.697s extend=100.754s
+	Command being timed: "target/release/tagalign align --index autoresearch/work/hap_control/chr20_grch38_only.tidx --reads data/tier3_giab_chr20/hg002_hifi_30x.fastq -x hifi --format sam --MD --ref-name chr20 -t 2"
+	User time (seconds): 72.32
+	System time (seconds): 5.87
+	Percent of CPU this job got: 118%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:05.76
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1314084
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 9
+	Minor (reclaiming a frame) page faults: 145818
+	Voluntary context switches: 127
+	Involuntary context switches: 15013
+	Swaps: 0
+	File system inputs: 1449008
+	File system outputs: 1433248
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

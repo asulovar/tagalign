@@ -1,0 +1,52 @@
+# Build artifacts
+/target/
+**/*.rs.bk
+
+# Large genomic data, indexes, and raw alignment outputs
+/data/
+/results/
+/bin/
+*.tidx
+*.tidx.router
+*.wgs
+*.wgs.router
+*.gfa
+*.vg
+*.gbz
+*.dist
+*.min
+*.zipcodes
+*.mmi
+*.fa
+*.fasta
+*.fai
+*.fastq
+*.fq
+*.fastq.gz
+*.fq.gz
+*.sam
+*.bam
+*.bam.bai
+*.cram
+*.paf
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.log
+
+# Allow small bundled test data and compact verified benchmark summaries/logs
+!testdata/
+!testdata/**
+!benchmarks/
+!benchmarks/**
+/autoresearch/work/
+
+# Always ignore Python bytecode, OS clutter, editor swaps, and local secrets everywhere
+**/__pycache__/
+*.py[co]
+.DS_Store
+*.swp
+*.swo
+.env
+.env.*
+

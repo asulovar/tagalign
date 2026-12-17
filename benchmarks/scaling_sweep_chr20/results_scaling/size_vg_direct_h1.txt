@@ -1,0 +1,4 @@
+28471904 /workspace/scaling_work/idx/chr20_vg_direct_h1.dist
+48993456 /workspace/scaling_work/idx/chr20_vg_direct_h1.giraffe.gbz
+177292309 /workspace/scaling_work/idx/chr20_vg_direct_h1.longread.withzip.min
+8 /workspace/scaling_work/idx/chr20_vg_direct_h1.longread.zipcodes

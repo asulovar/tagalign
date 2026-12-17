@@ -1,0 +1,4 @@
+724849488 /workspace/scaling_work/idx/chr20_vg_direct_h458.dist
+163258184 /workspace/scaling_work/idx/chr20_vg_direct_h458.giraffe.gbz
+299592111 /workspace/scaling_work/idx/chr20_vg_direct_h458.longread.withzip.min
+103007322 /workspace/scaling_work/idx/chr20_vg_direct_h458.longread.zipcodes

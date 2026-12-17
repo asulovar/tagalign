@@ -1,0 +1,802 @@
+{
+  "dataset": "hg002_hifi",
+  "small_variants_venn": {
+    "SNP": {
+      "both_tp": 3357178,
+      "both_fn": 1585,
+      "minimap2_only_tp": 5345,
+      "tagalign_only_tp": 1064
+    },
+    "INDEL": {
+      "both_tp": 519619,
+      "both_fn": 4980,
+      "minimap2_only_tp": 808,
+      "tagalign_only_tp": 276
+    }
+  },
+  "tagalign_unique_tp_by_stratum": {
+    "SNP": {
+      "SegDups": 893,
+      "LowMapAndSegDups": 903,
+      "AllDifficult": 963,
+      "ProteinCoding_CDS": 6,
+      "Easy": 101,
+      "AllTandemRepeats": 36,
+      "Homopolymers": 15
+    },
+    "INDEL": {
+      "Homopolymers": 104,
+      "AllDifficult": 257,
+      "SegDups": 45,
+      "LowMapAndSegDups": 45,
+      "AllTandemRepeats": 114,
+      "Easy": 19,
+      "CMRG_Gene": 4
+    }
+  },
+  "minimap2_unique_tp_by_stratum": {
+    "SNP": {
+      "SegDups": 4267,
+      "LowMapAndSegDups": 4390,
+      "AllDifficult": 4541,
+      "AllTandemRepeats": 138,
+      "Homopolymers": 60
+    },
+    "INDEL": {
+      "Homopolymers": 290,
+      "AllDifficult": 742,
+      "SegDups": 378,
+      "LowMapAndSegDups": 385,
+      "AllTandemRepeats": 202
+    }
+  },
+  "false_positives_eliminated_by_tagalign": {
+    "INDEL": 254,
+    "SNP": 1307
+  },
+  "false_positives_added_by_tagalign": {
+    "SNP": 15426,
+    "INDEL": 1185
+  },
+  "cmrg_sv_venn": {
+    "both_tp": 189,
+    "tagalign_only_tp": 3,
+    "minimap2_only_tp": 5,
+    "tagalign_fp_total": 19,
+    "minimap2_fp_total": 12
+  },
+  "three_way_with_vg_giraffe": {
+    "small_variants_vs_vg": {
+      "SNP": {
+        "all_three_tp": 3354873,
+        "vg_tp_tagalign_fn": 4065,
+        "tagalign_tp_vg_fn": 2723,
+        "tagalign_unique_over_both": 418
+      },
+      "INDEL": {
+        "all_three_tp": 498717,
+        "vg_tp_tagalign_fn": 10731,
+        "tagalign_tp_vg_fn": 21045,
+        "tagalign_unique_over_both": 143
+      }
+    },
+    "vg_fp_eliminated_by_tagalign": {
+      "INDEL": 17849,
+      "SNP": 5475
+    },
+    "cmrg_sv_vs_vg": {
+      "tagalign_tp_vg_fn": 14,
+      "vg_tp_tagalign_fn": 7,
+      "tagalign_unique_over_both": 2,
+      "vg_fp_total": 35
+    }
+  },
+  "tagalign_only_cmrg_svs": [
+    {
+      "chrom": "chr16",
+      "pos": 914617,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 2285,
+      "ref_len": 1,
+      "alt_len": 2286,
+      "gt": "0|1",
+      "filter": ".",
+      "cmrg_genes": [
+        "LMF1"
+      ],
+      "gencode_genes": [
+        "LMF1"
+      ],
+      "category": "TAGALIGN_ONLY_TP"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 1112985,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 61,
+      "ref_len": 1,
+      "alt_len": 62,
+      "gt": "0|1",
+      "filter": ".",
+      "cmrg_genes": [
+        "ABR"
+      ],
+      "gencode_genes": [
+        "ABR"
+      ],
+      "category": "TAGALIGN_ONLY_TP"
+    },
+    {
+      "chrom": "chr5",
+      "pos": 1414399,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 1331,
+      "ref_len": 1,
+      "alt_len": 1332,
+      "gt": "1|0",
+      "filter": ".",
+      "cmrg_genes": [
+        "SLC6A3"
+      ],
+      "gencode_genes": [
+        "SLC6A3"
+      ],
+      "category": "TAGALIGN_ONLY_TP"
+    }
+  ],
+  "minimap2_only_cmrg_svs": [
+    {
+      "chrom": "chr12",
+      "pos": 120987987,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 126,
+      "ref_len": 1,
+      "alt_len": 127,
+      "gt": "0|1",
+      "filter": ".",
+      "cmrg_genes": [
+        "HNF1A"
+      ],
+      "gencode_genes": [
+        "HNF1A"
+      ],
+      "category": "MINIMAP2_ONLY_TP"
+    },
+    {
+      "chrom": "chr16",
+      "pos": 914617,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 2289,
+      "ref_len": 1,
+      "alt_len": 2290,
+      "gt": "1|0",
+      "filter": ".",
+      "cmrg_genes": [
+        "LMF1"
+      ],
+      "gencode_genes": [
+        "LMF1"
+      ],
+      "category": "MINIMAP2_ONLY_TP"
+    },
+    {
+      "chrom": "chr19",
+      "pos": 34392183,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 16946,
+      "ref_len": 1,
+      "alt_len": 16947,
+      "gt": "1|0",
+      "filter": ".",
+      "cmrg_genes": [
+        "GPI"
+      ],
+      "gencode_genes": [
+        "PDCD2L",
+        "ENSG00000266953",
+        "GPI"
+      ],
+      "category": "MINIMAP2_ONLY_TP"
+    },
+    {
+      "chrom": "chr6",
+      "pos": 169242634,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 699,
+      "ref_len": 1,
+      "alt_len": 700,
+      "gt": "0|1",
+      "filter": ".",
+      "cmrg_genes": [
+        "THBS2"
+      ],
+      "gencode_genes": [
+        "THBS2"
+      ],
+      "category": "MINIMAP2_ONLY_TP"
+    },
+    {
+      "chrom": "chr7",
+      "pos": 74827907,
+      "id": ".",
+      "svtype": "INS",
+      "svlen": 588,
+      "ref_len": 1,
+      "alt_len": 589,
+      "gt": "1|1",
+      "filter": ".",
+      "cmrg_genes": [
+        "GTF2IRD2"
+      ],
+      "gencode_genes": [
+        "GTF2IRD2",
+        "ENSG00000289346"
+      ],
+      "category": "MINIMAP2_ONLY_TP"
+    }
+  ],
+  "top_25_rescued_genes": [
+    {
+      "gene": "ABR",
+      "net_score": 11,
+      "cmrg": true,
+      "chrom": "chr17",
+      "start": 1003518,
+      "end": 1187322,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 1,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 1,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "SLC6A3",
+      "net_score": 10,
+      "cmrg": true,
+      "chrom": "chr5",
+      "start": 1414398,
+      "end": 1415730,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 1,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "LMF1",
+      "net_score": 0,
+      "cmrg": true,
+      "chrom": "chr16",
+      "start": 914616,
+      "end": 916902,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 1,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 1,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "BTRC",
+      "net_score": 2,
+      "cmrg": true,
+      "chrom": "chr10",
+      "start": 101354032,
+      "end": 101557321,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 4,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "DNMT3L",
+      "net_score": 1,
+      "cmrg": true,
+      "chrom": "chr21",
+      "start": 44246338,
+      "end": 44262216,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 1,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "NSF",
+      "net_score": 16,
+      "cmrg": false,
+      "chrom": "chr17",
+      "start": 46590668,
+      "end": 46757679,
+      "ta_unique_snp": 21,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 4,
+      "mm_unique_indel": 1,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 4,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "RSPH10B",
+      "net_score": 11,
+      "cmrg": false,
+      "chrom": "chr7",
+      "start": 5925549,
+      "end": 5970689,
+      "ta_unique_snp": 11,
+      "ta_unique_indel": 1,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 1,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 15,
+      "ta_elim_fp_indel": 2
+    },
+    {
+      "gene": "RGPD5",
+      "net_score": 6,
+      "cmrg": false,
+      "chrom": "chr2",
+      "start": 109792757,
+      "end": 109857705,
+      "ta_unique_snp": 6,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 1,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 1,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "FAM86B2",
+      "net_score": 6,
+      "cmrg": false,
+      "chrom": "chr8",
+      "start": 12424420,
+      "end": 12436400,
+      "ta_unique_snp": 6,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "PDE4DIP",
+      "net_score": 4,
+      "cmrg": false,
+      "chrom": "chr1",
+      "start": 148808139,
+      "end": 149033019,
+      "ta_unique_snp": 9,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 5,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 2,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "RGPD6",
+      "net_score": 4,
+      "cmrg": false,
+      "chrom": "chr2",
+      "start": 110513801,
+      "end": 110610840,
+      "ta_unique_snp": 4,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "ZNF443",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr19",
+      "start": 12429705,
+      "end": 12441021,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "ENSG00000268870",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr19",
+      "start": 12391948,
+      "end": 12441082,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "ENSG00000269755",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr19",
+      "start": 12433102,
+      "end": 12484816,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "TBC1D22B",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr6",
+      "start": 37257771,
+      "end": 37332970,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 1,
+      "ta_elim_fp_indel": 2
+    },
+    {
+      "gene": "ZNF317",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr19",
+      "start": 9140396,
+      "end": 9163413,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 3,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "TXNRD2",
+      "net_score": 3,
+      "cmrg": false,
+      "chrom": "chr22",
+      "start": 19875516,
+      "end": 19941820,
+      "ta_unique_snp": 2,
+      "ta_unique_indel": 1,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "ZNF611",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr19",
+      "start": 52702812,
+      "end": 52735054,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "TOP1",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr20",
+      "start": 41028821,
+      "end": 41124487,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 1,
+      "ta_elim_fp_indel": 1
+    },
+    {
+      "gene": "DEFB4A",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr8",
+      "start": 7894676,
+      "end": 7896716,
+      "ta_unique_snp": 2,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 1,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "RGPD2",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr2",
+      "start": 87755959,
+      "end": 87825796,
+      "ta_unique_snp": 2,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "NBPF4",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr1",
+      "start": 108222463,
+      "end": 108244081,
+      "ta_unique_snp": 2,
+      "ta_unique_indel": 0,
+      "ta_unique_cds": 1,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 1,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "PHGDH",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr1",
+      "start": 119648410,
+      "end": 119744215,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 0,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "RBM47",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr4",
+      "start": 40423266,
+      "end": 40630623,
+      "ta_unique_snp": 0,
+      "ta_unique_indel": 2,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 3,
+      "ta_elim_fp_indel": 0
+    },
+    {
+      "gene": "ASIC2",
+      "net_score": 2,
+      "cmrg": false,
+      "chrom": "chr17",
+      "start": 33013086,
+      "end": 34157294,
+      "ta_unique_snp": 1,
+      "ta_unique_indel": 1,
+      "ta_unique_cds": 0,
+      "ta_unique_sv": 0,
+      "mm_unique_snp": 0,
+      "mm_unique_indel": 0,
+      "mm_unique_sv": 0,
+      "ta_elim_fp_snp": 2,
+      "ta_elim_fp_indel": 0
+    }
+  ],
+  "sample_rescued_coding_variants": [
+    {
+      "chrom": "chr2",
+      "pos": 109836252,
+      "ref": "C",
+      "alt": "G",
+      "type": "SNP",
+      "genes": [
+        "RGPD5"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    },
+    {
+      "chrom": "chr19",
+      "pos": 39876915,
+      "ref": "C",
+      "alt": "T",
+      "type": "SNP",
+      "genes": [
+        "FCGBP"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    },
+    {
+      "chrom": "chr8",
+      "pos": 7896499,
+      "ref": "T",
+      "alt": "C",
+      "type": "SNP",
+      "genes": [
+        "DEFB4A"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    },
+    {
+      "chrom": "chr1",
+      "pos": 108243639,
+      "ref": "T",
+      "alt": "C",
+      "type": "SNP",
+      "genes": [
+        "NBPF4"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    },
+    {
+      "chrom": "chr8",
+      "pos": 7860744,
+      "ref": "A",
+      "alt": "T",
+      "type": "SNP",
+      "genes": [
+        "SPAG11A"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    },
+    {
+      "chrom": "chr8",
+      "pos": 7860658,
+      "ref": "T",
+      "alt": "C",
+      "type": "SNP",
+      "genes": [
+        "SPAG11A"
+      ],
+      "cmrg": [],
+      "segdup": true,
+      "tandem": false
+    }
+  ],
+  "igv_loci": [
+    {
+      "chrom": "chr16",
+      "start": 889617,
+      "end": 941902,
+      "name": "LMF1_INS_2285bp"
+    },
+    {
+      "chrom": "chr17",
+      "start": 1087985,
+      "end": 1138046,
+      "name": "ABR_INS_61bp"
+    },
+    {
+      "chrom": "chr5",
+      "start": 1389399,
+      "end": 1440730,
+      "name": "SLC6A3_INS_1331bp"
+    },
+    {
+      "chrom": "chr17",
+      "start": 988518,
+      "end": 1108518,
+      "name": "ABR_net11"
+    },
+    {
+      "chrom": "chr10",
+      "start": 101339032,
+      "end": 101459032,
+      "name": "BTRC_net2"
+    },
+    {
+      "chrom": "chr21",
+      "start": 44204277,
+      "end": 44304277,
+      "name": "DNMT3L_net1"
+    },
+    {
+      "chrom": "chr17",
+      "start": 46575668,
+      "end": 46695668,
+      "name": "NSF_net16"
+    },
+    {
+      "chrom": "chr20",
+      "start": 25519000,
+      "end": 25569000,
+      "name": "chr20_25544091_8374bp_INS_bubble"
+    }
+  ]
+}

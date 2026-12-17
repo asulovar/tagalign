@@ -1,0 +1,361 @@
+============================================================
+chr20 30x ONT R10.4.1 SUP 3-Way Benchmark: TagAlign vs minimap2 vs vg v1.79.0
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | Reps (TA/mm2): 3 | RAM: 251Gi
+Disk free: 595G free / 968G total
+Started: Wed Dec 16 21:29:09 UTC 2026
+============================================================
+>>> [Step 1/6] Verifying cached indexes, binaries, truths, Docker & bioenv...
+timestamp_utc=2026-12-16T21:29:14Z
+tagalign=tagalign 2.2.0-dev
+minimap2=2.31-r1302
+vg=vg version v1.79.0 "Rooter"
+kmc=K-Mer Counter (KMC) ver. 3.2.4 (2024-02-09)
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0
+deepvariant=google/deepvariant:1.8.0 (--model_type=ONT_R104)
+>>> [Step 2/6] Discovering public HG002 ONT R10.4.1 SUP GRCh38 BAM on AWS ont-open-data...
+[s3_scan] prefix=giab_2025.01/basecalling/sup/HG002/ total_keys=6 matching_indexed_bams=2
+[s3_found] 171.8 GB  https://ont-open-data.s3.amazonaws.com/giab_2025.01/basecalling/sup/HG002/PAW70337/calls.sorted.bam
+[s3_found] 156.9 GB  https://ont-open-data.s3.amazonaws.com/giab_2025.01/basecalling/sup/HG002/PAW71238/calls.sorted.bam
+>>> Streaming chr20 primary reads from ONT flowcell #1: https://ont-open-data.s3.amazonaws.com/giab_2025.01/basecalling/sup/HG002/PAW70337/calls.sorted.bam
+[W::sam_hdr_link_pg] PG line with ID:samtools has a PP link to missing program 'basecaller'
+[W::sam_hdr_link_pg] PG line with ID:samtools has a PP link to missing program 'basecaller'
+[M::bam2fq_mainloop] discarded 0 singletons
+[M::bam2fq_mainloop] processed 188140 reads
+>>> Accumulated raw chr20 ONT bases after flowcell #1: 3519431361 bp (~54.6x)
+[ont_read_stats] {"raw_valid_reads": 187952, "raw_valid_gbp": 3.5194, "dropped_short_or_malformed": 188, "subsampled_reads": 103712, "subsampled_bp": 1933337950, "subsampled_gbp": 1.9333, "chr20_depth_x": 30.0, "read_n50_bp": 29343, "median_read_len_bp": 17809, "mean_read_len_bp": 18641, "max_read_len_bp": 542235, "sample5k_median_mean_q": 44.47}
+-rw-rw-r-- 1 user user 1.4G Dec 16 21:33 /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+>>> [Step 3/6] Building ONT minimap2 indexes (lr:hq & map-ont) and vg v1.79.0 ONT sampled indexes...
+>>> [vg ONT prep] KMC k=29 on 30x chr20 ONT...
+1st stage: 12.9864s
+2nd stage: 3.20087s
+Total    : 16.1873s
+Tmp size : 1924MB
+
+Stats:
+   No. of k-mers below min. threshold :    197247128
+   No. of k-mers above max. threshold :            0
+   No. of unique k-mers               :    266112899
+   No. of unique counted k-mers       :     68865771
+   Total no. of k-mers                :   1930434014
+   Total no. of reads                 :       103712
+   Total no. of super-k-mers          :    169400762
+>>> [vg ONT prep] vg haplotypes --preset ont + lr-giraffe autoindex (h90)...
+>>> [vg ONT prep] vg haplotypes --preset ont + lr-giraffe autoindex (h458)...
+>>> [Step 4/6] Timing alignment scaling & emitting sorted GRCh38 chr20 BAMs across all 9 ONT configs...
+>>> [Time 3x] tagalign_ont_h1...
+[tagalign align] Loaded mmap index (41649644 Move-TAG rows, k=11, rate=16, 1 haps) in 0.0001s | preset=ont stride=80 supp=true sec=0
+============================================================
+chr20 30x ONT R10.4.1 SUP 3-Way Benchmark: TagAlign vs minimap2 vs vg v1.79.0
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | Reps (TA/mm2): 3 | RAM: 251Gi
+Disk free: 593G free / 968G total
+Started: Wed Dec 16 21:46:39 UTC 2026
+============================================================
+>>> [Step 1/6] Verifying cached indexes, binaries, truths, Docker & bioenv...
+timestamp_utc=2026-12-16T21:46:40Z
+tagalign=tagalign 2.2.0-dev
+minimap2=2.31-r1302
+vg=vg version v1.79.0 "Rooter"
+kmc=K-Mer Counter (KMC) ver. 3.2.4 (2024-02-09)
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0
+deepvariant=google/deepvariant:1.8.0 (--model_type=ONT_R104)
+-rw-rw-r-- 1 user user 1.4G Dec 16 21:33 /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+>>> [Step 3/6] Building ONT minimap2 indexes (lr:hq & map-ont) and vg v1.79.0 ONT sampled indexes...
+>>> [Step 4/6] Timing alignment scaling & emitting sorted GRCh38 chr20 BAMs across all 9 ONT configs...
+>>> [Time 3x] tagalign_ont_h1...
+[tagalign align] Loaded mmap index (41649644 Move-TAG rows, k=11, rate=16, 1 haps) in 0.0001s | preset=ont stride=80 supp=true sec=0
+[tagalign align] Mapped 103633/103712 reads (1933.34 Mbp, 9868 supp, ext_failed=1984/170952, mapq_rev=4406) in 46.492s (41.58 Mbp/s wall) | stage sum: seed=83.380s chain=44.676s extend=541.394s
+[bam_sort_core] merging from 0 files and 8 in-memory blocks...
+>>> [BAM] tagalign_ont_h1 chr20 mapped records = 113501
+>>> [Time 3x] tagalign_ont_h90...
+[tagalign align] Loaded mmap index (57118302 Move-TAG rows, k=11, rate=16, 90 haps) in 0.0020s | preset=ont stride=80 supp=true sec=0
+[tagalign align] Mapped 101471/103712 reads (1933.34 Mbp, 7333 supp, ext_failed=27586/183881, mapq_rev=6270) in 41.081s (47.06 Mbp/s wall) | stage sum: seed=111.753s chain=52.206s extend=783.561s
+[bam_sort_core] merging from 0 files and 8 in-memory blocks...
+>>> [BAM] tagalign_ont_h90 chr20 mapped records = 108804
+>>> [Time 3x] tagalign_ont_h458...
+[tagalign align] Loaded mmap index (85803094 Move-TAG rows, k=11, rate=16, 458 haps) in 0.0057s | preset=ont stride=80 supp=true sec=0
+[tagalign align] Mapped 103573/103712 reads (1933.34 Mbp, 7298 supp, ext_failed=8477/171449, mapq_rev=4721) in 41.825s (46.22 Mbp/s wall) | stage sum: seed=129.757s chain=66.900s extend=867.370s
+[bam_sort_core] merging from 0 files and 8 in-memory blocks...
+>>> [BAM] tagalign_ont_h458 chr20 mapped records = 110871
+>>> [Time 3x] minimap2_lrhq_h1 (-x lr:hq)...
+[M::main::0.199*1.01] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.261*1.00] mid_occ = 116
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.302*1.00] distinct minimizers: 5343152 (96.79% are singletons); average occurrences: 1.202; average spacing: 10.038; total length: 64444167
+[M::worker_pipeline::24.216*22.54] mapped 27241 sequences
+[M::worker_pipeline::141.893*30.18] mapped 25802 sequences
+[M::worker_pipeline::165.436*30.38] mapped 27165 sequences
+[M::worker_pipeline::170.774*29.92] mapped 23504 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /workspace/scaling_work/bin/minimap2 -ax lr:hq --secondary=no --MD -Y -R @RG\tID:hg002_ont\tSM:HG002\tPL:ONT -t 32 /workspace/scaling_work/ont_work/idx/chr20_mm2_lrhq.mmi /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+[M::main] Real time: 170.907 sec; CPU: 5109.778 sec; Peak RSS: 15.491 GB
+[bam_sort_core] merging from 0 files and 8 in-memory blocks...
+>>> [Time 3x] minimap2_mapont_h1 (-x map-ont)...
+[M::main::0.377*1.00] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.517*1.00] mid_occ = 163
+[M::mm_idx_stat] kmer size: 15; skip: 10; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.611*1.00] distinct minimizers: 8512566 (87.32% are singletons); average occurrences: 1.413; average spacing: 5.357; total length: 64444167
+[M::worker_pipeline::29.329*24.04] mapped 27241 sequences
+[M::worker_pipeline::196.063*30.53] mapped 25802 sequences
+[M::worker_pipeline::234.151*30.73] mapped 27165 sequences
+[M::worker_pipeline::242.439*30.45] mapped 23504 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /workspace/scaling_work/bin/minimap2 -ax map-ont --secondary=no --MD -Y -R @RG\tID:hg002_ont\tSM:HG002\tPL:ONT -t 32 /workspace/scaling_work/ont_work/idx/chr20_mm2_mapont.mmi /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+[M::main] Real time: 242.581 sec; CPU: 7381.568 sec; Peak RSS: 15.258 GB
+[bam_sort_core] merging from 0 files and 8 in-memory blocks...
+>>> [Time + BAM 32t] vg_sampled_ont_h90 (-b r10)...
+[bam_sort_core] merging from 0 files and 4 in-memory blocks...
+>>> [BAM] vg_sampled_ont_h90 chr20 mapped records = 100300
+>>> [Time + BAM 32t] vg_sampled_ont_h458 (-b r10)...
+[bam_sort_core] merging from 0 files and 4 in-memory blocks...
+>>> [BAM] vg_sampled_ont_h458 chr20 mapped records = 100028
+>>> [Time + BAM 32t] vg_direct_ont_h90 (-b r10)...
+[W::hts_set_opt] Cannot change block size for this format
+samtools sort: failed to read header from "-"
+[E::hts_open_format] Failed to open file "/workspace/scaling_work/ont_work/bams/vg_direct_ont_h90.bam" : No such file or directory
+samtools index: failed to open "/workspace/scaling_work/ont_work/bams/vg_direct_ont_h90.bam": No such file or directory
+[E::hts_open_format] Failed to open file "/workspace/scaling_work/ont_work/bams/vg_direct_ont_h90.bam" : No such file or directory
+samtools idxstats: failed to open "/workspace/scaling_work/ont_work/bams/vg_direct_ont_h90.bam": No such file or directory
+>>> [BAM] vg_direct_ont_h90 chr20 mapped records = 0
+ERROR: Too few chr20 records on vg_direct_ont_h90!
+============================================================
+[chr20 ONT 3-Way] Exiting with status 1 at Wed Dec 16 22:32:50 UTC 2026
+Copying file:///workspace/scaling_work/chr20_ont_3way.tar.gz to gs://example-tagalign-results/wgs_scaling_sweep/chr20_ont_3way.tar.gz
+  
+
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_direct_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_direct_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep3.time.log
+  
+Copying file:///workspace/scaling_work/results_chr20_ont/chr20_ont_3way.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/chr20_ont_3way.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_sampled_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_sampled_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_hap_ont_h458.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_hap_ont_h458.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/ont_read_stats.json to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/ont_read_stats.json
+Copying file:///workspace/scaling_work/results_chr20_ont/tool_versions.txt to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/tool_versions.txt
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/build_mm2_mapont.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/build_mm2_mapont.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_hap_ont_h90.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_hap_ont_h90.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_autoindex_ont_h458.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_autoindex_ont_h458.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_sampled_ont_h458_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_sampled_ont_h458_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_autoindex_ont_h90.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_autoindex_ont_h90.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/ont_source_bam_urls.txt to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/ont_source_bam_urls.txt
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_kmc_ont.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_kmc_ont.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/build_mm2_lrhq.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/build_mm2_lrhq.time.log
+.
+
+Average throughput: 1.8MiB/s
+[chr20 ONT 3-Way] --poweroff requested -> powering off VM in 30s...
+============================================================
+chr20 30x ONT R10.4.1 SUP 3-Way Benchmark: TagAlign vs minimap2 vs vg v1.79.0
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | Reps (TA/mm2): 3 | RAM: 251Gi
+Disk free: 582G free / 968G total
+Started: Wed Dec 16 23:09:52 UTC 2026
+============================================================
+>>> [Step 1/6] Verifying cached indexes, binaries, truths, Docker & bioenv...
+timestamp_utc=2026-12-16T23:09:58Z
+tagalign=tagalign 2.2.0-dev
+minimap2=2.31-r1302
+vg=vg version v1.79.0 "Rooter"
+kmc=K-Mer Counter (KMC) ver. 3.2.4 (2024-02-09)
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0
+deepvariant=google/deepvariant:1.8.0 (--model_type=ONT_R104)
+-rw-rw-r-- 1 user user 1.4G Dec 16 21:33 /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+>>> [Step 3/6] Building ONT minimap2 indexes (lr:hq & map-ont) and vg v1.79.0 ONT sampled indexes...
+>>> [Step 4/6] Timing alignment scaling & emitting sorted GRCh38 chr20 BAMs across all 9 ONT configs...
+>>> [Time 3x] tagalign_ont_h1...
+>>> [Time 3x] tagalign_ont_h90...
+>>> [Time 3x] tagalign_ont_h458...
+>>> [Time 3x] minimap2_lrhq_h1 (-x lr:hq)...
+>>> [Time 3x] minimap2_mapont_h1 (-x map-ont)...
+>>> [Resume] vg_sampled_ont_h90 done
+>>> [Resume] vg_sampled_ont_h458 done
+>>> [Time + BAM 32t] vg_direct_ont_h90 (-b r10)...
+[bam_sort_core] merging from 0 files and 4 in-memory blocks...
+>>> [BAM] vg_direct_ont_h90 chr20 mapped records = 101133
+>>> [Time + BAM 32t] vg_direct_ont_h458 (-b r10)...
+[bam_sort_core] merging from 0 files and 4 in-memory blocks...
+>>> [BAM] vg_direct_ont_h458 chr20 mapped records = 99728
+>>> [Step 5/6] Computing alignment stats across all ONT chr20 BAMs...
+[ont_aln_stats] minimap2_lrhq_h1    : mapped=103687/103712 (99.98%) supp=23569 mapq60=91.4% aln_bp=95.15% clip=4.85% med_id=99.2416
+[ont_aln_stats] minimap2_mapont_h1  : mapped=103664/103712 (99.95%) supp=14377 mapq60=90.8% aln_bp=95.59% clip=4.40% med_id=99.2428
+[ont_aln_stats] tagalign_ont_h1     : mapped=103633/103712 (99.92%) supp=9868 mapq60=84.7% aln_bp=90.83% clip=9.17% med_id=99.2302
+[ont_aln_stats] tagalign_ont_h90    : mapped=101471/103712 (97.84%) supp=7333 mapq60=85.7% aln_bp=88.62% clip=8.99% med_id=99.2537
+[ont_aln_stats] tagalign_ont_h458   : mapped=103573/103712 (99.87%) supp=7298 mapq60=83.3% aln_bp=90.34% clip=9.65% med_id=99.225
+[ont_aln_stats] vg_sampled_ont_h90  : mapped=100211/103712 (96.62%) supp=0 mapq60=94.2% aln_bp=92.01% clip=3.36% med_id=None
+[ont_aln_stats] vg_sampled_ont_h458 : mapped=99881/103712 (96.31%) supp=0 mapq60=94.3% aln_bp=91.72% clip=3.28% med_id=None
+[ont_aln_stats] vg_direct_ont_h90   : mapped=101061/103712 (97.44%) supp=0 mapq60=92.7% aln_bp=92.46% clip=4.81% med_id=None
+[ont_aln_stats] vg_direct_ont_h458  : mapped=99408/103712 (95.85%) supp=0 mapq60=92.2% aln_bp=90.81% clip=5.16% med_id=None
+>>> [Step 6/6] Running Sniffles2 + Truvari & DeepVariant 1.8.0 (ONT_R104) + hap.py...
+>>> [Resume] minimap2_lrhq_h1 done
+>>> [Resume] minimap2_mapont_h1 done
+>>> [Resume] tagalign_ont_h1 done
+>>> [Resume] tagalign_ont_h90 done
+>>> [Resume] tagalign_ont_h458 done
+>>> [Resume] vg_sampled_ont_h90 done
+>>> [Resume] vg_sampled_ont_h458 done
+>>> [Resume] vg_direct_ont_h90 done
+>>> [Resume] vg_direct_ont_h458 done
+>>> [Resume] tagalign_ont_h1 done
+>>> [Resume] minimap2_lrhq_h1 done
+>>> [Resume] tagalign_ont_h458 done
+>>> [Resume] tagalign_ont_h90 done
+>>> [Resume] vg_sampled_ont_h90 done
+>>> [Resume] vg_sampled_ont_h458 done
+>>> [Resume] minimap2_mapont_h1 done
+>>> [Resume] vg_direct_ont_h458 done
+# chr20 30x ONT R10.4.1 SUP 3-Way Summary (103,712 reads, 1.93 Gbp, N50=29,343 bp, 30.0x)
+
+| Config | Align Wall (s) | Peak RSS (GiB) | Mapped % | Easy SNP F1 | All SNP F1 | SegDup SNP F1 | All INDEL F1 | v5.0q SV F1 (TP/FP/FN) | Bubble 25.54Mb |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `minimap2_lrhq_h1` | 169.91 | 15.556 | 99.9759 | — | — | — | — | — | none |
+| `minimap2_mapont_h1` | 242.2 | 15.362 | 99.9537 | — | — | — | — | — | none |
+| `tagalign_ont_h1` | 28.09 | 1.682 | 99.9238 | — | — | — | — | — | none |
+| `tagalign_ont_h90` | 34.54 | 2.72 | 97.8392 | — | — | — | — | — | none |
+| `tagalign_ont_h458` | 37.84 | 5.941 | 99.866 | — | — | — | — | — | none |
+| `vg_sampled_ont_h90` | 282.04 | 36.095 | 96.6243 | — | — | — | — | — | none |
+| `vg_sampled_ont_h458` | 289.51 | 39.034 | 96.3061 | — | — | — | — | — | none |
+| `vg_direct_ont_h90` | 440.76 | 48.845 | 97.4439 | — | — | — | — | — | none |
+| `vg_direct_ont_h458` | 757.05 | 64.165 | 95.85 | — | — | — | — | — | none |
+
+>>> chr20 30x ONT R10.4.1 SUP 3-Way Sweep COMPLETE at Wed Dec 16 23:40:29 UTC 2026!
+============================================================
+[chr20 ONT 3-Way] Exiting with status 0 at Wed Dec 16 23:40:29 UTC 2026
+Copying file:///workspace/scaling_work/chr20_ont_3way.tar.gz to gs://example-tagalign-results/wgs_scaling_sweep/chr20_ont_3way.tar.gz
+  
+.
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_direct_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_direct_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep3.time.log
+  
+Copying file:///workspace/scaling_work/results_chr20_ont/chr20_ont_3way.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/chr20_ont_3way.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_sampled_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_sampled_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_hap_ont_h458.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_hap_ont_h458.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/ont_read_stats.json to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/ont_read_stats.json
+Copying file:///workspace/scaling_work/results_chr20_ont/tool_versions.txt to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/tool_versions.txt
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/build_mm2_mapont.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/build_mm2_mapont.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/chr20_ont_alignment_stats.json to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/chr20_ont_alignment_stats.json
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_lrhq_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_lrhq_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_hap_ont_h90.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_hap_ont_h90.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/chr20_ont_3way_summary.json to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/chr20_ont_3way_summary.json
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/chr20_ont_3way_table.md to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/chr20_ont_3way_table.md
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_direct_ont_h458_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_direct_ont_h458_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_autoindex_ont_h458.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_autoindex_ont_h458.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_vg_sampled_ont_h458_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_vg_sampled_ont_h458_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_autoindex_ont_h90.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_autoindex_ont_h90.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h90_rep2.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h90_rep2.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_minimap2_mapont_h1_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_minimap2_mapont_h1_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h1_rep1.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h1_rep1.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/align_tagalign_ont_h458_rep3.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/align_tagalign_ont_h458_rep3.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/ont_source_bam_urls.txt to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/ont_source_bam_urls.txt
+Copying file:///workspace/scaling_work/results_chr20_ont/prep_vg_kmc_ont.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/prep_vg_kmc_ont.time.log
+Copying file:///workspace/scaling_work/results_chr20_ont/build_mm2_lrhq.time.log to gs://example-tagalign-results/wgs_scaling_sweep/results_chr20_ont/build_mm2_lrhq.time.log
+..
+
+Average throughput: 1.1MiB/s
+[chr20 ONT 3-Way] --poweroff requested -> powering off VM in 30s...
+============================================================
+chr20 30x ONT R10.4.1 SUP 3-Way Benchmark: TagAlign vs minimap2 vs vg v1.79.0
+Host: gcp-project-32.us-central1-a.internal | CPUs: 32 | Reps (TA/mm2): 3 | RAM: 251Gi
+Disk free: 580G free / 968G total
+Started: Thu Dec 17 00:05:09 UTC 2026
+============================================================
+>>> [Step 1/6] Verifying cached indexes, binaries, truths, Docker & bioenv...
+timestamp_utc=2026-12-17T00:05:14Z
+tagalign=tagalign 2.2.0-dev
+minimap2=2.31-r1302
+vg=vg version v1.79.0 "Rooter"
+kmc=K-Mer Counter (KMC) ver. 3.2.4 (2024-02-09)
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0
+deepvariant=google/deepvariant:1.8.0 (--model_type=ONT_R104)
+-rw-rw-r-- 1 user user 1.4G Dec 16 21:33 /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+>>> [Step 3/6] Building ONT minimap2 indexes (lr:hq & map-ont) and vg v1.79.0 ONT sampled indexes...
+>>> [Step 4/6] Timing alignment scaling & emitting sorted GRCh38 chr20 BAMs across all 9 ONT configs...
+>>> [Time 3x] tagalign_ont_h1...
+>>> [Time 3x] tagalign_ont_h90...
+>>> [Time 3x] tagalign_ont_h458...
+>>> [Time 3x] minimap2_lrhq_h1 (-x lr:hq)...
+>>> [Time 3x] minimap2_mapont_h1 (-x map-ont)...
+>>> [Resume] vg_sampled_ont_h90 done
+>>> [Resume] vg_sampled_ont_h458 done
+>>> [Resume] vg_direct_ont_h90 done
+>>> [Resume] vg_direct_ont_h458 done
+>>> [Step 5/6] Computing alignment stats across all ONT chr20 BAMs...
+[ont_aln_stats] minimap2_lrhq_h1    : mapped=103687/103712 (99.98%) supp=23569 mapq60=91.4% aln_bp=95.15% clip=4.85% med_id=99.2416
+[ont_aln_stats] minimap2_mapont_h1  : mapped=103664/103712 (99.95%) supp=14377 mapq60=90.8% aln_bp=95.59% clip=4.40% med_id=99.2428
+[ont_aln_stats] tagalign_ont_h1     : mapped=103633/103712 (99.92%) supp=9868 mapq60=84.7% aln_bp=90.83% clip=9.17% med_id=99.2302
+[ont_aln_stats] tagalign_ont_h90    : mapped=101471/103712 (97.84%) supp=7333 mapq60=85.7% aln_bp=88.62% clip=8.99% med_id=99.2537
+[ont_aln_stats] tagalign_ont_h458   : mapped=103573/103712 (99.87%) supp=7298 mapq60=83.3% aln_bp=90.34% clip=9.65% med_id=99.225
+[ont_aln_stats] vg_sampled_ont_h90  : mapped=100211/103712 (96.62%) supp=0 mapq60=94.2% aln_bp=92.01% clip=3.36% med_id=None
+[ont_aln_stats] vg_sampled_ont_h458 : mapped=99881/103712 (96.31%) supp=0 mapq60=94.3% aln_bp=91.72% clip=3.28% med_id=None
+[ont_aln_stats] vg_direct_ont_h90   : mapped=101061/103712 (97.44%) supp=0 mapq60=92.7% aln_bp=92.46% clip=4.81% med_id=None
+[ont_aln_stats] vg_direct_ont_h458  : mapped=99408/103712 (95.85%) supp=0 mapq60=92.2% aln_bp=90.81% clip=5.16% med_id=None
+>>> [Step 6/6] Running Sniffles2 + Truvari & DeepVariant 1.8.0 (ONT_R104) + hap.py...
+>>> [SV] Sniffles2 + Truvari on minimap2_lrhq_h1...
+>>> [SV] Sniffles2 + Truvari on minimap2_mapont_h1...
+>>> [SV] Sniffles2 + Truvari on tagalign_ont_h1...
+>>> [SV] Sniffles2 + Truvari on tagalign_ont_h90...
+>>> [SV] Sniffles2 + Truvari on tagalign_ont_h458...
+>>> [SV] Sniffles2 + Truvari on vg_sampled_ont_h90...
+>>> [SV] Sniffles2 + Truvari on vg_sampled_ont_h458...
+>>> [SV] Sniffles2 + Truvari on vg_direct_ont_h90...
+>>> [SV] Sniffles2 + Truvari on vg_direct_ont_h458...
+>>> [DV ONT_R104] tagalign_ont_h1_dv18ont (16 shards)...
+>>> [DV ONT_R104] minimap2_lrhq_h1_dv18ont (16 shards)...
+>>> [hap.py] minimap2_lrhq_h1_dv18ont...
+>>> [hap.py] tagalign_ont_h1_dv18ont...
+>>> [DV ONT_R104] tagalign_ont_h90_dv18ont (16 shards)...
+>>> [DV ONT_R104] tagalign_ont_h458_dv18ont (16 shards)...
+>>> [hap.py] tagalign_ont_h90_dv18ont...
+>>> [hap.py] tagalign_ont_h458_dv18ont...
+>>> [DV ONT_R104] vg_sampled_ont_h90_dv18ont (16 shards)...
+>>> [DV ONT_R104] vg_sampled_ont_h458_dv18ont (16 shards)...
+>>> [hap.py] vg_sampled_ont_h90_dv18ont...
+>>> [hap.py] vg_sampled_ont_h458_dv18ont...
+>>> [DV ONT_R104] minimap2_mapont_h1_dv18ont (16 shards)...
+>>> [DV ONT_R104] vg_direct_ont_h458_dv18ont (16 shards)...
+>>> [hap.py] vg_direct_ont_h458_dv18ont...
+>>> [hap.py] minimap2_mapont_h1_dv18ont...
+# chr20 30x ONT R10.4.1 SUP 3-Way Summary (103,712 reads, 1.93 Gbp, N50=29,343 bp, 30.0x)
+
+| Config | Align Wall (s) | Peak RSS (GiB) | Mapped % | Easy SNP F1 | All SNP F1 | SegDup SNP F1 | All INDEL F1 | v5.0q SV F1 (TP/FP/FN) | Bubble 25.54Mb |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `minimap2_lrhq_h1` | 169.91 | 15.556 | 99.9759 | 99.9892 | 99.9124 | 98.2879 | 86.0577 | 87.68% (663/42/139) | INS:8354(0/1) |
+| `minimap2_mapont_h1` | 242.2 | 15.362 | 99.9537 | 99.9892 | 99.9054 | 98.3228 | 86.0695 | 87.03% (656/44/146) | INS:8343(0/1) |
+| `tagalign_ont_h1` | 28.09 | 1.682 | 99.9238 | 99.9967 | 99.9061 | 97.9862 | 86.1123 | 88.09% (675/49/127) | INS:8377(0/1) |
+| `tagalign_ont_h90` | 34.54 | 2.72 | 97.8392 | 99.9238 | 99.6769 | 90.8553 | 85.8222 | 85.76% (661/69/141) | INS:8366(1/1) |
+| `tagalign_ont_h458` | 37.84 | 5.941 | 99.866 | 99.8724 | 99.6243 | 91.115 | 85.6942 | 84.52% (646/71/156) | INS:8368(1/1) |
+| `vg_sampled_ont_h90` | 282.04 | 36.095 | 96.6243 | 99.9776 | 99.8649 | 98.467 | 82.6832 | 81.69% (644/113/158) | INS:8236(1/1) |
+| `vg_sampled_ont_h458` | 289.51 | 39.034 | 96.3061 | 99.9801 | 99.8831 | 98.8907 | 83.5901 | 81.17% (648/126/154) | INS:8236(1/1) |
+| `vg_direct_ont_h90` | 440.76 | 48.845 | 97.4439 | — | — | — | — | 78.89% (636/150/166) | INS:8236(1/1) |
+| `vg_direct_ont_h458` | 757.05 | 64.165 | 95.85 | 99.8923 | 99.6707 | 94.1317 | 83.7005 | 76.41% (636/195/166) | INS:8236(1/1) |
+
+>>> chr20 30x ONT R10.4.1 SUP 3-Way Sweep COMPLETE at Thu Dec 17 01:17:55 UTC 2026!
+============================================================
+[chr20 ONT 3-Way] Exiting with status 0 at Thu Dec 17 01:17:55 UTC 2026

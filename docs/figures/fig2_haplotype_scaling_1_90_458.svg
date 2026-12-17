@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="174.2722mm" viewBox="0 0 518.74 494"><title>Chromosome 20 alignment time by panel and HiFi/ONT variant accuracy</title>
+<rect x="0" y="0" width="518.74" height="494" fill="#ffffff" stroke="none" stroke-width="0.5"/>
+<circle cx="59" cy="8" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="65" y="10" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">TagAlign</text>
+<rect x="124.0865" y="6.0865" width="3.827" height="3.827" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<text x="132" y="10" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2</text>
+<path d="M196 5.3125l2.4724999999999997 4.558h-4.944999999999999Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="202" y="10" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, sampled</text>
+<path d="M293 5.248l2.6445 2.752l-2.6445 2.752l-2.6445 -2.752Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="299" y="10" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, direct</text>
+<line x1="379" y1="8" x2="393" y2="8" stroke="#3168B0" stroke-width="0.7" stroke-dasharray="2,1.4"/>
+<path d="M393 5.375l2.415 4.452000000000001h-4.83Z" fill="#ffffff" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="399" y="10" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Including sample preparation</text>
+<text x="2" y="30" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">a</text>
+<text x="141" y="30" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">PacBio HiFi</text>
+<line x1="39" y1="162" x2="245" y2="162" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="62" y1="162" x2="62" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="62" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1</text>
+<line x1="141" y1="162" x2="141" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="141" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">90</text>
+<line x1="220" y1="162" x2="220" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="220" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">458</text>
+<text x="142.0" y="183" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Haplotypes in reference panel</text>
+<line x1="39" y1="43" x2="39" y2="162" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="9" y="102" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle" transform="rotate(-90 9 102)">Wall time (s)</text>
+<text x="34" y="156.02932595861836" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">20</text>
+<line x1="36.4" y1="154.02932595861836" x2="39" y2="154.02932595861836" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="34" y="130.6420827124058" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">50</text>
+<line x1="36.4" y1="128.6420827124058" x2="39" y2="128.6420827124058" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="34" y="111.43737457101801" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">100</text>
+<line x1="36.4" y1="109.43737457101801" x2="39" y2="109.43737457101801" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="34" y="92.23266642963024" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">200</text>
+<line x1="36.4" y1="90.23266642963024" x2="39" y2="90.23266642963024" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="34" y="66.84542318341767" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">500</text>
+<line x1="36.4" y1="64.84542318341767" x2="39" y2="64.84542318341767" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="34" y="47.64071504202988" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1,000</text>
+<line x1="36.4" y1="45.64071504202988" x2="39" y2="45.64071504202988" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<circle cx="62" cy="152.15473909795958" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="62" y="146.15473909795958" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">21.4</text>
+<line x1="62" y1="152.15473909795958" x2="141" y2="149.32634146054812" stroke="#007C78" stroke-width="0.85" stroke-dasharray="none"/>
+<circle cx="141" cy="149.32634146054812" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="141" y="143.32634146054812" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">23.7</text>
+<line x1="141" y1="149.32634146054812" x2="220" y2="146.4422601963637" stroke="#007C78" stroke-width="0.85" stroke-dasharray="none"/>
+<circle cx="220" cy="146.4422601963637" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="220" y="140.4422601963637" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">26.3</text>
+<rect x="60.0865" y="90.32984903009243" width="3.827" height="3.827" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<text x="67" y="94.24334903009243" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">186.0</text>
+<line x1="145.5" y1="64.32937606887221" x2="145.5" y2="84.745917304063" stroke="#3168B0" stroke-width="0.7" stroke-dasharray="2,1.4"/>
+<path d="M145.5 61.64187606887221l2.4724999999999997 4.558h-4.944999999999999Z" fill="#ffffff" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="150.3" y="66.1293760688722" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">509.4</text>
+<path d="M145.5 82.058417304063l2.4724999999999997 4.558h-4.944999999999999Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="145.5" y="94.745917304063" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">243.8</text>
+<line x1="145.5" y1="84.745917304063" x2="224.5" y2="82.94215664899751" stroke="#3168B0" stroke-width="0.85" stroke-dasharray="none"/>
+<line x1="224.5" y1="49.53423810958627" x2="224.5" y2="82.94215664899751" stroke="#3168B0" stroke-width="0.7" stroke-dasharray="2,1.4"/>
+<path d="M224.5 46.84673810958627l2.4724999999999997 4.558h-4.944999999999999Z" fill="#ffffff" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="229.3" y="51.334238109586266" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">868.9</text>
+<path d="M224.5 80.25465664899751l2.4724999999999997 4.558h-4.944999999999999Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="224.5" y="92.94215664899751" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">260.2</text>
+<path d="M136.5 69.5371741386923l2.6445 2.752l-2.6445 2.752l-2.6445 -2.752Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="131.5" y="73.88917413869228" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">382.2</text>
+<line x1="136.5" y1="72.28917413869229" x2="215.5" y2="58.00145644342173" stroke="#A0578D" stroke-width="0.85" stroke-dasharray="none"/>
+<path d="M215.5 55.24945644342173l2.6445 2.752l-2.6445 2.752l-2.6445 -2.752Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="217.5" y="52.60145644342173" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">640.1</text>
+<text x="263" y="30" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">b</text>
+<text x="402" y="30" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Oxford Nanopore R10.4.1 SUP</text>
+<line x1="300" y1="162" x2="506" y2="162" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="323" y1="162" x2="323" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="323" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">1</text>
+<line x1="402" y1="162" x2="402" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="402" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">90</text>
+<line x1="481" y1="162" x2="481" y2="164.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="481" y="172" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">458</text>
+<text x="403.0" y="183" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Haplotypes in reference panel</text>
+<line x1="300" y1="43" x2="300" y2="162" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="270" y="102" font-size="6.5" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle" transform="rotate(-90 270 102)">Wall time (s)</text>
+<text x="295" y="156.02932595861836" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">20</text>
+<line x1="297.4" y1="154.02932595861836" x2="300" y2="154.02932595861836" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="295" y="130.6420827124058" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">50</text>
+<line x1="297.4" y1="128.6420827124058" x2="300" y2="128.6420827124058" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="295" y="111.43737457101801" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">100</text>
+<line x1="297.4" y1="109.43737457101801" x2="300" y2="109.43737457101801" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="295" y="92.23266642963024" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">200</text>
+<line x1="297.4" y1="90.23266642963024" x2="300" y2="90.23266642963024" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="295" y="66.84542318341767" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">500</text>
+<line x1="297.4" y1="64.84542318341767" x2="300" y2="64.84542318341767" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="295" y="47.64071504202988" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1,000</text>
+<line x1="297.4" y1="45.64071504202988" x2="300" y2="45.64071504202988" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<circle cx="323" cy="144.60806978051653" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="323" y="138.60806978051653" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">28.1</text>
+<line x1="323" y1="144.60806978051653" x2="402" y2="138.922972403428" stroke="#007C78" stroke-width="0.85" stroke-dasharray="none"/>
+<circle cx="402" cy="138.922972403428" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="402" y="132.922972403428" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">34.5</text>
+<line x1="402" y1="138.922972403428" x2="481" y2="136.3919863650081" stroke="#007C78" stroke-width="0.85" stroke-dasharray="none"/>
+<circle cx="481" cy="136.3919863650081" r="2.15" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<text x="481" y="130.3919863650081" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">37.8</text>
+<rect x="321.0865" y="92.83830595348215" width="3.827" height="3.827" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<text x="328" y="96.75180595348215" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">169.9  lr:hq</text>
+<rect x="321.0865" y="83.01484783770348" width="3.827" height="3.827" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<text x="328" y="86.92834783770348" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">242.2  map-ont</text>
+<line x1="406.5" y1="70.70430424170567" x2="406.5" y2="80.71298550433724" stroke="#3168B0" stroke-width="0.7" stroke-dasharray="2,1.4"/>
+<path d="M406.5 68.01680424170567l2.4724999999999997 4.558h-4.944999999999999Z" fill="#ffffff" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="411.3" y="72.50430424170567" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">404.7</text>
+<path d="M406.5 78.02548550433724l2.4724999999999997 4.558h-4.944999999999999Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="406.5" y="90.71298550433724" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">282.0</text>
+<line x1="406.5" y1="80.71298550433724" x2="485.5" y2="79.98573805222888" stroke="#3168B0" stroke-width="0.85" stroke-dasharray="none"/>
+<line x1="485.5" y1="62.70283945383525" x2="485.5" y2="79.98573805222888" stroke="#3168B0" stroke-width="0.7" stroke-dasharray="2,1.4"/>
+<path d="M485.5 60.01533945383525l2.4724999999999997 4.558h-4.944999999999999Z" fill="#ffffff" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="490.3" y="64.50283945383525" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">540.2</text>
+<path d="M485.5 77.29823805222888l2.4724999999999997 4.558h-4.944999999999999Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="485.5" y="89.98573805222888" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">289.5</text>
+<path d="M397.5 65.58491346453029l2.6445 2.752l-2.6445 2.752l-2.6445 -2.752Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="392.5" y="69.93691346453028" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">440.8</text>
+<line x1="397.5" y1="68.33691346453028" x2="476.5" y2="53.35033425039698" stroke="#A0578D" stroke-width="0.85" stroke-dasharray="none"/>
+<path d="M476.5 50.59833425039698l2.6445 2.752l-2.6445 2.752l-2.6445 -2.752Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="478.5" y="47.950334250396985" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">757.1</text>
+<text x="2" y="205" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">c</text>
+<text x="269" y="205" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">PacBio HiFi variant calling</text>
+<text x="16" y="228" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Aligner</text>
+<text x="112" y="228" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">Haplotypes</text>
+<line x1="107" y1="242" x2="506" y2="242" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="253" x2="506" y2="253" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="262" x2="506" y2="262" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="271" x2="506" y2="271" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="282" x2="506" y2="282" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="291" x2="506" y2="291" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="302" x2="506" y2="302" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="311" x2="506" y2="311" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<text x="16" y="244" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2</text>
+<text x="100" y="244" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<text x="16" y="255" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">TagAlign</text>
+<text x="100" y="255" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<text x="100" y="264" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="273" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="16" y="284" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, sampled</text>
+<text x="100" y="284" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="293" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="16" y="304" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, direct</text>
+<text x="100" y="304" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="313" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="166" y="220" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">SNPs outside SDs</text>
+<text x="166" y="229" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="127" y1="318" x2="205" y2="318" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="127.0" y1="318" x2="127.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="127.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.90</text>
+<line x1="165.99999999999307" y1="318" x2="165.99999999999307" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="165.99999999999307" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.94</text>
+<line x1="205.0" y1="318" x2="205.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="205.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.98</text>
+<rect x="189.48099999998996" y="240.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="184.52499999999878" cy="253" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="148.44999999999203" cy="262" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="139.6749999999915" cy="271" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M173.79999999998893 279.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M177.69999999999376 288.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M168.92499999999325 299.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M134.79999999999583 308.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="265" y="220" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">SNPs in SDs</text>
+<text x="265" y="229" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="226" y1="318" x2="304" y2="318" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="226.0" y1="318" x2="226.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="226.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">93</text>
+<line x1="265.0" y1="318" x2="265.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="265.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">96.5</text>
+<line x1="304.0" y1="318" x2="304.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="304.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">100</text>
+<rect x="292.4367142857142" y="240.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="288.28857142857146" cy="253" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="232.9085714285715" cy="262" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="240.82" cy="271" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M304.0 279.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M297.42571428571426 288.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M287.0628571428572 299.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M284.8342857142857 308.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="364" y="220" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Indels</text>
+<text x="364" y="229" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="325" y1="318" x2="403" y2="318" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="325.0" y1="318" x2="325.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="325.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">96</text>
+<line x1="364.0" y1="318" x2="364.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="364.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">98</text>
+<line x1="403.0" y1="318" x2="403.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="403.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">100</text>
+<rect x="384.361" y="240.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="387.0100000000001" cy="253" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="382.71999999999986" cy="262" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="383.11000000000007" cy="271" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M336.30999999999995 279.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M347.61999999999995 288.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M352.8850000000001 299.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M356.7849999999999 308.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="463" y="220" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Structural variants</text>
+<text x="463" y="229" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="424" y1="318" x2="502" y2="318" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="424.0" y1="318" x2="424.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="424.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">74</text>
+<line x1="463.0" y1="318" x2="463.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="463.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">81</text>
+<line x1="502.0" y1="318" x2="502.0" y2="320.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="502.0" y="328" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">88</text>
+<rect x="491.21671428571426" y="240.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="485.17428571428576" cy="253" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="484.06" cy="262" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="482.6671428571429" cy="271" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M461.10571428571427 279.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M456.6485714285714 288.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M444.55857142857144 299.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M431.7442857142857 308.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="2" y="350" font-size="8" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">d</text>
+<text x="269" y="350" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Oxford Nanopore R10.4.1 SUP variant calling</text>
+<text x="16" y="373" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Aligner</text>
+<text x="112" y="373" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">Haplotypes</text>
+<line x1="107" y1="387" x2="506" y2="387" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="396" x2="506" y2="396" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="407" x2="506" y2="407" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="416" x2="506" y2="416" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="425" x2="506" y2="425" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="436" x2="506" y2="436" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="445" x2="506" y2="445" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="456" x2="506" y2="456" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<line x1="107" y1="465" x2="506" y2="465" stroke="#CDD6DC" stroke-width="0.28" stroke-dasharray="1.4,1.6"/>
+<text x="16" y="389" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2, lr:hq</text>
+<text x="100" y="389" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<text x="16" y="398" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">minimap2, map-ont</text>
+<text x="100" y="398" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<text x="16" y="409" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">TagAlign</text>
+<text x="100" y="409" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">1</text>
+<text x="100" y="418" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="427" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="16" y="438" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, sampled</text>
+<text x="100" y="438" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="447" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="16" y="458" font-size="6.2" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="start">Giraffe, direct</text>
+<text x="100" y="458" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">90</text>
+<text x="100" y="467" font-size="6.1" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="end">458</text>
+<text x="166" y="365" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">SNPs outside SDs</text>
+<text x="166" y="374" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="127" y1="472" x2="205" y2="472" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="127.0" y1="472" x2="127.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="127.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.75</text>
+<line x1="165.99999999999721" y1="472" x2="165.99999999999721" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="165.99999999999721" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.85</text>
+<line x1="205.0" y1="472" x2="205.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="205.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">99.95</text>
+<rect x="202.35099999999628" y="385.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<rect x="199.23099999999806" y="394.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="204.21999999999628" cy="407" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="174.97000000000114" cy="416" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="152.7400000000006" cy="425" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M183.9399999999995 433.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M187.4499999999996 442.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="166" y="458" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#7A8A96" text-anchor="middle">—</text>
+<path d="M143.3800000000004 462.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="265" y="365" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">SNPs in SDs</text>
+<text x="265" y="374" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="226" y1="472" x2="304" y2="472" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="226.0" y1="472" x2="226.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="226.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">90</text>
+<line x1="265.0" y1="472" x2="265.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="265.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">95</text>
+<line x1="304.0" y1="472" x2="304.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="304.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">100</text>
+<rect x="288.793" y="385.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<rect x="289.02699999999993" y="394.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="288.32199999999995" cy="407" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="232.708" cy="416" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="234.73600000000005" cy="425" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M292.066 433.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M295.342 442.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="265" y="458" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#7A8A96" text-anchor="middle">—</text>
+<path d="M258.21399999999994 462.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="364" y="365" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Indels</text>
+<text x="364" y="374" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="325" y1="472" x2="403" y2="472" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="325.0" y1="472" x2="325.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="325.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">82</text>
+<line x1="364.0" y1="472" x2="364.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="364.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">84.5</text>
+<line x1="403.0" y1="472" x2="403.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="403.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">87</text>
+<rect x="386.467" y="385.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<rect x="386.6229999999999" y="394.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="389.116" cy="407" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="384.59199999999987" cy="416" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="382.56399999999996" cy="425" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M335.6080000000001 433.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M349.80400000000003 442.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="364" y="458" font-size="5.8" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#7A8A96" text-anchor="middle">—</text>
+<path d="M351.52000000000004 462.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="463" y="365" font-size="6.5" font-weight="700" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">Structural variants</text>
+<text x="463" y="374" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">F1 (%)</text>
+<line x1="424" y1="472" x2="502" y2="472" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="424.0" y1="472" x2="424.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="424.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">75</text>
+<line x1="463.0" y1="472" x2="463.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="463.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">82</text>
+<line x1="502.0" y1="472" x2="502.0" y2="474.6" stroke="#151515" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="502.0" y="482" font-size="6" font-weight="400" font-family="Liberation Sans" font-style="normal" fill="#151515" text-anchor="middle">89</text>
+<rect x="492.7767142857143" y="385.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<rect x="489.1552857142857" y="394.131" width="3.7380000000000004" height="3.7380000000000004" fill="#424950" stroke="#424950" stroke-width="0.6"/>
+<circle cx="496.93" cy="407" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="483.9485714285715" cy="416" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<circle cx="477.03999999999996" cy="425" r="2.1" fill="#007C78" stroke="#007C78" stroke-width="0.6"/>
+<path d="M461.2728571428571 433.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M458.3757142857143 442.375l2.415 4.452000000000001h-4.83Z" fill="#3168B0" stroke="#3168B0" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M445.67285714285714 453.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M431.85571428571427 462.312l2.583 2.688l-2.583 2.688l-2.583 -2.688Z" fill="#A0578D" stroke="#A0578D" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="none"/>
+</svg>

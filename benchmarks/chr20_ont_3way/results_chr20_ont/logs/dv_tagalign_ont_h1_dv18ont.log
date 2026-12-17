@@ -1,0 +1,930 @@
+2026-12-17 00:21:22.361546: I tensorflow/core/platform/cpu_feature_guard.cc:193] This TensorFlow binary is optimized with oneAPI Deep Neural Network Library (oneDNN) to use the following CPU instructions in performance-critical operations:  AVX2 AVX512F AVX512_VNNI FMA
+To enable them in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-17 00:21:24.460661: I tensorflow/core/util/port.cc:104] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-17 00:21:25.801734: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:25.801763: I tensorflow/compiler/xla/stream_executor/cuda/cudart_stub.cc:29] Ignore above cudart dlerror if you do not have a GPU set up on your machine.
+2026-12-17 00:21:36.990727: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:36.992040: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:36.992057: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:54.144948: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:21:54.145690: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+2026-12-17 00:21:54.145736: I tensorflow/compiler/xla/stream_executor/cuda/cuda_diagnostics.cc:156] kernel driver does not appear to be running on this host (4872080f0735): /proc/driver/nvidia/version does not exist
+I1217 00:21:54.145987 130932868100544 run_deepvariant.py:643] Creating a directory for intermediate results in /tmp/dv_tmp_tagalign_ont_h1_dv18ont
+
+***** Intermediate results will be written to /tmp/dv_tmp_tagalign_ont_h1_dv18ont in docker. ****
+
+
+***** Running the command:*****
+time seq 0 15 | parallel -q --halt 2 --line-buffer /opt/deepvariant/bin/make_examples --mode calling --ref "/ref/chr20_grch38.fa" --reads "/bams/tagalign_ont_h1.bam" --examples "/tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord@16.gz" --checkpoint "/opt/models/ont_r104" --alt_aligned_pileup "diff_channels" --call_small_model_examples --max_reads_per_partition "600" --min_mapping_quality "5" --parse_sam_aux_fields --partition_size "25000" --phase_reads --pileup_image_width "99" --norealign_reads --regions "chr20" --small_model_indel_gq_threshold "25" --small_model_snp_gq_threshold "20" --small_model_vaf_context_window_size "51" --sort_by_haplotypes --track_ref_reads --trained_small_model_path "/opt/smallmodels/ont_r104" --trim_reads_for_pileup --vsc_min_fraction_indels "0.12" --vsc_min_fraction_snps "0.08" --task {}
+
+I1217 00:21:54.146903 130932868100544 run_deepvariant.py:847] env = {'HOSTNAME': '4872080f0735', 'PYTHON_VERSION': '3.10', 'DV_GPU_BUILD': '0', 'PWD': '/opt/deepvariant', 'TF_ENABLE_ONEDNN_OPTS': '1', 'HOME': '/root', 'SHLVL': '1', 'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/conda/bin:/opt/conda/envs/bio/bin:/opt/deepvariant/bin', 'VERSION': '1.8.0', '_': '/usr/bin/python3', 'LC_CTYPE': 'C.UTF-8', 'TPU_ML_PLATFORM': 'Tensorflow', 'TF2_BEHAVIOR': '1', 'TF_CPP_MIN_LOG_LEVEL': '1'}
+2026-12-17 00:21:57.485207: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.485064: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483276: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483368: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.503338: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.485606: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.485825: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483282: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483341: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483256: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.485801: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483368: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483246: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.483274: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.506442: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:57.485356: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.822522: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.822626: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.822641: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.820592: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.820699: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.820713: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.824508: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.824616: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.824630: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.815115: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.815204: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.815219: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.852843: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.852932: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.852946: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.818475: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.818573: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.818607: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.822162: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.822256: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.822270: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.827863: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.827956: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.827967: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.813879: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.813972: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.813985: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.817185: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817280: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817296: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.831881: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.832002: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.832017: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.812969: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.813070: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.813082: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.817279: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817380: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817393: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.834747: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.834869: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.834886: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.851138: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.851240: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.851252: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:21:58.817491: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817575: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:21:58.817605: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+2026-12-17 00:22:02.536544: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.536560: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.538528 125691722203584 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610099 125691722203584 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616038 125691722203584 make_examples_core.py:322] Task 9/16: Preparing inputs
+I1217 00:22:02.617999 125691722203584 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619566 125691722203584 make_examples_core.py:322] Task 9/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.521429: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.521449: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523623 137285394149824 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610087 137285394149824 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616093 137285394149824 make_examples_core.py:322] Task 2/16: Preparing inputs
+I1217 00:22:02.617922 137285394149824 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619436 137285394149824 make_examples_core.py:322] Task 2/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520561: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520580: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.522767 131250509582784 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610005 131250509582784 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616093 131250509582784 make_examples_core.py:322] Task 12/16: Preparing inputs
+I1217 00:22:02.617971 131250509582784 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619475 131250509582784 make_examples_core.py:322] Task 12/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520650: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520679: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523289 132267348054464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610103 132267348054464 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616099 132267348054464 make_examples_core.py:322] Task 1/16: Preparing inputs
+I1217 00:22:02.617945 132267348054464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619436 132267348054464 make_examples_core.py:322] Task 1/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.521227: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.521248: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523413 132303319527872 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610009 132303319527872 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616033 132303319527872 make_examples_core.py:322] Task 14/16: Preparing inputs
+I1217 00:22:02.618272 132303319527872 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.620210 132303319527872 make_examples_core.py:322] Task 14/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520364: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520385: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.522603 123145038934464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610094 123145038934464 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616042 123145038934464 make_examples_core.py:322] Task 7/16: Preparing inputs
+I1217 00:22:02.617929 123145038934464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619371 123145038934464 make_examples_core.py:322] Task 7/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.521347: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.521366: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523764 129531649003968 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610004 129531649003968 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616093 129531649003968 make_examples_core.py:322] Task 4/16: Preparing inputs
+I1217 00:22:02.617972 129531649003968 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619493 129531649003968 make_examples_core.py:322] Task 4/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520625: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520644: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523183 128723126960576 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610037 128723126960576 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616064 128723126960576 make_examples_core.py:322] Task 0/16: Preparing inputs
+I1217 00:22:02.617924 128723126960576 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619506 128723126960576 make_examples_core.py:322] Task 0/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520249: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520268: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.522670 123254671917504 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610054 123254671917504 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616067 123254671917504 make_examples_core.py:322] Task 10/16: Preparing inputs
+I1217 00:22:02.617943 123254671917504 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619449 123254671917504 make_examples_core.py:322] Task 10/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.510701: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.510720: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.512713 126830992974272 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610020 126830992974272 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616054 126830992974272 make_examples_core.py:322] Task 13/16: Preparing inputs
+I1217 00:22:02.617928 126830992974272 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619435 126830992974272 make_examples_core.py:322] Task 13/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.520834: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.520853: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523244 134176302473664 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610015 134176302473664 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616170 134176302473664 make_examples_core.py:322] Task 3/16: Preparing inputs
+I1217 00:22:02.618082 134176302473664 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619605 134176302473664 make_examples_core.py:322] Task 3/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.522128: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.522147: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.524724 129099243864512 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610139 129099243864512 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616103 129099243864512 make_examples_core.py:322] Task 6/16: Preparing inputs
+I1217 00:22:02.617950 129099243864512 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619453 129099243864512 make_examples_core.py:322] Task 6/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.521116: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.521135: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.523437 130679115702720 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610007 130679115702720 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616039 130679115702720 make_examples_core.py:322] Task 15/16: Preparing inputs
+I1217 00:22:02.617924 130679115702720 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619432 130679115702720 make_examples_core.py:322] Task 15/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.522411: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.522431: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.524781 126407221207488 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610013 126407221207488 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616045 126407221207488 make_examples_core.py:322] Task 11/16: Preparing inputs
+I1217 00:22:02.617927 126407221207488 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619473 126407221207488 make_examples_core.py:322] Task 11/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.522522: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.522541: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.524949 131753691881920 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610018 131753691881920 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616245 131753691881920 make_examples_core.py:322] Task 5/16: Preparing inputs
+I1217 00:22:02.618042 131753691881920 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619528 131753691881920 make_examples_core.py:322] Task 5/16: Common contigs are ['chr20']
+2026-12-17 00:22:02.510655: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:22:02.510678: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:22:02.512471 137541056381376 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.610077 137541056381376 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:22:02.616034 137541056381376 make_examples_core.py:322] Task 8/16: Preparing inputs
+I1217 00:22:02.617999 137541056381376 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:02.619512 137541056381376 make_examples_core.py:322] Task 8/16: Common contigs are ['chr20']
+I1217 00:22:04.847514 125691722203584 make_examples_core.py:322] Task 9/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.997632 125691722203584 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844886 137285394149824 make_examples_core.py:322] Task 2/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.989365 137285394149824 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.846537 131250509582784 make_examples_core.py:322] Task 12/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.996505 131250509582784 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.845638 132267348054464 make_examples_core.py:322] Task 1/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987603 132267348054464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844324 132303319527872 make_examples_core.py:322] Task 14/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987945 132303319527872 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844846 123145038934464 make_examples_core.py:322] Task 7/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.988140 123145038934464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.845260 129531649003968 make_examples_core.py:322] Task 4/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.993869 129531649003968 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.846019 128723126960576 make_examples_core.py:322] Task 0/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.989796 128723126960576 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.845216 123254671917504 make_examples_core.py:322] Task 10/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987894 123254671917504 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.861714 126830992974272 make_examples_core.py:322] Task 13/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:05.010174 126830992974272 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.845687 134176302473664 make_examples_core.py:322] Task 3/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987990 134176302473664 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.846327 129099243864512 make_examples_core.py:322] Task 6/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987582 129099243864512 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844448 130679115702720 make_examples_core.py:322] Task 15/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.989452 130679115702720 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844750 126407221207488 make_examples_core.py:322] Task 11/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.987854 126407221207488 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.845196 131753691881920 make_examples_core.py:322] Task 5/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.989899 131753691881920 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:04.844245 137541056381376 make_examples_core.py:322] Task 8/16: Starting from v0.9.0, --use_ref_for_cram is default to true. If you are using CRAM input, note that we will decode CRAM using the reference you passed in with --ref
+I1217 00:22:04.989381 137541056381376 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.432907 125691722203584 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.436758 125691722203584 make_examples_core.py:322] Task 9/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00009-of-00016.gz
+I1217 00:22:05.436911 125691722203584 make_examples_core.py:322] Task 9/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.441558 137285394149824 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.445576 137285394149824 make_examples_core.py:322] Task 2/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00002-of-00016.gz
+I1217 00:22:05.445788 137285394149824 make_examples_core.py:322] Task 2/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.443913 131250509582784 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.447179 131250509582784 make_examples_core.py:322] Task 12/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00012-of-00016.gz
+I1217 00:22:05.447398 131250509582784 make_examples_core.py:322] Task 12/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.429703 132267348054464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.433376 132267348054464 make_examples_core.py:322] Task 1/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00001-of-00016.gz
+I1217 00:22:05.433549 132267348054464 make_examples_core.py:322] Task 1/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.432811 132303319527872 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.436929 132303319527872 make_examples_core.py:322] Task 14/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00014-of-00016.gz
+I1217 00:22:05.437114 132303319527872 make_examples_core.py:322] Task 14/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.419762 123145038934464 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.423638 123145038934464 make_examples_core.py:322] Task 7/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00007-of-00016.gz
+I1217 00:22:05.423809 123145038934464 make_examples_core.py:322] Task 7/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.430913 129531649003968 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.434289 129531649003968 make_examples_core.py:322] Task 4/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00004-of-00016.gz
+I1217 00:22:05.434460 129531649003968 make_examples_core.py:322] Task 4/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.436578 128723126960576 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.440343 128723126960576 make_examples_core.py:322] Task 0/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00000-of-00016.gz
+I1217 00:22:05.440521 128723126960576 make_examples_core.py:322] Task 0/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.430157 123254671917504 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.433388 123254671917504 make_examples_core.py:322] Task 10/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00010-of-00016.gz
+I1217 00:22:05.433555 123254671917504 make_examples_core.py:322] Task 10/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.442802 126830992974272 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.446382 126830992974272 make_examples_core.py:322] Task 13/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00013-of-00016.gz
+I1217 00:22:05.446561 126830992974272 make_examples_core.py:322] Task 13/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.434407 134176302473664 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.437625 134176302473664 make_examples_core.py:322] Task 3/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00003-of-00016.gz
+I1217 00:22:05.437795 134176302473664 make_examples_core.py:322] Task 3/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.420286 129099243864512 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.423879 129099243864512 make_examples_core.py:322] Task 6/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00006-of-00016.gz
+I1217 00:22:05.424045 129099243864512 make_examples_core.py:322] Task 6/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.436009 130679115702720 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.439374 130679115702720 make_examples_core.py:322] Task 15/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00015-of-00016.gz
+I1217 00:22:05.439556 130679115702720 make_examples_core.py:322] Task 15/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.436750 126407221207488 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.440025 126407221207488 make_examples_core.py:322] Task 11/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00011-of-00016.gz
+I1217 00:22:05.440195 126407221207488 make_examples_core.py:322] Task 11/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.434278 131753691881920 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.437537 131753691881920 make_examples_core.py:322] Task 5/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00005-of-00016.gz
+I1217 00:22:05.437723 131753691881920 make_examples_core.py:322] Task 5/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.428528 137541056381376 genomics_reader.py:223] Reading /bams/tagalign_ont_h1.bam with NativeSamReader
+I1217 00:22:05.431808 137541056381376 make_examples_core.py:322] Task 8/16: Writing examples to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00008-of-00016.gz
+I1217 00:22:05.431971 137541056381376 make_examples_core.py:322] Task 8/16: Overhead for preparing inputs: 2 seconds
+I1217 00:22:05.627549 132267348054464 make_examples_core.py:322] Task 1/16: 0 candidates (0 examples) [0.19s elapsed]
+I1217 00:22:05.611919 128723126960576 make_examples_core.py:322] Task 0/16: 0 candidates (0 examples) [0.17s elapsed]
+I1217 00:22:08.410437 125691722203584 make_examples_core.py:322] Task 9/16: 91 candidates (50 examples) [2.97s elapsed]
+I1217 00:22:08.373310 132303319527872 make_examples_core.py:322] Task 14/16: 129 candidates (66 examples) [2.94s elapsed]
+I1217 00:22:08.302780 134176302473664 make_examples_core.py:322] Task 3/16: 35 candidates (42 examples) [2.86s elapsed]
+I1217 00:22:08.295582 126407221207488 make_examples_core.py:322] Task 11/16: 138 candidates (31 examples) [2.86s elapsed]
+I1217 00:22:08.308573 131753691881920 make_examples_core.py:322] Task 5/16: 36 candidates (33 examples) [2.87s elapsed]
+I1217 00:22:08.208258 137541056381376 make_examples_core.py:322] Task 8/16: 68 candidates (30 examples) [2.78s elapsed]
+I1217 00:22:08.819622 123145038934464 make_examples_core.py:322] Task 7/16: 91 candidates (24 examples) [3.40s elapsed]
+I1217 00:22:08.889135 129531649003968 make_examples_core.py:322] Task 4/16: 46 candidates (29 examples) [3.45s elapsed]
+I1217 00:22:09.016985 126830992974272 make_examples_core.py:322] Task 13/16: 125 candidates (69 examples) [3.57s elapsed]
+I1217 00:22:09.149930 123254671917504 make_examples_core.py:322] Task 10/16: 161 candidates (50 examples) [3.72s elapsed]
+I1217 00:22:09.224763 129099243864512 make_examples_core.py:322] Task 6/16: 176 candidates (48 examples) [3.80s elapsed]
+I1217 00:22:09.229999 130679115702720 make_examples_core.py:322] Task 15/16: 100 candidates (76 examples) [3.79s elapsed]
+I1217 00:22:09.425356 131250509582784 make_examples_core.py:322] Task 12/16: 142 candidates (82 examples) [3.98s elapsed]
+I1217 00:22:13.188057 137285394149824 make_examples_core.py:322] Task 2/16: 1387 candidates (672 examples) [7.74s elapsed]
+I1217 00:22:20.899403 137285394149824 make_examples_core.py:322] Task 2/16: 2000 candidates (914 examples) [7.71s elapsed]
+I1217 00:22:29.487720 128723126960576 make_examples_core.py:322] Task 0/16: 2037 candidates (1112 examples) [23.88s elapsed]
+I1217 00:22:35.569423 123254671917504 make_examples_core.py:322] Task 10/16: 2028 candidates (1038 examples) [26.42s elapsed]
+I1217 00:22:36.124546 129099243864512 make_examples_core.py:322] Task 6/16: 2065 candidates (1029 examples) [26.90s elapsed]
+I1217 00:22:37.495863 125691722203584 make_examples_core.py:322] Task 9/16: 2023 candidates (1119 examples) [29.08s elapsed]
+I1217 00:22:37.377108 132303319527872 make_examples_core.py:322] Task 14/16: 2067 candidates (1001 examples) [29.00s elapsed]
+I1217 00:22:37.442895 126407221207488 make_examples_core.py:322] Task 11/16: 2007 candidates (1101 examples) [29.15s elapsed]
+I1217 00:22:37.618810 131250509582784 make_examples_core.py:322] Task 12/16: 2031 candidates (1033 examples) [28.19s elapsed]
+I1217 00:22:39.310053 132267348054464 make_examples_core.py:322] Task 1/16: 2083 candidates (1054 examples) [33.68s elapsed]
+I1217 00:22:39.247839 129531649003968 make_examples_core.py:322] Task 4/16: 2103 candidates (1019 examples) [30.36s elapsed]
+I1217 00:22:39.196522 126830992974272 make_examples_core.py:322] Task 13/16: 2058 candidates (1082 examples) [30.18s elapsed]
+I1217 00:22:39.506930 123145038934464 make_examples_core.py:322] Task 7/16: 2039 candidates (1153 examples) [30.69s elapsed]
+I1217 00:22:39.706434 130679115702720 make_examples_core.py:322] Task 15/16: 2025 candidates (1179 examples) [30.48s elapsed]
+I1217 00:22:40.318557 131753691881920 make_examples_core.py:322] Task 5/16: 2024 candidates (1126 examples) [32.01s elapsed]
+I1217 00:22:40.546025 134176302473664 make_examples_core.py:322] Task 3/16: 2100 candidates (1143 examples) [32.24s elapsed]
+I1217 00:22:40.919123 137541056381376 make_examples_core.py:322] Task 8/16: 2052 candidates (1117 examples) [32.71s elapsed]
+I1217 00:22:51.363689 137285394149824 make_examples_core.py:322] Task 2/16: 4050 candidates (1790 examples) [30.46s elapsed]
+I1217 00:23:01.212756 128723126960576 make_examples_core.py:322] Task 0/16: 4067 candidates (2117 examples) [31.72s elapsed]
+I1217 00:23:05.578420 129531649003968 make_examples_core.py:322] Task 4/16: 4008 candidates (1803 examples) [26.33s elapsed]
+I1217 00:23:06.116560 129099243864512 make_examples_core.py:322] Task 6/16: 4020 candidates (1920 examples) [29.99s elapsed]
+I1217 00:23:07.818882 131250509582784 make_examples_core.py:322] Task 12/16: 4059 candidates (1901 examples) [30.20s elapsed]
+I1217 00:23:07.540965 123254671917504 make_examples_core.py:322] Task 10/16: 4044 candidates (2069 examples) [31.97s elapsed]
+I1217 00:23:07.392451 126407221207488 make_examples_core.py:322] Task 11/16: 4027 candidates (1926 examples) [29.95s elapsed]
+I1217 00:23:09.068870 132267348054464 make_examples_core.py:322] Task 1/16: 4056 candidates (1939 examples) [29.76s elapsed]
+I1217 00:23:09.073452 132303319527872 make_examples_core.py:322] Task 14/16: 4095 candidates (1856 examples) [31.70s elapsed]
+I1217 00:23:10.433633 126830992974272 make_examples_core.py:322] Task 13/16: 4025 candidates (1875 examples) [31.24s elapsed]
+I1217 00:23:10.955322 131753691881920 make_examples_core.py:322] Task 5/16: 4044 candidates (2017 examples) [30.64s elapsed]
+I1217 00:23:12.041333 125691722203584 make_examples_core.py:322] Task 9/16: 4082 candidates (2060 examples) [34.54s elapsed]
+I1217 00:23:12.099323 134176302473664 make_examples_core.py:322] Task 3/16: 4012 candidates (2100 examples) [31.55s elapsed]
+I1217 00:23:13.065101 123145038934464 make_examples_core.py:322] Task 7/16: 4053 candidates (2105 examples) [33.56s elapsed]
+I1217 00:23:15.368862 137541056381376 make_examples_core.py:322] Task 8/16: 4024 candidates (1966 examples) [34.45s elapsed]
+I1217 00:23:16.843580 130679115702720 make_examples_core.py:322] Task 15/16: 4061 candidates (2238 examples) [37.14s elapsed]
+I1217 00:23:24.826040 137285394149824 make_examples_core.py:322] Task 2/16: 6005 candidates (2783 examples) [33.46s elapsed]
+I1217 00:23:28.097210 131250509582784 make_examples_core.py:322] Task 12/16: 6052 candidates (2547 examples) [20.28s elapsed]
+I1217 00:23:28.758945 131753691881920 make_examples_core.py:322] Task 5/16: Skip phasing: len(candidates[main_sample]) is 5999.
+I1217 00:23:33.335944 137541056381376 make_examples_core.py:322] Task 8/16: 6301 candidates (2539 examples) [17.97s elapsed]
+I1217 00:23:34.971294 129099243864512 make_examples_core.py:322] Task 6/16: 6527 candidates (3437 examples) [28.85s elapsed]
+I1217 00:23:36.251856 129531649003968 make_examples_core.py:322] Task 4/16: Skip phasing: len(candidates[main_sample]) is 6410.
+I1217 00:23:37.340070 126830992974272 make_examples_core.py:322] Task 13/16: 6516 candidates (3221 examples) [26.91s elapsed]
+I1217 00:23:40.399088 123145038934464 make_examples_core.py:322] Task 7/16: 7710 candidates (4108 examples) [27.33s elapsed]
+I1217 00:23:41.318846 129099243864512 make_examples_core.py:322] Task 6/16: Skip phasing: len(candidates[main_sample]) is 6400.
+I1217 00:23:42.627509 132303319527872 make_examples_core.py:322] Task 14/16: Skip phasing: len(candidates[main_sample]) is 5680.
+I1217 00:23:48.097183 126830992974272 make_examples_core.py:322] Task 13/16: 8991 candidates (4601 examples) [10.76s elapsed]
+I1217 00:23:49.760150 125691722203584 make_examples_core.py:322] Task 9/16: 6696 candidates (3440 examples) [37.72s elapsed]
+I1217 00:23:49.830971 123254671917504 make_examples_core.py:322] Task 10/16: 6632 candidates (3321 examples) [42.29s elapsed]
+I1217 00:23:50.061844 126407221207488 make_examples_core.py:322] Task 11/16: 6282 candidates (2736 examples) [42.67s elapsed]
+I1217 00:23:50.836886 131753691881920 make_examples_core.py:322] Task 5/16: 9169 candidates (4269 examples) [39.88s elapsed]
+I1217 00:23:51.129430 132303319527872 make_examples_core.py:322] Task 14/16: 7620 candidates (3247 examples) [42.05s elapsed]
+I1217 00:23:52.421040 130679115702720 make_examples_core.py:322] Task 15/16: Skip phasing: len(candidates[main_sample]) is 6638.
+I1217 00:23:53.139664 126830992974272 make_examples_core.py:322] Task 13/16: Skip phasing: len(candidates[main_sample]) is 5605.
+I1217 00:23:56.501579 131250509582784 make_examples_core.py:322] Task 12/16: 8220 candidates (3044 examples) [28.40s elapsed]
+I1217 00:23:56.375136 132303319527872 make_examples_core.py:322] Task 14/16: Skip phasing: len(candidates[main_sample]) is 8689.
+I1217 00:23:57.317088 131753691881920 make_examples_core.py:322] Task 5/16: 10698 candidates (5162 examples) [6.48s elapsed]
+I1217 00:23:58.800859 129099243864512 make_examples_core.py:322] Task 6/16: 11861 candidates (5923 examples) [23.83s elapsed]
+I1217 00:23:59.119718 125691722203584 make_examples_core.py:322] Task 9/16: 8171 candidates (3982 examples) [9.36s elapsed]
+I1217 00:24:01.264826 137541056381376 make_examples_core.py:322] Task 8/16: 9022 candidates (3719 examples) [27.93s elapsed]
+I1217 00:24:01.801759 126830992974272 make_examples_core.py:322] Task 13/16: 14022 candidates (6006 examples) [13.70s elapsed]
+I1217 00:24:01.932368 123145038934464 make_examples_core.py:322] Task 7/16: 9243 candidates (5033 examples) [21.53s elapsed]
+I1217 00:24:02.269656 132267348054464 make_examples_core.py:322] Task 1/16: 7203 candidates (5033 examples) [53.20s elapsed]
+I1217 00:24:05.349931 129099243864512 make_examples_core.py:322] Task 6/16: 14122 candidates (6467 examples) [6.55s elapsed]
+I1217 00:24:10.906428 128723126960576 make_examples_core.py:322] Task 0/16: Skip phasing: len(candidates[main_sample]) is 7015.
+I1217 00:24:11.995623 129531649003968 make_examples_core.py:322] Task 4/16: 11019 candidates (5361 examples) [66.42s elapsed]
+I1217 00:24:13.107932 131250509582784 make_examples_core.py:322] Task 12/16: 10475 candidates (4282 examples) [16.61s elapsed]
+I1217 00:24:15.251002 129531649003968 make_examples_core.py:322] Task 4/16: 12058 candidates (5557 examples) [3.25s elapsed]
+I1217 00:24:15.252198 137541056381376 make_examples_core.py:322] Task 8/16: 10536 candidates (4301 examples) [13.99s elapsed]
+I1217 00:24:15.372805 132303319527872 make_examples_core.py:322] Task 14/16: 14030 candidates (6392 examples) [24.24s elapsed]
+I1217 00:24:15.524001 126407221207488 make_examples_core.py:322] Task 11/16: 8669 candidates (4472 examples) [25.46s elapsed]
+I1217 00:24:15.594944 131753691881920 make_examples_core.py:322] Task 5/16: 12017 candidates (5466 examples) [18.28s elapsed]
+I1217 00:24:19.764431 123145038934464 make_examples_core.py:322] Task 7/16: 10619 candidates (6154 examples) [17.83s elapsed]
+I1217 00:24:19.438094 130679115702720 make_examples_core.py:322] Task 15/16: 9669 candidates (4564 examples) [62.59s elapsed]
+I1217 00:24:19.879113 137285394149824 make_examples_core.py:322] Task 2/16: 8193 candidates (3433 examples) [55.05s elapsed]
+I1217 00:24:23.697835 132267348054464 make_examples_core.py:322] Task 1/16: Skip phasing: len(candidates[main_sample]) is 6176.
+I1217 00:24:27.463828 130679115702720 make_examples_core.py:322] Task 15/16: Skip phasing: len(candidates[main_sample]) is 10975.
+I1217 00:24:27.999860 123254671917504 make_examples_core.py:322] Task 10/16: 9010 candidates (7436 examples) [38.17s elapsed]
+I1217 00:24:31.505118 125691722203584 make_examples_core.py:322] Task 9/16: 11304 candidates (6314 examples) [32.38s elapsed]
+I1217 00:24:31.158941 134176302473664 make_examples_core.py:322] Task 3/16: Skip phasing: len(candidates[main_sample]) is 6204.
+I1217 00:24:33.299527 132303319527872 make_examples_core.py:322] Task 14/16: 16866 candidates (7822 examples) [17.93s elapsed]
+I1217 00:24:35.797251 126407221207488 make_examples_core.py:322] Task 11/16: Skip phasing: len(candidates[main_sample]) is 6373.
+I1217 00:24:37.185711 126830992974272 make_examples_core.py:322] Task 13/16: 16056 candidates (7411 examples) [35.38s elapsed]
+I1217 00:24:37.241031 123145038934464 make_examples_core.py:322] Task 7/16: 13229 candidates (7795 examples) [17.48s elapsed]
+I1217 00:24:37.371052 137541056381376 make_examples_core.py:322] Task 8/16: 12821 candidates (6125 examples) [22.12s elapsed]
+I1217 00:24:38.679335 131250509582784 make_examples_core.py:322] Task 12/16: 12083 candidates (5636 examples) [25.57s elapsed]
+I1217 00:24:40.770476 131753691881920 make_examples_core.py:322] Task 5/16: 14221 candidates (6616 examples) [25.17s elapsed]
+I1217 00:24:42.900161 129099243864512 make_examples_core.py:322] Task 6/16: 16939 candidates (8290 examples) [37.55s elapsed]
+I1217 00:24:43.651671 137285394149824 make_examples_core.py:322] Task 2/16: 11387 candidates (4812 examples) [23.77s elapsed]
+I1217 00:24:44.665509 125691722203584 make_examples_core.py:322] Task 9/16: 12030 candidates (6839 examples) [13.16s elapsed]
+I1217 00:24:47.745604 129531649003968 make_examples_core.py:322] Task 4/16: 15287 candidates (7227 examples) [32.49s elapsed]
+I1217 00:24:48.925102 123145038934464 make_examples_core.py:322] Task 7/16: 14053 candidates (8188 examples) [11.68s elapsed]
+I1217 00:24:51.640320 137541056381376 make_examples_core.py:322] Task 8/16: 14024 candidates (6837 examples) [14.27s elapsed]
+I1217 00:24:52.580901 128723126960576 make_examples_core.py:322] Task 0/16: 10334 candidates (5099 examples) [111.37s elapsed]
+I1217 00:24:52.958822 132303319527872 make_examples_core.py:322] Task 14/16: 18012 candidates (8643 examples) [19.66s elapsed]
+I1217 00:24:55.208661 129531649003968 make_examples_core.py:322] Task 4/16: 16278 candidates (7758 examples) [7.46s elapsed]
+I1217 00:25:02.251060 126407221207488 make_examples_core.py:322] Task 11/16: 13469 candidates (7647 examples) [46.73s elapsed]
+I1217 00:25:02.823120 137285394149824 make_examples_core.py:322] Task 2/16: 15374 candidates (5899 examples) [19.17s elapsed]
+I1217 00:25:05.724337 131753691881920 make_examples_core.py:322] Task 5/16: 18458 candidates (11342 examples) [24.95s elapsed]
+I1217 00:25:07.487052 128723126960576 make_examples_core.py:322] Task 0/16: 12849 candidates (6741 examples) [14.91s elapsed]
+I1217 00:25:09.464465 132267348054464 make_examples_core.py:322] Task 1/16: 13078 candidates (10489 examples) [67.19s elapsed]
+I1217 00:25:09.479537 130679115702720 make_examples_core.py:322] Task 15/16: 18057 candidates (10163 examples) [50.04s elapsed]
+I1217 00:25:10.159096 126830992974272 make_examples_core.py:322] Task 13/16: 18016 candidates (8595 examples) [32.97s elapsed]
+I1217 00:25:10.819697 137285394149824 make_examples_core.py:322] Task 2/16: 16312 candidates (6605 examples) [8.00s elapsed]
+I1217 00:25:11.564008 131250509582784 make_examples_core.py:322] Task 12/16: 14044 candidates (6769 examples) [32.88s elapsed]
+I1217 00:25:12.233272 123254671917504 make_examples_core.py:322] Task 10/16: Skip phasing: len(candidates[main_sample]) is 5973.
+I1217 00:25:13.794971 129099243864512 make_examples_core.py:322] Task 6/16: Skip phasing: len(candidates[main_sample]) is 6225.
+I1217 00:25:14.008749 126407221207488 make_examples_core.py:322] Task 11/16: 14109 candidates (8195 examples) [11.76s elapsed]
+I1217 00:25:15.102024 132267348054464 make_examples_core.py:322] Task 1/16: 14025 candidates (10934 examples) [5.64s elapsed]
+I1217 00:25:19.379266 128723126960576 make_examples_core.py:322] Task 0/16: 14526 candidates (7688 examples) [11.89s elapsed]
+I1217 00:25:19.980112 129531649003968 make_examples_core.py:322] Task 4/16: 18029 candidates (8828 examples) [24.77s elapsed]
+I1217 00:25:24.003640 125691722203584 make_examples_core.py:322] Task 9/16: 14088 candidates (8256 examples) [39.34s elapsed]
+I1217 00:25:25.577069 131753691881920 make_examples_core.py:322] Task 5/16: 20069 candidates (12582 examples) [19.85s elapsed]
+I1217 00:25:29.373615 132303319527872 make_examples_core.py:322] Task 14/16: 20001 candidates (9794 examples) [36.41s elapsed]
+I1217 00:25:30.504052 123145038934464 make_examples_core.py:322] Task 7/16: 16056 candidates (9693 examples) [41.58s elapsed]
+I1217 00:25:32.007755 137541056381376 make_examples_core.py:322] Task 8/16: 16028 candidates (8243 examples) [40.37s elapsed]
+I1217 00:25:35.586318 130679115702720 make_examples_core.py:322] Task 15/16: 20838 candidates (11530 examples) [26.11s elapsed]
+I1217 00:25:39.340273 126830992974272 make_examples_core.py:322] Task 13/16: 20004 candidates (9534 examples) [29.18s elapsed]
+I1217 00:25:44.316916 131250509582784 make_examples_core.py:322] Task 12/16: 16001 candidates (7959 examples) [32.75s elapsed]
+I1217 00:25:46.205957 128723126960576 make_examples_core.py:322] Task 0/16: 16033 candidates (8827 examples) [26.83s elapsed]
+I1217 00:25:46.764010 132267348054464 make_examples_core.py:322] Task 1/16: 16802 candidates (12257 examples) [31.66s elapsed]
+I1217 00:25:48.026096 126407221207488 make_examples_core.py:322] Task 11/16: 16001 candidates (9491 examples) [34.02s elapsed]
+I1217 00:25:55.023169 126830992974272 make_examples_core.py:322] Task 13/16: 22111 candidates (10995 examples) [15.68s elapsed]
+I1217 00:25:57.168598 129531649003968 make_examples_core.py:322] Task 4/16: 20002 candidates (9978 examples) [37.19s elapsed]
+I1217 00:25:58.013691 126830992974272 make_examples_core.py:322] Task 13/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00013-of-00016.gz.example_info.json
+I1217 00:25:58.013933 126830992974272 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:25:58.014025 126830992974272 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:25:58.015251 126830992974272 make_examples_core.py:322] Task 13/16: Found 22411 candidate variants
+I1217 00:25:58.015393 126830992974272 make_examples_core.py:322] Task 13/16: Created 11092 examples
+I1217 00:25:58.015449 126830992974272 make_examples_core.py:322] Task 13/16: Created 0 small model examples
+I1217 00:25:58.015497 126830992974272 make_examples_core.py:322] Task 13/16: Small Model called 16024 candidates
+I1217 00:25:58.910071 137285394149824 make_examples_core.py:322] Task 2/16: 19205 candidates (8172 examples) [48.09s elapsed]
+I1217 00:25:59.167512 125691722203584 make_examples_core.py:322] Task 9/16: 16113 candidates (9454 examples) [35.16s elapsed]
+I1217 00:26:00.257601 132303319527872 make_examples_core.py:322] Task 14/16: 22066 candidates (10917 examples) [30.88s elapsed]
+I1217 00:26:00.754901 130679115702720 make_examples_core.py:322] Task 15/16: 22057 candidates (12645 examples) [25.17s elapsed]
+I1217 00:26:01.170465 123145038934464 make_examples_core.py:322] Task 7/16: 18087 candidates (10892 examples) [30.67s elapsed]
+I1217 00:26:02.009797 137541056381376 make_examples_core.py:322] Task 8/16: 18045 candidates (9435 examples) [30.00s elapsed]
+I1217 00:26:02.174613 132267348054464 make_examples_core.py:322] Task 1/16: 18194 candidates (12820 examples) [15.41s elapsed]
+I1217 00:26:02.429362 131753691881920 make_examples_core.py:322] Task 5/16: 22005 candidates (13877 examples) [36.85s elapsed]
+I1217 00:26:09.891801 131250509582784 make_examples_core.py:322] Task 12/16: 18067 candidates (8776 examples) [25.57s elapsed]
+I1217 00:26:09.897150 131250509582784 make_examples_core.py:322] Task 12/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00012-of-00016.gz.example_info.json
+I1217 00:26:09.897382 131250509582784 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:09.897469 131250509582784 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:09.898781 131250509582784 make_examples_core.py:322] Task 12/16: Found 18067 candidate variants
+I1217 00:26:09.898927 131250509582784 make_examples_core.py:322] Task 12/16: Created 8776 examples
+I1217 00:26:09.898988 131250509582784 make_examples_core.py:322] Task 12/16: Created 0 small model examples
+I1217 00:26:09.899044 131250509582784 make_examples_core.py:322] Task 12/16: Small Model called 13654 candidates
+I1217 00:26:12.228648 137285394149824 make_examples_core.py:322] Task 2/16: 20015 candidates (8738 examples) [13.32s elapsed]
+I1217 00:26:17.736796 128723126960576 make_examples_core.py:322] Task 0/16: 18079 candidates (9983 examples) [31.53s elapsed]
+I1217 00:26:18.093353 126407221207488 make_examples_core.py:322] Task 11/16: 18166 candidates (10739 examples) [30.07s elapsed]
+I1217 00:26:19.764025 125691722203584 make_examples_core.py:322] Task 9/16: 18004 candidates (10049 examples) [20.60s elapsed]
+I1217 00:26:20.707055 132303319527872 make_examples_core.py:322] Task 14/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00014-of-00016.gz.example_info.json
+I1217 00:26:20.707614 132303319527872 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:20.707735 132303319527872 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:20.709878 132303319527872 make_examples_core.py:322] Task 14/16: Found 23962 candidate variants
+I1217 00:26:20.710036 132303319527872 make_examples_core.py:322] Task 14/16: Created 11596 examples
+I1217 00:26:20.710098 132303319527872 make_examples_core.py:322] Task 14/16: Created 0 small model examples
+I1217 00:26:20.710152 132303319527872 make_examples_core.py:322] Task 14/16: Small Model called 17396 candidates
+I1217 00:26:21.372053 123145038934464 make_examples_core.py:322] Task 7/16: 20063 candidates (11584 examples) [20.20s elapsed]
+I1217 00:26:22.025423 123254671917504 make_examples_core.py:322] Task 10/16: 15291 candidates (12364 examples) [114.02s elapsed]
+I1217 00:26:22.242753 125691722203584 make_examples_core.py:322] Task 9/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00009-of-00016.gz.example_info.json
+I1217 00:26:22.243202 125691722203584 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:22.243290 125691722203584 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:22.244470 125691722203584 make_examples_core.py:322] Task 9/16: Found 18292 candidate variants
+I1217 00:26:22.244633 125691722203584 make_examples_core.py:322] Task 9/16: Created 10105 examples
+I1217 00:26:22.244698 125691722203584 make_examples_core.py:322] Task 9/16: Created 0 small model examples
+I1217 00:26:22.244751 125691722203584 make_examples_core.py:322] Task 9/16: Small Model called 12613 candidates
+I1217 00:26:24.933146 137541056381376 make_examples_core.py:322] Task 8/16: 20092 candidates (10277 examples) [22.92s elapsed]
+I1217 00:26:25.112123 123145038934464 make_examples_core.py:322] Task 7/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00007-of-00016.gz.example_info.json
+I1217 00:26:25.112524 123145038934464 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:25.112611 123145038934464 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:25.113709 123145038934464 make_examples_core.py:322] Task 7/16: Found 20540 candidate variants
+I1217 00:26:25.113824 123145038934464 make_examples_core.py:322] Task 7/16: Created 11843 examples
+I1217 00:26:25.113862 123145038934464 make_examples_core.py:322] Task 7/16: Created 0 small model examples
+I1217 00:26:25.113895 123145038934464 make_examples_core.py:322] Task 7/16: Small Model called 13448 candidates
+I1217 00:26:26.254213 129531649003968 make_examples_core.py:322] Task 4/16: 22121 candidates (11536 examples) [29.08s elapsed]
+I1217 00:26:27.299467 131753691881920 make_examples_core.py:322] Task 5/16: 24045 candidates (15188 examples) [24.87s elapsed]
+I1217 00:26:28.099653 132267348054464 make_examples_core.py:322] Task 1/16: 20103 candidates (13872 examples) [25.92s elapsed]
+I1217 00:26:29.495342 137541056381376 make_examples_core.py:322] Task 8/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00008-of-00016.gz.example_info.json
+I1217 00:26:29.495523 137541056381376 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:29.495583 137541056381376 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:29.496458 137541056381376 make_examples_core.py:322] Task 8/16: Found 20869 candidate variants
+I1217 00:26:29.496553 137541056381376 make_examples_core.py:322] Task 8/16: Created 10476 examples
+I1217 00:26:29.496618 137541056381376 make_examples_core.py:322] Task 8/16: Created 0 small model examples
+I1217 00:26:29.496652 137541056381376 make_examples_core.py:322] Task 8/16: Small Model called 14675 candidates
+I1217 00:26:31.010719 123254671917504 make_examples_core.py:322] Task 10/16: 16018 candidates (13049 examples) [8.98s elapsed]
+I1217 00:26:31.268077 129099243864512 make_examples_core.py:322] Task 6/16: 22884 candidates (17750 examples) [108.37s elapsed]
+I1217 00:26:32.238684 130679115702720 make_examples_core.py:322] Task 15/16: 24091 candidates (13912 examples) [31.48s elapsed]
+I1217 00:26:35.100706 137285394149824 make_examples_core.py:322] Task 2/16: 22007 candidates (9865 examples) [22.87s elapsed]
+I1217 00:26:35.442846 126407221207488 make_examples_core.py:322] Task 11/16: 20043 candidates (11663 examples) [17.35s elapsed]
+I1217 00:26:35.965186 129099243864512 make_examples_core.py:322] Task 6/16: 24293 candidates (18054 examples) [4.70s elapsed]
+I1217 00:26:36.251595 129531649003968 make_examples_core.py:322] Task 4/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00004-of-00016.gz.example_info.json
+I1217 00:26:36.252038 129531649003968 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:36.252107 129531649003968 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:36.253137 129531649003968 make_examples_core.py:322] Task 4/16: Found 23511 candidate variants
+I1217 00:26:36.253247 129531649003968 make_examples_core.py:322] Task 4/16: Created 12052 examples
+I1217 00:26:36.253285 129531649003968 make_examples_core.py:322] Task 4/16: Created 0 small model examples
+I1217 00:26:36.253317 129531649003968 make_examples_core.py:322] Task 4/16: Small Model called 17239 candidates
+I1217 00:26:39.341138 128723126960576 make_examples_core.py:322] Task 0/16: 20037 candidates (11087 examples) [21.60s elapsed]
+I1217 00:26:41.557105 126407221207488 make_examples_core.py:322] Task 11/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00011-of-00016.gz.example_info.json
+I1217 00:26:41.557335 126407221207488 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:41.557401 126407221207488 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:41.558307 126407221207488 make_examples_core.py:322] Task 11/16: Found 21011 candidate variants
+I1217 00:26:41.558413 126407221207488 make_examples_core.py:322] Task 11/16: Created 12082 examples
+I1217 00:26:41.558450 126407221207488 make_examples_core.py:322] Task 11/16: Created 0 small model examples
+I1217 00:26:41.558482 126407221207488 make_examples_core.py:322] Task 11/16: Small Model called 14697 candidates
+I1217 00:26:43.396994 131753691881920 make_examples_core.py:322] Task 5/16: 26082 candidates (16061 examples) [16.10s elapsed]
+I1217 00:26:43.398464 131753691881920 make_examples_core.py:322] Task 5/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00005-of-00016.gz.example_info.json
+I1217 00:26:43.398615 131753691881920 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:43.398671 131753691881920 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:43.399531 131753691881920 make_examples_core.py:322] Task 5/16: Found 26082 candidate variants
+I1217 00:26:43.399637 131753691881920 make_examples_core.py:322] Task 5/16: Created 16061 examples
+I1217 00:26:43.399675 131753691881920 make_examples_core.py:322] Task 5/16: Created 0 small model examples
+I1217 00:26:43.399707 131753691881920 make_examples_core.py:322] Task 5/16: Small Model called 17737 candidates
+I1217 00:26:45.399907 128723126960576 make_examples_core.py:322] Task 0/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00000-of-00016.gz.example_info.json
+I1217 00:26:45.400304 128723126960576 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:45.400386 128723126960576 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:45.402367 128723126960576 make_examples_core.py:322] Task 0/16: Found 20975 candidate variants
+I1217 00:26:45.402487 128723126960576 make_examples_core.py:322] Task 0/16: Created 11548 examples
+I1217 00:26:45.402524 128723126960576 make_examples_core.py:322] Task 0/16: Created 0 small model examples
+I1217 00:26:45.402557 128723126960576 make_examples_core.py:322] Task 0/16: Small Model called 14447 candidates
+I1217 00:26:47.975722 132267348054464 make_examples_core.py:322] Task 1/16: 22041 candidates (15078 examples) [19.87s elapsed]
+I1217 00:26:48.123405 130679115702720 make_examples_core.py:322] Task 15/16: 26014 candidates (14939 examples) [15.88s elapsed]
+I1217 00:26:51.035355 137285394149824 make_examples_core.py:322] Task 2/16: 24033 candidates (10906 examples) [15.93s elapsed]
+I1217 00:26:51.589763 123254671917504 make_examples_core.py:322] Task 10/16: 18079 candidates (14434 examples) [20.58s elapsed]
+I1217 00:26:53.125770 129099243864512 make_examples_core.py:322] Task 6/16: 26066 candidates (19301 examples) [17.16s elapsed]
+I1217 00:26:57.744947 130679115702720 make_examples_core.py:322] Task 15/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00015-of-00016.gz.example_info.json
+I1217 00:26:57.745293 130679115702720 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:26:57.745358 130679115702720 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:26:57.747172 130679115702720 make_examples_core.py:322] Task 15/16: Found 27468 candidate variants
+I1217 00:26:57.747276 130679115702720 make_examples_core.py:322] Task 15/16: Created 15529 examples
+I1217 00:26:57.747322 130679115702720 make_examples_core.py:322] Task 15/16: Created 0 small model examples
+I1217 00:26:57.747355 130679115702720 make_examples_core.py:322] Task 15/16: Small Model called 19639 candidates
+I1217 00:27:01.932857 132267348054464 make_examples_core.py:322] Task 1/16: 24070 candidates (15823 examples) [13.96s elapsed]
+I1217 00:27:02.619513 132267348054464 make_examples_core.py:322] Task 1/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00001-of-00016.gz.example_info.json
+I1217 00:27:02.619723 132267348054464 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:27:02.619791 132267348054464 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:27:02.622524 132267348054464 make_examples_core.py:322] Task 1/16: Found 24112 candidate variants
+I1217 00:27:02.622645 132267348054464 make_examples_core.py:322] Task 1/16: Created 15846 examples
+I1217 00:27:02.622689 132267348054464 make_examples_core.py:322] Task 1/16: Created 0 small model examples
+I1217 00:27:02.622721 132267348054464 make_examples_core.py:322] Task 1/16: Small Model called 17025 candidates
+I1217 00:27:06.698932 137285394149824 make_examples_core.py:322] Task 2/16: 26082 candidates (11697 examples) [15.66s elapsed]
+I1217 00:27:06.704074 137285394149824 make_examples_core.py:322] Task 2/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00002-of-00016.gz.example_info.json
+I1217 00:27:06.704225 137285394149824 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:27:06.704298 137285394149824 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:27:06.706170 137285394149824 make_examples_core.py:322] Task 2/16: Found 26082 candidate variants
+I1217 00:27:06.706267 137285394149824 make_examples_core.py:322] Task 2/16: Created 11697 examples
+I1217 00:27:06.706304 137285394149824 make_examples_core.py:322] Task 2/16: Created 0 small model examples
+I1217 00:27:06.706335 137285394149824 make_examples_core.py:322] Task 2/16: Small Model called 19762 candidates
+I1217 00:27:09.311202 123254671917504 make_examples_core.py:322] Task 10/16: 20009 candidates (15676 examples) [17.72s elapsed]
+I1217 00:27:09.629486 129099243864512 make_examples_core.py:322] Task 6/16: 28053 candidates (20372 examples) [16.50s elapsed]
+I1217 00:27:12.106090 134176302473664 make_examples_core.py:322] Task 3/16: 11415 candidates (10724 examples) [240.01s elapsed]
+I1217 00:27:21.431166 123254671917504 make_examples_core.py:322] Task 10/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00010-of-00016.gz.example_info.json
+I1217 00:27:21.431544 123254671917504 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:27:21.431617 123254671917504 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:27:21.432487 123254671917504 make_examples_core.py:322] Task 10/16: Found 21751 candidate variants
+I1217 00:27:21.432626 123254671917504 make_examples_core.py:322] Task 10/16: Created 16270 examples
+I1217 00:27:21.432702 123254671917504 make_examples_core.py:322] Task 10/16: Created 0 small model examples
+I1217 00:27:21.432739 123254671917504 make_examples_core.py:322] Task 10/16: Small Model called 14307 candidates
+I1217 00:27:25.155052 129099243864512 make_examples_core.py:322] Task 6/16: 30002 candidates (21459 examples) [15.53s elapsed]
+I1217 00:27:29.728006 134176302473664 make_examples_core.py:322] Task 3/16: Skip phasing: len(candidates[main_sample]) is 6413.
+I1217 00:27:32.018063 129099243864512 make_examples_core.py:322] Task 6/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00006-of-00016.gz.example_info.json
+I1217 00:27:32.018278 129099243864512 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:27:32.018335 129099243864512 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:27:32.019197 129099243864512 make_examples_core.py:322] Task 6/16: Found 31394 candidate variants
+I1217 00:27:32.019297 129099243864512 make_examples_core.py:322] Task 6/16: Created 21913 examples
+I1217 00:27:32.019334 129099243864512 make_examples_core.py:322] Task 6/16: Created 0 small model examples
+I1217 00:27:32.019366 129099243864512 make_examples_core.py:322] Task 6/16: Small Model called 21005 candidates
+I1217 00:27:52.597882 134176302473664 make_examples_core.py:322] Task 3/16: 15320 candidates (14445 examples) [40.49s elapsed]
+I1217 00:27:57.505330 134176302473664 make_examples_core.py:322] Task 3/16: Skip phasing: len(candidates[main_sample]) is 5436.
+I1217 00:28:07.278545 134176302473664 make_examples_core.py:322] Task 3/16: 19275 candidates (16797 examples) [14.68s elapsed]
+I1217 00:28:10.886193 134176302473664 make_examples_core.py:322] Task 3/16: 20016 candidates (17278 examples) [3.61s elapsed]
+I1217 00:28:23.821647 134176302473664 make_examples_core.py:322] Task 3/16: 22195 candidates (18858 examples) [12.94s elapsed]
+I1217 00:28:40.269904 134176302473664 make_examples_core.py:322] Task 3/16: 24042 candidates (20092 examples) [16.45s elapsed]
+I1217 00:28:57.326556 134176302473664 make_examples_core.py:322] Task 3/16: 26023 candidates (21357 examples) [17.06s elapsed]
+I1217 00:29:14.347984 134176302473664 make_examples_core.py:322] Task 3/16: 28065 candidates (22482 examples) [17.02s elapsed]
+I1217 00:29:17.737404 134176302473664 make_examples_core.py:322] Task 3/16: Writing example info to /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00003-of-00016.gz.example_info.json
+I1217 00:29:17.737564 134176302473664 make_examples_core.py:3175] example_shape = [100, 99, 9]
+I1217 00:29:17.737633 134176302473664 make_examples_core.py:3176] example_channels = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+I1217 00:29:17.738428 134176302473664 make_examples_core.py:322] Task 3/16: Found 28817 candidate variants
+I1217 00:29:17.738522 134176302473664 make_examples_core.py:322] Task 3/16: Created 22696 examples
+I1217 00:29:17.738560 134176302473664 make_examples_core.py:322] Task 3/16: Created 0 small model examples
+I1217 00:29:17.738614 134176302473664 make_examples_core.py:322] Task 3/16: Small Model called 18641 candidates
+
+real	7m24.332s
+user	75m54.793s
+sys	1m44.466s
+
+***** Running the command:*****
+time /opt/deepvariant/bin/call_variants --outfile "/tmp/dv_tmp_tagalign_ont_h1_dv18ont/call_variants_output.tfrecord.gz" --examples "/tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord@16.gz" --checkpoint "/opt/models/ont_r104"
+
+2026-12-17 00:29:19.308978: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:29:20.233943: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:29:20.234036: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:29:20.234044: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+/usr/local/lib/python3.10/dist-packages/tensorflow_addons/utils/tfa_eol_msg.py:23: UserWarning: 
+
+TensorFlow Addons (TFA) has ended development and introduction of new features.
+TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.
+Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP). 
+
+For more information see: https://github.com/tensorflow/addons/issues/2807 
+
+  warnings.warn(
+2026-12-17 00:29:24.588677: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:29:24.588704: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:29:24.588874 123289389048256 call_variants.py:918] call_variants: env = {'HOSTNAME': '4872080f0735', 'PYTHON_VERSION': '3.10', 'TF_CPP_MIN_LOG_LEVEL': '1', 'DV_GPU_BUILD': '0', 'PWD': '/opt/deepvariant', 'TF_ENABLE_ONEDNN_OPTS': '1', '_': '/usr/bin/python3', 'HOME': '/root', 'TPU_ML_PLATFORM': 'Tensorflow', 'SHLVL': '3', 'LC_CTYPE': 'C.UTF-8', 'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/conda/bin:/opt/conda/envs/bio/bin:/opt/deepvariant/bin', 'TF2_BEHAVIOR': '1', 'VERSION': '1.8.0', 'PYTHONPATH': '/tmp/Bazel.runfiles_yvijcl6i/runfiles:/tmp/Bazel.runfiles_yvijcl6i/runfiles/com_google_protobuf/python:/tmp/Bazel.runfiles_yvijcl6i/runfiles/absl_py:/tmp/Bazel.runfiles_yvijcl6i/runfiles/bazel_tools:/tmp/Bazel.runfiles_yvijcl6i/runfiles/com_google_deepvariant:/tmp/Bazel.runfiles_yvijcl6i/runfiles/com_google_protobuf:/tmp/Bazel.runfiles_yvijcl6i/runfiles/six_archive', 'RUNFILES_DIR': '/tmp/Bazel.runfiles_yvijcl6i/runfiles'}
+I1217 00:29:24.618062 123289389048256 call_variants.py:785] Total 1 writing processes started.
+I1217 00:29:24.620287 123289389048256 call_variants.py:796] Use saved model: True
+I1217 00:29:24.621340 123289389048256 dv_utils.py:325] From /tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples.tfrecord-00000-of-00016.gz.example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:29:33.722950 123289389048256 dv_utils.py:325] From /opt/models/ont_r104/example_info.json: Shape of input examples: [100, 99, 9], Channels of input examples: [1, 2, 3, 4, 5, 6, 7, 9, 10].
+I1217 00:29:33.723130 123289389048256 call_variants.py:814] example_shape: [100, 99, 9]
+I1217 00:29:37.451547 123289389048256 call_variants.py:891] Predicted 1024 examples in 1 batches [0.286 sec per 100].
+I1217 00:30:48.611776 123289389048256 call_variants.py:891] Predicted 52224 examples in 51 batches [0.142 sec per 100].
+I1217 00:32:01.462153 123289389048256 call_variants.py:891] Predicted 103424 examples in 101 batches [0.142 sec per 100].
+I1217 00:33:14.159969 123289389048256 call_variants.py:891] Predicted 154624 examples in 151 batches [0.142 sec per 100].
+I1217 00:34:24.195315 123289389048256 call_variants.py:891] Predicted 205824 examples in 201 batches [0.141 sec per 100].
+I1217 00:34:41.973304 123289389048256 call_variants.py:967] Complete: call_variants.
+
+real	5m25.055s
+user	55m47.681s
+sys	0m34.512s
+
+***** Running the command:*****
+time /opt/deepvariant/bin/postprocess_variants --ref "/ref/chr20_grch38.fa" --infile "/tmp/dv_tmp_tagalign_ont_h1_dv18ont/call_variants_output.tfrecord.gz" --outfile "/dv/tagalign_ont_h1_dv18ont.vcf.gz" --cpus "16" --small_model_cvo_records "/tmp/dv_tmp_tagalign_ont_h1_dv18ont/make_examples_call_variant_outputs.tfrecord@16.gz" --regions "chr20"
+
+2026-12-17 00:34:44.149838: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcudart.so.11.0'; dlerror: libcudart.so.11.0: cannot open shared object file: No such file or directory
+2026-12-17 00:34:45.035401: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:34:45.035481: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory
+2026-12-17 00:34:45.035489: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-17 00:34:46.634864: W tensorflow/compiler/xla/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-17 00:34:46.634893: W tensorflow/compiler/xla/stream_executor/cuda/cuda_driver.cc:265] failed call to cuInit: UNKNOWN ERROR (303)
+I1217 00:34:46.642758 134249022984640 postprocess_variants.py:1445] Using sample name from call_variants output. Sample name: HG002
+I1217 00:34:48.281760 134249022984640 postprocess_variants.py:1311] Processing region chr20:64444160-chr20:64444167
+I1217 00:34:48.282342 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.02450979550679525 minutes
+I1217 00:34:48.284004 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.02453778584798177 minutes
+I1217 00:34:48.284138 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.284229 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpr6_opl_l.gz
+I1217 00:34:48.285339 134249022984640 genomics_writer.py:183] Writing /tmp/tmpr6_opl_l.gz with NativeVcfWriter
+I1217 00:34:48.289804 134249022984640 postprocess_variants.py:1549] VCF creation took 9.461641311645508e-05 minutes
+I1217 00:34:48.462807 134249022984640 postprocess_variants.py:1311] Processing region chr20:32222080-chr20:36249840
+I1217 00:34:48.463497 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.027563862005869546 minutes
+I1217 00:34:48.465021 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.465120 134249022984640 postprocess_variants.py:1330] Processed 20099 variants.
+I1217 00:34:48.465644 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.027599910895029705 minutes
+I1217 00:34:48.465754 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.465815 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpan40vdcu.gz
+I1217 00:34:48.466719 134249022984640 genomics_writer.py:183] Writing /tmp/tmpan40vdcu.gz with NativeVcfWriter
+I1217 00:34:48.471330 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.484183 134249022984640 postprocess_variants.py:1311] Processing region chr20:44305360-chr20:48333120
+I1217 00:34:48.484405 134249022984640 postprocess_variants.py:1311] Processing region chr20:16111040-chr20:20138800
+I1217 00:34:48.484872 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.027902233600616454 minutes
+I1217 00:34:48.486523 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.486634 134249022984640 postprocess_variants.py:1330] Processed 17447 variants.
+I1217 00:34:48.485129 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.027946571509043377 minutes
+I1217 00:34:48.487083 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.487116 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.027939927577972413 minutes
+I1217 00:34:48.487233 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.487310 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmp3x59kn6p.gz
+I1217 00:34:48.487172 134249022984640 postprocess_variants.py:1330] Processed 17029 variants.
+I1217 00:34:48.487536 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.02798703908920288 minutes
+I1217 00:34:48.487627 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.487686 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpwulwbok4.gz
+I1217 00:34:48.488200 134249022984640 genomics_writer.py:183] Writing /tmp/tmp3x59kn6p.gz with NativeVcfWriter
+I1217 00:34:48.488436 134249022984640 genomics_writer.py:183] Writing /tmp/tmpwulwbok4.gz with NativeVcfWriter
+I1217 00:34:48.491579 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.492111 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.514042 134249022984640 postprocess_variants.py:1311] Processing region chr20:0-chr20:8055520
+I1217 00:34:48.514880 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.02845004399617513 minutes
+I1217 00:34:48.517038 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.517122 134249022984640 postprocess_variants.py:1330] Processed 38785 variants.
+I1217 00:34:48.517534 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.028494600454966226 minutes
+I1217 00:34:48.517653 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.517745 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmp4x_c85hm.gz
+I1217 00:34:48.518658 134249022984640 genomics_writer.py:183] Writing /tmp/tmp4x_c85hm.gz with NativeVcfWriter
+I1217 00:34:48.524979 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.553225 134249022984640 postprocess_variants.py:1311] Processing region chr20:8055520-chr20:12083280
+I1217 00:34:48.553763 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.02909601926803589 minutes
+I1217 00:34:48.555681 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.555762 134249022984640 postprocess_variants.py:1330] Processed 14857 variants.
+I1217 00:34:48.556098 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.02913525899251302 minutes
+I1217 00:34:48.556192 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.556246 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpffxqhrus.gz
+I1217 00:34:48.557065 134249022984640 genomics_writer.py:183] Writing /tmp/tmpffxqhrus.gz with NativeVcfWriter
+I1217 00:34:48.559864 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.602346 134249022984640 postprocess_variants.py:1311] Processing region chr20:48333120-chr20:52360880
+I1217 00:34:48.603036 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.029867716630299888 minutes
+I1217 00:34:48.604500 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.604615 134249022984640 postprocess_variants.py:1330] Processed 20943 variants.
+I1217 00:34:48.605079 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.029902052879333497 minutes
+I1217 00:34:48.605192 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.605269 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmphj8_yjtn.gz
+I1217 00:34:48.606147 134249022984640 genomics_writer.py:183] Writing /tmp/tmphj8_yjtn.gz with NativeVcfWriter
+I1217 00:34:48.610476 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.610443 134249022984640 postprocess_variants.py:1311] Processing region chr20:40277600-chr20:44305360
+I1217 00:34:48.610964 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.030008176962534588 minutes
+I1217 00:34:48.612360 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.612438 134249022984640 postprocess_variants.py:1330] Processed 14846 variants.
+I1217 00:34:48.612810 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.030039254824320474 minutes
+I1217 00:34:48.612884 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.612934 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmp2rbuia5a.gz
+I1217 00:34:48.613698 134249022984640 genomics_writer.py:183] Writing /tmp/tmp2rbuia5a.gz with NativeVcfWriter
+I1217 00:34:48.617717 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.630457 134249022984640 postprocess_variants.py:1311] Processing region chr20:12083280-chr20:16111040
+I1217 00:34:48.630986 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.030380403995513915 minutes
+I1217 00:34:48.632923 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.633001 134249022984640 postprocess_variants.py:1330] Processed 14777 variants.
+I1217 00:34:48.633458 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.03042184909184774 minutes
+I1217 00:34:48.633544 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.633618 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmph93t3ueb.gz
+I1217 00:34:48.634474 134249022984640 genomics_writer.py:183] Writing /tmp/tmph93t3ueb.gz with NativeVcfWriter
+I1217 00:34:48.638146 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.695956 134249022984640 postprocess_variants.py:1311] Processing region chr20:20138800-chr20:24166560
+I1217 00:34:48.697853 134249022984640 postprocess_variants.py:1311] Processing region chr20:52360880-chr20:56388640
+I1217 00:34:48.696492 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.03146528402964274 minutes
+I1217 00:34:48.698434 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.698522 134249022984640 postprocess_variants.py:1330] Processed 13839 variants.
+I1217 00:34:48.698954 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.03150651454925537 minutes
+I1217 00:34:48.699066 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.699157 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpfsydnydi.gz
+I1217 00:34:48.698741 134249022984640 postprocess_variants.py:1311] Processing region chr20:56388640-chr20:60416400
+I1217 00:34:48.698390 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.03145176569620768 minutes
+I1217 00:34:48.699722 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.700013 134249022984640 genomics_writer.py:183] Writing /tmp/tmpfsydnydi.gz with NativeVcfWriter
+I1217 00:34:48.699800 134249022984640 postprocess_variants.py:1330] Processed 16472 variants.
+I1217 00:34:48.700176 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.03148187001546224 minutes
+I1217 00:34:48.700257 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.700316 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmp1ktdelqt.gz
+I1217 00:34:48.699247 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.03146165211995443 minutes
+I1217 00:34:48.700667 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.701043 134249022984640 genomics_writer.py:183] Writing /tmp/tmp1ktdelqt.gz with NativeVcfWriter
+I1217 00:34:48.700795 134249022984640 postprocess_variants.py:1330] Processed 16737 variants.
+I1217 00:34:48.701217 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.031494704882303874 minutes
+I1217 00:34:48.701329 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.701413 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmp9znrrqvm.gz
+I1217 00:34:48.702228 134249022984640 genomics_writer.py:183] Writing /tmp/tmp9znrrqvm.gz with NativeVcfWriter
+I1217 00:34:48.703773 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.704344 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.705322 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:48.840710 134249022984640 postprocess_variants.py:1311] Processing region chr20:60416400-chr20:64444160
+I1217 00:34:48.841266 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.03382449547449748 minutes
+I1217 00:34:48.842881 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:48.842962 134249022984640 postprocess_variants.py:1330] Processed 22736 variants.
+I1217 00:34:48.843427 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.03386065165201823 minutes
+I1217 00:34:48.843549 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:48.843997 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpuqg6dcd6.gz
+I1217 00:34:48.844913 134249022984640 genomics_writer.py:183] Writing /tmp/tmpuqg6dcd6.gz with NativeVcfWriter
+I1217 00:34:48.849419 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:49.065003 134249022984640 postprocess_variants.py:1311] Processing region chr20:24166560-chr20:28194320
+I1217 00:34:49.066081 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.03762148221333821 minutes
+I1217 00:34:49.067654 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:49.067743 134249022984640 postprocess_variants.py:1330] Processed 56704 variants.
+I1217 00:34:49.068206 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.03765718936920166 minutes
+I1217 00:34:49.068314 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:49.068415 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpi646n9kt.gz
+I1217 00:34:49.069317 134249022984640 genomics_writer.py:183] Writing /tmp/tmpi646n9kt.gz with NativeVcfWriter
+I1217 00:34:49.074668 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:49.475656 134249022984640 postprocess_variants.py:1311] Processing region chr20:36249840-chr20:40277600
+I1217 00:34:49.476527 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.044437344868977866 minutes
+I1217 00:34:49.478381 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:49.478519 134249022984640 postprocess_variants.py:1330] Processed 16190 variants.
+I1217 00:34:49.479156 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.044481571515401205 minutes
+I1217 00:34:49.479297 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:49.479397 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpcnzhbnyy.gz
+I1217 00:34:49.480456 134249022984640 genomics_writer.py:183] Writing /tmp/tmpcnzhbnyy.gz with NativeVcfWriter
+I1217 00:34:49.485667 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:50.296356 134249022984640 postprocess_variants.py:1311] Processing region chr20:28194320-chr20:32222080
+I1217 00:34:50.297106 134249022984640 postprocess_variants.py:1318] CVO sorting took 0.05812804301579793 minutes
+I1217 00:34:50.298573 134249022984640 postprocess_variants.py:1322] Transforming call_variants_output to variants.
+I1217 00:34:50.298664 134249022984640 postprocess_variants.py:1330] Processed 180430 variants.
+I1217 00:34:50.299111 134249022984640 postprocess_variants.py:1533] Processing variants (and writing to temporary files) took 0.05816181500752767 minutes
+I1217 00:34:50.299194 134249022984640 postprocess_variants.py:1543] Writing variants to VCF.
+I1217 00:34:50.299259 134249022984640 postprocess_variants.py:1147] Writing output to VCF file: /tmp/tmpcebw71ud.gz
+I1217 00:34:50.678374 134249022984640 genomics_writer.py:183] Writing /tmp/tmpcebw71ud.gz with NativeVcfWriter
+I1217 00:34:50.685104 134249022984640 postprocess_variants.py:1161] 1 variants written.
+I1217 00:34:51.127854 134249022984640 postprocess_variants.py:1549] VCF creation took 0.041915500164031984 minutes
+I1217 00:34:51.139386 134249022984640 postprocess_variants.py:1549] VCF creation took 0.04305297136306763 minutes
+I1217 00:34:51.142079 134249022984640 postprocess_variants.py:1549] VCF creation took 0.04071671962738037 minutes
+I1217 00:34:51.173950 134249022984640 postprocess_variants.py:1549] VCF creation took 0.04233984549840291 minutes
+I1217 00:34:51.419244 134249022984640 postprocess_variants.py:1549] VCF creation took 0.0488667885462443 minutes
+I1217 00:34:51.427268 134249022984640 postprocess_variants.py:1549] VCF creation took 0.04899371862411499 minutes
+I1217 00:34:51.514090 134249022984640 postprocess_variants.py:1549] VCF creation took 0.04689696232477824 minutes
+I1217 00:34:51.776172 134249022984640 postprocess_variants.py:1549] VCF creation took 0.05517346858978271 minutes
+I1217 00:34:52.012543 134249022984640 postprocess_variants.py:1549] VCF creation took 0.05678912401199341 minutes
+I1217 00:34:52.833358 134249022984640 postprocess_variants.py:1549] VCF creation took 0.055900859832763675 minutes
+I1217 00:34:54.123942 134249022984640 postprocess_variants.py:1549] VCF creation took 0.09037678639094035 minutes
+I1217 00:34:54.450858 134249022984640 postprocess_variants.py:1549] VCF creation took 0.09345518350601197 minutes
+I1217 00:34:55.043071 134249022984640 postprocess_variants.py:1549] VCF creation took 0.10875667333602905 minutes
+I1217 00:34:58.487544 134249022984640 postprocess_variants.py:1549] VCF creation took 0.15698706706364948 minutes
+I1217 00:35:11.694472 134249022984640 postprocess_variants.py:1161] 100001 variants written.
+I1217 00:35:21.528892 134249022984640 postprocess_variants.py:1549] VCF creation took 0.5204946955045064 minutes
+Checking the headers of 16 files.
+Done, the headers are compatible.
+I1217 00:35:21.846482 134249022984640 postprocess_variants.py:1723] Indexing VCF and gVCF took 0.00350492000579834 minutes.
+
+real	0m38.970s
+user	2m4.626s
+sys	0m3.986s

@@ -1,0 +1,34 @@
+[M::main::0.376*1.00] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.515*1.00] mid_occ = 163
+[M::mm_idx_stat] kmer size: 15; skip: 10; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.610*1.00] distinct minimizers: 8512566 (87.32% are singletons); average occurrences: 1.413; average spacing: 5.357; total length: 64444167
+[M::worker_pipeline::28.663*23.83] mapped 27241 sequences
+[M::worker_pipeline::194.202*30.53] mapped 25802 sequences
+[M::worker_pipeline::232.621*30.74] mapped 27165 sequences
+[M::worker_pipeline::241.745*30.51] mapped 23504 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /workspace/scaling_work/bin/minimap2 -ax map-ont --secondary=no --MD -Y -t 32 /workspace/scaling_work/ont_work/idx/chr20_mm2_mapont.mmi /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz
+[M::main] Real time: 241.902 sec; CPU: 7374.876 sec; Peak RSS: 15.117 GB
+	Command being timed: "/workspace/scaling_work/bin/minimap2 -ax map-ont --secondary=no --MD -Y -t 32 /workspace/scaling_work/ont_work/idx/chr20_mm2_mapont.mmi /workspace/scaling_work/ont_work/reads/hg002_chr20_ont_r10_30x.fastq.gz"
+	User time (seconds): 7277.15
+	System time (seconds): 97.77
+	Percent of CPU this job got: 3048%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:01.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15851552
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 50303921
+	Voluntary context switches: 10658
+	Involuntary context switches: 42140
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

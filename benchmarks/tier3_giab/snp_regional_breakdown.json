@@ -1,0 +1,47 @@
+{
+  "tagalign": {
+    "euchromatin_15_25_8M": {
+      "TP": 14359,
+      "FP": 47,
+      "FN": 2,
+      "precision_pct": 99.674,
+      "recall_pct": 99.986,
+      "f1_pct": 99.83
+    },
+    "pericentromeric_25_8_27M": {
+      "TP": 342,
+      "FP": 120,
+      "FN": 92
+    }
+  },
+  "minimap2": {
+    "euchromatin_15_25_8M": {
+      "TP": 14359,
+      "FP": 45,
+      "FN": 2,
+      "precision_pct": 99.688,
+      "recall_pct": 99.986,
+      "f1_pct": 99.837
+    },
+    "pericentromeric_25_8_27M": {
+      "TP": 390,
+      "FP": 162,
+      "FN": 44
+    }
+  },
+  "vg_giraffe": {
+    "euchromatin_15_25_8M": {
+      "TP": 14357,
+      "FP": 62,
+      "FN": 4,
+      "precision_pct": 99.57,
+      "recall_pct": 99.972,
+      "f1_pct": 99.771
+    },
+    "pericentromeric_25_8_27M": {
+      "TP": 175,
+      "FP": 0,
+      "FN": 259
+    }
+  }
+}

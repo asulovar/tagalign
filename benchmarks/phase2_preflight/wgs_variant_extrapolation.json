@@ -1,0 +1,289 @@
+{
+  "methodology": "Stratum-weighted disjoint GIAB v3.5 projection (Easy_NotInDifficult + AllDifficult) with Poisson quadrature 95% CIs",
+  "small_variants": {
+    "hg005_hifi_dv18": {
+      "description": "HG005 30x PacBio HiFi (DeepVariant 1.8.0 PACBIO)",
+      "baseline": "minimap2 v2.31 -x map-hifi",
+      "eval_stratum_mb": {
+        "Easy_NotInDifficult": 1.0323,
+        "AllDifficult": 0.3468
+      },
+      "projections": {
+        "SNP": {
+          "fp_avoided_wgs": 177998,
+          "fp_avoided_ci95": [
+            112270,
+            243725
+          ],
+          "net_errors_avoided_wgs": 128554,
+          "net_errors_avoided_ci95": [
+            60028,
+            197079
+          ],
+          "per_stratum": {
+            "Easy_NotInDifficult": {
+              "eval_mb": 1.0323,
+              "wgs_mb": 2184.792,
+              "tagalign": {
+                "tp": 1033,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "baseline": {
+                "tp": 1033,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "fp_avoided_obs": 0,
+              "net_errors_avoided_obs": 0
+            },
+            "AllDifficult": {
+              "eval_mb": 0.3468,
+              "wgs_mb": 571.557,
+              "tagalign": {
+                "tp": 373,
+                "fn": 33,
+                "fp": 153,
+                "f1": 80.078,
+                "prec": 70.968,
+                "rec": 91.872
+              },
+              "baseline": {
+                "tp": 403,
+                "fn": 3,
+                "fp": 261,
+                "f1": 75.373,
+                "prec": 60.752,
+                "rec": 99.261
+              },
+              "fp_avoided_obs": 108,
+              "net_errors_avoided_obs": 78
+            }
+          }
+        },
+        "INDEL": {
+          "fp_avoided_wgs": 14833,
+          "fp_avoided_ci95": [
+            -5340,
+            35007
+          ],
+          "net_errors_avoided_wgs": 6593,
+          "net_errors_avoided_ci95": [
+            -16249,
+            29434
+          ],
+          "per_stratum": {
+            "Easy_NotInDifficult": {
+              "eval_mb": 1.0323,
+              "wgs_mb": 2184.792,
+              "tagalign": {
+                "tp": 61,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "baseline": {
+                "tp": 61,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "fp_avoided_obs": 0,
+              "net_errors_avoided_obs": 0
+            },
+            "AllDifficult": {
+              "eval_mb": 0.3468,
+              "wgs_mb": 571.557,
+              "tagalign": {
+                "tp": 75,
+                "fn": 8,
+                "fp": 15,
+                "f1": 86.901,
+                "prec": 83.696,
+                "rec": 90.361
+              },
+              "baseline": {
+                "tp": 80,
+                "fn": 3,
+                "fp": 24,
+                "f1": 85.83,
+                "prec": 77.358,
+                "rec": 96.386
+              },
+              "fp_avoided_obs": 9,
+              "net_errors_avoided_obs": 4
+            }
+          }
+        }
+      }
+    },
+    "hg002_ont_dv18": {
+      "description": "HG002 30x ONT R10.4.1 SUP (DeepVariant 1.8.0 ONT_R104)",
+      "baseline": "minimap2 v2.31 -x lr:hq",
+      "eval_stratum_mb": {
+        "Easy_NotInDifficult": 1.0415,
+        "AllDifficult": 0.507
+      },
+      "projections": {
+        "SNP": {
+          "fp_avoided_wgs": 332540,
+          "fp_avoided_ci95": [
+            281436,
+            383644
+          ],
+          "net_errors_avoided_wgs": 292929,
+          "net_errors_avoided_ci95": [
+            237673,
+            348185
+          ],
+          "per_stratum": {
+            "Easy_NotInDifficult": {
+              "eval_mb": 1.0415,
+              "wgs_mb": 2184.792,
+              "tagalign": {
+                "tp": 1610,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "baseline": {
+                "tp": 1609,
+                "fn": 1,
+                "fp": 0,
+                "f1": 99.969,
+                "prec": 100.0,
+                "rec": 99.938
+              },
+              "fp_avoided_obs": 0,
+              "net_errors_avoided_obs": 1
+            },
+            "AllDifficult": {
+              "eval_mb": 0.507,
+              "wgs_mb": 571.557,
+              "tagalign": {
+                "tp": 736,
+                "fn": 62,
+                "fp": 120,
+                "f1": 89.014,
+                "prec": 86.014,
+                "rec": 92.231
+              },
+              "baseline": {
+                "tp": 773,
+                "fn": 25,
+                "fp": 415,
+                "f1": 77.929,
+                "prec": 65.185,
+                "rec": 96.867
+              },
+              "fp_avoided_obs": 295,
+              "net_errors_avoided_obs": 258
+            }
+          }
+        },
+        "INDEL": {
+          "fp_avoided_wgs": 18036,
+          "fp_avoided_ci95": [
+            -1477,
+            37549
+          ],
+          "net_errors_avoided_wgs": 3695,
+          "net_errors_avoided_ci95": [
+            -29661,
+            37051
+          ],
+          "per_stratum": {
+            "Easy_NotInDifficult": {
+              "eval_mb": 1.0415,
+              "wgs_mb": 2184.792,
+              "tagalign": {
+                "tp": 85,
+                "fn": 2,
+                "fp": 0,
+                "f1": 98.837,
+                "prec": 100.0,
+                "rec": 97.701
+              },
+              "baseline": {
+                "tp": 87,
+                "fn": 0,
+                "fp": 0,
+                "f1": 100.0,
+                "prec": 100.0,
+                "rec": 100.0
+              },
+              "fp_avoided_obs": 0,
+              "net_errors_avoided_obs": -2
+            },
+            "AllDifficult": {
+              "eval_mb": 0.507,
+              "wgs_mb": 571.557,
+              "tagalign": {
+                "tp": 156,
+                "fn": 76,
+                "fp": 31,
+                "f1": 74.428,
+                "prec": 83.333,
+                "rec": 67.241
+              },
+              "baseline": {
+                "tp": 165,
+                "fn": 67,
+                "fp": 47,
+                "f1": 74.228,
+                "prec": 77.619,
+                "rec": 71.121
+              },
+              "fp_avoided_obs": 16,
+              "net_errors_avoided_obs": 7
+            }
+          }
+        }
+      }
+    }
+  },
+  "structural_variants": {
+    "hg002_ont_vs_minimap2": {
+      "description": "HG002 ONT R10.4.1 (Sniffles2+Truvari) vs minimap2 v2.31 -x lr:hq",
+      "eval_sv_mb": 10.733,
+      "wgs_autosome_mb": 2756.35,
+      "obs_tp_gain": 3,
+      "obs_fp_avoided": 1,
+      "obs_net_sv_errors_avoided": 4,
+      "wgs_tp_svs_rescued": 770,
+      "wgs_fp_svs_avoided": 257,
+      "wgs_fp_svs_avoided_ci95": [
+        -1253,
+        1767
+      ],
+      "wgs_net_sv_errors_avoided": 1027
+    },
+    "hg002_hifi_vs_vg_giraffe": {
+      "description": "HG002 HiFi (Sniffles2+Truvari) vs vg giraffe v1.79 -b hifi",
+      "eval_sv_mb": 10.733,
+      "wgs_autosome_mb": 2756.35,
+      "obs_tp_gain": 4,
+      "obs_fp_avoided": 12,
+      "obs_net_sv_errors_avoided": 16,
+      "wgs_tp_svs_rescued": 1027,
+      "wgs_fp_svs_avoided": 3082,
+      "wgs_fp_svs_avoided_ci95": [
+        721,
+        5442
+      ],
+      "wgs_net_sv_errors_avoided": 4109
+    }
+  }
+}

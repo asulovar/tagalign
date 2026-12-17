@@ -1,0 +1,3 @@
+tagalign   | Total PASS= 24927 | INS= 14391 | DEL= 10494 | DUP=   0 | INV=   3 | BND=  39
+minimap2   | Total PASS= 25710 | INS= 14317 | DEL= 10830 | DUP= 154 | INV=  83 | BND= 326
+vg_giraffe | Total PASS= 27394 | INS= 14998 | DEL= 12396 | DUP=   0 | INV=   0 | BND=   0

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="43.03889mm" viewBox="0 0 518.74 122"><title>Simulated MHC read placement for all reads and high-MAPQ reads</title>
+<rect width="518.74" height="122" fill="#FFFFFF"/>
+<text x="3.000" y="9.000" font-family="Liberation Sans" font-size="8" text-anchor="start" fill="#151515" font-weight="700">a</text>
+<text x="268.000" y="9.000" font-family="Liberation Sans" font-size="8" text-anchor="start" fill="#151515" font-weight="700">b</text>
+<circle cx="96.000" cy="9.000" r="2.100" fill="#424950" stroke="#424950" stroke-width="0.85"/>
+<text x="102.000" y="11.150" font-family="Liberation Sans" font-size="6.5" text-anchor="start" fill="#151515" font-weight="400">Strict</text>
+<circle cx="148.000" cy="9.000" r="2.100" fill="#FFFFFF" stroke="#424950" stroke-width="0.85"/>
+<text x="154.000" y="11.150" font-family="Liberation Sans" font-size="6.5" text-anchor="start" fill="#151515" font-weight="400">Relaxed</text>
+<text x="508.000" y="11.150" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">Errors / reads</text>
+<line x1="52.000" y1="94.000" x2="252.000" y2="94.000" stroke="#151515" stroke-width="0.5"/>
+<line x1="52.000" y1="94.000" x2="52.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="52.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">0</text>
+<line x1="102.000" y1="94.000" x2="102.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="102.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">1</text>
+<line x1="152.000" y1="94.000" x2="152.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="152.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">2</text>
+<line x1="202.000" y1="94.000" x2="202.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="202.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">3</text>
+<line x1="252.000" y1="94.000" x2="252.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="252.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">4</text>
+<text x="152.000" y="115.500" font-family="Liberation Sans" font-size="6.5" text-anchor="middle" fill="#151515" font-weight="400">Placement failures among all reads (%)</text>
+<line x1="316.000" y1="94.000" x2="461.000" y2="94.000" stroke="#151515" stroke-width="0.5"/>
+<line x1="316.000" y1="94.000" x2="316.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="316.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">0</text>
+<line x1="352.250" y1="94.000" x2="352.250" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="352.250" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">0.5</text>
+<line x1="388.500" y1="94.000" x2="388.500" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="388.500" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">1</text>
+<line x1="424.750" y1="94.000" x2="424.750" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="424.750" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">1.5</text>
+<line x1="461.000" y1="94.000" x2="461.000" y2="96.500" stroke="#151515" stroke-width="0.5"/>
+<text x="461.000" y="104.000" font-family="Liberation Sans" font-size="6.25" text-anchor="middle" fill="#151515" font-weight="400">2</text>
+<text x="388.500" y="115.500" font-family="Liberation Sans" font-size="6.5" text-anchor="middle" fill="#151515" font-weight="400">Placement errors at MAPQ ≥60 (%)</text>
+<text x="45.000" y="31.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">TagAlign</text>
+<text x="309.000" y="31.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">TagAlign</text>
+<line x1="99.233" y1="29.000" x2="129.223" y2="29.000" stroke="#007C78" stroke-width="0.8"/>
+<circle cx="129.223" cy="29.000" r="2.250" fill="#007C78" stroke="#007C78" stroke-width="0.85"/>
+<circle cx="99.233" cy="29.000" r="2.250" fill="#FFFFFF" stroke="#007C78" stroke-width="0.85"/>
+<text x="94.233" y="31.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">0.94</text>
+<text x="134.223" y="31.150" font-family="Liberation Sans" font-size="6.25" text-anchor="start" fill="#151515" font-weight="400">1.54</text>
+<circle cx="353.600" cy="29.000" r="2.250" fill="#007C78" stroke="#007C78" stroke-width="0.85"/>
+<text x="348.600" y="31.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">0.52</text>
+<text x="508.000" y="31.150" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">33 / 6,363</text>
+<text x="45.000" y="55.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">vg Giraffe</text>
+<text x="309.000" y="55.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">vg Giraffe</text>
+<line x1="161.462" y1="53.000" x2="184.704" y2="53.000" stroke="#3168B0" stroke-width="0.8"/>
+<polygon points="184.704,50.188 187.201,55.025 182.206,55.025" fill="#3168B0" stroke="#3168B0" stroke-width="0.85"/>
+<polygon points="161.462,50.188 163.959,55.025 158.964,55.025" fill="#FFFFFF" stroke="#3168B0" stroke-width="0.85"/>
+<text x="156.462" y="55.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">2.19</text>
+<text x="189.704" y="55.150" font-family="Liberation Sans" font-size="6.25" text-anchor="start" fill="#151515" font-weight="400">2.65</text>
+<polygon points="419.956,50.188 422.453,55.025 417.458,55.025" fill="#3168B0" stroke="#3168B0" stroke-width="0.85"/>
+<text x="414.956" y="55.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">1.43</text>
+<text x="508.000" y="55.150" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">85 / 5,928</text>
+<text x="45.000" y="79.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">minimap2</text>
+<text x="309.000" y="79.100" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">minimap2</text>
+<line x1="186.203" y1="77.000" x2="223.690" y2="77.000" stroke="#424950" stroke-width="0.8"/>
+<rect x="221.665" y="74.975" width="4.050" height="4.050" fill="#424950" stroke="#424950" stroke-width="0.85"/>
+<rect x="184.178" y="74.975" width="4.050" height="4.050" fill="#FFFFFF" stroke="#424950" stroke-width="0.85"/>
+<text x="181.203" y="79.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">2.68</text>
+<text x="228.690" y="79.150" font-family="Liberation Sans" font-size="6.25" text-anchor="start" fill="#151515" font-weight="400">3.43</text>
+<rect x="450.456" y="74.975" width="4.050" height="4.050" fill="#424950" stroke="#424950" stroke-width="0.85"/>
+<text x="447.481" y="79.150" font-family="Liberation Sans" font-size="6.25" text-anchor="end" fill="#151515" font-weight="400">1.88</text>
+<text x="508.000" y="79.150" font-family="Liberation Sans" font-size="6.5" text-anchor="end" fill="#151515" font-weight="400">124 / 6,587</text>
+</svg>

@@ -1,0 +1,229 @@
+[M::main::101.331*0.18] loaded/built the index for 218 target sequence(s)
+[M::mm_mapopt_update::105.373*0.21] mid_occ = 136
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 218
+[M::mm_idx_stat::108.278*0.23] distinct minimizers: 214671967 (92.26% are singletons); average occurrences: 1.371; average spacing: 10.533; total length: 3100885153
+[M::worker_pipeline::147.863*4.36] mapped 35578 sequences
+[M::worker_pipeline::164.384*5.83] mapped 35614 sequences
+[M::worker_pipeline::181.833*6.90] mapped 35470 sequences
+[M::worker_pipeline::199.265*7.79] mapped 35281 sequences
+[M::worker_pipeline::216.811*8.52] mapped 35114 sequences
+[M::worker_pipeline::237.412*9.05] mapped 35103 sequences
+[M::worker_pipeline::253.204*9.67] mapped 35141 sequences
+[M::worker_pipeline::272.019*10.22] mapped 35207 sequences
+[M::worker_pipeline::853.821*24.94] mapped 35083 sequences
+[M::worker_pipeline::1340.739*27.30] mapped 34693 sequences
+[M::worker_pipeline::1344.721*27.22] mapped 35342 sequences
+[M::worker_pipeline::1365.963*27.02] mapped 35252 sequences
+[M::worker_pipeline::1381.531*26.92] mapped 35207 sequences
+[M::worker_pipeline::1397.949*26.83] mapped 35205 sequences
+[M::worker_pipeline::1412.660*26.75] mapped 35186 sequences
+[M::worker_pipeline::1430.959*26.65] mapped 35347 sequences
+[M::worker_pipeline::1449.447*26.54] mapped 35270 sequences
+[M::worker_pipeline::1463.624*26.49] mapped 35304 sequences
+[M::worker_pipeline::1478.650*26.41] mapped 35275 sequences
+[M::worker_pipeline::1497.285*26.28] mapped 35233 sequences
+[M::worker_pipeline::1515.883*26.14] mapped 35214 sequences
+[M::worker_pipeline::1531.721*26.06] mapped 35338 sequences
+[M::worker_pipeline::1558.553*26.00] mapped 35141 sequences
+[M::worker_pipeline::1648.003*26.32] mapped 35232 sequences
+[M::worker_pipeline::1652.115*26.25] mapped 35274 sequences
+[M::worker_pipeline::1677.253*26.07] mapped 35239 sequences
+[M::worker_pipeline::1692.433*26.00] mapped 35131 sequences
+[M::worker_pipeline::1711.472*25.89] mapped 35141 sequences
+[M::worker_pipeline::1727.827*25.81] mapped 35167 sequences
+[M::worker_pipeline::1744.434*25.73] mapped 35106 sequences
+[M::worker_pipeline::1760.763*25.66] mapped 35194 sequences
+[M::worker_pipeline::1777.361*25.58] mapped 35176 sequences
+[M::worker_pipeline::1918.675*24.03] mapped 35254 sequences
+[M::worker_pipeline::1921.875*23.99] mapped 35307 sequences
+[M::worker_pipeline::1945.475*23.85] mapped 35226 sequences
+[M::worker_pipeline::1963.729*23.78] mapped 35233 sequences
+[M::worker_pipeline::1981.223*23.71] mapped 35384 sequences
+[M::worker_pipeline::1997.405*23.66] mapped 35232 sequences
+[M::worker_pipeline::2015.306*23.62] mapped 35101 sequences
+[M::worker_pipeline::2088.668*23.87] mapped 35079 sequences
+[M::worker_pipeline::2091.483*23.84] mapped 35166 sequences
+[M::worker_pipeline::2114.374*23.73] mapped 35201 sequences
+[M::worker_pipeline::2131.071*23.68] mapped 35332 sequences
+[M::worker_pipeline::2148.959*23.63] mapped 35202 sequences
+[M::worker_pipeline::2164.677*23.59] mapped 35136 sequences
+[M::worker_pipeline::2180.327*23.56] mapped 35231 sequences
+[M::worker_pipeline::2201.339*23.53] mapped 35311 sequences
+[M::worker_pipeline::2218.893*23.53] mapped 35381 sequences
+[M::worker_pipeline::2231.051*23.53] mapped 35148 sequences
+[M::worker_pipeline::2247.347*23.49] mapped 35210 sequences
+[M::worker_pipeline::2480.219*24.25] mapped 34719 sequences
+[M::worker_pipeline::2594.588*24.55] mapped 35011 sequences
+[M::worker_pipeline::2597.759*24.52] mapped 35074 sequences
+[M::worker_pipeline::2620.384*24.42] mapped 35085 sequences
+[M::worker_pipeline::2636.262*24.39] mapped 35080 sequences
+[M::worker_pipeline::2653.096*24.35] mapped 35120 sequences
+[M::worker_pipeline::2668.607*24.32] mapped 35116 sequences
+[M::worker_pipeline::2684.179*24.29] mapped 35137 sequences
+[M::worker_pipeline::2699.202*24.27] mapped 35143 sequences
+[M::worker_pipeline::2715.328*24.23] mapped 35153 sequences
+[M::worker_pipeline::2735.110*24.20] mapped 35243 sequences
+[M::worker_pipeline::2750.043*24.18] mapped 35222 sequences
+[M::worker_pipeline::2766.287*24.16] mapped 35124 sequences
+[M::worker_pipeline::2782.785*24.13] mapped 35204 sequences
+[M::worker_pipeline::2838.220*24.24] mapped 35166 sequences
+[M::worker_pipeline::2844.959*24.22] mapped 35295 sequences
+[M::worker_pipeline::2865.240*24.15] mapped 35144 sequences
+[M::worker_pipeline::2882.848*24.11] mapped 35102 sequences
+[M::worker_pipeline::2898.375*24.08] mapped 35161 sequences
+[M::worker_pipeline::2914.571*24.05] mapped 35202 sequences
+[M::worker_pipeline::2930.726*24.01] mapped 35351 sequences
+[M::worker_pipeline::3075.140*23.08] mapped 35297 sequences
+[M::worker_pipeline::3078.203*23.06] mapped 35315 sequences
+[M::worker_pipeline::3102.671*22.99] mapped 35369 sequences
+[M::worker_pipeline::3117.038*22.98] mapped 35262 sequences
+[M::worker_pipeline::3135.947*22.94] mapped 35391 sequences
+[M::worker_pipeline::3151.033*22.93] mapped 35262 sequences
+[M::worker_pipeline::3234.049*23.08] mapped 35036 sequences
+[M::worker_pipeline::3236.795*23.06] mapped 35112 sequences
+[M::worker_pipeline::3259.124*23.00] mapped 35151 sequences
+[M::worker_pipeline::3275.289*22.98] mapped 35087 sequences
+[M::worker_pipeline::3291.509*22.95] mapped 35122 sequences
+[M::worker_pipeline::3306.993*22.93] mapped 35185 sequences
+[M::worker_pipeline::3323.047*22.91] mapped 35251 sequences
+[M::worker_pipeline::3339.930*22.89] mapped 35268 sequences
+[M::worker_pipeline::3357.916*22.88] mapped 35368 sequences
+[M::worker_pipeline::3371.449*22.88] mapped 35206 sequences
+[M::worker_pipeline::3388.566*22.85] mapped 35245 sequences
+[M::worker_pipeline::3407.843*22.83] mapped 35280 sequences
+[M::worker_pipeline::3497.231*23.04] mapped 35206 sequences
+[M::worker_pipeline::3500.492*23.02] mapped 35163 sequences
+[M::worker_pipeline::3523.625*22.96] mapped 35290 sequences
+[M::worker_pipeline::3538.767*22.94] mapped 35164 sequences
+[M::worker_pipeline::3555.648*22.92] mapped 35141 sequences
+[M::worker_pipeline::3572.336*22.89] mapped 35258 sequences
+[M::worker_pipeline::3593.194*22.87] mapped 35382 sequences
+[M::worker_pipeline::3612.433*22.86] mapped 35233 sequences
+[M::worker_pipeline::3626.058*22.85] mapped 35312 sequences
+[M::worker_pipeline::3691.102*22.97] mapped 35228 sequences
+[M::worker_pipeline::3693.779*22.96] mapped 35205 sequences
+[M::worker_pipeline::3717.993*22.89] mapped 35183 sequences
+[M::worker_pipeline::3737.383*22.88] mapped 35120 sequences
+[M::worker_pipeline::3750.835*22.87] mapped 35171 sequences
+[M::worker_pipeline::3767.966*22.84] mapped 35112 sequences
+[M::worker_pipeline::3784.486*22.82] mapped 35228 sequences
+[M::worker_pipeline::3802.841*22.79] mapped 35362 sequences
+[M::worker_pipeline::3818.942*22.77] mapped 35164 sequences
+[M::worker_pipeline::3835.697*22.75] mapped 35119 sequences
+[M::worker_pipeline::3923.960*22.92] mapped 35263 sequences
+[M::worker_pipeline::4061.245*22.23] mapped 35235 sequences
+[M::worker_pipeline::4064.205*22.21] mapped 35326 sequences
+[M::worker_pipeline::4087.245*22.16] mapped 35150 sequences
+[M::worker_pipeline::4102.708*22.14] mapped 35309 sequences
+[M::worker_pipeline::4123.235*22.12] mapped 35526 sequences
+[M::worker_pipeline::4137.998*22.11] mapped 35311 sequences
+[M::worker_pipeline::4157.837*22.08] mapped 35302 sequences
+[M::worker_pipeline::4339.753*22.48] mapped 35022 sequences
+[M::worker_pipeline::4342.982*22.46] mapped 35211 sequences
+[M::worker_pipeline::4364.632*22.42] mapped 35265 sequences
+[M::worker_pipeline::4381.171*22.41] mapped 35266 sequences
+[M::worker_pipeline::4397.052*22.39] mapped 35278 sequences
+[M::worker_pipeline::4412.225*22.38] mapped 35260 sequences
+[M::worker_pipeline::4434.748*22.37] mapped 35404 sequences
+[M::worker_pipeline::4449.169*22.38] mapped 35358 sequences
+[M::worker_pipeline::4463.095*22.37] mapped 35180 sequences
+[M::worker_pipeline::4478.401*22.36] mapped 35181 sequences
+[M::worker_pipeline::4589.374*22.57] mapped 35181 sequences
+[M::worker_pipeline::4592.244*22.55] mapped 35548 sequences
+[M::worker_pipeline::4615.440*22.51] mapped 35230 sequences
+[M::worker_pipeline::4631.112*22.49] mapped 35151 sequences
+[M::worker_pipeline::4647.541*22.48] mapped 35288 sequences
+[M::worker_pipeline::4663.345*22.46] mapped 35288 sequences
+[M::worker_pipeline::4681.137*22.45] mapped 35332 sequences
+[M::worker_pipeline::4695.927*22.44] mapped 35152 sequences
+[M::worker_pipeline::4782.064*22.58] mapped 35173 sequences
+[M::worker_pipeline::4785.004*22.57] mapped 35359 sequences
+[M::worker_pipeline::4807.219*22.53] mapped 35119 sequences
+[M::worker_pipeline::4822.776*22.52] mapped 35102 sequences
+[M::worker_pipeline::4839.436*22.50] mapped 35156 sequences
+[M::worker_pipeline::4854.970*22.49] mapped 35342 sequences
+[M::worker_pipeline::4873.805*22.47] mapped 35510 sequences
+[M::worker_pipeline::5008.283*22.68] mapped 34946 sequences
+[M::worker_pipeline::5011.072*22.67] mapped 35181 sequences
+[M::worker_pipeline::5034.889*22.63] mapped 35143 sequences
+[M::worker_pipeline::5052.152*22.61] mapped 35017 sequences
+[M::worker_pipeline::5068.105*22.59] mapped 35150 sequences
+[M::worker_pipeline::5086.031*22.57] mapped 35189 sequences
+[M::worker_pipeline::5112.026*22.59] mapped 35128 sequences
+[M::worker_pipeline::5254.211*22.09] mapped 35204 sequences
+[M::worker_pipeline::5257.038*22.08] mapped 35171 sequences
+[M::worker_pipeline::5279.430*22.05] mapped 35168 sequences
+[M::worker_pipeline::5296.392*22.03] mapped 35247 sequences
+[M::worker_pipeline::5312.827*22.02] mapped 35236 sequences
+[M::worker_pipeline::5331.876*22.00] mapped 35459 sequences
+[M::worker_pipeline::5388.061*22.08] mapped 35255 sequences
+[M::worker_pipeline::5391.268*22.07] mapped 35287 sequences
+[M::worker_pipeline::5415.034*22.03] mapped 35284 sequences
+[M::worker_pipeline::5432.109*22.01] mapped 35359 sequences
+[M::worker_pipeline::5450.516*22.00] mapped 35320 sequences
+[M::worker_pipeline::5468.065*21.99] mapped 35393 sequences
+[M::worker_pipeline::5487.998*21.99] mapped 35409 sequences
+[M::worker_pipeline::5537.158*22.06] mapped 35391 sequences
+[M::worker_pipeline::5630.394*22.21] mapped 34633 sequences
+[M::worker_pipeline::5633.274*22.20] mapped 35290 sequences
+[M::worker_pipeline::5656.310*22.16] mapped 35318 sequences
+[M::worker_pipeline::5675.558*22.15] mapped 35510 sequences
+[M::worker_pipeline::5766.147*22.29] mapped 35296 sequences
+[M::worker_pipeline::5815.599*22.37] mapped 35388 sequences
+[M::worker_pipeline::5819.856*22.36] mapped 35388 sequences
+[M::worker_pipeline::5841.812*22.33] mapped 35336 sequences
+[M::worker_pipeline::5860.327*22.31] mapped 35463 sequences
+[M::worker_pipeline::6001.103*22.52] mapped 35223 sequences
+[M::worker_pipeline::6003.876*22.51] mapped 35229 sequences
+[M::worker_pipeline::6026.204*22.47] mapped 35303 sequences
+[M::worker_pipeline::6042.882*22.46] mapped 35210 sequences
+[M::worker_pipeline::6058.977*22.45] mapped 35132 sequences
+[M::worker_pipeline::6079.258*22.44] mapped 35686 sequences
+[M::worker_pipeline::6096.486*22.44] mapped 35423 sequences
+[M::worker_pipeline::6116.914*22.43] mapped 35575 sequences
+[M::worker_pipeline::6133.532*22.43] mapped 35301 sequences
+[M::worker_pipeline::6147.782*22.42] mapped 35202 sequences
+[M::worker_pipeline::6259.029*22.56] mapped 35343 sequences
+[M::worker_pipeline::6261.873*22.55] mapped 35437 sequences
+[M::worker_pipeline::6442.589*22.20] mapped 35585 sequences
+[M::worker_pipeline::6447.761*22.18] mapped 35164 sequences
+[M::worker_pipeline::6468.586*22.15] mapped 35174 sequences
+[M::worker_pipeline::6509.533*22.19] mapped 35417 sequences
+[M::worker_pipeline::6578.056*22.28] mapped 35283 sequences
+[M::worker_pipeline::6580.981*22.27] mapped 35530 sequences
+[M::worker_pipeline::6607.722*22.23] mapped 35400 sequences
+[M::worker_pipeline::6622.161*22.23] mapped 35228 sequences
+[M::worker_pipeline::6671.953*22.28] mapped 35221 sequences
+[M::worker_pipeline::6677.633*22.28] mapped 35260 sequences
+[M::worker_pipeline::6701.330*22.25] mapped 35213 sequences
+[M::worker_pipeline::6758.656*22.31] mapped 35224 sequences
+[M::worker_pipeline::6976.829*22.61] mapped 34647 sequences
+[M::worker_pipeline::7162.220*22.84] mapped 35455 sequences
+[M::worker_pipeline::7648.961*23.42] mapped 34584 sequences
+[M::worker_pipeline::7719.234*23.46] mapped 30537 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: /workspace/wgs_work/bin/minimap2 -ax map-hifi --MD -Y -R @RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO -t 32 /workspace/wgs_work/ref/GRCh38.hifi.mmi /workspace/wgs_work/reads/hg002_hifi_30x.fastq.gz
+[M::main] Real time: 7720.657 sec; CPU: 181132.487 sec; Peak RSS: 27.164 GB
+	Command being timed: "/workspace/wgs_work/bin/minimap2 -ax map-hifi --MD -Y -R @RG\tID:hg002_hifi\tSM:HG002\tPL:PACBIO -t 32 /workspace/wgs_work/ref/GRCh38.hifi.mmi /workspace/wgs_work/reads/hg002_hifi_30x.fastq.gz"
+	User time (seconds): 177793.34
+	System time (seconds): 3339.33
+	Percent of CPU this job got: 2346%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:08:40
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 28483924
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1148558466
+	Voluntary context switches: 229368
+	Involuntary context switches: 5958893
+	Swaps: 0
+	File system inputs: 163260416
+	File system outputs: 792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

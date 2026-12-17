@@ -1,0 +1,4 @@
+-rw-rw-r-- 1 user docker  3289083600 Dec 10 03:50 /workspace/wgs_work/shards/hprc_wgs.gbz
+-rw-rw-r-- 1 user docker 12005510355 Dec 11 00:51 /workspace/wgs_work/shards/hprc_wgs.longread.withzip.min
+-rw-rw-r-- 1 user docker  1831295372 Dec 11 00:51 /workspace/wgs_work/shards/hprc_wgs.longread.zipcodes
+-rw-rw-r-- 1 user docker  9748401944 Dec 11 00:25 /workspace/wgs_work/shards/hprc_wgs_v179.dist

@@ -1,0 +1,33 @@
+[tagalign gfa] Canonicalized 530 reverse-assembled contigs and 952766 non-ref nodes to forward orientation
+[tagalign index] Parsed GFA (4985241 nodes, 90 logical haps, ref=GRCh38#0#chr5 181538259 bp, canonicalize=true, tag_rate=16) in 163.54s
+[tagalign index] Building via exact PFP across 90 logical haps (191300862 unique graph bases, 4985241 nodes) | kmer_k=11, sample_rate=16
+[tagalign pfp] Parsed 15975.75 Mbp -> 3416941 unique phrases (548.54 MB dict, 97.8% locus-unique), 162490615 parse entries (649.96 MB) in 128.35s
+[tagalign pfp] Built SA_P + inverted lists in 44.57s
+[tagalign pfp] Built SA_D + u16 LCP_D (551.95 MB dict) in 108.28s
+[tagalign pfp] Streamed 162232495 Sampled Move-TAG raw runs (98.47 avg run) in 501.38s (PFP total 782.67s)
+[tagalign index] Built 163608132 Sampled Move-TAG rows (2617.73 MB, 21.4% sampled, avg run 97.65) in 73.72s
+[tagalign index] Built 11-mer jump table (50.33 MB) in 0.03s
+[tagalign index] Saved /workspace/wgs_work/shards/chr5.tidx in 1.66s (total 1022.55s)
+	Command being timed: "/workspace/src/tagalign/target/release/tagalign index --gfa /workspace/wgs_work/hprc_gfa/chr5.gfa --out /workspace/wgs_work/shards/chr5.tidx --ref-prefix GRCh38 --tag-rate 16 --pfp"
+	User time (seconds): 1020.07
+	System time (seconds): 22.13
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 17:02.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15553332
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 8375868
+	Voluntary context switches: 423
+	Involuntary context switches: 5067
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 10836232
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

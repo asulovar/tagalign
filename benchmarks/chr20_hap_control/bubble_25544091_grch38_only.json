@@ -1,0 +1,5 @@
+{
+  "distinct_molecules": 30,
+  "unclipped_ge5kb_ins_molecules": 4,
+  "breakpoint_clipped_ge1kb_molecules": 13
+}

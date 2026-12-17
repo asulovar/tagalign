@@ -1,0 +1,7 @@
+timestamp_utc=2026-12-16T21:46:37Z
+tagalign=tagalign 2.2.0-dev
+minimap2=2.31-r1302
+vg=vg version v1.79.0 "Rooter"
+samtools=samtools 1.19.2
+sniffles=Sniffles2, Version 2.8.1
+truvari=Truvari v5.5.0

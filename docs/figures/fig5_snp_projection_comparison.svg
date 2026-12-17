@@ -1,0 +1,790 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="91.36944mm" viewBox="0 0 518.74 259"><title>HG002 • matched HiFi molecules across two phased SNPs on GRCh38 chromosome 20</title>
+<rect x="0.000" y="0.000" width="518.740" height="259.000" fill="white" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="2.000" y="9.000" text-anchor="start" font-family="Liberation Sans" font-size="7.1" font-weight="700" fill="#16191C">HG002 HiFi</text>
+<text x="2.000" y="19.000" text-anchor="start" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#475260">chr20 (bp)</text>
+<text x="2.000" y="31.000" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">GRCh38</text>
+<text x="54.000" y="31.000" text-anchor="end" font-family="Liberation Sans" font-size="5.9" font-weight="400" fill="#475260">Read</text>
+<text x="17.000" y="56.375" text-anchor="middle" font-family="Liberation Sans" font-size="7.2" font-weight="700" fill="#16191C">H1</text>
+<text x="17.000" y="64.375" text-anchor="middle" font-family="Liberation Sans" font-size="6.7" font-weight="700" fill="#475260">G–T</text>
+<line x1="37.000" y1="37.200" x2="34.000" y2="37.200" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="34.000" y1="37.200" x2="34.000" y2="77.550" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="34.000" y1="77.550" x2="37.000" y2="77.550" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="17.000" y="112.700" text-anchor="middle" font-family="Liberation Sans" font-size="7.2" font-weight="700" fill="#16191C">H2</text>
+<text x="17.000" y="120.700" text-anchor="middle" font-family="Liberation Sans" font-size="6.7" font-weight="700" fill="#475260">A–G</text>
+<line x1="37.000" y1="83.100" x2="34.000" y2="83.100" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="34.000" y1="83.100" x2="34.000" y2="144.300" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<line x1="34.000" y1="144.300" x2="37.000" y2="144.300" stroke="#475260" stroke-width="0.5" stroke-dasharray="none"/>
+<text x="52.900" y="42.000" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="700" fill="#16191C">1</text>
+<text x="52.900" y="48.950" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">2</text>
+<text x="52.900" y="55.900" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">3</text>
+<text x="52.900" y="62.850" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">4</text>
+<text x="52.900" y="69.800" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">5</text>
+<text x="52.900" y="76.750" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">6</text>
+<text x="52.900" y="87.900" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">18</text>
+<text x="52.900" y="94.850" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">19</text>
+<text x="52.900" y="101.800" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">21</text>
+<text x="52.900" y="108.750" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">22</text>
+<text x="52.900" y="115.700" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">23</text>
+<text x="52.900" y="122.650" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">24</text>
+<text x="52.900" y="129.600" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">25</text>
+<text x="52.900" y="136.550" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">26</text>
+<text x="52.900" y="143.500" text-anchor="end" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#16191C">29</text>
+<g id="tagalign">
+<text x="131.100" y="9.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.45" font-weight="700" fill="#16191C">TagAlign  v1.0.0</text>
+<text x="93.975" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,861</text>
+<path d="M92.225,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="62.265" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="66.795" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="71.325" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="75.855" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="80.385" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="84.915" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="89.445" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<rect x="91.710" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="98.505" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="103.035" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="107.565" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="112.095" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="116.625" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="121.155" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="125.685" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="37.280" width="67.950" height="5.440" fill="#F9E4A2" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="37.050" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="42.063" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="44.230" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="44.000" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="49.013" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="51.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="50.950" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="55.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="58.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="57.900" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="62.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="65.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="64.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="69.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,861 · G</title>
+<rect x="60.000" y="72.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="71.800" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="76.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="82.950" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="89.900" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="96.850" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="103.800" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="110.750" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="117.700" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="124.650" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="131.600" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,861 · A</title>
+<rect x="60.000" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="91.680" y="138.550" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="93.975" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<text x="168.225" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,935</text>
+<path d="M166.475,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="136.515" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="141.045" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="145.575" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="150.105" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="154.635" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="159.165" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="163.695" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.960" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="172.755" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="177.285" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="181.815" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="186.345" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="190.875" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="195.405" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="199.935" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="37.280" width="67.950" height="5.440" fill="#F9E4A2" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="37.050" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="42.063" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="37.050" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="42.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="44.230" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="44.000" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="49.013" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="44.000" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="48.966" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="51.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="50.950" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="55.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="50.950" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="55.916" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="58.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="57.900" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="62.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="57.900" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="62.866" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="65.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="64.850" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="69.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="64.850" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="69.816" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,935 · T</title>
+<rect x="134.250" y="72.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="134.220" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="136.515" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="138.750" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="141.045" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="147.810" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="150.105" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="152.340" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="154.635" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="165.930" y="71.800" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="76.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+<rect x="170.460" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="172.755" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#A45C00">G</text>
+<rect x="174.990" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="177.285" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="179.520" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="181.815" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#087747">A</text>
+<rect x="188.580" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="190.875" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="193.110" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="195.405" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<rect x="197.640" y="71.800" width="4.590" height="5.900" fill="#FFFFFF" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="199.935" y="76.766" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="82.950" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="89.900" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="96.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="103.800" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="110.750" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="117.700" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="124.650" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="131.600" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,935 · G</title>
+<rect x="134.250" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="165.930" y="138.550" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="168.225" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<rect x="165.680" y="36.820" width="5.090" height="41.110" fill="none" stroke="#73399A" stroke-width="0.68" stroke-dasharray="none"/>
+</g>
+<g id="minimap2">
+<text x="286.500" y="9.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.45" font-weight="700" fill="#16191C">minimap2  v2.26</text>
+<text x="249.375" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,861</text>
+<path d="M247.625,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="217.665" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="222.195" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="226.725" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="231.255" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="235.785" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="240.315" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="244.845" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<rect x="247.110" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="253.905" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="258.435" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="262.965" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="267.495" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="272.025" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="276.555" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="281.085" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="37.280" width="67.950" height="5.440" fill="#F9E4A2" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="37.050" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="42.063" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="44.230" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="44.000" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="49.013" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="51.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="215.500" y="51.180" width="67.750" height="5.440" fill="none" stroke="#475260" stroke-width="0.55" stroke-dasharray="1.7 1.1"/>
+<rect x="247.080" y="50.950" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="55.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="58.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="57.900" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="62.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="65.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="64.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="69.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,861 · G</title>
+<rect x="215.400" y="72.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="71.800" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="76.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="82.950" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="89.900" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="96.850" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="103.800" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="110.750" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="117.700" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="124.650" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="131.600" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,861 · A</title>
+<rect x="215.400" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="247.080" y="138.550" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="249.375" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<text x="323.625" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,935</text>
+<path d="M321.875,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="291.915" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="296.445" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="300.975" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="305.505" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="310.035" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="314.565" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="319.095" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<rect x="321.360" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="328.155" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="332.685" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="337.215" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="341.745" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="346.275" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="350.805" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="355.335" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,935 · .</title>
+<line x1="321.125" y1="40.000" x2="326.125" y2="40.000" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,935 · .</title>
+<line x1="321.125" y1="46.950" x2="326.125" y2="46.950" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,935 · .</title>
+<line x1="321.125" y1="53.900" x2="326.125" y2="53.900" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,935 · T</title>
+<rect x="289.650" y="58.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="57.900" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="62.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,935 · .</title>
+<line x1="321.125" y1="67.800" x2="326.125" y2="67.800" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,935 · T</title>
+<rect x="289.650" y="72.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="71.800" width="4.590" height="5.900" fill="#FFD6D6" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="76.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#C23436">T</text>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="82.950" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="89.900" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="96.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="103.800" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="110.750" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="117.700" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="124.650" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="131.600" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,935 · G</title>
+<rect x="289.650" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="321.330" y="138.550" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="323.625" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+</g>
+<g id="vg_giraffe">
+<text x="441.900" y="9.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.45" font-weight="700" fill="#16191C">vg Giraffe  v1.79.0</text>
+<text x="404.775" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,861</text>
+<path d="M403.02500000000003,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="373.065" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="377.595" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="382.125" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="386.655" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="391.185" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="395.715" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="400.245" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<rect x="402.510" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="409.305" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="413.835" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="418.365" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="422.895" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="427.425" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="431.955" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="436.485" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,861 · G</title>
+<rect x="370.800" y="37.280" width="67.950" height="5.440" fill="#F9E4A2" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="37.050" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="42.063" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,861 · G</title>
+<rect x="370.800" y="44.230" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="44.000" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="49.013" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,861 · .</title>
+<line x1="402.275" y1="53.900" x2="407.275" y2="53.900" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,861 · .</title>
+<line x1="402.275" y1="60.850" x2="407.275" y2="60.850" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,861 · G</title>
+<rect x="370.800" y="65.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="64.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="69.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,861 · .</title>
+<line x1="402.275" y1="74.750" x2="407.275" y2="74.750" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="82.950" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="89.900" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="96.850" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="103.800" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="110.750" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="117.700" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="124.650" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="131.600" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,861 · A</title>
+<rect x="370.800" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="402.480" y="138.550" width="4.590" height="5.900" fill="#CAF0DD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="404.775" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#087747">A</text>
+</g>
+<text x="479.025" y="19.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.45" font-weight="700" fill="#16191C">25,543,935</text>
+<path d="M477.27500000000003,21 l3.5,0 -1.75,2.5 Z" fill="#394653"/>
+<text x="447.315" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="451.845" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="456.375" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="460.905" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="465.435" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="469.965" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="474.495" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<rect x="476.760" y="25.450" width="4.530" height="6.650" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="483.555" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<text x="488.085" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="492.615" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#C23436">T</text>
+<text x="497.145" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="501.675" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#087747">A</text>
+<text x="506.205" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#A45C00">G</text>
+<text x="510.735" y="30.882" text-anchor="middle" font-family="Liberation Mono" font-size="6.45" font-weight="700" fill="#195BBD">C</text>
+<g><title>Read 1 · m64011_190830_220126/66650256/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="40.000" x2="481.525" y2="40.000" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 2 · m64012_190920_173625/153551443/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="46.950" x2="481.525" y2="46.950" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 3 · m64012_190921_234837/4392985/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="53.900" x2="481.525" y2="53.900" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 4 · m64012_190920_173625/47384798/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="60.850" x2="481.525" y2="60.850" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 5 · m64015_190920_185703/16516634/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="67.800" x2="481.525" y2="67.800" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 6 · m64011_190901_095311/147587259/ccs · 25,543,935 · .</title>
+<line x1="476.525" y1="74.750" x2="481.525" y2="74.750" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+</g>
+<g><title>Read 18 · m64012_190920_173625/82643078/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="83.180" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="82.950" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="87.963" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 19 · m64011_190830_220126/9898182/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="90.130" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="89.900" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="94.913" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 21 · m64012_190920_173625/59836019/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="97.080" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="96.850" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="101.863" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 22 · m64011_190901_095311/159057837/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="104.030" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="103.800" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="108.813" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 23 · m64012_190921_234837/116524731/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="110.980" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="110.750" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="115.763" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 24 · m64012_190921_234837/119670520/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="117.930" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="117.700" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="122.713" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 25 · m64015_190920_185703/45679272/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="124.880" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="124.650" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="129.663" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 26 · m64011_190901_095311/104857854/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="131.830" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="131.600" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="136.613" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+<g><title>Read 29 · m64012_190920_173625/33491546/ccs · 25,543,935 · G</title>
+<rect x="445.050" y="138.780" width="67.950" height="5.440" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<rect x="476.730" y="138.550" width="4.590" height="5.900" fill="#FFE9BD" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="479.025" y="143.563" text-anchor="middle" font-family="Liberation Mono" font-size="6.55" font-weight="700" fill="#A45C00">G</text>
+</g>
+</g>
+<rect x="2.000" y="151.700" width="9.000" height="4.600" fill="#D1D7DC" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="14.000" y="156.000" text-anchor="start" font-family="Liberation Sans" font-size="6.25" font-weight="400" fill="#16191C">Reference match</text>
+<rect x="85.000" y="151.700" width="9.000" height="4.600" fill="#F9E4A2" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="97.000" y="156.000" text-anchor="start" font-family="Liberation Sans" font-size="6.25" font-weight="400" fill="#16191C">Read 1</text>
+<rect x="144.000" y="151.700" width="10.000" height="4.600" fill="#D1D7DC" stroke="#475260" stroke-width="0.55" stroke-dasharray="1.5 1.1"/>
+<text x="157.000" y="156.000" text-anchor="start" font-family="Liberation Sans" font-size="6.25" font-weight="400" fill="#16191C">Supplementary</text>
+<line x1="224.000" y1="154.000" x2="230.000" y2="154.000" stroke="#75818B" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="233.000" y="156.000" text-anchor="start" font-family="Liberation Sans" font-size="6.25" font-weight="400" fill="#16191C">No aligned base</text>
+<rect x="320.000" y="150.900" width="5.500" height="6.200" fill="#FFD6D6" stroke="#73399A" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="322.750" y="156.016" text-anchor="middle" font-family="Liberation Mono" font-size="6.4" font-weight="700" fill="#C23436">T</text>
+<text x="329.000" y="156.000" text-anchor="start" font-family="Liberation Sans" font-size="6.25" font-weight="400" fill="#16191C">T from base 26 of the 1,814 bp insertion</text>
+<text x="2.000" y="171.000" text-anchor="start" font-family="Liberation Sans" font-size="7.05" font-weight="700" fill="#16191C">SNP pairs on individual reads</text>
+<text x="231.000" y="171.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.05" font-weight="700" fill="#16191C">TagAlign</text>
+<text x="345.000" y="171.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.05" font-weight="700" fill="#16191C">minimap2</text>
+<text x="461.000" y="171.000" text-anchor="middle" font-family="Liberation Sans" font-size="7.05" font-weight="700" fill="#16191C">vg Giraffe</text>
+<text x="2.000" y="181.100" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">H1   G–T aligned before projection</text>
+<text x="231.000" y="181.100" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">6/6</text>
+<text x="345.000" y="181.100" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">Linear reference</text>
+<text x="461.000" y="181.100" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">6/6</text>
+<text x="2.000" y="190.400" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">H1   G–T visible in the GRCh38 pileup</text>
+<text x="231.000" y="190.400" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">6/6</text>
+<text x="345.000" y="190.400" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">2/6</text>
+<text x="461.000" y="190.400" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">0/6</text>
+<rect x="0.000" y="193.200" width="518.740" height="8.850" fill="#EFF2F4" stroke="none" stroke-width="0.45" stroke-dasharray="none"/>
+<text x="2.000" y="199.700" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">H1   Both original bases at their GRCh38 sites</text>
+<text x="231.000" y="199.700" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">0/6  (6 in insertion)</text>
+<text x="345.000" y="199.700" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">2/6  (4 soft-clipped)</text>
+<text x="461.000" y="199.700" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">0/6  (6 soft-clipped)</text>
+<text x="2.000" y="209.000" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">H2   Both original bases at their GRCh38 sites</text>
+<text x="231.000" y="209.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">9/9</text>
+<text x="345.000" y="209.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">9/9</text>
+<text x="461.000" y="209.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">9/9</text>
+<text x="2.000" y="225.000" text-anchor="start" font-family="Liberation Sans" font-size="7.05" font-weight="700" fill="#16191C">Read 1</text>
+<text x="55.000" y="225.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.4" font-weight="700" fill="#475260">Read position</text>
+<text x="157.000" y="225.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.4" font-weight="700" fill="#475260">Sequence around the T</text>
+<text x="236.000" y="225.000" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="700" fill="#16191C">TagAlign projection onto GRCh38</text>
+<text x="2.000" y="236.000" text-anchor="start" font-family="Liberation Sans" font-size="6.3" font-weight="400" fill="#16191C">Shown</text>
+<text x="55.000" y="236.000" text-anchor="middle" font-family="Liberation Sans" font-size="6.6" font-weight="700" fill="#16191C">9,636</text>
+<text x="95.560" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="100.680" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="105.800" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="110.920" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="116.040" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="121.160" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="126.280" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="131.400" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="136.520" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="141.640" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="146.760" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="151.880" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<rect x="154.350" y="230.650" width="5.300" height="6.700" fill="#FFD6D6" stroke="#73399A" stroke-width="0.68" stroke-dasharray="none"/>
+<text x="157.000" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#C23436">T</text>
+<text x="162.120" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="167.240" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="172.360" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="177.480" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="182.600" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="187.720" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="192.840" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="197.960" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="203.080" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="208.200" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="213.320" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="218.440" y="236.100" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="236.000" y="236.000" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">T displayed at chr20:25,543,935</text>
+<text x="2.000" y="245.100" text-anchor="start" font-family="Liberation Sans" font-size="6.3" font-weight="400" fill="#16191C">Phased</text>
+<text x="55.000" y="245.100" text-anchor="middle" font-family="Liberation Sans" font-size="6.6" font-weight="700" fill="#16191C">11,440</text>
+<text x="95.560" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="100.680" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="105.800" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="110.920" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="116.040" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="121.160" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="126.280" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="131.400" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="136.520" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="141.640" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="146.760" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="151.880" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<rect x="154.350" y="239.750" width="5.300" height="6.700" fill="#FFD6D6" stroke="none" stroke-width="0.68" stroke-dasharray="none"/>
+<text x="157.000" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#C23436">T</text>
+<text x="162.120" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="167.240" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="172.360" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">T</text>
+<text x="177.480" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="182.600" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="187.720" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="192.840" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="197.960" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="203.080" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">A</text>
+<text x="208.200" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="213.320" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">C</text>
+<text x="218.440" y="245.200" text-anchor="middle" font-family="Liberation Mono" font-size="6.8" font-weight="700" fill="#354552">G</text>
+<text x="236.000" y="245.100" text-anchor="start" font-family="Liberation Sans" font-size="6.5" font-weight="400" fill="#16191C">SNP T at base 1,648 of the 8,329 bp insertion after chr20:25,544,091</text>
+<text x="2.000" y="256.000" text-anchor="start" font-family="Liberation Sans" font-size="6.2" font-weight="400" fill="#475260">Read positions are 1-based in the GRCh38 orientation. H1 and H2 were assigned with both SNPs masked.</text>
+</svg>

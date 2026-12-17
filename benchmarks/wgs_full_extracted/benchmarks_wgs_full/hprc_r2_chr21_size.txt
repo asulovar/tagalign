@@ -1,0 +1,1 @@
+-rw-rw-r-- 1 user docker 6.0G Dec 10 23:48 /workspace/wgs_work/shards/r2_chr21.tidx

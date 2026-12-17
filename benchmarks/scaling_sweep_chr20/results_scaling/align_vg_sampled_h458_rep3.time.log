@@ -1,0 +1,24 @@
+warning[MinimizerMapper::find_tail_alignment]: Refusing to align 31303 bp right tail against 1502008-31 in m64011_190830_220126/127402579/ccs
+	Command being timed: "/workspace/scaling_work/bin/vg_179 giraffe -Z /workspace/scaling_work/idx/chr20_vg_sampled_h458.gbz -d /workspace/scaling_work/idx/chr20_vg_sampled_h458.dist -m /workspace/scaling_work/idx/chr20_vg_sampled_h458.longread.withzip.min -z /workspace/scaling_work/idx/chr20_vg_sampled_h458.longread.zipcodes --ref-paths /workspace/scaling_work/tmp/refpaths_sampled_h458.txt --sample HG002 -b hifi -f /workspace/scaling_work/reads/hg002_chr20_hifi_30x.fastq.gz -o sam -t 32"
+	User time (seconds): 7634.41
+	System time (seconds): 444.90
+	Percent of CPU this job got: 3105%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:20.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 31144124
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 153252684
+	Voluntary context switches: 4297
+	Involuntary context switches: 186857
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

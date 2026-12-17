@@ -1,0 +1,54 @@
+# TEMPLATE Bioconda recipe (not yet submitted to bioconda-recipes).
+# Before submitting a tagged release, fill in the exact release tarball sha256
+# and validate with `conda-build` / `bioconda-utils lint`.
+{% set name = "tagalign" %}
+{% set version = "2.1.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/asulovar/tagalign/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: REPLACE_WITH_RELEASE_TARBALL_SHA256
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }} >=1.85
+    - {{ compiler('c') }}
+    - cargo-bundle-licenses
+  run:
+    - gzip
+
+script:
+  - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+  - cargo install --no-track --locked --root "${PREFIX}" --path .
+
+test:
+  commands:
+    - tagalign --version
+    - tagalign --help
+
+about:
+  home: https://github.com/asulovar/tagalign
+  license: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: CPU-first sampled Move-TAG pangenome long-read aligner for PacBio HiFi and ONT reads
+  description: |
+    TagAlign is a Rust, CPU-first long-read aligner that indexes graph-derived
+    haplotype walks from a pangenome GFA using a sampled Move-TAG table built via
+    Prefix-Free Parsing or SA-IS, finds sparse backward-extended exact-match anchors,
+    performs haplotype-aware chaining and two-piece affine banded extension, and
+    projects alignments onto linear reference coordinates (SAM/PAF).
+  dev_url: https://github.com/asulovar/tagalign
+
+extra:
+  recipe-maintainers:
+    - asulovar

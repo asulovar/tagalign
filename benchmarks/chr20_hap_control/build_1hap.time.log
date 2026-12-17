@@ -1,0 +1,32 @@
+[tagalign index] Parsed GFA (1087620 nodes, 1 logical haps, ref=GRCh38#0#chr20 64444167 bp, canonicalize=true, tag_rate=16) in 32.35s
+[tagalign index] Building via exact PFP across 1 logical haps (64444167 unique graph bases, 1087620 nodes) | kmer_k=11, sample_rate=16
+[tagalign pfp] Parsed 64.44 Mbp -> 602715 unique phrases (68.64 MB dict, 98.6% locus-unique), 643530 parse entries (2.57 MB) in 1.17s
+[tagalign pfp] Built SA_P + inverted lists in 1.17s
+[tagalign pfp] Built SA_D + u16 LCP_D (69.25 MB dict) in 42.66s
+[tagalign pfp] Streamed 42126963 Sampled Move-TAG raw runs (1.53 avg run) in 49.73s (PFP total 94.75s)
+[tagalign index] Built 42157982 Sampled Move-TAG rows (674.53 MB, 11.4% sampled, avg run 1.53) in 40.46s
+[tagalign index] Built 11-mer jump table (50.33 MB) in 0.44s
+[tagalign index] Saved autoresearch/work/hap_control/chr20_grch38_only.tidx in 4.24s (total 172.47s)
+	Command being timed: "target/release/tagalign index --gfa data/tier2_chr20/chr20_full.gfa --ref-prefix GRCh38 --max-haps 1 --out autoresearch/work/hap_control/chr20_grch38_only.tidx"
+	User time (seconds): 128.02
+	System time (seconds): 46.87
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:52.67
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3395204
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1558528
+	Voluntary context switches: 17
+	Involuntary context switches: 2807
+	Swaps: 0
+	File system inputs: 2060632
+	File system outputs: 1787192
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

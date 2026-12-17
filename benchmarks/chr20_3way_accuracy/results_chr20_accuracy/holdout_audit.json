@@ -1,0 +1,24 @@
+{
+  "h90_v11": {
+    "unique_samples": 46,
+    "unique_haplotypes": 90,
+    "target_presence": {
+      "HG002": false,
+      "HG003": false,
+      "HG004": false,
+      "HG005": false,
+      "NA19240": false
+    }
+  },
+  "h458_v21eval": {
+    "unique_samples": 230,
+    "unique_haplotypes": 458,
+    "target_presence": {
+      "HG002": false,
+      "HG003": false,
+      "HG004": false,
+      "HG005": false,
+      "NA19240": false
+    }
+  }
+}

@@ -1,0 +1,2 @@
+[tagalign align-wgs] Loaded 25 zero-copy mmap chrom shards (3101.08 Mb ref, 2672128474 Move-TAG rows, router w=61) in 0.0283s | preset=hifi stride=300 supp=true sec=0
+[tagalign align-wgs] Mapped 99959/100000 reads (1406.08 Mbp, 904 supp, multi_chr_disambig=2922) in 13.406s (104.89 Mbp/s wall) | stage CPU: route=33.835s seed=49.335s chain=5.747s extend=301.587s

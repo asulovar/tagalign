@@ -1,0 +1,23 @@
+	Command being timed: "/workspace/wgs_work/bin/vg index -t 32 -j /workspace/wgs_work/shards/hprc_wgs_v179.dist /workspace/wgs_work/shards/hprc_wgs.gbz"
+	User time (seconds): 3780.54
+	System time (seconds): 336.84
+	Percent of CPU this job got: 189%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 36:13.67
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 146815444
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 23
+	Minor (reclaiming a frame) page faults: 203114612
+	Voluntary context switches: 22217
+	Involuntary context switches: 22990
+	Swaps: 0
+	File system inputs: 6427080
+	File system outputs: 19039848
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

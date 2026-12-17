@@ -1,0 +1,73 @@
+2026-12-17 00:21:16,889 [INFO] Truvari v5.5.0
+2026-12-17 00:21:16,889 [INFO] Command /workspace/bioenv/bin/truvari bench -b /workspace/scaling_work/truth/chr20_v5.0q_sv50.vcf.gz -c /workspace/scaling_work/ont_work/sv/vg_direct_ont_h458.sv.vcf.gz -f /workspace/scaling_work/gfa/chr20_grch38.fa --includebed /workspace/scaling_work/truth/chr20_v5.0q_sv50.bed --pick ac --passonly --dup-to-ins -r 2000 -C 5000 -o /workspace/scaling_work/ont_work/sv/truvari_v50q_vg_direct_ont_h458
+2026-12-17 00:21:16,889 [INFO] Params:
+{
+    "base": "/workspace/scaling_work/truth/chr20_v5.0q_sv50.vcf.gz",
+    "comp": "/workspace/scaling_work/ont_work/sv/vg_direct_ont_h458.sv.vcf.gz",
+    "output": "/workspace/scaling_work/ont_work/sv/truvari_v50q_vg_direct_ont_h458",
+    "includebed": "/workspace/scaling_work/truth/chr20_v5.0q_sv50.bed",
+    "extend": 0,
+    "debug": false,
+    "reference": "/workspace/scaling_work/gfa/chr20_grch38.fa",
+    "refdist": 2000,
+    "pctseq": 0.7,
+    "pctsize": 0.7,
+    "pctovl": 0.0,
+    "typeignore": false,
+    "no_roll": false,
+    "chunksize": 5000,
+    "bSample": "HG002",
+    "cSample": "SAMPLE",
+    "dup_to_ins": true,
+    "bnddist": 100,
+    "sizemin": 50,
+    "sizefilt": 30,
+    "sizemax": 50000,
+    "passonly": true,
+    "no_ref": false,
+    "pick": "ac",
+    "ignore_monref": true,
+    "check_multi": true,
+    "check_monref": true,
+    "no_single_bnd": true,
+    "write_resolved": false,
+    "decompose": true,
+    "short_circuit": false,
+    "skip_gt": false,
+    "max_resolve": 25000,
+    "dynthresh": null
+}
+2026-12-17 00:21:16,897 [INFO] Including 214 bed regions
+2026-12-17 00:21:17,439 [INFO] Zipped 1568 variants Counter({'base': 802, 'comp': 766})
+2026-12-17 00:21:17,439 [INFO] 506 chunks of 1568 variants Counter({'base': 802, 'comp': 764, '__filtered': 2})
+2026-12-17 00:21:17,586 [INFO] Stats: {
+    "TP-base": 636,
+    "TP-comp": 547,
+    "FP": 195,
+    "FN": 166,
+    "precision": 0.7371967654986523,
+    "recall": 0.7930174563591023,
+    "f1": 0.764088969323725,
+    "base cnt": 802,
+    "comp cnt": 742,
+    "TP-comp_TP-gt": 421,
+    "TP-comp_FP-gt": 126,
+    "TP-base_TP-gt": 421,
+    "TP-base_FP-gt": 215,
+    "gt_concordance": 0.7696526508226691,
+    "gt_matrix": {
+        "(1, 1)": {
+            "(1, 1)": 133,
+            "(0, 1)": 5
+        },
+        "(1, 0)": {
+            "(0, 1)": 135,
+            "(1, 1)": 115
+        },
+        "(0, 1)": {
+            "(0, 1)": 153,
+            "(1, 1)": 95
+        }
+    }
+}
+2026-12-17 00:21:17,587 [INFO] Finished bench
