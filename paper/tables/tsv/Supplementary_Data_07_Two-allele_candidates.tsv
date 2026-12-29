@@ -1,0 +1,546 @@
+Named locus of Section 2.9	Pedigree	Transmitting parent and gamete	Offspring	Chromosome	Position (GRCh38)	Short repeat or homopolymer	Segmental duplication	Low mappability	Stem-cell clone test	Within 2.5 kb of a DMC1 hotspot	Matched controls in a hotspot (share)	Matched controls
+yes	St. Louis	PAN011, paternal	PAN027	chr6	169488146	no	no	no	see Section 2.9 and Supplementary Table S12	yes	0.05	200
+yes	St. Louis	PAN011, paternal	PAN027	chr9	17244618	no	no	no	see Section 2.9 and Supplementary Table S12	no	0.07	200
+yes	CEPH 1463	NA12891, paternal	NA12878	chr5	9617833	no	no	no	see Section 2.9 and Supplementary Table S12	yes	0.055	200
+yes	CEPH 1463	NA12877, paternal	NA12879	chr14	32568616	no	no	no	see Section 2.9 and Supplementary Table S12	yes	0.135	200
+yes	CEPH 1463	NA12877, paternal	NA12879	chr4	56240029	no	no	no	see Section 2.9 and Supplementary Table S12	yes	0.135678391959799	199
+yes	CEPH 1463	NA12877, paternal	NA12886	chr3	1190325	no	no	no	see Section 2.9 and Supplementary Table S12	no	0.11	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	15823486	yes	no	no	not testable	no	0.08	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	28073112	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	40944874	yes	no	no	rejected, duplicated sequence	no	0.09	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	43112471	yes	no	no	rejected, duplicated sequence	no	0.1	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	54699102	yes	no	yes	rejected, duplicated sequence	no	0.205	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	62279200	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	66630898	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	165481743	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	170933516	yes	no	no	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	179675285	yes	no	yes	rejected, duplicated sequence	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	184327912	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	223742518	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN011, paternal	PAN027	chr1	243795474	yes	no	yes	rejected, duplicated sequence	no	0.01	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	7624834	yes	no	no	not testable	no	0.08	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	11885356	yes	no	no	not testable	no	0.23	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	29125701	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	44274853	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	84895205	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	97642884	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	114998673	yes	no	no	consistent, not confirmed	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr10	133315515	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	1874084	yes	no	no	not testable	no	0.125	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	7684497	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	75586049	yes	no	no	rejected, duplicated sequence	no	0.115	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	77181789	yes	no	no	consistent, not confirmed	no	0.13	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	116155701	yes	no	no	rejected, duplicated sequence	no	0.075	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	125866616	yes	no	yes	not testable	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr11	128819735	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	23249513	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	71038712	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	74615499	yes	no	no	rejected, duplicated sequence	no	0.01	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	103998417	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	108746805	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr12	112323961	yes	no	yes	not testable	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr13	18441209	no	yes	yes	rejected, duplicated sequence	no	0.005	200
+no	St. Louis	PAN011, paternal	PAN027	chr13	41881705	yes	no	yes	rejected, duplicated sequence	no	0.12	200
+no	St. Louis	PAN011, paternal	PAN027	chr13	44536945	yes	no	no	rejected, duplicated sequence	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr13	53328474	yes	no	no	rejected, duplicated sequence	no	0.01	200
+no	St. Louis	PAN011, paternal	PAN027	chr13	60263855	yes	no	no	not testable	yes	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	20212906	yes	no	no	not testable	no	0.22	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	30323773	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	30625712	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	34340902	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	67195731	yes	no	no	consistent, not confirmed	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	72465602	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	81226099	yes	no	no	not testable	no	0.095	200
+no	St. Louis	PAN011, paternal	PAN027	chr14	100459908	yes	no	no	consistent, not confirmed	no	0.1	200
+no	St. Louis	PAN011, paternal	PAN027	chr15	47471933	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN011, paternal	PAN027	chr15	65846901	yes	no	no	rejected, duplicated sequence	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr15	95251128	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr16	9145998	yes	no	no	not testable	no	0.08	200
+no	St. Louis	PAN011, paternal	PAN027	chr16	56808153	yes	no	yes	consistent, not confirmed	no	0.005	200
+no	St. Louis	PAN011, paternal	PAN027	chr16	88396959	yes	no	no	not testable	no	0.195	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	340687	yes	no	no	rejected, duplicated sequence	no	0.145	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	4359867	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	40444946	yes	no	no	not testable	yes	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	57450278	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	65031894	yes	no	no	not testable	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	71050985	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr17	71961645	yes	no	no	consistent, not confirmed	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr18	52642022	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	7295648	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	8653052	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	10121815	yes	no	no	rejected, duplicated sequence	yes	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	34477301	yes	no	no	not testable	no	0.105	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	44587576	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr19	45640418	yes	no	no	not testable	no	0.1	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	1317264	yes	no	yes	not testable	no	0.14	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	5600398	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	28921132	yes	no	no	not testable	no	0.105	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	35856472	yes	no	no	rejected, duplicated sequence	no	0.085	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	45903895	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	115604095	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	115672652	yes	no	no	rejected, duplicated sequence	no	0.08	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	130833378	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	169079979	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	195058557	yes	no	no	not testable	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	196178442	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	204062910	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	205197051	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	216031453	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	227415463	yes	no	no	rejected, duplicated sequence	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	230497524	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr2	233137874	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr20	14699853	yes	no	yes	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr20	50990259	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	13418374	no	yes	no	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	23297347	yes	no	no	not testable	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	32477805	yes	no	yes	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	37403646	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	42719647	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr21	43856435	yes	no	no	not testable	no	0.09	200
+no	St. Louis	PAN011, paternal	PAN027	chr22	44676426	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	7756401	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	24787870	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	49442323	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	56065525	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	88188329	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	170343731	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	183423643	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr3	189906219	yes	no	yes	not testable	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	7019832	yes	no	yes	not testable	no	0.155	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	42711190	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	123017213	yes	no	no	rejected, duplicated sequence	no	0.205	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	125814671	yes	no	no	rejected, duplicated sequence	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	145364318	yes	no	no	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	153532446	yes	no	no	not testable	yes	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	154020980	yes	no	no	not testable	no	0.13	200
+no	St. Louis	PAN011, paternal	PAN027	chr4	169370814	yes	no	no	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	18810993	yes	no	no	not testable	no	0.09	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	25028817	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	96616755	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	128479986	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	170754390	yes	no	yes	rejected, duplicated sequence	yes	0.115	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	172056966	yes	no	no	rejected, duplicated sequence	no	0.095	200
+no	St. Louis	PAN011, paternal	PAN027	chr5	173100118	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	6346112	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	23844159	yes	no	yes	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	26767441	no	yes	yes	not testable	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	34387674	yes	no	no	not testable	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	35169512	yes	no	no	consistent, not confirmed	no	0.08	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	42486154	yes	no	no	rejected, duplicated sequence	yes	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	81395514	yes	no	no	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	98666844	yes	no	no	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr6	166314874	yes	no	no	rejected, duplicated sequence	yes	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	924210	yes	no	no	not testable	yes	0.16	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	28608113	yes	no	no	consistent, not confirmed	no	0.09	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	37882601	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	65120678	no	yes	yes	not testable	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	67352643	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	100738879	yes	no	yes	not testable	no	0.1	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	131933564	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	150272699	yes	yes	no	not testable	no	0.045	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	153964987	yes	yes	no	not testable	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr7	155891428	yes	no	no	not testable	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr8	669361	yes	no	yes	not testable	no	0.16	200
+no	St. Louis	PAN011, paternal	PAN027	chr8	21533510	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN011, paternal	PAN027	chr8	37212618	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr8	39899166	yes	no	no	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN011, paternal	PAN027	chr8	67159917	yes	no	yes	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	28409885	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	37763167	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	65513355	yes	yes	yes	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	79169271	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	91622359	yes	no	no	not testable	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	116790978	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	125004773	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	138164238	no	yes	yes	rejected, duplicated sequence	no	0.02	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	138168042	no	yes	yes	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN011, paternal	PAN027	chr9	138170159	no	yes	yes	rejected, duplicated sequence	no	0.02	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	9160027	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	9470117	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	20655178	yes	no	no	rejected, duplicated sequence	no	0.12	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	46809127	yes	no	no	not testable	no	0.035	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	155609239	yes	yes	no	not testable	no	0.052941176470588235	170
+no	St. Louis	PAN010, maternal	PAN027	chr1	160764903	yes	no	yes	rejected, duplicated sequence	no	0.10050251256281408	199
+no	St. Louis	PAN010, maternal	PAN027	chr1	166296485	yes	no	no	rejected, duplicated sequence	no	0.04522613065326633	199
+no	St. Louis	PAN010, maternal	PAN027	chr1	174973987	yes	no	no	rejected, duplicated sequence	no	0.055	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	175773114	yes	no	no	rejected, duplicated sequence	no	0.1	200
+no	St. Louis	PAN010, maternal	PAN027	chr1	200820063	yes	no	no	not testable	no	0.025252525252525252	198
+no	St. Louis	PAN010, maternal	PAN027	chr1	210216974	yes	no	yes	not testable	no	0.05154639175257732	194
+no	St. Louis	PAN010, maternal	PAN027	chr1	237883997	yes	no	no	rejected, duplicated sequence	no	0.05555555555555555	198
+no	St. Louis	PAN010, maternal	PAN027	chr1	244792988	yes	no	yes	not testable	no	0.11	200
+no	St. Louis	PAN010, maternal	PAN027	chr10	29562782	yes	yes	no	rejected, duplicated sequence	no	0.05263157894736842	190
+no	St. Louis	PAN010, maternal	PAN027	chr10	30367365	yes	yes	no	rejected, duplicated sequence	yes	0.04522613065326633	199
+no	St. Louis	PAN010, maternal	PAN027	chr10	57127714	yes	no	no	not testable	no	0.010582010582010581	189
+no	St. Louis	PAN010, maternal	PAN027	chr10	93209744	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN010, maternal	PAN027	chr10	126649063	yes	no	no	not testable	yes	0.035	200
+no	St. Louis	PAN010, maternal	PAN027	chr11	311790	no	yes	no	rejected, duplicated sequence	no	0.06153846153846154	195
+no	St. Louis	PAN010, maternal	PAN027	chr11	76140062	yes	no	no	not testable	no	0.050505050505050504	198
+no	St. Louis	PAN010, maternal	PAN027	chr11	84714645	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN010, maternal	PAN027	chr11	102546704	yes	no	no	not testable	no	0.05025125628140704	199
+no	St. Louis	PAN010, maternal	PAN027	chr11	128930676	yes	no	no	not testable	yes	0.1457286432160804	199
+no	St. Louis	PAN010, maternal	PAN027	chr11	129753152	yes	yes	no	rejected, duplicated sequence	yes	0.037037037037037035	189
+no	St. Louis	PAN010, maternal	PAN027	chr12	1085138	yes	yes	yes	rejected, duplicated sequence	no	0.016216216216216217	185
+no	St. Louis	PAN010, maternal	PAN027	chr12	33021643	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN010, maternal	PAN027	chr12	46089020	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN010, maternal	PAN027	chr12	65228380	yes	no	no	consistent, not confirmed	no	0.06565656565656566	198
+no	St. Louis	PAN010, maternal	PAN027	chr12	71721533	yes	no	no	rejected, duplicated sequence	no	0.02030456852791878	197
+no	St. Louis	PAN010, maternal	PAN027	chr12	108468680	yes	no	no	rejected, duplicated sequence	no	0.075	200
+no	St. Louis	PAN010, maternal	PAN027	chr12	121514915	yes	no	no	not testable	no	0.14	200
+no	St. Louis	PAN010, maternal	PAN027	chr12	125295528	yes	no	no	not testable	no	0.08040201005025126	199
+no	St. Louis	PAN010, maternal	PAN027	chr13	21448304	yes	no	yes	rejected, duplicated sequence	no	0.21105527638190955	199
+no	St. Louis	PAN010, maternal	PAN027	chr13	41491036	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN010, maternal	PAN027	chr13	51100171	yes	no	no	consistent, not confirmed	no	0.03608247422680412	194
+no	St. Louis	PAN010, maternal	PAN027	chr13	63901568	yes	no	no	not testable	no	0.04395604395604396	182
+no	St. Louis	PAN010, maternal	PAN027	chr13	109937505	yes	no	no	not testable	no	0.05641025641025641	195
+no	St. Louis	PAN010, maternal	PAN027	chr14	37043946	yes	no	no	not testable	no	0.05583756345177665	197
+no	St. Louis	PAN010, maternal	PAN027	chr14	37524565	yes	no	no	rejected, duplicated sequence	no	0.015151515151515152	198
+no	St. Louis	PAN010, maternal	PAN027	chr14	89511206	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN010, maternal	PAN027	chr14	104122577	yes	no	no	not testable	no	0.022222222222222223	180
+no	St. Louis	PAN010, maternal	PAN027	chr15	52939350	yes	no	no	not testable	no	0.05789473684210526	190
+no	St. Louis	PAN010, maternal	PAN027	chr15	67905085	yes	no	yes	not testable	no	0.08080808080808081	198
+no	St. Louis	PAN010, maternal	PAN027	chr15	71850787	yes	no	no	rejected, duplicated sequence	no	0.04591836734693878	196
+no	St. Louis	PAN010, maternal	PAN027	chr15	100535833	yes	no	yes	not testable	no	0.125	200
+no	St. Louis	PAN010, maternal	PAN027	chr16	1876887	yes	no	no	not testable	no	0.06060606060606061	198
+no	St. Louis	PAN010, maternal	PAN027	chr16	9283116	yes	no	no	not testable	no	0.08080808080808081	198
+no	St. Louis	PAN010, maternal	PAN027	chr16	22682984	no	no	no	rejected, duplicated sequence	no	0.08	200
+no	St. Louis	PAN010, maternal	PAN027	chr16	52803901	yes	no	no	rejected, duplicated sequence	no	0.05555555555555555	198
+no	St. Louis	PAN010, maternal	PAN027	chr16	65933773	yes	no	no	rejected, duplicated sequence	no	0.09547738693467336	199
+no	St. Louis	PAN010, maternal	PAN027	chr16	73729562	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr16	77642777	yes	no	no	not testable	no	0.015306122448979591	196
+no	St. Louis	PAN010, maternal	PAN027	chr17	7287121	yes	no	no	not testable	no	0.16080402010050251	199
+no	St. Louis	PAN010, maternal	PAN027	chr17	46900196	yes	no	no	rejected, duplicated sequence	no	0.06532663316582915	199
+no	St. Louis	PAN010, maternal	PAN027	chr17	80674811	yes	no	no	rejected, duplicated sequence	no	0.095	200
+no	St. Louis	PAN010, maternal	PAN027	chr17	80681652	yes	no	yes	not testable	no	0.045	200
+no	St. Louis	PAN010, maternal	PAN027	chr18	22595882	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN010, maternal	PAN027	chr18	77157073	yes	no	no	rejected, duplicated sequence	no	0.07692307692307693	195
+no	St. Louis	PAN010, maternal	PAN027	chr19	13547292	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN010, maternal	PAN027	chr19	32019264	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN010, maternal	PAN027	chr19	39126453	yes	no	no	rejected, duplicated sequence	yes	0.19786096256684493	187
+no	St. Louis	PAN010, maternal	PAN027	chr2	3180857	yes	no	no	not testable	no	0.24479166666666666	192
+no	St. Louis	PAN010, maternal	PAN027	chr2	9406060	yes	no	yes	not testable	yes	0.08	200
+no	St. Louis	PAN010, maternal	PAN027	chr2	31035624	yes	no	no	not testable	no	0.015384615384615385	195
+no	St. Louis	PAN010, maternal	PAN027	chr2	36495487	yes	no	no	rejected, duplicated sequence	no	0.020512820512820513	195
+no	St. Louis	PAN010, maternal	PAN027	chr2	43636544	yes	no	no	not testable	no	0.0707070707070707	198
+no	St. Louis	PAN010, maternal	PAN027	chr2	111914109	yes	no	no	rejected, duplicated sequence	no	0.01	200
+no	St. Louis	PAN010, maternal	PAN027	chr2	186556486	yes	no	no	rejected, duplicated sequence	no	0.03015075376884422	199
+no	St. Louis	PAN010, maternal	PAN027	chr2	200396027	yes	no	no	rejected, duplicated sequence	no	0.09090909090909091	198
+no	St. Louis	PAN010, maternal	PAN027	chr2	238611487	yes	no	no	rejected, duplicated sequence	no	0.031578947368421054	190
+no	St. Louis	PAN010, maternal	PAN027	chr2	240625890	yes	no	no	not testable	yes	0.24	200
+no	St. Louis	PAN010, maternal	PAN027	chr20	37692334	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN010, maternal	PAN027	chr20	38201011	yes	no	no	rejected, duplicated sequence	no	0.145	200
+no	St. Louis	PAN010, maternal	PAN027	chr20	43433279	yes	no	no	not testable	no	0.08040201005025126	199
+no	St. Louis	PAN010, maternal	PAN027	chr20	46987964	yes	no	no	rejected, duplicated sequence	no	0.06532663316582915	199
+no	St. Louis	PAN010, maternal	PAN027	chr20	47416078	yes	no	no	not testable	no	0.09090909090909091	198
+no	St. Louis	PAN010, maternal	PAN027	chr20	50263193	yes	no	no	not testable	no	0.10552763819095477	199
+no	St. Louis	PAN010, maternal	PAN027	chr21	23242260	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN010, maternal	PAN027	chr21	34201153	yes	no	no	rejected, duplicated sequence	no	0.085	200
+no	St. Louis	PAN010, maternal	PAN027	chr21	34645787	yes	no	no	rejected, duplicated sequence	no	0.085	200
+no	St. Louis	PAN010, maternal	PAN027	chr21	42334010	yes	no	no	not testable	no	0.08854166666666667	192
+no	St. Louis	PAN010, maternal	PAN027	chr21	43990951	yes	no	no	rejected, duplicated sequence	no	0.11	200
+no	St. Louis	PAN010, maternal	PAN027	chr21	44885372	yes	no	yes	not testable	no	0.185	200
+no	St. Louis	PAN010, maternal	PAN027	chr22	25947505	yes	no	no	not testable	no	0.09	200
+no	St. Louis	PAN010, maternal	PAN027	chr22	44023552	yes	no	no	not testable	yes	0.08629441624365482	197
+no	St. Louis	PAN010, maternal	PAN027	chr3	43012646	yes	no	yes	not testable	no	0.12	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	58458252	yes	no	no	rejected, duplicated sequence	no	0.125	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	60842652	yes	no	no	rejected, duplicated sequence	no	0.045454545454545456	198
+no	St. Louis	PAN010, maternal	PAN027	chr3	128620213	yes	no	no	not testable	no	0.11	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	129339181	yes	yes	yes	rejected, duplicated sequence	no	0.15	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	134399009	yes	no	no	rejected, duplicated sequence	no	0.035175879396984924	199
+no	St. Louis	PAN010, maternal	PAN027	chr3	148170201	yes	no	no	not testable	no	0.09644670050761421	197
+no	St. Louis	PAN010, maternal	PAN027	chr3	157211263	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	180876035	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN010, maternal	PAN027	chr3	197000688	yes	no	yes	not testable	yes	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr4	1441839	yes	no	yes	not testable	yes	0.0374331550802139	187
+no	St. Louis	PAN010, maternal	PAN027	chr4	11921025	yes	no	no	rejected, duplicated sequence	no	0.02512562814070352	199
+no	St. Louis	PAN010, maternal	PAN027	chr4	33714557	yes	no	no	rejected, duplicated sequence	no	0.025510204081632654	196
+no	St. Louis	PAN010, maternal	PAN027	chr4	98742737	yes	no	no	rejected, duplicated sequence	no	0.095	200
+no	St. Louis	PAN010, maternal	PAN027	chr4	110594081	yes	no	no	rejected, duplicated sequence	yes	0.03	200
+no	St. Louis	PAN010, maternal	PAN027	chr4	112042627	yes	no	no	rejected, duplicated sequence	no	0.020833333333333332	192
+no	St. Louis	PAN010, maternal	PAN027	chr5	298810	yes	yes	no	not testable	yes	0.041237113402061855	194
+no	St. Louis	PAN010, maternal	PAN027	chr5	356971	yes	yes	yes	consistent, not confirmed	no	0.105	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	10452317	yes	no	no	consistent, not confirmed	yes	0.0707070707070707	198
+no	St. Louis	PAN010, maternal	PAN027	chr5	14030680	no	no	no	not testable	no	0.06091370558375635	197
+no	St. Louis	PAN010, maternal	PAN027	chr5	14112626	no	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	34056460	yes	no	no	consistent, not confirmed	no	0.09	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	83162936	yes	no	no	rejected, duplicated sequence	no	0.02631578947368421	190
+no	St. Louis	PAN010, maternal	PAN027	chr5	119364855	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	119849359	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	122793917	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	130346932	yes	no	no	rejected, duplicated sequence	no	0.035175879396984924	199
+no	St. Louis	PAN010, maternal	PAN027	chr5	149502519	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	159939288	yes	no	no	not testable	no	0.015384615384615385	195
+no	St. Louis	PAN010, maternal	PAN027	chr5	174114326	yes	no	no	rejected, duplicated sequence	yes	0.03	200
+no	St. Louis	PAN010, maternal	PAN027	chr5	181281691	yes	yes	no	not testable	no	0.09090909090909091	198
+no	St. Louis	PAN010, maternal	PAN027	chr6	54809948	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr6	134206390	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN010, maternal	PAN027	chr6	168070375	yes	no	no	rejected, duplicated sequence	no	0.115	200
+no	St. Louis	PAN010, maternal	PAN027	chr7	159928	yes	no	no	not testable	no	0.1218274111675127	197
+no	St. Louis	PAN010, maternal	PAN027	chr7	3061308	yes	no	no	not testable	yes	0.035175879396984924	199
+no	St. Louis	PAN010, maternal	PAN027	chr7	24938801	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN010, maternal	PAN027	chr7	67187072	yes	yes	no	rejected, duplicated sequence	yes	0.02564102564102564	195
+no	St. Louis	PAN010, maternal	PAN027	chr7	93460585	yes	no	no	rejected, duplicated sequence	no	0.025380710659898477	197
+no	St. Louis	PAN010, maternal	PAN027	chr7	98526982	yes	no	no	rejected, duplicated sequence	no	0.07	200
+no	St. Louis	PAN010, maternal	PAN027	chr7	99249581	yes	no	no	rejected, duplicated sequence	no	0.08542713567839195	199
+no	St. Louis	PAN010, maternal	PAN027	chr7	99390703	yes	no	no	not testable	no	0.1457286432160804	199
+no	St. Louis	PAN010, maternal	PAN027	chr7	105662027	yes	no	no	rejected, duplicated sequence	no	0.085	200
+no	St. Louis	PAN010, maternal	PAN027	chr7	105896641	yes	no	no	rejected, duplicated sequence	no	0.06598984771573604	197
+no	St. Louis	PAN010, maternal	PAN027	chr7	142340414	yes	no	no	not testable	no	0.07027027027027027	185
+no	St. Louis	PAN010, maternal	PAN027	chr8	29540223	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN010, maternal	PAN027	chr8	101801650	yes	no	no	not testable	no	0.05759162303664921	191
+no	St. Louis	PAN010, maternal	PAN027	chr8	108129633	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN010, maternal	PAN027	chr8	114594514	yes	no	no	rejected, duplicated sequence	no	0.030612244897959183	196
+no	St. Louis	PAN010, maternal	PAN027	chr8	120571493	yes	no	no	rejected, duplicated sequence	yes	0.07	200
+no	St. Louis	PAN010, maternal	PAN027	chr8	139997829	yes	no	no	consistent, not confirmed	no	0.02512562814070352	199
+no	St. Louis	PAN010, maternal	PAN027	chr9	4644687	yes	no	no	not testable	yes	0.041025641025641026	195
+no	St. Louis	PAN010, maternal	PAN027	chr9	19134695	yes	no	no	rejected, duplicated sequence	yes	0.085	200
+no	St. Louis	PAN010, maternal	PAN027	chr9	80220776	yes	no	no	rejected, duplicated sequence	no	0.030456852791878174	197
+no	St. Louis	PAN010, maternal	PAN027	chr9	97249307	yes	yes	no	rejected, duplicated sequence	no	0.015544041450777202	193
+no	St. Louis	PAN010, maternal	PAN027	chr9	109954672	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN010, maternal	PAN027	chr9	135415354	yes	no	yes	not testable	no	0.34	200
+no	St. Louis	PAN010, maternal	PAN027	chr9	138143156	yes	yes	yes	rejected, duplicated sequence	no	0.12562814070351758	199
+no	St. Louis	PAN010, maternal	PAN027	chr9	138192797	no	yes	yes	not testable	no	0.116751269035533	197
+no	St. Louis	PAN027, maternal	PAN028	chr1	119443916	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr1	145871160	yes	no	no	not testable	no	0.09	200
+no	St. Louis	PAN027, maternal	PAN028	chr1	216135166	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr1	236632882	yes	no	no	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr1	237623379	yes	no	no	not testable	no	0.095	200
+no	St. Louis	PAN027, maternal	PAN028	chr1	248770536	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	46222715	no	yes	no	not testable	no	0.045	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	46227434	no	no	no	rejected, duplicated sequence	no	0.165	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	46364027	no	yes	yes	rejected, duplicated sequence	no	0.005	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	46772220	no	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	105454852	yes	no	no	not testable	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	112337085	yes	no	no	not testable	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	128464616	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN027, maternal	PAN028	chr10	133430451	no	yes	yes	rejected, duplicated sequence	no	0.17	200
+no	St. Louis	PAN027, maternal	PAN028	chr11	38460756	yes	no	no	not testable	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr11	100671001	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN027, maternal	PAN028	chr11	134744909	yes	no	no	not testable	yes	0.135	200
+no	St. Louis	PAN027, maternal	PAN028	chr11	134985602	yes	yes	yes	not testable	no	0.02	200
+no	St. Louis	PAN027, maternal	PAN028	chr12	11107012	no	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr12	78860349	yes	no	no	not testable	no	0.02	200
+no	St. Louis	PAN027, maternal	PAN028	chr12	104541124	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr12	109061410	yes	no	no	consistent, not confirmed	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr12	128708374	yes	no	yes	not testable	no	0.07	200
+no	St. Louis	PAN027, maternal	PAN028	chr13	74089804	yes	no	no	consistent, not confirmed	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr13	81168145	yes	no	no	not testable	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr13	102755940	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN027, maternal	PAN028	chr13	109488995	yes	no	yes	consistent, not confirmed	yes	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr14	52892178	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr14	54630910	yes	no	no	consistent, not confirmed	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr14	91472466	yes	no	no	rejected, duplicated sequence	no	0.085	200
+no	St. Louis	PAN027, maternal	PAN028	chr15	61291768	yes	no	no	not testable	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr15	90356034	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	21513143	yes	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	21528604	yes	yes	yes	not testable	no	0.01	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	21533648	no	yes	yes	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	21536715	no	yes	yes	not testable	no	0.01	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	31823687	yes	no	no	consistent, not confirmed	no	0.02	200
+no	St. Louis	PAN027, maternal	PAN028	chr16	68994756	yes	no	no	not testable	no	0.07	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18443672	no	yes	yes	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18446018	no	yes	yes	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18450138	no	yes	yes	rejected, duplicated sequence	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18458632	no	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18459758	no	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18462291	no	yes	yes	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	18466180	no	yes	yes	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	26761998	no	yes	yes	not testable	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	26768585	no	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr17	80322152	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN027, maternal	PAN028	chr18	25957570	yes	no	no	not testable	no	0.08	200
+no	St. Louis	PAN027, maternal	PAN028	chr19	13039230	yes	no	no	not testable	no	0.08	200
+no	St. Louis	PAN027, maternal	PAN028	chr19	23266319	yes	no	no	rejected, duplicated sequence	no	0.06	200
+no	St. Louis	PAN027, maternal	PAN028	chr19	51345942	yes	no	yes	consistent, not confirmed	no	0.08	200
+no	St. Louis	PAN027, maternal	PAN028	chr19	54383234	yes	no	no	rejected, duplicated sequence	no	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	18635962	yes	no	no	not testable	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	36699618	yes	no	no	rejected, duplicated sequence	no	0.045	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	40154485	yes	no	no	consistent, not confirmed	no	0.135	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	47639793	yes	no	no	consistent, not confirmed	no	0.095	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	61007225	yes	no	no	rejected, duplicated sequence	no	0.04	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	145057610	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	152923259	yes	no	no	consistent, not confirmed	no	0.095	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	228264387	yes	no	no	not testable	no	0.085	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	235590686	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr2	240300169	yes	no	no	rejected, duplicated sequence	no	0.1	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	9920401	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	22720358	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	29678085	no	yes	yes	not testable	no	0.005	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	58786119	yes	no	no	consistent, not confirmed	no	0.085	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	61826975	yes	no	no	not testable	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	64299401	no	yes	yes	rejected, duplicated sequence	no	0.005	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	64312449	no	yes	yes	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	64314649	no	yes	yes	rejected, duplicated sequence	no	0.0	200
+no	St. Louis	PAN027, maternal	PAN028	chr20	64324353	no	yes	yes	rejected, duplicated sequence	no	0.015	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	33028666	yes	no	no	consistent, not confirmed	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	64460525	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	100713908	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	101824999	yes	no	no	not testable	no	0.02	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	106459662	yes	no	no	not testable	no	0.07	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	115683147	yes	no	no	not testable	no	0.04	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	177360554	yes	no	no	rejected, duplicated sequence	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr3	185453865	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr4	85513558	yes	no	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr4	143956232	yes	yes	no	consistent, not confirmed	no	0.1	200
+no	St. Louis	PAN027, maternal	PAN028	chr4	185476485	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr4	188904946	yes	no	yes	rejected, duplicated sequence	no	0.14	200
+no	St. Louis	PAN027, maternal	PAN028	chr5	14075630	no	no	no	rejected, duplicated sequence	no	0.135	200
+no	St. Louis	PAN027, maternal	PAN028	chr5	66190616	yes	no	no	rejected, duplicated sequence	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr5	161622687	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr5	170144139	yes	no	no	consistent, not confirmed	no	0.12	200
+no	St. Louis	PAN027, maternal	PAN028	chr5	175578807	yes	no	no	rejected, duplicated sequence	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	28349105	yes	no	no	consistent, not confirmed	no	0.035	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	31481684	yes	no	no	not testable	no	0.065	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	57138777	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	94255069	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	120882811	yes	no	no	consistent, not confirmed	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	159928134	yes	no	yes	not testable	no	0.01	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	166273492	yes	no	no	not testable	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr6	168796039	yes	no	yes	not testable	no	0.115	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	10197850	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	15113395	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	57642516	yes	yes	no	rejected, duplicated sequence	no	0.05	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	97973020	yes	yes	no	rejected, duplicated sequence	no	0.09	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	101281819	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	131968951	yes	no	no	not testable	no	0.01	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	147949456	yes	no	no	not testable	no	0.025	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	152380836	no	yes	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	152382971	no	yes	no	rejected, duplicated sequence	no	0.01	200
+no	St. Louis	PAN027, maternal	PAN028	chr7	153189340	yes	no	no	rejected, duplicated sequence	no	0.08	200
+no	St. Louis	PAN027, maternal	PAN028	chr8	94985537	yes	no	no	not testable	no	0.045	200
+no	St. Louis	PAN027, maternal	PAN028	chr8	129663792	yes	no	no	not testable	no	0.06	200
+no	St. Louis	PAN027, maternal	PAN028	chr9	8321479	yes	no	no	not testable	no	0.055	200
+no	St. Louis	PAN027, maternal	PAN028	chr9	41393795	no	yes	yes	rejected, duplicated sequence	no	0.075	200
+no	St. Louis	PAN027, maternal	PAN028	chr9	77261589	yes	no	no	rejected, duplicated sequence	no	0.03	200
+no	St. Louis	PAN027, maternal	PAN028	chr9	98111058	yes	no	no	consistent, not confirmed	yes	0.11	200
+no	St. Louis	PAN027, maternal	PAN028	chr9	127659308	yes	no	no	not testable	no	0.095	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr1	85995256	yes	no	no	not tested	no	0.005050505050505051	198
+no	CEPH 1463	NA12891, paternal	NA12878	chr1	174495331	yes	no	no	not tested	no	0.04639175257731959	194
+no	CEPH 1463	NA12891, paternal	NA12878	chr11	39940756	yes	no	no	not tested	no	0.045	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr12	63522374	yes	no	no	not tested	yes	0.035	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr15	58276210	yes	no	no	not tested	no	0.045	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr15	63051547	yes	no	no	not tested	yes	0.075	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr16	88728972	yes	no	yes	not tested	yes	0.31	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr18	60251592	yes	no	no	not tested	no	0.04522613065326633	199
+no	CEPH 1463	NA12891, paternal	NA12878	chr18	78134418	yes	no	no	not tested	no	0.045	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr2	104766075	yes	no	no	not tested	no	0.01	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr2	231472963	yes	no	no	not tested	no	0.085	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr21	17455432	yes	no	no	not tested	no	0.105	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr21	45253902	yes	no	no	not tested	no	0.20812182741116753	197
+no	CEPH 1463	NA12891, paternal	NA12878	chr3	18596432	yes	no	no	not tested	no	0.03	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr3	161348699	yes	no	no	not tested	no	0.035	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr5	109354334	yes	no	yes	not tested	no	0.041237113402061855	194
+no	CEPH 1463	NA12891, paternal	NA12878	chr6	36667957	yes	no	no	not tested	no	0.07106598984771574	197
+no	CEPH 1463	NA12891, paternal	NA12878	chr6	78012473	yes	no	no	not tested	no	0.07	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr8	119077259	yes	no	no	not tested	no	0.025	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr9	16157049	yes	no	no	not tested	no	0.035	200
+no	CEPH 1463	NA12891, paternal	NA12878	chr9	20974134	yes	no	yes	not tested	no	0.1111111111111111	198
+no	CEPH 1463	NA12892, maternal	NA12878	chr1	24345014	yes	no	no	not tested	no	0.23737373737373738	198
+no	CEPH 1463	NA12892, maternal	NA12878	chr1	203838964	yes	no	no	not tested	no	0.14	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr1	242387651	yes	no	no	not tested	no	0.07537688442211055	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr1	242810198	yes	yes	no	not tested	no	0.05612244897959184	196
+no	CEPH 1463	NA12892, maternal	NA12878	chr10	63875791	yes	no	no	not tested	no	0.11055276381909548	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr11	49712557	no	yes	yes	not tested	no	0.0962566844919786	187
+no	CEPH 1463	NA12892, maternal	NA12878	chr11	86110913	yes	no	yes	not tested	no	0.05	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr11	107570860	yes	no	no	not tested	no	0.11	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr12	21915278	yes	no	no	not tested	no	0.05025125628140704	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr12	63149796	yes	no	no	not tested	no	0.09547738693467336	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr13	90248985	yes	no	no	not tested	no	0.075	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr15	54906737	yes	no	no	not tested	no	0.105	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr18	822565	yes	no	no	not tested	no	0.06	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr20	19180697	yes	no	no	not tested	no	0.02	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr20	55613998	yes	no	no	not tested	no	0.095	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr22	22027537	yes	no	no	not tested	no	0.065	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr22	22386488	no	no	no	not tested	yes	0.1457286432160804	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr3	66726071	yes	no	no	not tested	no	0.030612244897959183	196
+no	CEPH 1463	NA12892, maternal	NA12878	chr4	48519507	yes	no	no	not tested	no	0.135678391959799	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr4	116786241	yes	no	no	not tested	no	0.06	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	50849035	yes	no	no	not tested	no	0.135	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	77723277	yes	no	no	not tested	no	0.035175879396984924	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	128919848	yes	no	no	not tested	no	0.03	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	132982400	yes	no	yes	not tested	no	0.26903553299492383	197
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	139048381	yes	no	no	not tested	no	0.05527638190954774	199
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	152385097	yes	no	no	not tested	no	0.04591836734693878	196
+no	CEPH 1463	NA12892, maternal	NA12878	chr5	180658461	yes	no	yes	not tested	yes	0.16	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr6	132732406	yes	no	no	not tested	no	0.08585858585858586	198
+no	CEPH 1463	NA12892, maternal	NA12878	chr7	1996179	yes	no	yes	not tested	no	0.145	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr8	3976076	yes	no	no	not tested	no	0.015	200
+no	CEPH 1463	NA12892, maternal	NA12878	chr8	35248346	yes	no	yes	not tested	no	0.15897435897435896	195
+no	CEPH 1463	NA12877, paternal	NA12879	chr1	197943785	yes	no	no	not tested	no	0.1306532663316583	199
+no	CEPH 1463	NA12877, paternal	NA12879	chr1	246233256	yes	no	yes	not tested	no	0.016042780748663103	187
+no	CEPH 1463	NA12877, paternal	NA12879	chr10	86760197	yes	no	no	not tested	no	0.075	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr11	98085811	yes	no	no	not tested	no	0.09547738693467336	199
+no	CEPH 1463	NA12877, paternal	NA12879	chr12	23548651	yes	no	no	not tested	no	0.04020100502512563	199
+no	CEPH 1463	NA12877, paternal	NA12879	chr12	70058959	yes	no	yes	not tested	no	0.005494505494505495	182
+no	CEPH 1463	NA12877, paternal	NA12879	chr12	86859150	no	no	yes	not tested	no	0.015	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr12	98608645	yes	no	no	not tested	no	0.115	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr16	70143745	no	yes	no	not tested	no	0.1306532663316583	199
+no	CEPH 1463	NA12877, paternal	NA12879	chr21	40182962	yes	no	yes	not tested	yes	0.2826086956521739	184
+no	CEPH 1463	NA12877, paternal	NA12879	chr3	74948499	yes	no	no	not tested	no	0.035	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr3	137155447	yes	no	no	not tested	no	0.11	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr3	196052302	yes	no	no	not tested	no	0.06565656565656566	198
+no	CEPH 1463	NA12877, paternal	NA12879	chr4	173022074	yes	no	no	not tested	no	0.1	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr5	5954849	yes	no	no	not tested	yes	0.21105527638190955	199
+no	CEPH 1463	NA12877, paternal	NA12879	chr5	77421448	yes	no	no	not tested	no	0.095	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr5	136410464	yes	no	yes	not tested	no	0.16666666666666666	198
+no	CEPH 1463	NA12877, paternal	NA12879	chr5	163416997	yes	no	no	not tested	no	0.15	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr7	77094634	yes	yes	no	not tested	no	0.05	180
+no	CEPH 1463	NA12877, paternal	NA12879	chr7	145041724	yes	no	no	not tested	no	0.055	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr8	74977056	yes	no	no	not tested	no	0.03571428571428571	196
+no	CEPH 1463	NA12877, paternal	NA12879	chr8	108332799	yes	no	no	not tested	no	0.085	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr8	126947526	yes	no	no	not tested	no	0.14	200
+no	CEPH 1463	NA12877, paternal	NA12879	chr9	28241286	yes	no	no	not tested	no	0.1	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr1	103817030	yes	no	no	not tested	no	0.21105527638190955	199
+no	CEPH 1463	NA12878, maternal	NA12879	chr10	77137793	yes	no	no	not tested	no	0.13	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr10	123830878	yes	no	no	not tested	no	0.15577889447236182	199
+no	CEPH 1463	NA12878, maternal	NA12879	chr10	132097934	yes	no	no	not tested	no	0.1407035175879397	199
+no	CEPH 1463	NA12878, maternal	NA12879	chr12	7936467	no	no	no	not tested	no	0.11557788944723618	199
+no	CEPH 1463	NA12878, maternal	NA12879	chr12	43917244	yes	no	no	not tested	yes	0.10050251256281408	199
+no	CEPH 1463	NA12878, maternal	NA12879	chr14	19825969	no	yes	yes	not tested	no	0.0051813471502590676	193
+no	CEPH 1463	NA12878, maternal	NA12879	chr14	19884832	no	no	no	not tested	no	0.085	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr14	36275852	yes	no	no	not tested	no	0.08247422680412371	194
+no	CEPH 1463	NA12878, maternal	NA12879	chr16	22697457	yes	no	no	not tested	no	0.105	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr19	57843567	yes	no	no	not tested	no	0.075	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr21	46085401	yes	no	yes	not tested	yes	0.2878787878787879	198
+no	CEPH 1463	NA12878, maternal	NA12879	chr4	83686571	yes	no	no	not tested	no	0.09	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr4	146821995	yes	no	no	not tested	no	0.109375	192
+no	CEPH 1463	NA12878, maternal	NA12879	chr6	87645119	yes	no	no	not tested	no	0.13297872340425532	188
+no	CEPH 1463	NA12878, maternal	NA12879	chr6	119932190	yes	no	no	not tested	no	0.07	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr7	106524145	yes	no	no	not tested	no	0.19	200
+no	CEPH 1463	NA12878, maternal	NA12879	chr8	139142120	yes	no	no	not tested	no	0.11	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr11	9116711	yes	no	no	not tested	no	0.038461538461538464	182
+no	CEPH 1463	NA12877, paternal	NA12886	chr12	104457793	yes	no	no	not tested	yes	0.17010309278350516	194
+no	CEPH 1463	NA12877, paternal	NA12886	chr13	21377685	yes	no	no	not tested	no	0.17676767676767677	198
+no	CEPH 1463	NA12877, paternal	NA12886	chr13	22122095	yes	no	no	not tested	no	0.095	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr14	48660627	yes	no	no	not tested	no	0.045	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr15	22272248	no	yes	yes	not tested	no	0.13989637305699482	193
+no	CEPH 1463	NA12877, paternal	NA12886	chr15	24142218	yes	yes	yes	not tested	no	0.026455026455026454	189
+no	CEPH 1463	NA12877, paternal	NA12886	chr15	24834966	yes	no	no	not tested	no	0.035	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr15	101130823	yes	no	yes	not tested	no	0.215	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr2	182627087	yes	no	no	not tested	no	0.20238095238095238	168
+no	CEPH 1463	NA12877, paternal	NA12886	chr2	212204709	yes	no	no	not tested	no	0.085	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr3	82951537	yes	no	no	not tested	no	0.043478260869565216	184
+no	CEPH 1463	NA12877, paternal	NA12886	chr4	24479130	yes	no	no	not tested	no	0.105	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr4	48233348	yes	no	no	not tested	no	0.07035175879396985	199
+no	CEPH 1463	NA12877, paternal	NA12886	chr4	98933655	yes	no	no	not tested	no	0.07	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr4	181910628	yes	no	no	not tested	yes	0.08762886597938144	194
+no	CEPH 1463	NA12877, paternal	NA12886	chr9	6708707	yes	no	no	not tested	no	0.08762886597938144	194
+no	CEPH 1463	NA12877, paternal	NA12886	chr9	32985335	yes	no	no	not tested	no	0.13	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr9	74438401	yes	no	no	not tested	no	0.08	200
+no	CEPH 1463	NA12877, paternal	NA12886	chr9	110542975	yes	no	no	not tested	no	0.09045226130653267	199
+no	CEPH 1463	NA12878, maternal	NA12886	chr1	215209597	yes	no	no	not tested	no	0.21578947368421053	190
+no	CEPH 1463	NA12878, maternal	NA12886	chr11	20697405	yes	no	no	not tested	no	0.04060913705583756	197
+no	CEPH 1463	NA12878, maternal	NA12886	chr13	104092232	yes	no	no	not tested	no	0.055	200
+no	CEPH 1463	NA12878, maternal	NA12886	chr15	63281543	yes	no	no	not tested	no	0.055	200
+no	CEPH 1463	NA12878, maternal	NA12886	chr16	64128826	yes	no	no	not tested	no	0.03535353535353535	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr2	36495483	yes	no	no	not tested	no	0.10101010101010101	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr2	101592395	yes	no	no	not tested	no	0.13	200
+no	CEPH 1463	NA12878, maternal	NA12886	chr2	121109373	yes	no	no	not tested	no	0.13	200
+no	CEPH 1463	NA12878, maternal	NA12886	chr2	126046761	yes	no	no	not tested	no	0.04	200
+no	CEPH 1463	NA12878, maternal	NA12886	chr21	7295411	yes	yes	yes	not tested	no	0.05	160
+no	CEPH 1463	NA12878, maternal	NA12886	chr21	37008768	yes	no	no	not tested	no	0.14646464646464646	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr3	5239460	yes	no	no	not tested	yes	0.1414141414141414	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr4	26590810	yes	no	no	not tested	no	0.050761421319796954	197
+no	CEPH 1463	NA12878, maternal	NA12886	chr4	57906473	yes	no	no	not tested	no	0.1111111111111111	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr4	179368908	yes	no	no	not tested	no	0.06060606060606061	198
+no	CEPH 1463	NA12878, maternal	NA12886	chr6	99411799	yes	no	no	not tested	no	0.08542713567839195	199
+no	CEPH 1463	NA12878, maternal	NA12886	chr9	78789398	yes	no	no	not tested	no	0.07653061224489796	196

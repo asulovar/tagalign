@@ -1,0 +1,21 @@
+Chromosome	Position (GRCh38)	Ancestral	Derived	Haplotype	Populations with the derived allele	Blood (derived/all reads of the haplotype)	Clone 1	Clone 2	Cell line	PAN028, haplotype inherited from PAN027	Search pass
+chr1	5878548	G	A	maternal	Clone 1 only	10/49	12/12	0/9	0/16	other homolog	first, blind
+chr2	12413228	C	T	maternal	Clone 1 only	10/40	17/17	0/14	0/19	same haplotype	first, blind
+chr4	16066825	G	A	maternal	Clone 1 only	10/19	9/9	0/6	0/13	not determined	first, blind
+chr6	100781875	A	G	paternal	Clone 1 and Clone 2	26/42	22/22	18/18	0/11	same haplotype	first, blind
+chr6	136274982	C	T	paternal	Clone 1 and Clone 2	20/35	23/23	17/17	0/21	not determined	first, blind
+chr11	29947537	C	T	paternal	Clone 1 only	7/25	17/17	0/21	1/22	same haplotype	first, blind
+chr17	70830841	T	A	paternal	Clone 1 only	6/34	22/22	0/10	0/20	not determined	first, blind
+chr17	81868551	A	C	paternal	Clone 1 only	7/35	9/9	0/10	0/17	same haplotype	first, blind
+chr2	5022480	C	T	paternal	cell line only	8/25	0/16	0/6	25/28	other homolog	first, blind
+chr19	13926526	T	G	paternal	cell line only	11/30	0/10	0/8	13/14	other homolog	first, blind
+chr16	53843076	A	G	maternal	cell line only	10/31	0/18	0/15	16/17	not determined	second
+chr21	22360708	C	A	paternal	cell line only	9/32	0/14	0/9	12/14	other homolog	second
+chr21	28083477	G	A	maternal	cell line only	7/38	0/23	0/16	16/17	same haplotype	second
+chr15	87906033	G	A	maternal	Clone 1 only	12/37	20/20	0/12	0/16	other homolog	second
+chr15	95834133	G	A	maternal	Clone 1 only	13/25	19/19	0/14	2/13	other homolog	second
+chr16	16797030	G	A	maternal	Clone 1 only	11/28	9/9	0/4	0/21	not determined	second
+chr19	30979340	C	T	maternal	Clone 1 only	12/34	13/13	0/13	1/11	other homolog	second
+chr4	127537808	C	T	paternal	Clone 1 only	10/28	22/22	0/18	0/22	other homolog	second
+chr5	156747358	A	G	paternal	Clone 1 and Clone 2	14/19	19/19	15/15	1/16	not determined	second
+chr5	160612431	C	T	paternal	Clone 1 only	19/32	18/18	0/14	3/24	other homolog	second

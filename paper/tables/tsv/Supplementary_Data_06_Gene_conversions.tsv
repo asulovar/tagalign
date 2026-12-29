@@ -1,0 +1,11 @@
+Transmitting parent and gamete	Offspring	Chromosome	Converted position or positions (GRCh38)	Change	Nearest unconverted SNP, left	Nearest unconverted SNP, right	Tract, minimum (bp)	Tract, maximum (bp)	Offspring reads with the tract and both flanks	Offspring reads of that haplotype	Transmitted to PAN028	PAN028 reads with the converted allele	Class
+PAN011, paternal	PAN027	chr1	4792847; 4792848	T>C, G>A	4792687	4794889	2	2201	32	35	yes	19/19	non-crossover
+PAN011, paternal	PAN027	chr15	34858696	T>C	34858592	34866081	1	7488	17	22	yes	33/33	non-crossover
+PAN011, paternal	PAN027	chr15	84910466	T>C	84909807	84910890	1	1082	20	21	yes	17/17	non-crossover
+PAN011, paternal	PAN027	chr20	51186586	G>A	51184337	51187170	1	2832	21	28	no		non-crossover
+PAN010, maternal	PAN027	chr7	155907035	A>G	155906949	155907180	1	230	32	32	yes	30/30	beside a crossover
+PAN010, maternal	PAN027	chr11	1835114	A>C	1834624	1837032	1	2407	20	20	yes	13/13	non-crossover
+PAN010, maternal	PAN027	chr16	10336612	C>G	10334776	10338384	1	3607	18	23	no		non-crossover
+PAN010, maternal	PAN027	chr22	23242243	C>G	23241728	23243391	1	1662	18	21	yes	21/21	non-crossover
+PAN027, maternal	PAN028	chr3	83803917	A>G	83801494	83809974	1	8479	18	24	not applicable		non-crossover
+PAN027, maternal	PAN028	chr18	37454297	T>G	37451700	37455251	1	3550	19	24	not applicable		non-crossover

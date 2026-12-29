@@ -1,0 +1,9 @@
+Pipeline	Component tools	Depth	Runtime (min)	Compute cost	Source
+TagAlign v3.5.0 (HiFi, HG006)	Unified	40.6×	38.5	$4.01 Spot	35.9 min 1 H100 + 2.6 min c2d-standard-56 (56 vCPUs)
+TagAlign v3.5.0 (HiFi, HG007)	Unified	36.7×	37.9	$3.97 Spot	35.6 min 1 H100 + 2.3 min c2d-standard-56 (56 vCPUs)
+PacBio WGS Variant Pipeline	pbmm2, DeepVariant [4], Sawfish [7], TRGT [8], HiPhase [86]	19×	161 (4 GPU), 225 (1 GPU), 235 (CPU)	~$10 (20×, AWS)	[33]
+Nallo	minimap2 [3], DeepVariant [4], Sawfish [7], TRGT [8], LongPhase [87]	32×	352 (incl. assembly)	$10.02 Spot (344 core-hours)	[34]
+Sentieon DNAscope LongRead	minimap2 [3], DNAscope, LongReadSV, HiFiCNV	30×	41.3	$2.41 Spot (excl. license)	[17, 35]
+NVIDIA Parabricks	minimap2 [3], DeepVariant [4]	35×	33 (4 GPUs)	n/a	[18]
+TagAlign v3.5.0 (ONT, HG006)	Unified	27.7×	35.3	$3.68 Spot	33.0 min 1 H100 + 2.3 min c2d-standard-56 (56 vCPUs; summed stage time)
+TagAlign v3.5.0 (ONT, HG007)	Unified	35.6×	44.0	$4.60 Spot	41.3 min 1 H100 + 2.7 min c2d-standard-56 (56 vCPUs; summed stage time)
