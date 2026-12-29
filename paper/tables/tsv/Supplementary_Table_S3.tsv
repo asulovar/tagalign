@@ -1,0 +1,15 @@
+Individual	Relation to training	Technology and depth (SV / small)	PASS SNPs	PASS indels	PASS SVs (≥50 bp)	SNP F1 (%)	Indel F1 (%)	SV F1 (%)	Trio SNP inherit. (GQ ≥ 20)
+HG003	Father (held out)	HiFi 45.1× / 30×	3938973	896976	31468	99.882	98.727	n/a	99.63% (HG002 trio)
+HG004	Mother (held out)	HiFi 33.6× / 30×	3977740	903824	31768	99.868	98.330	n/a	99.63% (HG002 trio)
+HG005	Unrelated (held out)	HiFi 27.7× / 27.7×	3915133	887236	31742	99.865	98.739	89.90 (asm)	99.68% (HG005 trio)
+HG006	Unrelated (held out)	HiFi 40.6× / 30×	3898558	884603	31474	99.890	99.245	n/a	99.68% (HG005 trio)
+HG007	Unrelated (held out)	HiFi 36.7× / 30×	3921087	888619	31881	99.879	98.901	n/a	99.68% (HG005 trio)
+HG002	Training genome	HiFi 32.3× / 30×	3964227	893646	31466	99.953	99.050	93.80 / 97.11 (Q100)	99.63% (HG002 trio)
+NA19240	Unrelated (held out)	HiFi 30.7× / 30.7×	4735479	1051171	36089	n/a	n/a	81.03 / 86.81 (HGSVC3)	n/a
+HG003	Father (held out)	ONT 40.7× / 30×	3989312	735040	32710	99.795	88.993	n/a	99.76% (HG002 trio)
+HG004	Mother (held out)	ONT 30.8× / 30.8×	4016304	741443	33461	99.828	88.905	n/a	99.76% (HG002 trio)
+HG005	Unrelated (held out)	ONT 28.6× / 28.6×	3966501	726526	35895	99.810	94.546	89.49 (asm)	99.79% (HG005 trio)
+HG006	Unrelated (held out)	ONT 27.7× / 27.7×	3948055	726086	33910	99.790	91.136	n/a	99.79% (HG005 trio)
+HG007	Unrelated (held out)	ONT 35.6× / 30×	3984498	732394	32788	99.778	91.124	n/a	99.79% (HG005 trio)
+HG002	Training genome	ONT 28.5× / 28.5×	3929827	723266	32179	99.874	88.700	91.68 / 95.64 (Q100)	99.76% (HG002 trio)
+NA19240	Unrelated (held out)	ONT 23.7× / 23.7×	4722029	840031	39945	n/a	n/a	76.78 / 83.09 (HGSVC3)	n/a

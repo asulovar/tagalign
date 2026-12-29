@@ -1,0 +1,208 @@
+Event	Transmitting parent and gamete	Chromosome	Start (GRCh38)	End	Repeat class	Repeat unit (bp)	Expected (transmitted) allele, length change (bp)	Other parental allele (bp)	Allele read in the offspring (bp)	Offspring reads	Classification
+1	PAN011, paternal	chr15	72649671	72649693	not in a tandem repeat		-1	0	0	14	mapping error, duplicated or unassembled sequence
+2	PAN010, maternal	chr6	106690918	106690944	homopolymer	1	-1	0	0	15	candidate non-crossover conversion, not supported
+3	PAN010, maternal	chr20	29652340	29652368	short tandem repeat (2-6)	2	-2	0	0	15	mapping error, duplicated or unassembled sequence
+4	PAN010, maternal	chr21	10696131	10696175	short tandem repeat (2-6)	5	0	-5	-5	15	mapping error, duplicated or unassembled sequence
+4	PAN010, maternal	chr21	10696260	10696314	short tandem repeat (2-6)	5	0	-20	-20	16	mapping error, duplicated or unassembled sequence
+4	PAN010, maternal	chr21	10696412	10696433	not in a tandem repeat		0	5	5	17	mapping error, duplicated or unassembled sequence
+5	PAN027, maternal	chr1	190958825	190958854	homopolymer	1	0	1	1	29	phase error of the offspring
+6	PAN027, maternal	chr2	89799717	89799738	not in a tandem repeat		13	0	0	54	mapping error, duplicated or unassembled sequence
+7	PAN027, maternal	chr2	219187266	219187288	not in a tandem repeat		0	-1	0	20	phase error of the offspring
+8	PAN027, maternal	chr4	119401767	119401792	homopolymer	1	0	-2	0	12	phase error of the offspring
+8	PAN027, maternal	chr4	119402464	119402492	homopolymer	1	0	-1	0	13	phase error of the offspring
+8	PAN027, maternal	chr4	119403379	119403405	homopolymer	1	0	-3	0	13	phase error of the offspring
+8	PAN027, maternal	chr4	119403571	119403608	homopolymer	1	0	-15	0	13	phase error of the offspring
+8	PAN027, maternal	chr4	119404480	119404510	short tandem repeat (2-6)	3	0	-1	0	13	phase error of the offspring
+8	PAN027, maternal	chr4	119405901	119405941	short tandem repeat (2-6)	6	0	-6	0	15	phase error of the offspring
+8	PAN027, maternal	chr4	119407286	119407322	not in a tandem repeat		0	-15	0	17	phase error of the offspring
+8	PAN027, maternal	chr4	119409701	119409722	not in a tandem repeat		0	1	0	17	phase error of the offspring
+8	PAN027, maternal	chr4	119410475	119410504	not in a tandem repeat		0	-8	0	19	phase error of the offspring
+8	PAN027, maternal	chr4	119411243	119411264	not in a tandem repeat		0	3	0	19	phase error of the offspring
+8	PAN027, maternal	chr4	119411351	119411378	homopolymer	1	0	-4	0	19	phase error of the offspring
+8	PAN027, maternal	chr4	119412300	119412327	homopolymer	1	0	-1	0	19	phase error of the offspring
+8	PAN027, maternal	chr4	119412574	119412595	not in a tandem repeat		0	1	0	19	phase error of the offspring
+8	PAN027, maternal	chr4	119413052	119413078	homopolymer	1	0	-1	0	21	phase error of the offspring
+8	PAN027, maternal	chr4	119414186	119414214	short tandem repeat (2-6)	2	0	-5	0	22	phase error of the offspring
+8	PAN027, maternal	chr4	119415528	119415580	short tandem repeat (2-6)	5	0	-10	0	20	phase error of the offspring
+8	PAN027, maternal	chr4	119415708	119415736	homopolymer	1	0	-1	0	20	phase error of the offspring
+8	PAN027, maternal	chr4	119417009	119417030	not in a tandem repeat		0	1	0	21	phase error of the offspring
+9	PAN027, maternal	chr5	96648409	96648576	tandem repeat (7-100)	36	0	-36	-36	24	inside a crossover interval
+10	PAN027, maternal	chr6	298870	298891	not in a tandem repeat		9	0	9	21	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	346684	346707	not in a tandem repeat		-2	0	-2	17	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	350929	350950	not in a tandem repeat		1	0	1	24	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	353056	353106	short tandem repeat (2-6)	4	-4	0	-4	28	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	360153	360183	homopolymer	1	1	0	1	41	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	362214	362246	homopolymer	1	-1	-2	-1	38	mapping error, duplicated or unassembled sequence
+10	PAN027, maternal	chr6	362308	362329	not in a tandem repeat		0	1	0	37	mapping error, duplicated or unassembled sequence
+11	PAN027, maternal	chr7	45810370	45810392	not in a tandem repeat		0	-1	0	13	phase error of the offspring
+12	PAN027, maternal	chr7	65816022	65816043	not in a tandem repeat		0	1	0	35	unresolved: parental heterozygosity not confirmed
+13	PAN027, maternal	chr9	39088255	39088277	not in a tandem repeat		-1	0	-1	19	inside a crossover interval
+13	PAN027, maternal	chr9	39090748	39090769	not in a tandem repeat		1	0	1	17	inside a crossover interval
+13	PAN027, maternal	chr9	39092428	39092449	not in a tandem repeat		3	0	3	16	inside a crossover interval
+13	PAN027, maternal	chr9	39092534	39092557	not in a tandem repeat		-2	0	-2	16	inside a crossover interval
+13	PAN027, maternal	chr9	39092774	39092795	not in a tandem repeat		5	0	5	16	inside a crossover interval
+13	PAN027, maternal	chr9	39093123	39093149	not in a tandem repeat		-5	0	-5	16	inside a crossover interval
+13	PAN027, maternal	chr9	39093191	39093226	short tandem repeat (2-6)	3	-6	0	-6	16	inside a crossover interval
+13	PAN027, maternal	chr9	39093383	39093405	not in a tandem repeat		-1	0	-1	16	inside a crossover interval
+13	PAN027, maternal	chr9	39093418	39093439	not in a tandem repeat		4	0	4	16	inside a crossover interval
+13	PAN027, maternal	chr9	39094023	39094064	short tandem repeat (2-6)	4	-4	0	-4	17	inside a crossover interval
+13	PAN027, maternal	chr9	39094561	39094586	homopolymer	1	-1	0	-1	16	inside a crossover interval
+13	PAN027, maternal	chr9	39095030	39095056	homopolymer	1	-4	0	-4	15	inside a crossover interval
+13	PAN027, maternal	chr9	39096059	39096305	not in a tandem repeat		-225	0	-225	15	inside a crossover interval
+13	PAN027, maternal	chr9	39096974	39097016	short tandem repeat (2-6)	2	-16	0	-16	15	inside a crossover interval
+13	PAN027, maternal	chr9	39100598	39100619	not in a tandem repeat		1	0	1	12	inside a crossover interval
+13	PAN027, maternal	chr9	39101450	39101471	not in a tandem repeat		23	0	23	13	inside a crossover interval
+14	PAN027, maternal	chr9	39447925	39447951	homopolymer	1	-3	0	-3	17	inside a crossover interval
+14	PAN027, maternal	chr9	39465441	39465470	homopolymer	1	0	1	0	12	inside a crossover interval
+14	PAN027, maternal	chr9	39481370	39481415	short tandem repeat (2-6)	4	0	-4	0	14	inside a crossover interval
+15	PAN027, maternal	chr9	65401910	65401931	not in a tandem repeat		8	0	0	13	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65402708	65402729	not in a tandem repeat		1	0	0	13	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65402731	65402752	not in a tandem repeat		2	0	0	13	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65403193	65403248	not in a tandem repeat		-34	0	0	13	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65403297	65403319	not in a tandem repeat		-1	0	0	13	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65404173	65404196	not in a tandem repeat		-2	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65405038	65405062	not in a tandem repeat		8	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65405585	65405606	not in a tandem repeat		3	0	0	16	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65406168	65406189	not in a tandem repeat		1	0	0	16	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65408105	65408145	short tandem repeat (2-6)	2	-15	0	0	16	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65408707	65408729	not in a tandem repeat		-1	0	0	16	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65412054	65412081	homopolymer	1	-1	0	0	16	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65412616	65412639	not in a tandem repeat		-2	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65412789	65412810	not in a tandem repeat		51	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65413359	65413386	homopolymer	1	-1	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65414927	65414948	not in a tandem repeat		1	0	0	18	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65415075	65415096	not in a tandem repeat		2	0	0	18	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65417606	65417632	homopolymer	1	-1	0	0	15	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65418262	65418283	not in a tandem repeat		1	0	0	14	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65418854	65418875	not in a tandem repeat		20	0	0	14	mapping error, duplicated or unassembled sequence
+15	PAN027, maternal	chr9	65419336	65419358	not in a tandem repeat		-1	0	0	12	mapping error, duplicated or unassembled sequence
+16	PAN027, maternal	chr13	18447221	18447243	not in a tandem repeat		-1	0	-1	13	mapping error, duplicated or unassembled sequence
+16	PAN027, maternal	chr13	18509593	18509623	short tandem repeat (2-6)	3	0	5	0	39	mapping error, duplicated or unassembled sequence
+16	PAN027, maternal	chr13	18509906	18509934	homopolymer	1	0	1	0	39	mapping error, duplicated or unassembled sequence
+17	PAN027, maternal	chr15	20424659	20424698	short tandem repeat (2-6)	2	-5	0	0	15	phase error of the offspring
+18	PAN027, maternal	chr16	5125949	5125985	short tandem repeat (2-6)	2	-2	0	0	19	inside a crossover interval
+18	PAN027, maternal	chr16	5126034	5126062	short tandem repeat (2-6)	2	-5	0	0	19	inside a crossover interval
+19	PAN027, maternal	chr16	32599334	32599369	homopolymer	1	1	0	0	22	mapping error, duplicated or unassembled sequence
+19	PAN027, maternal	chr16	32600504	32600532	homopolymer	1	-1	0	0	26	mapping error, duplicated or unassembled sequence
+19	PAN027, maternal	chr16	32604313	32604343	homopolymer	1	-1	0	0	28	mapping error, duplicated or unassembled sequence
+19	PAN027, maternal	chr16	32605535	32605574	short tandem repeat (2-6)	4	4	0	0	28	mapping error, duplicated or unassembled sequence
+19	PAN027, maternal	chr16	32610082	32610109	homopolymer	1	-1	0	0	31	mapping error, duplicated or unassembled sequence
+19	PAN027, maternal	chr16	32621076	32621102	homopolymer	1	-1	0	0	30	mapping error, duplicated or unassembled sequence
+20	PAN027, maternal	chr20	8548191	8548249	short tandem repeat (2-6)	4	-8	0	-8	22	inside a crossover interval
+20	PAN027, maternal	chr20	8548196	8548249	short tandem repeat (2-6)	4	-8	0	-8	22	inside a crossover interval
+20	PAN027, maternal	chr20	8548294	8548328	short tandem repeat (2-6)	4	0	-4	0	23	inside a crossover interval
+20	PAN027, maternal	chr20	8548322	8548348	homopolymer	1	-4	0	-4	22	inside a crossover interval
+21	PAN027, maternal	chr20	29268305	29268326	not in a tandem repeat		0	2	0	18	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29269005	29269026	not in a tandem repeat		0	1	0	18	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29270743	29270769	homopolymer	1	0	1	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29271843	29271864	not in a tandem repeat		0	-5	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29273891	29273913	not in a tandem repeat		0	-1	0	18	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29273919	29273949	homopolymer	1	0	-1	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29276356	29276377	not in a tandem repeat		0	-138	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29276603	29276636	short tandem repeat (2-6)	2	0	-2	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29276709	29276735	homopolymer	1	0	-1	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29276770	29276792	not in a tandem repeat		0	-1	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29277201	29277222	not in a tandem repeat		0	2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29278206	29278228	not in a tandem repeat		0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29278533	29278555	not in a tandem repeat		0	-1	0	23	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29279620	29279645	homopolymer	1	0	1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29285282	29285312	homopolymer	1	0	-1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29287142	29287163	not in a tandem repeat		0	1	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29287848	29287869	not in a tandem repeat		0	1	0	18	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29288416	29288443	not in a tandem repeat		0	1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29288571	29288592	not in a tandem repeat		0	1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29288617	29288645	homopolymer	1	0	2	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29288737	29288759	not in a tandem repeat		0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29288995	29289023	homopolymer	1	0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29289191	29289216	homopolymer	1	0	-3	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29289498	29289520	not in a tandem repeat		0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29290789	29290811	not in a tandem repeat		0	-1	0	23	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29290859	29290880	not in a tandem repeat		0	1	0	23	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29290960	29290988	homopolymer	1	0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29290986	29291008	not in a tandem repeat		0	-1	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29291302	29291324	not in a tandem repeat		0	-1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29291749	29291776	homopolymer	1	0	-2	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29292906	29292951	homopolymer	1	0	9	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29293121	29293147	homopolymer	1	0	-1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29293983	29294005	not in a tandem repeat		0	-1	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29295254	29295281	homopolymer	1	0	-1	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29295508	29295536	homopolymer	1	0	1	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29296056	29296084	homopolymer	1	0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29296643	29296664	not in a tandem repeat		0	4	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29297454	29297480	homopolymer	1	0	-1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29297961	29297983	not in a tandem repeat		0	-1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29297995	29298016	not in a tandem repeat		0	1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29298977	29299006	homopolymer	1	0	-1	0	25	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29299050	29299075	not in a tandem repeat		0	-4	0	25	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29300558	29300581	not in a tandem repeat		0	-1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29301151	29301178	homopolymer	1	0	18	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29301216	29301238	not in a tandem repeat		0	-1	0	24	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29302793	29302815	not in a tandem repeat		0	-1	0	27	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29303978	29304016	short tandem repeat (2-6)	4	0	-2	0	25	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29304916	29304959	short tandem repeat (2-6)	6	0	-6	0	23	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305145	29305180	short tandem repeat (2-6)	2	0	-2	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305194	29305215	not in a tandem repeat		0	4	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305320	29305367	short tandem repeat (2-6)	4	0	-4	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305586	29305628	short tandem repeat (2-6)	2	0	-6	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305777	29305807	short tandem repeat (2-6)	2	-4	0	-4	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305808	29305839	short tandem repeat (2-6)	2	0	-2	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305830	29305863	short tandem repeat (2-6)	2	0	-2	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29305894	29305963	tandem repeat (7-100)	8	0	-14	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29306062	29306083	not in a tandem repeat		0	15	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29306169	29306213	short tandem repeat (2-6)	3	0	-3	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307163	29307185	not in a tandem repeat		0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307396	29307418	not in a tandem repeat		-1	1	-1	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307606	29307628	not in a tandem repeat		0	-1	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307834	29307865	short tandem repeat (2-6)	2	0	8	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307853	29307901	short tandem repeat (2-6)	4	0	6	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29307928	29307963	short tandem repeat (2-6)	2	0	-4	0	22	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308011	29308070	short tandem repeat (2-6)	6	0	-24	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308056	29308077	not in a tandem repeat		0	2	0	21	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308149	29308188	short tandem repeat (2-6)	4	0	-2	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308193	29308214	not in a tandem repeat		0	4	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308214	29308256	short tandem repeat (2-6)	2	0	-4	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308252	29308280	short tandem repeat (2-6)	2	0	4	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308402	29308423	not in a tandem repeat		0	1	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308456	29308490	short tandem repeat (2-6)	2	0	20	0	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308502	29308549	short tandem repeat (2-6)	2	-2	-6	-2	20	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29308897	29308930	short tandem repeat (2-6)	2	0	2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309028	29309063	short tandem repeat (2-6)	2	0	2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309084	29309144	short tandem repeat (2-6)	2	0	-8	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309228	29309266	short tandem repeat (2-6)	2	0	2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309390	29309427	short tandem repeat (2-6)	4	0	-8	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309458	29309489	short tandem repeat (2-6)	2	0	-2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29309924	29309947	not in a tandem repeat		0	-2	0	19	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29310272	29310294	not in a tandem repeat		0	-1	0	18	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29310526	29310565	short tandem repeat (2-6)	2	0	-14	0	17	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29311203	29311228	homopolymer	1	0	-1	0	16	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29311328	29311349	not in a tandem repeat		0	10	0	16	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29311373	29311394	not in a tandem repeat		4	0	4	16	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29311647	29311669	not in a tandem repeat		0	-1	0	16	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29313138	29313159	not in a tandem repeat		0	1	0	13	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29313558	29313584	homopolymer	1	-1	0	-1	13	mapping error, duplicated or unassembled sequence
+21	PAN027, maternal	chr20	29380284	29380305	not in a tandem repeat		0	1	0	12	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29790656	29790677	not in a tandem repeat		0	4	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29790692	29790722	short tandem repeat (2-6)	2	0	4	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29790799	29790820	not in a tandem repeat		0	4	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29790941	29790962	not in a tandem repeat		0	1	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29790969	29790990	not in a tandem repeat		0	1	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29791178	29791205	homopolymer	1	0	-3	0	25	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29791731	29791752	not in a tandem repeat		0	3	0	24	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29791917	29791941	not in a tandem repeat		0	-3	0	23	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29792159	29792180	not in a tandem repeat		0	7	0	23	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29793251	29793280	homopolymer	1	0	2	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29793766	29793796	homopolymer	1	0	-1	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29793786	29793812	homopolymer	1	0	1	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29793806	29793840	homopolymer	1	0	-1	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29794434	29794457	not in a tandem repeat		0	-2	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29794926	29794948	not in a tandem repeat		0	-1	0	20	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29798585	29798606	not in a tandem repeat		0	4	0	15	mapping error, duplicated or unassembled sequence
+22	PAN027, maternal	chr20	29798885	29798924	short tandem repeat (2-6)	5	1	-1	1	15	mapping error, duplicated or unassembled sequence
+23	PAN027, maternal	chr21	10734175	10734196	not in a tandem repeat		0	10	10	61	mapping error, duplicated or unassembled sequence
+24	PAN027, maternal	chr21	46399084	46399106	not in a tandem repeat		-1	0	0	15	phase error of the offspring
+24	PAN027, maternal	chr21	46400568	46400589	not in a tandem repeat		25	0	0	17	phase error of the offspring
+24	PAN027, maternal	chr21	46403661	46403694	short tandem repeat (2-6)	2	-2	0	0	19	phase error of the offspring
+25	PAN027, maternal	chr22	10772219	10772284	short tandem repeat (2-6)	4	0	8	8	17	mapping error, duplicated or unassembled sequence
+25	PAN027, maternal	chr22	10772221	10772284	short tandem repeat (2-6)	4	0	8	8	17	mapping error, duplicated or unassembled sequence
+25	PAN027, maternal	chr22	10773671	10773699	homopolymer	1	0	-5	-5	18	mapping error, duplicated or unassembled sequence
+25	PAN027, maternal	chr22	10774767	10774798	homopolymer	1	1	0	0	21	mapping error, duplicated or unassembled sequence

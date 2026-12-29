@@ -1,0 +1,63 @@
+Class	Chromosome	Start (GRCh38)	End	Change	Length change (bp)	Repeat length before (bp)	Repeat length after (bp)	Gene or nearest genes	Haplotype	PAN027 blood, affected haplotype (mutant/all reads)	PAN027 blood, other haplotype	Transmitting grandparent, transmitted haplotype	Transmitting grandparent, other haplotype	Other grandparent, all reads	Transmitted to PAN028	PAN028 blood, maternal haplotype	PAN027 cell line, short reads	PAN011 cell line, short reads	PAN010 cell line, short reads	gnomAD v4.1 genomes, allele count	Mosaic in a grandparent
+SNV	chr1	46924804	46924804	C>G	0			4,384 bp downstream of CYP4A11, 98,865 bp upstream of CYP4X1	paternal (PAN011)	34/34	0/36	0/26	0/18	0/36	yes	23/23	38/90	0/77	0/58	absent	no
+SNV	chr1	63414739	63414739	A>G	0			ALG6 intron 10	maternal (PAN010)	30/30	0/20	10/28	0/18	0/38	no	0/20	38/74	0/83	0/80	absent	yes (PAN010)
+SNV	chr1	67252972	67252972	T>C	0			IL23R intron 9	paternal (PAN011)	25/25	0/27	9/16	0/26	0/54	yes	18/18	40/76	10/61	0/71	absent	yes (PAN011)
+SNV	chr2	151139186	151139186	G>T	0			108,754 bp downstream of RBM43, 131,284 bp downstream of NMI	paternal (PAN011)	32/32	0/29	0/15	0/20	0/43	yes	21/21	37/70	0/80	0/72	absent	no
+SNV	chr2	198005573	198005573	A>G	0			PLCL1 intron	maternal (PAN010)	32/32	0/33	0/24	0/24	0/43	yes	28/28	34/73	1/74	0/86	absent	no
+SNV	chr2	198025772	198025772	A>G	0			PLCL1 intron	paternal (PAN011)	40/40	0/29	0/15	0/21	0/44	no	0/29	45/82	0/82	0/80	2 of 152184	no
+SNV	chr2	215436043	215436043	C>T	0			FN1 5' UTR	paternal (PAN011)	26/27	0/26	0/27	0/29	0/50	no	0/17	16/30	0/28	0/34	absent	no
+SNV	chr3	4820932	4820932	C>T	0			ITPR1 intron	maternal (PAN010)	24/24	0/35	0/14	0/21	0/39	no	0/24	18/38	0/54	0/44	6 of 152174	no
+SNV	chr3	132999688	132999688	C>T	0			38,703 bp upstream of TMEM108, inside an L1 element with many close copies (short reads not reliable here)	paternal (PAN011)	22/23	0/21	0/26	0/20	0/40	no	0/18	20/31	1/26	0/5	absent	no
+SNV	chr3	173681447	173681447	G>T	0			NLGN1 intron	paternal (PAN011)	31/31	0/21	0/21	0/25	0/45	no	0/27	54/93	0/90	0/71	absent	no
+SNV	chr5	75178220	75178220	C>T	0			ANKRD31 intron	maternal (PAN010)	23/23	0/21	0/20	0/16	0/42	yes	21/21	31/66	0/83	0/76	absent	no
+SNV	chr5	93213172	93213172	A>G	0			370,050 bp upstream of NR2F1, 404,553 bp downstream of ARB2A	paternal (PAN011)	25/25	0/27	0/23	0/22	0/48	no	0/20	23/57	0/63	0/69	absent	no
+SNV	chr6	15264277	15264277	C>T	0			JARID2 intron	paternal (PAN011)	23/23	0/25	0/17	0/17	0/39	no	0/17	42/77	0/73	0/75	23 of 152184	no
+SNV	chr6	87655669	87655669	T>A	0			ORC3 intron	paternal (PAN011)	18/18	0/21	0/17	0/20	0/45	no	0/21	39/69	0/44	0/51	26481 of 150658	no
+SNV	chr6	151689804	151689804	C>A	0			692 bp upstream of ESR1	paternal (PAN011)	33/33	0/34	0/24	0/14	0/43	no	0/24	49/76	0/105	0/78	absent	no
+SNV	chr7	51512616	51512616	T>C	0			195,798 bp upstream of COBL, 719,154 bp upstream of GRB10	maternal (PAN010)	27/27	0/33	0/20	0/22	0/46	yes	19/19	34/54	0/56	0/52	absent	no
+SNV	chr7	147132419	147132419	G>A	0			CNTNAP2 exon 8, p.Gly420Ser	paternal (PAN011)	21/21	0/24	0/16	0/20	0/43	no	0/14	38/69	0/72	0/81	absent	no
+SNV	chr8	55878651	55878651	C>G	0			1,184 bp upstream of LYN	paternal (PAN011)	21/21	0/23	0/17	0/21	0/46	yes	18/18	42/91	0/97	0/74	absent	no
+SNV	chr8	71825724	71825724	G>A	0			15,836 bp downstream of MSC, 195,526 bp downstream of TRPA1	maternal (PAN010)	33/33	0/27	0/20	0/32	0/49	yes	20/20	48/93	0/81	0/82	211 of 152106	no
+SNV	chr9	8947264	8947264	C>T	0			PTPRD intron	paternal (PAN011)	16/16	0/32	0/16	0/16	0/33	no	0/16	30/56	0/58	0/67	2 of 151462	no
+SNV	chr9	126511238	126511238	A>G	0			4,198 bp downstream of MVB12B, 102,690 bp upstream of LMX1B	maternal (PAN010)	24/24	0/21	0/25	0/25	0/34	yes	13/13	28/58	0/49	0/47	absent	no
+SNV	chr10	70404547	70404547	G>A	0			EIF4EBP2, first base of intron 1 (splice donor)	paternal (PAN011)	28/28	0/27	0/19	0/16	0/44	no	0/25	19/36	0/39	0/54	1 of 152090	no
+SNV	chr10	104560919	104560919	C>T	0			80,371 bp upstream of SORCS3, 105,817 bp downstream of CFAP58	paternal (PAN011)	23/23	0/24	0/28	0/24	0/50	no	0/22	44/97	0/95	0/61	11 of 152160	no
+SNV	chr11	5736868	5736868	G>A	0			OR56B1, p.Gly118Ser	paternal (PAN011)	21/21	0/32	0/25	0/31	0/50	no	0/25	35/76	0/78	0/57	absent	no
+SNV	chr11	34506819	34506819	A>G	0			ELF5 intron	maternal (PAN010)	33/33	0/37	0/20	0/21	0/32	no	0/16	48/99	0/83	0/73	absent	no
+SNV	chr12	98050552	98050552	G>A	0			465,038 bp upstream of TMPO, 543,039 bp upstream of SLC25A3	paternal (PAN011)	20/20	0/17	0/15	0/22	0/37	no	0/16	45/80	0/76	0/57	absent	no
+SNV	chr13	71904660	71904660	G>A	0			37,456 bp upstream of DACH1, 803,707 bp downstream of MZT1	paternal (PAN011)	45/45	0/33	0/19	0/0	0/42	yes	copies not separable here, judged on all her reads	46/77	0/44	0/52	absent	no
+SNV	chr13	105557237	105557237	C>T	0			66,203 bp downstream of DAOA, 932,508 bp downstream of EFNB2	maternal (PAN010)	36/36	0/35	0/25	0/28	0/55	no	copies not separable here, judged on all her reads	30/71	0/33	0/59	absent	no
+SNV	chr14	86992557	86992557	A>T	0			940,457 bp downstream of GALC, 1,012,578 bp upstream of GPR65	paternal (PAN011)	34/34	0/29	0/26	0/22	0/38	no	0/27	33/77	0/67	0/61	absent	no
+SNV	chr16	64385192	64385192	C>T	0			558,561 bp downstream of CDH11, 1,981,499 bp upstream of CDH5	paternal (PAN011)	27/27	0/24	0/20	0/18	0/33	no	0/21	28/84	0/84	0/67	absent	no
+SNV	chr18	22597800	22597800	T>A	0			179,885 bp upstream of CTAGE1, 335,528 bp upstream of RBBP8	paternal (PAN011)	22/22	0/25	0/24	0/25	0/41	no	0/25	34/58	0/66	0/64	absent	no
+SNV	chr18	22801970	22801970	A>G	0			131,358 bp upstream of RBBP8, 332,594 bp upstream of CABLES1	paternal (PAN011)	23/23	0/33	0/24	0/21	0/54	no	0/24	42/85	0/96	0/77	absent	no
+SNV	chr18	27579843	27579843	A>T	0			371,123 bp downstream of CDH2, 394,535 bp upstream of CHST9	maternal (PAN010)	24/24	0/35	0/23	0/17	0/47	yes	22/22	57/111	0/85	0/91	absent	no
+indel	chr2	205529499	205529500	AT>A	-1			PARD3B intron	paternal (PAN011)	35/36	1/30	0/23	1/20	0/43	no	0/23	37/68	0/72	0/68	6 of 151372	no
+indel	chr3	24398143	24398143	T>TA	1			THRB intron	maternal (PAN010)	30/33	0/33	5/17	0/26	2/40	yes	25/31	35/59	0/59	0/71	1 of 152054	no
+indel	chr7	15138987	15138991	GAACT>G	-4			61,326 bp downstream of AGMO, 235,626 bp upstream of DGKB	paternal (PAN011)	28/28	0/23	0/15	0/19	0/38	no	0/23	31/57	0/73	0/56	1 of 151998	no
+indel	chr9	15432502	15432503	TG>T	-1			SNAPC3 intron	paternal (PAN011)	39/39	0/29	0/24	0/23	0/42	yes	22/22	24/54	0/73	0/45	absent	no
+indel	chr10	68183532	68183538	ATAACTC>A	-6			MYPN intron	paternal (PAN011)	18/18	0/20	0/26	0/30	0/48	no	0/21	31/59	0/65	0/63	absent	no
+indel	chr16	65253541	65253541	A>AT	1			131,478 bp upstream of CDH11, 1,113,150 bp upstream of CDH5	paternal (PAN011)	33/34	3/30	2/24	3/17	1/41	no	0/1	30/84	0/88	0/83	absent	no
+STR (1 to 6 bp units)	chr2	112475844	112475894	+4 bases	4	41	45	6,262 bp upstream of TTL, 41,356 bp upstream of RGPD8	paternal (PAN011)	20/20		0/15			yes	14/15	25/53	0/49	0/50	not applicable	no
+STR (1 to 6 bp units)	chr2	190192448	190192517	-4 bases	-4	86	82	C2orf88 intron	paternal (PAN011)	29/29		0/26			no	0/21	16/32	0/26	0/36	not applicable	no
+STR (1 to 6 bp units)	chr2	201076480	201076518	-32 bases	-32	67	35	NDUFB3 intron	maternal (PAN010)	29/29		0/15			yes	10/10	18/38	0/43	0/27	not applicable	no
+STR (1 to 6 bp units)	chr2	223453826	223453884	+5 bases	5	59	64	143,056 bp downstream of SCG2, 297,802 bp downstream of AP1S3	paternal (PAN011)	27/27		1/29			no	1/18	12/31	0/35	0/22	not applicable	no
+STR (1 to 6 bp units)	chr3	19138078	19138107	+4 bases	4	58	62	10,403 bp upstream of KCNH8, 692,457 bp upstream of SATB1	paternal (PAN011)	16/16		0/16			yes	22/22	5/25	0/49	0/38	not applicable	no
+STR (1 to 6 bp units)	chr3	196016956	196017027	-4 bases	-4	59	55	32,257 bp downstream of TFRC, 107,154 bp upstream of TNK2	paternal (PAN011)	25/36		0/21			yes	25/26	17/29	0/17	0/14	not applicable	no
+STR (1 to 6 bp units)	chr9	132414495	132414545	-2 bases	-2	53	51	CFAP77 intron	paternal (PAN011)	22/30		1/23			yes	13/16	20/44	0/37	0/47	not applicable	no
+STR (1 to 6 bp units)	chr10	43015214	43015270	+4 bases	4	65	69	61,798 bp upstream of RET, 123,175 bp upstream of CSGALNACT2	paternal (PAN011)	22/25		0/10			no	0/17	6/17	0/42	0/31	not applicable	no
+STR (1 to 6 bp units)	chr11	26406672	26406730	-2 bases	-2	63	61	ANO3 intron	paternal (PAN011)	22/27		1/20			yes	17/28	14/34	0/34	0/36	not applicable	no
+STR (1 to 6 bp units)	chr14	28558136	28558203	-2 bases	-2	84	82	206,126 bp upstream of FOXG1, 1,018,276 bp downstream of PRKD1	paternal (PAN011)	27/30		2/11			yes	copies not separable here, judged on all her reads	6/23	0/18	0/22	not applicable	no
+STR (1 to 6 bp units)	chr16	13811326	13811392	-4 bases	-4	55	51	108,746 bp upstream of ERCC4, 259,927 bp upstream of MRTFB	paternal (PAN011)	22/34		0/27			yes	14/17	5/14	0/28	0/29	not applicable	no
+STR (1 to 6 bp units)	chr16	65916796	65916868	+2 bases	2	69	71	449,823 bp upstream of CDH5, 510,427 bp upstream of BEAN1	paternal (PAN011)	40/44		4/19			no	6/19	15/24	0/25	0/27	not applicable	no
+STR (1 to 6 bp units)	chr20	45439381	45439447	+4 bases	4	63	67	PIGT intron	paternal (PAN011)	18/21		0/10			no	0/26	8/22	0/25	0/44	not applicable	no
+STR (1 to 6 bp units)	chr22	24661843	24661893	+3 bases	3	57	60	32,838 bp downstream of GGT1, 32,856 bp downstream of ENSG00000286070	paternal (PAN011)	30/35		0/14			no	0/15	10/31	0/20	0/30	not applicable	no
+STR (1 to 6 bp units)	chr22	45795350	45795429	+5 bases	5	80	85	ATXN10 intron	paternal (PAN011)	34/35		1/26			no	0/21	10/24	0/39	0/33	not applicable	no
+VNTR (≥7 bp units)	chr4	57586623	57586734	+4 bases	4	132	136	between genes	maternal (PAN010)	26/27		0/17			yes	18/18				not applicable	no
+VNTR (≥7 bp units)	chr6	69525233	69525381	-4 bases	-4	161	157	between genes	paternal (PAN011)	28/28		2/30			no	0/8				not applicable	no
+VNTR (≥7 bp units)	chr6	168001536	168002384	-101 bases	-101	750	649	KIF25 intron 2	paternal (PAN011)	29/29		0/14			no	0/12				not applicable	no
+VNTR (≥7 bp units)	chr8	145052233	145052408	+11 bases	11	166	177	59 bp upstream of C8orf33 (promoter)	paternal (PAN011)	36/36		3/24			no	0/18				not applicable	no
+VNTR (≥7 bp units)	chr11	116812321	116812513	-10 bases	-10	389	379	between genes, near APOA4	paternal (PAN011)	36/36		0/22			no	0/6				not applicable	no
+VNTR (≥7 bp units)	chr12	42845623	42845753	-5 bases	-5	141	136	between genes	paternal (PAN011)	20/21		0/17			yes	14/16				not applicable	no
+VNTR (≥7 bp units)	chr16	54440162	54440533	-6 bases	-6	351	345	between genes	paternal (PAN011)	24/27		0/19			yes	16/17				not applicable	no
+VNTR (≥7 bp units)	chr17	82586174	82586573	+147 bases	147	5668	5815	FOXK2, exon 7 and intron 7	paternal (PAN011)	9/9		0/7			yes	4/4				not applicable	no

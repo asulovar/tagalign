@@ -1,0 +1,5 @@
+Locus	Carrier	Transmitting father	Paternal homologs	Maternal allele	TagAlign HiFi reads (paternal haplotype)	Public ONT reads (paternal haplotype)	Exchange at the locus
+chr14:32,568,616	NA12879	NA12877	G (left, 19/19) / C (right, 24/24)	C	14 C, 6 G	31 C, 4 G	Inside a published crossover interval (435-bp switch in reads)
+chr5:9,617,833	NA12878	NA12891	C (left, 25/25) / T (right, 16/16)	C	8 C, 7 T	24 C, 31 T	Published crossover [23]; position refined post hoc to 565 bp by public ultra-long reads
+chr3:1,190,325	NA12886	NA12877	G (trans., 24/24) / C (untrans., 19/19)	C	12 C, 8 G	3 C, 11 G	Non-crossover (maximal tract 3,905 bp)
+chr4:56,240,029	NA12879	NA12877	C (trans., 15/15) / A (untrans., 15/15)	A	12 C, 4 A	39 C, 2 A	Non-crossover (maximal tract 12,297 bp; provisional)

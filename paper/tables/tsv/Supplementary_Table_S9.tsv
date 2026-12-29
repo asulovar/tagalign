@@ -1,0 +1,5 @@
+Individual (HiFi depth)	Alignable genes	Error-free genes	All PSVs concordant	Non-reference PSVs concordant
+HG002 (30.0×, Q100 v1.1)	39	34	5,058 / 5,090 (99.4%)	301 / 316 (95.3%)
+HG005 (27.7×, HPRC r2 raw)	40	33	5,205 / 5,301 (98.2%)	346 / 441 (78.5%)
+HG005 (27.7×, FCGR3B versus HPRC r1/Verkko)	40	34	5,295 / 5,301 (99.89%)	347 / 352 (98.6%)
+NA19240 (30.7×, HPRC r2)	41	34	5,151 / 5,211 (98.8%)	336 / 391 (85.9%)

@@ -1,0 +1,9 @@
+Event class	Known	Genome-wide recovered	Missed	Additional candidates (unfiltered)	Reads tagged to mother's index haplotypes removed (144 read-based loci)
+Small de novo variants of PAN027	39 (33 SNVs, 6 indels)	33 (31 SNVs, 2 indels; IL23R, ALG6 included)	6 (2 SNVs, 4 indels)	4 SNVs; 9 indels of unresolved haplotype	All 34 local-window baseline calls pass
+Crossovers in grandparents' gametes (single reads)	71 (26 paternal, 45 maternal)	65 (25/26 PAN011, 40/45 PAN010)	6 (3 in 21 to 56 kb SNP gaps)	134 (26 with ≥10 reads, no second switch within 1 Mb)	All 63 local-window switches pass
+Crossovers in PAN027's gamete (genotype calls)	59	59	0	5 (immunoglobulin or centromeric)	Outside removal test (called from genotypes)
+Allelic gene conversions (Section 2.7)	10 (9 non-crossover + 1 crossover-adjacent)	8 (of 9 non-crossover)	2 (1 non-crossover + 1 crossover-adjacent)	17 (5 at normal depth in all four)	All 8 local-window conversions pass
+Loci with both paternal alleles on one haplotype (Section 2.9)	2	2	0	411 (0 confirmed in follow-up clone and cell-line screening; Section 2.9)	Both loci pass
+Postzygotic SNVs of PAN027 (early 6-site screen; Section 2.10)	6	5	1	51 in PAN027 (plus 30 in PAN028)	All 5 pass (all 14 local-window mixed-haplotype loci pass)
+De novo tandem-repeat alleles (separate rule)	23	0 by call-level ±15-bp rule; 20 at known loci by length per haplotype	3 by length recount	489 repeat-call candidates (all seen in a grandparent)	All 20 baseline pass (+1 gained; Methods)
+Total known events	210	192 (172 genome-wide + 20 length recount)	18	n/a	All baseline-passing read events pass
