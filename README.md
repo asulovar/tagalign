@@ -287,7 +287,7 @@ Genotypes on X and Y are less accurate than on the autosomes, and calls in the r
 
 ## The paper
 
-**TagAlign: unified multi-class variant calling from one pangenome alignment** ([PDF, 148 pages, 30 MB](https://github.com/asulovar/tagalign/raw/main/paper/TagAlign_paper.pdf)) describes the method, its accuracy beside published tools, and its application to the St. Louis and CEPH 1463 families.
+**TagAlign: unified multi-class variant calling from one pangenome alignment** ([PDF, 148 pages, 30 MB](https://asulovar.github.io/tagalign/paper/TagAlign_paper.pdf)) describes the method, its accuracy beside published tools, and its application to the St. Louis and CEPH 1463 families.
 
 [`paper/`](paper/README.md) holds the files behind it: every table and site list as [one Excel workbook](paper/tables/TagAlign_manuscript_tables.xlsx) and as tab-delimited text, the evaluation rules, the scoring scripts, and a [list of the public input files](paper/data_manifest.tsv) with addresses and checksums.
 

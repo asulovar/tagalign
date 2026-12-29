@@ -1,6 +1,6 @@
 # Files behind the paper
 
-[Read the paper (PDF)](TagAlign_paper.pdf)
+[Read the paper (PDF)](https://asulovar.github.io/tagalign/paper/TagAlign_paper.pdf)
 
 The calls in the paper were made with TagAlign 3.5.0 during development. Their file headers read `3.5.0+a4922a0`. The suffix names a commit in the development history, which is not part of this repository. Release v3.5.0 contains that version and later work: `tagalign call` writes SNPs and indels itself, without Python, and calls X and Y of a man as one copy outside the pseudoautosomal regions; `tagalign run`, `tagalign download` and `tagalign phase` were added. On about 2.5 Mb of HG005, the release and the version used in the paper gave the same records and genotypes: 5,636 on HiFi and 5,382 on Nanopore.
 
