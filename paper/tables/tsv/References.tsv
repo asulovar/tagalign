@@ -1,0 +1,116 @@
+Number	Reference
+1	Wenger, A. M. et al. Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. Nat. Biotechnol. 37, 1155–1162 (2019). doi:10.1038/s41587-019-0217-9.
+2	Logsdon, G. A., Vollger, M. R. & Eichler, E. E. Long-read human genome sequencing and its applications. Nat. Rev. Genet. 21, 597–614 (2020). doi:10.1038/s41576-020-0236-x.
+3	Li, H. Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics 34, 3094–3100 (2018). doi:10.1093/bioinformatics/bty191.
+4	Poplin, R. et al. A universal SNP and small-indel variant caller using deep neural networks. Nat. Biotechnol. 36, 983–987 (2018). doi:10.1038/nbt.4235.
+5	Zheng, Z. et al. Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. Nat. Comput. Sci. 2, 797–803 (2022). doi:10.1038/s43588-022-00387-x.
+6	Smolka, M. et al. Detection of mosaic and population-level structural variants with Sniffles2. Nat. Biotechnol. 42, 1571–1580 (2024). doi:10.1038/s41587-023-02024-y.
+7	Saunders, C. T. et al. Sawfish: improving long-read structural variant discovery and genotyping with local haplotype modeling. Bioinformatics 41, btaf136 (2025). doi:10.1093/bioinformatics/btaf136.
+8	Dolzhenko, E. et al. Characterization and visualization of tandem repeats at genome scale. Nat. Biotechnol. 42, 1606–1614 (2024). doi:10.1038/s41587-023-02057-3.
+9	Ziaei Jam, H. et al. LongTR: genome-wide profiling of genetic variation at tandem repeats from long reads. Genome Biol. 25, 176 (2024). doi:10.1186/s13059-024-03319-2.
+10	Hirayasu, K. et al. Evidence for natural selection on leukocyte immunoglobulin-like receptors for HLA class I in Northeast Asians. Am. J. Hum. Genet. 82, 1075–1083 (2008). doi:10.1016/j.ajhg.2008.03.012.
+11	Liao, W.-W. et al. A draft human pangenome reference. Nature 617, 312–324 (2023). doi:10.1038/s41586-023-05896-x.
+12	Hickey, G. et al. Pangenome graph construction from genome alignments with Minigraph-Cactus. Nat. Biotechnol. 42, 663–673 (2024). doi:10.1038/s41587-023-01793-w.
+13	Human Pangenome Reference Consortium. Minigraph-Cactus pangenome graphs and evaluation panels, Release 2 (hprc-v2.1-mc-grch38-eval and hprc-v2.1-mc-chm13-eval). https://github.com/human-pangenomics/hpp_pangenome_resources (2025).
+14	Lucas, J. K. et al. HPRC2: A human pangenome reference with near-complete coverage of common genetic variation. bioRxiv (2026). doi:10.64898/2026.07.21.739710.
+15	Sirén, J. et al. Personalized pangenome references. Nat. Methods 21, 2017–2023 (2024). doi:10.1038/s41592-024-02407-2.
+16	Zheng, Z. et al. Accelerated long-read variant calling with Clair3 for whole-genome sequencing. Bioinformatics 42, btag181 (2026). doi:10.1093/bioinformatics/btag181.
+17	Hu, J. et al. A novel and accelerated method for integrated alignment and variant calling from short and long reads. Front. Bioinform. 5, 1691056 (2026). doi:10.3389/fbinf.2025.1691056.
+18	Zhu, T. et al. Parabricks: GPU accelerated universal pan-instrument genomics analysis software suite. bioRxiv (2025). doi:10.1101/2025.07.23.666378.
+19	Gao, Y., Liao, W.-W., Qin, Q., Hall, I. M. & Li, H. LongcallD: joint calling and phasing of small, structural and mosaic variants from long reads. bioRxiv (2026). doi:10.64898/2026.03.20.713111.
+20	Sulovari, A. TagAlign: fast long-read alignment across hundreds of human haplotypes. Technical White Paper, release v2.2.0-beta, https://github.com/asulovar/tagalign (2026).
+21	Cechova, M. et al. Complete genomes of a multi-generational pedigree to expand studies of genetic and epigenetic inheritance. bioRxiv (2025). doi:10.64898/2025.12.14.693655.
+22	Dong, S. et al. Pedigree T2T genomes reveal stability and epigenetic plasticity of human centromeres. Cell (2026), advance online publication. doi:10.1016/j.cell.2026.11.010.
+23	Porubsky, D. et al. Human de novo mutation rates from a four-generation pedigree reference. Nature 643, 427–436 (2025). doi:10.1038/s41586-025-08922-2.
+24	Mancera, E., Bourgon, R., Huber, W. & Steinmetz, L. M. Genome-wide survey of post-meiotic segregation during yeast recombination. Genome Biol. 12, R36 (2011). doi:10.1186/gb-2011-12-4-r36.
+25	Leslie, J. F. & Watt, W. B. Postmeiotic segregation as a source of mosaics in diploid organisms. Genet. Res. 44, 225–229 (1984). doi:10.1017/S0016672300026410.
+26	Peterson, S. E., Keeney, S. & Jasin, M. Mechanistic insight into crossing over during mouse meiosis. Mol. Cell 78, 1252–1263.e3 (2020). doi:10.1016/j.molcel.2020.04.009.
+27	Krupp, D. R. et al. Exonic mosaic mutations contribute risk for autism spectrum disorder. Am. J. Hum. Genet. 101, 369–390 (2017). doi:10.1016/j.ajhg.2017.07.016.
+28	Noyes, M. D. et al. Familial long-read sequencing increases yield of de novo mutations. Am. J. Hum. Genet. 109, 631–646 (2022). doi:10.1016/j.ajhg.2022.02.014.
+29	Aitken, S. J. et al. Pervasive lesion segregation shapes cancer genome evolution. Nature 583, 265–270 (2020). doi:10.1038/s41586-020-2435-1.
+30	Loh, P.-R. et al. Insights into clonal haematopoiesis from 8,342 mosaic chromosomal alterations. Nature 559, 350–355 (2018). doi:10.1038/s41586-018-0321-x.
+31	Arbeithuber, B., Betancourt, A. J., Ebner, T. & Tiemann-Boege, I. Crossovers are associated with mutation and biased gene conversion at recombination hotspots. Proc. Natl Acad. Sci. USA 112, 2109–2114 (2015). doi:10.1073/pnas.1416622112.
+32	Schweiger, R. et al. Long-read sequencing reveals pre-meiotic gene conversion in sperm. Nature 657, 981–987 (2026). doi:10.1038/s41586-026-10901-0.
+33	PacBio. Comprehensive and rapid genomic analysis with the PacBio WGS Variant Pipeline. Application note 102-326-588 REV02, https://www.pacb.com/wp-content/uploads/Application-note-Consolidated-analysis-tools-with-the-PacBio-WGS-Variant-Pipeline.pdf (July 2026).
+34	Lenner, F. et al. Nallo: a Nextflow pipeline for comprehensive human long-read genome analysis. Bioinformatics 42, btag086 (2026). doi:10.1093/bioinformatics/btag086.
+35	Sentieon. Sentieon LongRead SV application note. https://support.sentieon.com/appnotes/longread_sv (accessed December 2026).
+36	Wagner, J. et al. Benchmarking challenging small variants with linked and long reads. Cell Genom. 2, 100128 (2022). doi:10.1016/j.xgen.2022.100128.
+37	Krusche, P. et al. Best practices for benchmarking germline small-variant calls in human genomes. Nat. Biotechnol. 37, 555–560 (2019). doi:10.1038/s41587-019-0054-x.
+38	Google. DeepVariant 1.10 runtime and accuracy metrics for all release models. https://github.com/google/deepvariant/blob/r1.10/docs/metrics.md (2026).
+39	Hansen, N. F. et al. A complete diploid human genome benchmark for personalized genomics. Cell 189, 4857–4875 (2026). doi:10.1016/j.cell.2026.06.016.
+40	English, A. C., Menon, V. K., Gibbs, R. A., Metcalf, G. A. & Sedlazeck, F. J. Truvari: refined structural variant comparison preserves allelic diversity. Genome Biol. 23, 271 (2022). doi:10.1186/s13059-022-02840-6.
+41	Cleal, K. SV Benchmark CMRG/GIAB. https://github.com/kcleal/SV_Benchmark_CMRG_GIAB (2025).
+42	Cleal, K. & Baird, D. M. Dysgu: efficient structural variant calling using short or long reads. Nucleic Acids Res. 50, e53 (2022). doi:10.1093/nar/gkac039.
+43	English, A. C. et al. Analysis and benchmarking of small and large genomic variants across tandem repeats. Nat. Biotechnol. 43, 431–442 (2025). doi:10.1038/s41587-024-02225-z.
+44	Wagner, J. et al. Curated variation benchmarks for challenging medically relevant autosomal genes. Nat. Biotechnol. 40, 672–680 (2022). doi:10.1038/s41587-021-01158-1.
+45	Logsdon, G. A. et al. Complex genetic variation in nearly complete human genomes. Nature 644, 430–441 (2025). doi:10.1038/s41586-025-09140-6.
+46	Carritt, B., Kemp, T. J. & Poulter, M. Evolution of the human RH (rhesus) blood group genes: a 50 year old prediction (partially) fulfilled. Hum. Mol. Genet. 6, 843–850 (1997). doi:10.1093/hmg/6.6.843.
+47	Giner-Delgado, C. et al. Evolutionary and functional impact of common polymorphic inversions in the human genome. Nat. Commun. 10, 4222 (2019). doi:10.1038/s41467-019-12173-x.
+48	Jiang, T. et al. Long-read-based human genomic structural variation detection with cuteSV. Genome Biol. 21, 189 (2020). doi:10.1186/s13059-020-02107-y.
+49	Rausch, T. et al. DELLY: structural variant discovery by integrated paired-end and split-read analysis. Bioinformatics 28, i333–i339 (2012). doi:10.1093/bioinformatics/bts378.
+50	Li, H. et al. A synthetic-diploid benchmark for accurate variant-calling evaluation. Nat. Methods 15, 595–597 (2018). doi:10.1038/s41592-018-0054-7.
+51	Qin, Q. & Li, H. Challenges in structural variant calling in low-complexity regions. GigaScience 14, giaf154 (2025). doi:10.1093/gigascience/giaf154.
+52	Martin, M. et al. WhatsHap: fast and accurate read-based phasing. bioRxiv (2016). doi:10.1101/085050.
+53	Poplin, R. et al. Scaling accurate genetic variant discovery to tens of thousands of samples. bioRxiv (2018). doi:10.1101/201178.
+54	Olson, N. D. et al. The Genome in a Bottle HG002 assembly-based variant benchmark set enables comprehensive benchmarking of small and structural variants. bioRxiv (2026). doi:10.64898/2026.09.23.752440.
+55	Venditti, C. P. & Chorney, M. J. Class I gene contraction within the HLA-A subregion of the human MHC. Genomics 14, 1003–1009 (1992). doi:10.1016/S0888-7543(05)80123-5.
+56	Jarick, I. et al. Novel common copy number variation for early onset extreme obesity on chromosome 11q11 identified by a genome-wide analysis. Hum. Mol. Genet. 20, 840–852 (2011). doi:10.1093/hmg/ddq518.
+57	Hatherley, D., Lea, S. M., Johnson, S. & Barclay, A. N. Polymorphisms in the human inhibitory signal-regulatory protein α do not affect binding to its ligand CD47. J. Biol. Chem. 289, 10024–10028 (2014). doi:10.1074/jbc.M114.550558.
+58	International HapMap Consortium. A second generation human haplotype map of over 3.1 million SNPs. Nature 449, 851–861 (2007). doi:10.1038/nature06258.
+59	Myers, S., Freeman, C., Auton, A., Donnelly, P. & McVean, G. A common sequence motif associated with recombination hot spots and genome instability in humans. Nat. Genet. 40, 1124–1129 (2008). doi:10.1038/ng.213.
+60	Berg, I. L. et al. PRDM9 variation strongly influences recombination hot-spot activity and meiotic instability in humans. Nat. Genet. 42, 859–863 (2010). doi:10.1038/ng.658.
+61	Bhérer, C., Campbell, C. L. & Auton, A. Refined genetic maps reveal sexual dimorphism in human meiotic recombination at multiple scales. Nat. Commun. 8, 14994 (2017). doi:10.1038/ncomms14994.
+62	Audano, P. A., Sulovari, A. et al. Characterizing the major structural variant alleles of the human genome. Cell 176, 663–675.e19 (2019). doi:10.1016/j.cell.2018.12.019.
+63	Williams, A. L. et al. Non-crossover gene conversions show strong GC bias and unexpected clustering in humans. eLife 4, e04637 (2015). doi:10.7554/eLife.04637.
+64	Halldorsson, B. V. et al. The rate of meiotic gene conversion varies by sex and age. Nat. Genet. 48, 1377–1384 (2016). doi:10.1038/ng.3669.
+65	Jeffreys, A. J. et al. Complex gene conversion events in germline mutation at human minisatellites. Nat. Genet. 6, 136–145 (1994). doi:10.1038/ng0294-136.
+66	Buard, J., Shone, A. C. & Jeffreys, A. J. Meiotic recombination and flanking marker exchange at the highly unstable human minisatellite CEB1 (D2S90). Am. J. Hum. Genet. 67, 333–344 (2000). doi:10.1086/303015.
+67	Hinch, R., Donnelly, P. & Hinch, A. G. Meiotic DNA breaks drive multifaceted mutagenesis in the human germ line. Science 382, eadh2531 (2023). doi:10.1126/science.adh2531.
+68	Sasani, T. A. et al. A family portrait of the genomic factors shaping tandem repeat mutagenesis. bioRxiv (2026). doi:10.64898/2026.03.06.710071.
+69	Willems, T. et al. Population-scale sequencing data enable precise estimates of Y-STR mutation rates. Am. J. Hum. Genet. 98, 919–933 (2016). doi:10.1016/j.ajhg.2016.04.001.
+70	Sulovari, A. et al. Human-specific tandem repeat expansion and differential gene expression during primate evolution. Proc. Natl Acad. Sci. USA 116, 23243–23253 (2019). doi:10.1073/pnas.1912175116.
+71	Ju, Y. S. et al. Somatic mutations reveal asymmetric cellular dynamics in the early human embryo. Nature 543, 714–718 (2017). doi:10.1038/nature21703.
+72	Park, S. et al. Clonal dynamics in early human embryogenesis inferred from somatic mutation. Nature 597, 393–397 (2021). doi:10.1038/s41586-021-03786-8.
+73	Spence, J. P. & Song, Y. S. Inference and analysis of population-specific fine-scale recombination maps across 26 diverse human populations. Sci. Adv. 5, eaaw9206 (2019). doi:10.1126/sciadv.aaw9206.
+74	Halldorsson, B. V. et al. Characterizing mutagenic effects of recombination through a sequence-level genetic map. Science 363, eaau1043 (2019). doi:10.1126/science.aau1043.
+75	Pratto, F. et al. Recombination initiation maps of individual human genomes. Science 346, 1256442 (2014). doi:10.1126/science.1256442.
+76	Alleva, B., Brick, K., Pratto, F., Huang, M. & Camerini-Otero, R. D. Cataloging human PRDM9 allelic variation using long-read sequencing reveals PRDM9 population specificity and two distinct groupings of related alleles. Front. Cell Dev. Biol. 9, 675286 (2021). doi:10.3389/fcell.2021.675286.
+77	Li, R. et al. A high-resolution map of non-crossover events reveals impacts of genetic diversity on mammalian meiotic recombination. Nat. Commun. 10, 3900 (2019). doi:10.1038/s41467-019-11675-y.
+78	Gagie, T., Navarro, G. & Prezza, N. Fully functional suffix trees and optimal text searching in BWT-runs bounded space. J. ACM 67, 1–54 (2020). doi:10.1145/3375890.
+79	Boucher, C. et al. Prefix-free parsing for building big BWTs. Algorithms Mol. Biol. 14, 13 (2019). doi:10.1186/s13015-019-0148-5.
+80	Nishimoto, T. & Tabei, Y. Optimal-time queries on BWT-runs compressed indexes. In Proc. 48th International Colloquium on Automata, Languages, and Programming (ICALP 2021), LIPIcs 198, 101:1–101:15 (2021). doi:10.4230/LIPIcs.ICALP.2021.101.
+81	Zakeri, M., Brown, N. K., Ahmed, O. Y., Gagie, T. & Langmead, B. Movi: a fast and cache-efficient full-text pangenome index. iScience 27, 111464 (2024). doi:10.1016/j.isci.2024.111464.
+82	Eskandar, P., Paten, B. & Sirén, J. Lossless pangenome indexing using tag arrays. Algorithms Mol. Biol. 21, 12 (2026). doi:10.1186/s13015-026-00301-4.
+83	Gotoh, O. An improved algorithm for matching biological sequences. J. Mol. Biol. 162, 705–708 (1982). doi:10.1016/0022-2836(82)90398-9.
+84	Danecek, P. et al. Twelve years of SAMtools and BCFtools. Gigascience 10, giab008 (2021). doi:10.1093/gigascience/giab008.
+85	Lee, C., Grasso, C. & Sharlow, M. F. Multiple sequence alignment using partial order graphs. Bioinformatics 18, 452–464 (2002). doi:10.1093/bioinformatics/18.3.452.
+86	Holt, J. M. et al. HiPhase: jointly phasing small, structural, and tandem repeat variants from HiFi sequencing. Bioinformatics 40, btae042 (2024). doi:10.1093/bioinformatics/btae042.
+87	Lin, J.-H., Chen, L.-C., Yu, S.-C. & Huang, Y.-T. LongPhase: an ultra-fast chromosome-scale phasing algorithm for small and large variants. Bioinformatics 38, 1816–1822 (2022). doi:10.1093/bioinformatics/btac058.
+88	Dwarshuis, N. et al. The GIAB genomic stratifications resource for human reference genomes. Nat. Commun. 15, 9029 (2024). doi:10.1038/s41467-024-53260-y.
+89	Patel, A. et al. Structural basis for human PRDM9 action at recombination hot spots. Genes Dev. 30, 257–265 (2016). doi:10.1101/gad.274928.115.
+90	Brown, S. J. & McLean, W. H. I. One remarkable molecule: filaggrin. J. Invest. Dermatol. 132, 751–762 (2012). doi:10.1038/jid.2011.393.
+91	Korbel, J. O. et al. Paired-end mapping reveals extensive structural variation in the human genome. Science 318, 420–426 (2007). doi:10.1126/science.1149504.
+92	Hasin, Y. et al. High-resolution copy-number variation map reflects human olfactory receptor diversity and evolution. PLoS Genet. 4(11), e1000249 (2008). doi:10.1371/journal.pgen.1000249.
+93	Yamanaka, M. et al. Deletion polymorphism of SIGLEC14 and its functional implications. Glycobiology 19 (2009). PubMed 19369701.
+94	Collins, R. L. et al. A structural variation reference for medical and population genetics. Nature 581, 444–451 (2020). doi:10.1038/s41586-020-2287-8.
+95	Rahbari, R. et al. Timing, rates and spectra of human germline mutation. Nat. Genet. 48, 126–133 (2016). doi:10.1038/ng.3469.
+96	Sasani, T. A. et al. Large, three-generation human families reveal post-zygotic mosaicism and variability in germline mutation accumulation. eLife 8, e46922 (2019). doi:10.7554/eLife.46922.
+97	Kong, A. et al. Rate of de novo mutations and the importance of father's age to disease risk. Nature 488, 471–475 (2012). doi:10.1038/nature11396.
+98	Jónsson, H. et al. Parental influence on human germline de novo mutations in 1,548 trios from Iceland. Nature 549, 519–522 (2017). doi:10.1038/nature24018.
+99	Jónsson, H. et al. Multiple transmissions of de novo mutations in families. Nat. Genet. 50, 1674–1680 (2018). doi:10.1038/s41588-018-0259-9.
+100	Schneider, V. A. et al. Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly. Genome Res. 27, 849–864 (2017). doi:10.1101/gr.213611.116.
+101	Nurk, S. et al. The complete sequence of a human genome. Science 376, 44–53 (2022). doi:10.1126/science.abj6987.
+102	Rhie, A. et al. The complete sequence of a human Y chromosome. Nature 621, 344–354 (2023). doi:10.1038/s41586-023-06457-y.
+103	Zook, J. M. et al. Extensive sequencing of seven human genomes to characterize benchmark reference materials. Sci. Data 3, 160025 (2016). doi:10.1038/sdata.2016.25.
+104	Oxford Nanopore Technologies. Genome in a Bottle Data Release 2025.01. https://epi2me.nanoporetech.com/giab-2025.01/ (2025).
+105	Oxford Nanopore Technologies. Sequencing Genome in a Bottle samples. https://epi2me.nanoporetech.com/giab-2023.05 (2023).
+106	Olson, N. D. et al. PrecisionFDA Truth Challenge V2: Calling variants from short and long reads in difficult-to-map regions. Cell Genom. 2, 100129 (2022). doi:10.1016/j.xgen.2022.100129.
+107	Rautiainen, M. et al. Telomere-to-telomere assembly of diploid chromosomes with Verkko. Nat. Biotechnol. 41, 1474–1482 (2023). doi:10.1038/s41587-023-01662-6.
+108	Altemose, N. et al. Complete genomic and epigenetic maps of human centromeres. Science 376, eabl4178 (2022). doi:10.1126/science.abl4178.
+109	Adrion, J. R. et al. A community-maintained standard library of population genetic models. eLife 9, e54967 (2020). doi:10.7554/eLife.54967.
+110	Morales, J. et al. A joint NCBI and EMBL-EBI transcript set for clinical genomics and research. Nature 604, 310–315 (2022). doi:10.1038/s41586-022-04558-8.
+111	Mudge, J. M. et al. GENCODE 2025: reference gene annotation for human and mouse. Nucleic Acids Res. 53, D966–D975 (2025). doi:10.1093/nar/gkae1078.
+112	Barker, D. J. et al. The IPD-IMGT/HLA Database. Nucleic Acids Res. 51, D1053–D1060 (2023). doi:10.1093/nar/gkac1011.
+113	Chen, S. et al. A genomic mutational constraint map using variation in 76,156 human genomes. Nature 625, 92–100 (2024). doi:10.1038/s41586-023-06045-0.
+114	The ENCODE Project Consortium et al. Expanded encyclopaedias of DNA elements in the human and mouse genomes. Nature 583, 699–710 (2020). doi:10.1038/s41586-020-2493-4.
+115	Smit, A. F. A., Hubley, R. & Green, P. RepeatMasker Open-3.0. http://www.repeatmasker.org (1996–2010).

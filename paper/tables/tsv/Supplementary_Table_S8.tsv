@@ -1,0 +1,12 @@
+Class	Gene and GRCh38 locus	Individual	TagAlign alleles	Public pbsv call set	Independent assembly check
+Deletion	OR51A4/OR51A2, chr11:4,946,926 to 4,955,538	HG002	0 and −8,613 bp	Missing in HG002 and HG004	Q100 v1.1, maternal copy
+Insertion	MRPL28, chr16:370,390	HG002	+647 and +775 bp	+647 on both copies	Q100 v1.1, +651 and +775 bp
+Duplication	CLPS/CLPSL1 (tandem), chr6:35,786,784 to 35,799,008	HG002	1 and 2 copies (ONT only)	Missing in HG002, HG003, HG004	Q100 v1.1, maternal; 229/463 HPRC haplotypes
+Duplication	SVOPL exon 2, chr7:138,678,590 to 138,680,168	HG005	0 and +1,580 bp	Missing in HG005 and HG007	HPRC r2, maternal; 22/463 haplotypes
+STR	EVC2 intron 1 (expansion), chr4:5,706,313 to 5,706,500	HG002	+2,204 and +2,266 bp	One allele only	Q100 v1.1, +2,195 and +2,268 bp
+STR	EVC2 intron 1 (expansion), chr4:5,706,313 to 5,706,500	HG005	+3,394 and +2,215 bp	Both alleles concordant	HPRC r2, +3,397 and +2,215 bp
+STR	DISC1FP1 (+57 bp expansion / −92 bp contraction), chr11:90,271,045 to 90,271,371	HG005	+57 bp (de novo) and −92 bp	Lengths present, de novo missed	HPRC r2, 383 and 235 bp
+VNTR	PIWIL1 intron 1 (expansion), chr12:130,338,277	HG002	+672 and +504 bp	+504 only	Q100 v1.1, +671 and +503 bp
+VNTR	RNF213 (contraction), chr17:80,260,542 to 80,260,787	HG002	−216 and −246 bp	−216 on both copies	GIAB Q100 SV draft, −216 and −246 bp
+Inversion	NLGN4X intron 1, chrX:6,219,008 to 6,220,349	HG002	Homozygous inverted +356 bp call (hemizygous male chrX, called diploid)	Inversion without +356 bp	Q100 v1.1 inverted +356 bp; 167/347 HPRC X
+Complex	SPINK14 exon 4, chr5:148,173,473 to 148,175,215	HG002, HG005	−1,739 and +377 bp (hom.)	375-bp flip, exon loss missed	Q100 v1.1 and HPRC r2; 241/463 haplotypes

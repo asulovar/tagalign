@@ -1,0 +1,12 @@
+Transmitting parent and gamete	Offspring	Chromosome	Position (GRCh38)	Mutation	Length change (bp)	Offspring clones (new allele/all reads)	Offspring cell line (new allele/all reads)	Parent clones (new allele/all reads)
+PAN011, paternal	PAN027	chr1	239975548	(AAGA)n 19 to 18 units	-4	6/26	4.0/9.0	0/22
+PAN011, paternal	PAN027	chr3	23630126	(GAAA)n 16 to 15 units	-4	9/50	10.0/18.0	0/28
+PAN011, paternal	PAN027	chr4	65150852	(TCTT)n 14 to 13 units	-4	13/43	15.0/18.0	0/34
+PAN011, paternal	PAN027	chr14	91649316	(GT)n 10 to 11 units	2	20/48	11.0/13.0	0/27
+PAN010, maternal	PAN027	chr2	156029916	(AGAA)n 18 to 17 units	-4	10/34	13.0/23.0	0/30
+PAN010, maternal	PAN027	chr5	172348605	(TCTA)n interruption lost, 10 to 15 units	-1	28/48	12.0/16.0	0/29
+PAN010, maternal	PAN027	chr15	82104994	(ATT)n 15 to 14 units	-3	9/28	14.0/17.0	0/12
+PAN010, maternal	PAN027	chr17	14712263	(ACAAT)n 14 to 15 units	5	37/51	14.0/15.0	0/21
+PAN027, maternal	PAN028	chr15	77462588	(AC)n 12 to 11 units, CC inserted	2	15/37		0/110
+PAN027, maternal	PAN028	chr8	25593752	(AT)n 15 to 16 units	2	8/26		3/91
+PAN027, maternal	PAN028	chr12	87325346	3-bp deletion (GTT), not in a repeat	-3	12/26		0/90

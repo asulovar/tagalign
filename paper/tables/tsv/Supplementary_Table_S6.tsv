@@ -1,0 +1,13 @@
+Gene	GRCh38 position	Type	Size (bp)	Truth genotype	Tuning chromosome	HiFi	Nanopore	What TagAlign wrote
+RPN1	chr3:128,657,390	insertion	2353	0|1	no	found	missed in a	One homozygous call for two alleles 3 bp apart
+INPP5E	chr9:136,431,265	deletion	250	1|0	no	found	missed in a, b, c	Written as two 125-bp deletions
+SPI1	chr11:47,371,360	insertion	1996	1|0	no	found	missed in a	One homozygous call for two equal alleles
+LMF1	chr16:914,617	insertion	2289	1|0	no	missed in a, b, c	missed in a, b, c	No insertion called
+LMF1	chr16:914,617	insertion	2285	0|1	no	missed in a, b, c	missed in a, b, c	No insertion called
+UNKL	chr16:1,367,550	deletion	56	0|1	no	found	missed in a, b, c	No call on nanopore
+ANKRD11	chr16:89,342,071	insertion	87	1|0	no	found	missed in a, b, c	Called, below the support filter
+ABR	chr17:1,219,654	insertion	1924	0|1	yes	found	missed in a	One homozygous call for two equal alleles
+GIPC3	chr19:3,590,599	deletion	108	1|0	yes	found	missed in a, b, c	Called, below the support filter
+GPI	chr19:34,392,183	insertion	16946	1|0	yes	missed in a, b, c	found	No call on HiFi; one heterozygous call on nanopore
+GPI	chr19:34,392,183	insertion	16946	0|1	yes	missed in a, b, c	missed in a, b, c	No call on HiFi; one heterozygous call on nanopore
+ETHE1	chr19:43,517,389	insertion	1088	0|1	yes	found	missed in a	One homozygous call for two alleles 1 bp apart

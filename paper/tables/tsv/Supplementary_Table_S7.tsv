@@ -1,0 +1,21 @@
+Technology	Genomic region	Stratum	Assembly-concordant	Discordant	Discordant (%)	Not comparable
+HiFi	Shared with GRCh38	All	3311905	8177	0.25	10828
+HiFi	Unique to T2T-CHM13v2.0	All	21730	5367	19.81	21528
+HiFi	Unique to T2T-CHM13v2.0	Outside centromere annotation	1648	139	7.78	1232
+HiFi	Unique to T2T-CHM13v2.0	Centromeric transition	4764	333	6.53	2735
+HiFi	Unique to T2T-CHM13v2.0	Alpha satellite, HOR	2847	928	24.58	3205
+HiFi	Unique to T2T-CHM13v2.0	Alpha satellite, divergent HOR	1798	31	1.69	58
+HiFi	Unique to T2T-CHM13v2.0	Alpha satellite, monomeric	3344	1292	27.87	154
+HiFi	Unique to T2T-CHM13v2.0	Beta satellite	1533	920	37.51	6966
+HiFi	Unique to T2T-CHM13v2.0	Human satellites 1A, 1B, 2, 3	5300	1662	23.87	6430
+HiFi	Unique to T2T-CHM13v2.0	Gamma, other satellites and rDNA	496	62	11.11	748
+ONT	Shared with GRCh38	All	3178516	4565	0.14	6767
+ONT	Unique to T2T-CHM13v2.0	All	16019	2894	15.30	18354
+ONT	Unique to T2T-CHM13v2.0	Outside centromere annotation	1525	41	2.62	758
+ONT	Unique to T2T-CHM13v2.0	Centromeric transition	3250	156	4.58	1858
+ONT	Unique to T2T-CHM13v2.0	Alpha satellite, HOR	2894	822	22.12	3628
+ONT	Unique to T2T-CHM13v2.0	Alpha satellite, divergent HOR	1557	3	0.19	28
+ONT	Unique to T2T-CHM13v2.0	Alpha satellite, monomeric	1697	258	13.20	76
+ONT	Unique to T2T-CHM13v2.0	Beta satellite	914	768	45.66	3195
+ONT	Unique to T2T-CHM13v2.0	Human satellites 1A, 1B, 2, 3	3917	831	17.50	8212
+ONT	Unique to T2T-CHM13v2.0	Gamma, other satellites and rDNA	265	15	5.36	599

@@ -1,0 +1,6 @@
+Parent	Pedigree	PRDM9 genotype	Evidence and allele structure
+PAN011	St. Louis	A/L11	TagAlign HiFi calls (84-bp deletion, 24 of 41 reads) and phased assembly; L11 lacks finger 11 of A and matches PRDM9-N DNA-contacting residues
+PAN010	St. Louis	A/B	TagAlign HiFi calls (defining nonsynonymous PRDM9-B variant chr5:23,527,130 C>G, 15 of 34 reads) and phased assembly
+PAN027	St. Louis	A/L11	TagAlign HiFi calls (84-bp deletion, 18 of 34 reads) and phased assembly; L11 inherited from PAN011, A from PAN010
+NA12877	CEPH 1463	A/M19	Public spanning HiFi reads (46 A, 45 M19 of 91); M19 differs from A by one Glu-to-Lys linker substitution in finger 8 (Gly-Glu-Lys to Gly-Lys-Lys), leaving all four DNA-contacting residues (NKHR) unchanged
+NA12891	CEPH 1463	A/B	Public spanning HiFi reads (14 A, 15 B of 29)
