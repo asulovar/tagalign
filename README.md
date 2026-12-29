@@ -285,6 +285,10 @@ Structural variants were scored on NA19240, who also did not contribute, against
 
 Genotypes on X and Y are less accurate than on the autosomes, and calls in the repeated parts of Y are marked `UnreliableY`. `tagalign call` phases repeats and structural variants within a window; [`tagalign phase`](#11-parent-of-origin-from-parents-local-phase-from-reads) phases all variants together.
 
+## The paper
+
+**TagAlign: unified multi-class variant calling from one pangenome alignment** ([PDF, 148 pages, 30 MB](https://github.com/asulovar/tagalign/raw/main/paper/TagAlign_paper.pdf)) describes the method, its accuracy beside published tools, and its application to the St. Louis and CEPH 1463 families.
+
 ## Commands
 
 | Command | What it does |
