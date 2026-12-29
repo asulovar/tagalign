@@ -44,6 +44,8 @@ tagalign run --index grch38-chr20 -x hifi --sample HG002 --out HG002_chr20 \
     --reads https://storage.googleapis.com/deepvariant/pacbio-case-study-testdata/HG002.GRCh38.chr20.bam
 ```
 
+The run takes about 2 hours on 2 CPU cores.
+
 When it finishes, `HG002_chr20/HG002.vcf.gz` contains the SNPs, indels, tandem repeats and structural variants for chromosome 20, and `HG002_chr20/HG002.bam` holds the sorted alignments. For a whole genome, swap `grch38-chr20` for `grch38` and pass your own reads ([Reads to variants](#reads-to-variants)).
 
 Pre-built indexes are hosted on Hugging Face ([RVC/tagalign-data](https://huggingface.co/datasets/RVC/tagalign-data)). Single-chromosome targets (`grch38-chr1` through `grch38-chrY`) are lightweight manifests pointing to the corresponding chromosome shards of the full index.
