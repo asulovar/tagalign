@@ -95,7 +95,7 @@ Reads can be FASTQ, FASTA or BAM, on disk or at a [web address](#10-public-reads
 
 TagAlign genotypes SNPs and indels with two neural networks. We release all four sets of trained weights, two for HiFi and two for Oxford Nanopore, under the same [noncommercial licence](#who-may-use-it) as the program. They are built into the program, so a noncommercial user has nothing to request or sign up for, and can [fine-tune them on other data](#9-networks-trained-on-your-own-chemistry).
 
-The networks were trained on HG002, a Genome in a Bottle sample, on chromosomes 1 to 19, 21 and 22. Judge their accuracy on [held-out samples](#accuracy). The training scripts are in [`scripts/`](scripts).
+The networks were trained on HG002, a Genome in a Bottle sample, on chromosomes 1 to 19, 21 and 22. Judge their accuracy on [held-out samples](#accuracy). The training scripts are in [`scripts/`](https://github.com/asulovar/tagalign/tree/main/scripts).
 
 ## Vignettes
 

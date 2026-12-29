@@ -8,12 +8,12 @@ The calls in the paper were made with TagAlign 3.5.0 during development. Their f
 
 | In the paper | File |
 |---|---|
-| Aligner, index builder and callers | [`src/`](../src), [`src/call/`](../src/call) |
+| Aligner, index builder and callers | [`src/`](https://github.com/asulovar/tagalign/tree/main/src), [`src/call/`](https://github.com/asulovar/tagalign/tree/main/src/call) |
 | GPU kernels | [`cuda/gotoh_extend.cu`](../cuda/gotoh_extend.cu), [`cuda/movetag_seed.cu`](../cuda/movetag_seed.cu) |
-| Trained networks, PyTorch and ONNX | [`models/`](../models) |
-| Training scripts | [`scripts/`](../scripts) |
+| Trained networks, PyTorch and ONNX | [`models/`](https://github.com/asulovar/tagalign/tree/main/models) |
+| Training scripts | [`scripts/`](https://github.com/asulovar/tagalign/tree/main/scripts) |
 | Package versions | [`Cargo.lock`](../Cargo.lock) |
-| Extended Data Tables 1 and 2, Supplementary Tables S1 to S12, Supplementary Data 1 to 13 | [one Excel workbook](tables/TagAlign_manuscript_tables.xlsx), or one tab-delimited file each in [`tables/tsv/`](tables/tsv) |
+| Extended Data Tables 1 and 2, Supplementary Tables S1 to S12, Supplementary Data 1 to 13 | [one Excel workbook](tables/TagAlign_manuscript_tables.xlsx), or one tab-delimited file each in [`tables/tsv/`](https://github.com/asulovar/tagalign/tree/main/paper/tables/tsv) |
 | Public input files with sizes and checksums | [`data_manifest.tsv`](data_manifest.tsv) |
 | HG005 structural variants beside pbsv and Sniffles2, rules (`1671e40`) | [`rules/SAME_READS_RULES.md`](rules/SAME_READS_RULES.md) |
 | Medically relevant genes, rules (`efbbecd`, `a8cffe7`) | [`rules/MEDICAL_GENES_RULES.md`](rules/MEDICAL_GENES_RULES.md) |
@@ -22,7 +22,7 @@ The calls in the paper were made with TagAlign 3.5.0 during development. Their f
 | CEPH 1463 heteroduplex search, rules and programs | [`rules/RULES_TAGALIGN.md`](rules/RULES_TAGALIGN.md), [`scripts/pms_search2.py`](scripts/pms_search2.py), [`scripts/merge_pms2.py`](scripts/merge_pms2.py) |
 | Tandem-repeat scores | [`scripts/score_tandem_repeats.py`](scripts/score_tandem_repeats.py) |
 | Phasing scores | [`scripts/score_phasing.py`](scripts/score_phasing.py) |
-| Read-based phasing (`d773f44`) | `tagalign phase`, [`src/phase/`](../src/phase) |
+| Read-based phasing (`d773f44`) | `tagalign phase`, [`src/phase/`](https://github.com/asulovar/tagalign/tree/main/src/phase) |
 
 The rules are working documents, each written before the scores or reads it governs, with later changes added and dated inside the file. For this release we removed internal notes on approvals and costs and private file locations. No rule, threshold or date was changed. The rules mention some working files that are not included here.
 
