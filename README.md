@@ -115,7 +115,7 @@ TagAlign genotypes SNPs and indels with a two-stage neural pipeline. All four se
 
 <img src="docs/assets/two-networks.png" alt="The two neural networks, from the counts and the reads at one heterozygous deletion to ten genotype scores" width="100%">
 
-<sub>**Two-stage genotyping at a heterozygous deletion.** TagPolisher1D scores base and gap pileup counts across a 65 bp window at every candidate site. Ambiguous sites are routed to TagReadSetNet, which inspects individual aligned reads directly (29 Nanopore reads shown here). Both networks output log-probabilities over the same ten diploid genotype classes, which are combined for the final call. Combining a fast pileup network with a read-level network follows Clair3 (Zheng et al., *Nature Computational Science* 2022).</sub>
+<sub>**Two-stage genotyping at a heterozygous deletion.** TagPolisher1D scores base and gap pileup counts across a 65 bp window at every candidate site. Ambiguous sites are routed to TagReadSetNet, which inspects individual aligned reads directly (29 Nanopore reads shown here). Both networks score the same ten diploid genotype classes, and their log-probabilities are combined for the final call. Combining a fast pileup network with a read-level network follows Clair3 (Zheng et al., *Nature Computational Science* 2022).</sub>
 
 Both networks were trained on HG002 (Genome in a Bottle) chromosomes 1 to 19, 21 and 22; see [Accuracy](#accuracy) for performance on held-out individuals. Training scripts live in [`scripts/`](https://github.com/asulovar/tagalign/tree/main/scripts).
 
@@ -206,7 +206,7 @@ samtools view NA12345.bam chr6:32500000-32600000 \
   | awk '{nm=hn=ph="."; for(i=12;i<=NF;i++){if($i~/^NM:/)nm=$i; if($i~/^hn:/)hn=$i; if($i~/^ph:/)ph=$i}; print $1,nm,hn,ph}' OFS='\t'
 ```
 
-A read with high `NM` and low `hn` matches a known haplotype in the pangenome rather than reflecting alignment error. Note that `ph` names a haplotype in the reference panel, not your sample's maternal or paternal chromosome. When multiple panel haplotypes tie equally well, TagAlign reports the first in index order (on HG002 chr20, 64% of HiFi reads carried the GRCh38 path tag due to such ties).
+A read with high `NM` and low `hn` closely matches a known haplotype in the pangenome and differs from the reference where that haplotype does. Note that `ph` names a haplotype in the reference panel, not your sample's maternal or paternal chromosome. When multiple panel haplotypes tie equally well, TagAlign reports the first in index order (on HG002 chr20, 64% of HiFi reads carried the GRCh38 path tag, consistent with such ties).
 
 ### 6. Genotypes of a child that its parents cannot explain
 
