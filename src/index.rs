@@ -2,10 +2,10 @@
 //!   - Run-length Move-TAG rows (16 bytes/row, 4 rows per 64-byte cache line)
 //!   - Node-boundary-safe sampled tags (`local_off % TAG_SAMPLE_RATE == 0`, guaranteeing 0..S-1 LF locate)
 //!   - Adaptive k-mer prefix jump table (`k=10` for <20 Mbp unique graph bases, `k=11` for >=20 Mbp)
-//!   - Zero-copy `memmap2` loading with integrity checksum & structural bounds validation (`TAGIDX05`)
+//!   - Zero-copy `memmap2` loading with compressed haplotype walks (`TAGIDX07`), integrity checksum & structural bounds validation (backwards-compatible with `TAGIDX03`–`TAGIDX06`)
 
 use crate::dna::{ALPHABET_SIZE, SYM_EOF, SYM_SEP};
-use crate::gfa::{FragMeta, NodeMeta, NodeMetaV4, PangenomeGraph, RefHapCkpt};
+use crate::gfa::{FragMeta, NodeMeta, NodeMetaV4, PangenomeGraph, RefHapCkpt, WalkBlock, WalkStorage};
 use crate::pfp::{build_pfp_runs, build_pfp_runs_with_mod, PfpRawRun};
 use crate::sais::build_sa_u8;
 use bytemuck::{cast_slice, cast_slice_mut, Pod, Zeroable};
@@ -22,6 +22,7 @@ const TIDX_MAGIC_V3: &[u8; 8] = b"TAGIDX03";
 const TIDX_MAGIC_V4: &[u8; 8] = b"TAGIDX04";
 const TIDX_MAGIC_V5: &[u8; 8] = b"TAGIDX05";
 const TIDX_MAGIC_V6: &[u8; 8] = b"TAGIDX06";
+const TIDX_MAGIC_V7: &[u8; 8] = b"TAGIDX07";
 pub const TAG_SAMPLE_RATE: u32 = 16;
 pub const CKPT_SHIFT: usize = 6; // 1 checkpoint per 64 runs
 pub const CKPT_BLOCK: usize = 1usize << CKPT_SHIFT;
@@ -329,7 +330,7 @@ impl TagIndex {
     /// `MoveTagRow`s, maps `kmer_k` BWT ranges -> `(run, off)`, and constructs 64-run char checkpoints.
     /// Uses 16-run BWT start checkpoints (saving ~1 GB RAM on 130M-run pangenomes!).
     fn finalize_from_raw_runs(
-        graph: PangenomeGraph,
+        mut graph: PangenomeGraph,
         total_len: u64,
         mut raw_runs: Vec<PfpRawRun>,
         kmer_bwt_lo: Vec<u64>,
@@ -340,6 +341,9 @@ impl TagIndex {
         const MAX_SPAN: usize = 8;
         const RUN_CKPT_SHIFT: usize = 4; // 1 u64 checkpoint every 16 runs!
         const RUN_CKPT_MASK: usize = (1usize << RUN_CKPT_SHIFT) - 1;
+
+        // Free uncompressed per-haplotype walks/offsets before allocating Move-TAG rows!
+        graph.compress_walks();
 
         let t1 = std::time::Instant::now();
 
@@ -786,24 +790,64 @@ impl TagIndex {
                 mix_bytes(h, &bytes[bytes.len() - 64..]);
             }
         }
-        mix_bytes(&mut h, TIDX_MAGIC_V5);
-        mix_bytes(&mut h, &(self.kmer_k as u32).to_le_bytes());
-        mix_bytes(&mut h, &self.sample_rate.to_le_bytes());
-        mix_bytes(&mut h, self.graph.ref_name.as_bytes());
-        mix_bytes(&mut h, &self.graph.ref_len.to_le_bytes());
-        mix_bytes(&mut h, &(self.graph.hap_names.len() as u64).to_le_bytes());
-        mix_pod_edges(&mut h, &self.graph.hap_walk_starts);
-        mix_pod_edges(&mut h, &self.graph.hap_offset_starts);
-        mix_pod_edges(&mut h, &self.graph.hap_ckpt_starts);
-        mix_pod_edges(&mut h, &self.graph.nodes);
-        mix_pod_edges(&mut h, &self.graph.node_seqs);
-        mix_pod_edges(&mut h, &self.graph.hap_walk_data);
-        mix_pod_edges(&mut h, &self.graph.hap_offset_data);
-        mix_pod_edges(&mut h, &self.graph.hap_ckpt_data);
-        mix_pod_edges(&mut h, &self.rows);
-        mix_pod_edges(&mut h, &self.kmer_table);
-        mix_pod_edges(&mut h, &self.next_char_run);
-        mix_pod_edges(&mut h, &self.prev_char_run);
+        match &self.graph.walks {
+            WalkStorage::Raw {
+                hap_walk_data,
+                hap_walk_starts,
+                hap_offset_data,
+                hap_offset_starts,
+            } => {
+                mix_bytes(&mut h, TIDX_MAGIC_V5);
+                mix_bytes(&mut h, &(self.kmer_k as u32).to_le_bytes());
+                mix_bytes(&mut h, &self.sample_rate.to_le_bytes());
+                mix_bytes(&mut h, self.graph.ref_name.as_bytes());
+                mix_bytes(&mut h, &self.graph.ref_len.to_le_bytes());
+                mix_bytes(&mut h, &(self.graph.hap_names.len() as u64).to_le_bytes());
+                mix_pod_edges(&mut h, hap_walk_starts);
+                mix_pod_edges(&mut h, hap_offset_starts);
+                mix_pod_edges(&mut h, &self.graph.hap_ckpt_starts);
+                mix_pod_edges(&mut h, &self.graph.nodes);
+                mix_pod_edges(&mut h, &self.graph.node_seqs);
+                mix_pod_edges(&mut h, hap_walk_data);
+                mix_pod_edges(&mut h, hap_offset_data);
+                mix_pod_edges(&mut h, &self.graph.hap_ckpt_data);
+                mix_pod_edges(&mut h, &self.rows);
+                mix_pod_edges(&mut h, &self.kmer_table);
+                mix_pod_edges(&mut h, &self.next_char_run);
+                mix_pod_edges(&mut h, &self.prev_char_run);
+            }
+            WalkStorage::Compressed {
+                ref_walk,
+                ref_offsets,
+                hap_lens,
+                stream_data,
+                stream_starts,
+                block_data,
+                block_starts,
+            } => {
+                mix_bytes(&mut h, TIDX_MAGIC_V7);
+                mix_bytes(&mut h, &(self.kmer_k as u32).to_le_bytes());
+                mix_bytes(&mut h, &self.sample_rate.to_le_bytes());
+                mix_bytes(&mut h, self.graph.ref_name.as_bytes());
+                mix_bytes(&mut h, &self.graph.ref_len.to_le_bytes());
+                mix_bytes(&mut h, &(self.graph.hap_names.len() as u64).to_le_bytes());
+                mix_pod_edges(&mut h, hap_lens);
+                mix_pod_edges(&mut h, stream_starts);
+                mix_pod_edges(&mut h, block_starts);
+                mix_pod_edges(&mut h, &self.graph.hap_ckpt_starts);
+                mix_pod_edges(&mut h, &self.graph.nodes);
+                mix_pod_edges(&mut h, &self.graph.node_seqs);
+                mix_pod_edges(&mut h, ref_walk);
+                mix_pod_edges(&mut h, ref_offsets);
+                mix_pod_edges(&mut h, stream_data);
+                mix_pod_edges(&mut h, block_data);
+                mix_pod_edges(&mut h, &self.graph.hap_ckpt_data);
+                mix_pod_edges(&mut h, &self.rows);
+                mix_pod_edges(&mut h, &self.kmer_table);
+                mix_pod_edges(&mut h, &self.next_char_run);
+                mix_pod_edges(&mut h, &self.prev_char_run);
+            }
+        }
         h
     }
 
@@ -828,35 +872,86 @@ impl TagIndex {
         if nh == 0 || nh > crate::gfa::MAX_SUPPORTED_HAPS {
             return Err(bad("invalid haplotype count"));
         }
-        if self.graph.hap_walk_starts.len() != nh + 1
-            || self.graph.hap_offset_starts.len() != nh + 1
-            || self.graph.hap_ckpt_starts.len() != nh + 1
-        {
-            return Err(bad("CSR haplotype start table length mismatch"));
+        if self.graph.hap_ckpt_starts.len() != nh + 1 {
+            return Err(bad("CSR haplotype ckpt start table length mismatch"));
         }
-        for (starts, data_len, label) in [
-            (&self.graph.hap_walk_starts, self.graph.hap_walk_data.len(), "hap_walk"),
-            (&self.graph.hap_offset_starts, self.graph.hap_offset_data.len(), "hap_offset"),
-            (&self.graph.hap_ckpt_starts, self.graph.hap_ckpt_data.len(), "hap_ckpt"),
-        ] {
-            for w in starts.windows(2) {
-                if w[0] > w[1] {
-                    return Err(bad(&format!("non-monotonic {} CSR starts", label)));
+        for w in self.graph.hap_ckpt_starts.windows(2) {
+            if w[0] > w[1] {
+                return Err(bad("non-monotonic hap_ckpt CSR starts"));
+            }
+        }
+        if (*self.graph.hap_ckpt_starts.last().unwrap_or(&0) as usize) > self.graph.hap_ckpt_data.len() {
+            return Err(bad("hap_ckpt CSR end exceeds payload length"));
+        }
+
+        match &self.graph.walks {
+            WalkStorage::Raw {
+                hap_walk_data,
+                hap_walk_starts,
+                hap_offset_data,
+                hap_offset_starts,
+            } => {
+                if hap_walk_starts.len() != nh + 1 || hap_offset_starts.len() != nh + 1 {
+                    return Err(bad("CSR haplotype start table length mismatch"));
+                }
+                for (starts, data_len, label) in [
+                    (hap_walk_starts, hap_walk_data.len(), "hap_walk"),
+                    (hap_offset_starts, hap_offset_data.len(), "hap_offset"),
+                ] {
+                    for w in starts.windows(2) {
+                        if w[0] > w[1] {
+                            return Err(bad(&format!("non-monotonic {} CSR starts", label)));
+                        }
+                    }
+                    if (*starts.last().unwrap_or(&0) as usize) > data_len {
+                        return Err(bad(&format!("{} CSR end exceeds payload length", label)));
+                    }
                 }
             }
-            if (*starts.last().unwrap_or(&0) as usize) > data_len {
-                return Err(bad(&format!("{} CSR end exceeds payload length", label)));
+            WalkStorage::Compressed {
+                ref_walk,
+                ref_offsets,
+                hap_lens,
+                stream_data,
+                stream_starts,
+                block_data,
+                block_starts,
+            } => {
+                if hap_lens.len() != nh
+                    || stream_starts.len() != nh + 1
+                    || block_starts.len() != nh + 1
+                {
+                    return Err(bad("compressed walk CSR table length mismatch"));
+                }
+                if ref_offsets.len() != ref_walk.len() + 1 {
+                    return Err(bad("ref_offsets length does not match ref_walk + 1"));
+                }
+                for (starts, data_len, label) in [
+                    (stream_starts, stream_data.len(), "walk_stream"),
+                    (block_starts, block_data.len(), "walk_blocks"),
+                ] {
+                    for w in starts.windows(2) {
+                        if w[0] > w[1] {
+                            return Err(bad(&format!("non-monotonic {} CSR starts", label)));
+                        }
+                    }
+                    if (*starts.last().unwrap_or(&0) as usize) > data_len {
+                        return Err(bad(&format!("{} CSR end exceeds payload length", label)));
+                    }
+                }
             }
         }
         Ok(())
     }
 
-    /// Save binary `.tidx` (`TAGIDX06`, 512-haplotype NodeMeta, fragment boundary metadata,
-    /// 16-byte aligned zero-copy mmap sections, plus 64-bit FNV-1a integrity trailer).
+    /// Save binary `.tidx` (`TAGIDX07` when walks are compressed, or `TAGIDX06` if raw;
+    /// 512-haplotype NodeMeta, fragment boundary metadata, 16-byte aligned zero-copy mmap sections,
+    /// plus 64-bit FNV-1a integrity trailer).
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         let f = File::create(path)?;
         let mut w = BufWriter::with_capacity(8 << 20, f);
-        w.write_all(TIDX_MAGIC_V6)?;
+        let is_compressed = self.graph.is_walks_compressed();
+        w.write_all(if is_compressed { TIDX_MAGIC_V7 } else { TIDX_MAGIC_V6 })?;
         w.write_all(&(self.kmer_k as u32).to_le_bytes())?;
         w.write_all(&self.sample_rate.to_le_bytes())?;
 
@@ -867,8 +962,26 @@ impl TagIndex {
         for name in &self.graph.hap_names {
             write_str(&mut w, name)?;
         }
-        write_pod_vec(&mut w, &self.graph.hap_walk_starts)?;
-        write_pod_vec(&mut w, &self.graph.hap_offset_starts)?;
+        match &self.graph.walks {
+            WalkStorage::Raw {
+                hap_walk_starts,
+                hap_offset_starts,
+                ..
+            } => {
+                write_pod_vec(&mut w, hap_walk_starts)?;
+                write_pod_vec(&mut w, hap_offset_starts)?;
+            }
+            WalkStorage::Compressed {
+                hap_lens,
+                stream_starts,
+                block_starts,
+                ..
+            } => {
+                write_pod_vec(&mut w, hap_lens)?;
+                write_pod_vec(&mut w, stream_starts)?;
+                write_pod_vec(&mut w, block_starts)?;
+            }
+        }
         write_pod_vec(&mut w, &self.graph.hap_ckpt_starts)?;
         write_pod_vec(&mut w, &self.graph.hap_frag_starts)?;
         w.write_all(&(self.graph.frag_meta.len() as u64).to_le_bytes())?;
@@ -880,11 +993,31 @@ impl TagIndex {
             w.write_all(&[fm.is_rev as u8])?;
         }
 
-        // Align and write ALL 9 big zero-copy mmap sections!
+        // Align and write ALL zero-copy mmap payload sections!
         write_aligned_pod(&mut w, &self.graph.nodes)?;
         write_aligned_pod(&mut w, &self.graph.node_seqs)?;
-        write_aligned_pod(&mut w, &self.graph.hap_walk_data)?;
-        write_aligned_pod(&mut w, &self.graph.hap_offset_data)?;
+        match &self.graph.walks {
+            WalkStorage::Raw {
+                hap_walk_data,
+                hap_offset_data,
+                ..
+            } => {
+                write_aligned_pod(&mut w, hap_walk_data)?;
+                write_aligned_pod(&mut w, hap_offset_data)?;
+            }
+            WalkStorage::Compressed {
+                ref_walk,
+                ref_offsets,
+                stream_data,
+                block_data,
+                ..
+            } => {
+                write_aligned_pod(&mut w, ref_walk)?;
+                write_aligned_pod(&mut w, ref_offsets)?;
+                write_aligned_pod(&mut w, stream_data)?;
+                write_aligned_pod(&mut w, block_data)?;
+            }
+        }
         write_aligned_pod(&mut w, &self.graph.hap_ckpt_data)?;
         write_aligned_pod(&mut w, &self.rows)?;
         write_aligned_pod(&mut w, &self.kmer_table)?;
@@ -896,8 +1029,8 @@ impl TagIndex {
         Ok(())
     }
 
-    /// Zero-copy `memmap2` load of `.tidx` (`TAGIDX06` with fragment metadata + integrity checksum,
-    /// or legacy `TAGIDX05`, `TAGIDX04`, `TAGIDX03`).
+    /// Zero-copy `memmap2` load of `.tidx` (`TAGIDX07` compressed walks + integrity checksum,
+    /// or legacy `TAGIDX06`, `TAGIDX05`, `TAGIDX04`, `TAGIDX03`).
     pub fn load(path: &Path) -> std::io::Result<Self> {
         let mut f = File::open(path)?;
         let mut magic = [0u8; 8];
@@ -905,9 +1038,14 @@ impl TagIndex {
         let mut b4 = [0u8; 4];
         let mut b8 = [0u8; 8];
 
-        if &magic == TIDX_MAGIC_V6 || &magic == TIDX_MAGIC_V5 || &magic == TIDX_MAGIC_V4 {
-            let is_v6 = &magic == TIDX_MAGIC_V6;
-            let is_v5_plus = is_v6 || &magic == TIDX_MAGIC_V5;
+        if &magic == TIDX_MAGIC_V7
+            || &magic == TIDX_MAGIC_V6
+            || &magic == TIDX_MAGIC_V5
+            || &magic == TIDX_MAGIC_V4
+        {
+            let is_v7 = &magic == TIDX_MAGIC_V7;
+            let is_v6_plus = is_v7 || &magic == TIDX_MAGIC_V6;
+            let is_v5_plus = is_v6_plus || &magic == TIDX_MAGIC_V5;
             f.read_exact(&mut b4)?;
             let kmer_k = u32::from_le_bytes(b4) as usize;
             f.read_exact(&mut b4)?;
@@ -928,11 +1066,20 @@ impl TagIndex {
             for _ in 0..num_haps {
                 hap_names.push(read_str(&mut f)?);
             }
-            let hap_walk_starts: Vec<u64> = read_pod_vec(&mut f)?;
-            let hap_offset_starts: Vec<u64> = read_pod_vec(&mut f)?;
+
+            let (raw_starts, comp_starts) = if is_v7 {
+                let hap_lens: Vec<u32> = read_pod_vec(&mut f)?;
+                let stream_starts: Vec<u64> = read_pod_vec(&mut f)?;
+                let block_starts: Vec<u64> = read_pod_vec(&mut f)?;
+                (None, Some((hap_lens, stream_starts, block_starts)))
+            } else {
+                let hap_walk_starts: Vec<u64> = read_pod_vec(&mut f)?;
+                let hap_offset_starts: Vec<u64> = read_pod_vec(&mut f)?;
+                (Some((hap_walk_starts, hap_offset_starts)), None)
+            };
             let hap_ckpt_starts: Vec<u64> = read_pod_vec(&mut f)?;
 
-            let (hap_frag_starts, frag_meta) = if is_v6 {
+            let (hap_frag_starts, frag_meta) = if is_v6_plus {
                 let fstarts: Vec<u64> = read_pod_vec(&mut f)?;
                 f.read_exact(&mut b8)?;
                 let n_frags = u64::from_le_bytes(b8) as usize;
@@ -961,6 +1108,11 @@ impl TagIndex {
             };
 
             let mmap = Arc::new(unsafe { Mmap::map(&f)? });
+            #[cfg(target_os = "linux")]
+            {
+                let _ = mmap.advise(memmap2::Advice::HugePage);
+                let _ = mmap.advise(memmap2::Advice::Random);
+            }
             #[cfg(unix)]
             let _ = mmap.advise(memmap2::Advice::WillNeed);
             let mut pos = f.stream_position()? as usize;
@@ -972,8 +1124,32 @@ impl TagIndex {
                 PodBuf::Owned(legacy.iter().copied().map(NodeMeta::from).collect())
             };
             let node_seqs: PodBuf<u8> = map_aligned_pod(&mmap, &mut pos)?;
-            let hap_walk_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
-            let hap_offset_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
+            let walks = if is_v7 {
+                let (hap_lens, stream_starts, block_starts) = comp_starts.unwrap();
+                let ref_walk: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
+                let ref_offsets: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
+                let stream_data: PodBuf<u8> = map_aligned_pod(&mmap, &mut pos)?;
+                let block_data: PodBuf<WalkBlock> = map_aligned_pod(&mmap, &mut pos)?;
+                WalkStorage::Compressed {
+                    ref_walk,
+                    ref_offsets,
+                    hap_lens,
+                    stream_data,
+                    stream_starts,
+                    block_data,
+                    block_starts,
+                }
+            } else {
+                let (hap_walk_starts, hap_offset_starts) = raw_starts.unwrap();
+                let hap_walk_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
+                let hap_offset_data: PodBuf<u32> = map_aligned_pod(&mmap, &mut pos)?;
+                WalkStorage::Raw {
+                    hap_walk_data,
+                    hap_walk_starts,
+                    hap_offset_data,
+                    hap_offset_starts,
+                }
+            };
             let hap_ckpt_data: PodBuf<RefHapCkpt> = map_aligned_pod(&mmap, &mut pos)?;
             let rows: PodBuf<MoveTagRow> = map_aligned_pod(&mmap, &mut pos)?;
             let kmer_table: PodBuf<KmerInterval> = map_aligned_pod(&mmap, &mut pos)?;
@@ -987,10 +1163,7 @@ impl TagIndex {
                     node_seqs,
                     nodes,
                     hap_names,
-                    hap_walk_data,
-                    hap_walk_starts,
-                    hap_offset_data,
-                    hap_offset_starts,
+                    walks,
                     hap_ckpt_data,
                     hap_ckpt_starts,
                     frag_meta,
@@ -1029,7 +1202,7 @@ impl TagIndex {
         if &magic != TIDX_MAGIC_V3 {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                "Invalid .tidx magic header (expected TAGIDX06, TAGIDX05, TAGIDX04, or TAGIDX03)",
+                "Invalid .tidx magic header (expected TAGIDX07, TAGIDX06, TAGIDX05, TAGIDX04, or TAGIDX03)",
             ));
         }
 
@@ -1091,10 +1264,12 @@ impl TagIndex {
             node_seqs: PodBuf::Owned(node_seqs),
             nodes: PodBuf::Owned(nodes),
             hap_names,
-            hap_walk_data: PodBuf::Owned(hap_walk_data),
-            hap_walk_starts,
-            hap_offset_data: PodBuf::Owned(hap_offset_data),
-            hap_offset_starts,
+            walks: WalkStorage::Raw {
+                hap_walk_data: PodBuf::Owned(hap_walk_data),
+                hap_walk_starts,
+                hap_offset_data: PodBuf::Owned(hap_offset_data),
+                hap_offset_starts,
+            },
             hap_ckpt_data: PodBuf::Owned(hap_ckpt_data),
             hap_ckpt_starts,
             frag_meta: Vec::new(),
@@ -1288,5 +1463,19 @@ W\tHAP1\t1\tchr1\t0\t77\t>1>3>4
         let (nid, noff) = idx.graph.decode_pan_tag(ptag);
         let meta = idx.graph.nodes[nid as usize];
         assert_eq!(meta.ref_pos + noff, 21);
+        assert!(idx.graph.is_walks_compressed());
+
+        // Verify on-disk magic is TAGIDX07 and corruption triggers checksum failure!
+        let mut raw = std::fs::read(&tmp_idx).unwrap();
+        assert_eq!(&raw[..8], TIDX_MAGIC_V7);
+        let last = raw.len() - 1;
+        raw[last] ^= 0xFF;
+        let tmp_bad = std::env::temp_dir().join("tagalign_v7_bad_test.tidx");
+        std::fs::write(&tmp_bad, &raw).unwrap();
+        assert!(TagIndex::load(&tmp_bad).is_err(), "corrupted TAGIDX07 must fail checksum");
+
+        let _ = std::fs::remove_file(&tmp_gfa);
+        let _ = std::fs::remove_file(&tmp_idx);
+        let _ = std::fs::remove_file(&tmp_bad);
     }
 }

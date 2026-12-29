@@ -25,7 +25,19 @@ pub struct Alignment {
     pub edit_dist: usize,
     /// Edit distance against the closest pangenome haplotype `hap_id`.
     pub hap_edit_dist: usize,
-    /// SV-tolerant affine alignment score against the closest pangenome haplotype (used for Top-2 paralog disambiguation).
+    /// Non-SV edit count (`X` + indels `< 30 bp`) on the closest pangenome haplotype `hap_id`.
+    pub hap_non_sv_edits: usize,
+    /// Non-SV edit count (`X` + indels `< 30 bp`) after projection onto the linear reference.
+    pub ref_non_sv_edits: usize,
+    /// Pure base substitution (`X`) count on the closest pangenome haplotype `hap_id`.
+    pub hap_sub_x: usize,
+    /// Pure base substitution (`X`) count after projection onto the linear reference.
+    pub ref_sub_x: usize,
+    /// Query bases clipped/dropped during graph-to-linear surjection (`hap_qlen - ref_qlen`).
+    pub surject_clipped_q: usize,
+    /// Match-to-mismatch score delta for the active preset (`10` HiFi, `8` OntDuplex, `6` Ont).
+    pub x_cost: i32,
+    /// SV-tolerant affine alignment score against the closest pangenome haplotype.
     pub hap_score: i64,
     /// Linear reference affine alignment score (`AS:i:`).
     pub aln_score: i32,
@@ -39,6 +51,24 @@ pub struct Alignment {
     /// Soft-clip lengths on the strand-oriented query (needed for SAM output).
     pub left_clip: usize,
     pub right_clip: usize,
+}
+
+impl Alignment {
+    /// Projection-aware ranking score for competing paralog disambiguation:
+    /// preserves full pangenome SV rescue (indels `>= 30 bp` incur zero extra penalty beyond
+    /// haplotype space) while penalizing donor-walk paralog teleportation (`x_cost` pts/bp excess
+    /// non-SV edits = exact `+2 -> -x_pen` delta) and query bases dropped during linear surjection
+    /// (`2` pts/bp lost match score).
+    #[inline]
+    pub fn rank_score(&self) -> i64 {
+        let excess_non_sv = self.ref_non_sv_edits.saturating_sub(self.hap_non_sv_edits) as i64;
+        let x_delta = self.x_cost.max(6) as i64;
+        let mut s = self.hap_score - excess_non_sv * x_delta - (self.surject_clipped_q as i64) * 2;
+        if self.aln_score <= 0 {
+            s = s.min(self.aln_score as i64);
+        }
+        s
+    }
 }
 
 /// Technology-specific affine Gotoh scoring & banding parameters (`S(i,j) = (i+j) - H(i,j)`).
@@ -106,6 +136,9 @@ pub struct DpScratch {
     pub rev_ops: Vec<(u8, usize)>,
     /// Use two-piece convex affine gap costs (true by default; false enables 1-piece ablation).
     pub two_piece: bool,
+    /// Widen the band until the global alignment is optimal or the cell limit is reached (false by
+    /// default: reads use one fixed band, haplotype consensuses need the optimum).
+    pub exact_band: bool,
     /// Preset-specific scoring and banding parameters.
     pub score: ScoreParams,
 }
@@ -122,6 +155,7 @@ impl DpScratch {
             bt: Vec::with_capacity(262_144),
             rev_ops: Vec::with_capacity(512),
             two_piece: true,
+            exact_band: false,
             score: ScoreParams::from_preset(Preset::Hifi),
         }
     }
@@ -148,6 +182,8 @@ pub struct ExtendScratch {
     pub ext_attempts: u64,
     /// Diagnostic counter: extension calls that failed to produce any base-verified alignment.
     pub ext_failed: u64,
+    /// Optional Wave 4 CUDA Gotoh micro-batch broker (`--gpu`).
+    pub gpu_broker: Option<std::sync::Arc<crate::gpu::GpuGotohBroker>>,
 }
 
 impl ExtendScratch {
@@ -168,6 +204,7 @@ impl ExtendScratch {
             emit_md: false,
             ext_attempts: 0,
             ext_failed: 0,
+            gpu_broker: None,
         }
     }
 }
@@ -458,14 +495,10 @@ fn split_align_giant_sv(
     } else if mid_l.is_empty() {
         emit(b'I', mid_s.len());
     } else {
-        let common = mid_s.len().min(mid_l.len());
-        for (&a, &b) in mid_s[..common].iter().zip(mid_l[..common].iter()) {
-            emit(if a == b { b'=' } else { b'X' }, 1);
-        }
-        if mid_s.len() > common {
-            emit(b'I', mid_s.len() - common);
-        } else if mid_l.len() > common {
-            emit(b'D', mid_l.len() - common);
+        let mut mid_ops: Vec<(u8, usize)> = Vec::new();
+        align_large_gap_anchored(mid_s, mid_l, dp, &mut mid_ops);
+        for &(op, len) in &mid_ops {
+            emit(op, len);
         }
     }
 
@@ -484,6 +517,43 @@ fn affine_align_global(
     t: &[u8],
     dp: &mut DpScratch,
     out_ops: &mut Vec<(u8, usize)>,
+) -> Option<(usize, usize)> {
+    affine_align_global_with_limits(q, t, dp, out_ops, 2048, MAX_DP_CELLS, 64)
+}
+
+/// Bit-exact two-piece convex Gotoh solver with explicit `max_pad` (used by `src/gpu.rs` CPU/small-chunk path).
+pub(crate) fn align_gap_gotoh2_exact(
+    q: &[u8],
+    t: &[u8],
+    max_pad: isize,
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) -> (usize, usize) {
+    if let Some((e, m)) = affine_align_global_with_limits(q, t, dp, out_ops, 2048, MAX_DP_CELLS, max_pad) {
+        (e, m)
+    } else {
+        align_consensus_to_ref(q, t, dp, out_ops);
+        let mut edits = 0usize;
+        let mut matches = 0usize;
+        for &(op, len) in out_ops.iter() {
+            if op == b'=' {
+                matches += len;
+            } else {
+                edits += len;
+            }
+        }
+        (edits, matches)
+    }
+}
+
+fn affine_align_global_with_limits(
+    q: &[u8],
+    t: &[u8],
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+    max_len: usize,
+    max_cells: usize,
+    max_pad: isize,
 ) -> Option<(usize, usize)> {
     let orig_m = q.len();
     let orig_n = t.len();
@@ -549,7 +619,7 @@ fn affine_align_global(
         return Some((mid_e, pl + mid_m + sl));
     }
 
-    if m.max(n) > 2048 {
+    if m.max(n) > max_len {
         if m.min(n) <= 512 {
             if pl > 0 {
                 push_op(out_ops, b'=', pl);
@@ -564,31 +634,76 @@ fn affine_align_global(
     }
 
     let delta = n as isize - m as isize;
-    let mut pad = ((m.max(n) / 20) + 16).min(64) as isize;
-    let mut band_w = (delta.abs() + 2 * pad + 1) as usize;
-    if (m + 1) * band_w > MAX_DP_CELLS {
-        let max_bw = MAX_DP_CELLS / (m + 1);
-        let min_bw = delta.abs() as usize + 33;
-        if max_bw < min_bw {
-            if m.min(n) <= 512 {
-                if pl > 0 {
-                    push_op(out_ops, b'=', pl);
+    let mut pad = ((m.max(n) / 20) + 16).min(max_pad as usize) as isize;
+    let (shift_lo, band_w) = loop {
+        let mut band_w = (delta.abs() + 2 * pad + 1) as usize;
+        let mut widest = pad >= m.max(n) as isize;
+        if (m + 1) * band_w > max_cells {
+            let max_bw = max_cells / (m + 1);
+            let min_bw = delta.abs() as usize + 33;
+            if max_bw < min_bw {
+                if m.min(n) <= 512 {
+                    if pl > 0 {
+                        push_op(out_ops, b'=', pl);
+                    }
+                    let (mid_e, mid_m) = split_align_giant_sv(qm, rm, dp, out_ops);
+                    if sl > 0 {
+                        push_op(out_ops, b'=', sl);
+                    }
+                    return Some((mid_e, pl + mid_m + sl));
                 }
-                let (mid_e, mid_m) = split_align_giant_sv(qm, rm, dp, out_ops);
-                if sl > 0 {
-                    push_op(out_ops, b'=', sl);
-                }
-                return Some((mid_e, pl + mid_m + sl));
+                return None;
             }
-            return None;
+            pad = ((max_bw - delta.abs() as usize - 1) / 2) as isize;
+            band_w = (delta.abs() + 2 * pad + 1) as usize;
+            widest = true;
         }
-        pad = ((max_bw - delta.abs() as usize - 1) / 2) as isize;
-        band_w = (delta.abs() + 2 * pad + 1) as usize;
+
+        let shift_lo = delta.min(0) - pad;
+        fill_gotoh2(qm, rm, shift_lo, delta.max(0) + pad, band_w, dp);
+        if widest || !dp.exact_band {
+            break (shift_lo, band_w);
+        }
+        // A path that leaves the band opens one gap longer than `pad` in each direction, and one
+        // of them also covers `delta`. A banded cost below that is the global optimum; otherwise
+        // widen, knowing that each extra base of padding raises the bound by `2 * ge2` or more.
+        let ScoreParams { goe1, ge1, goe2, ge2, .. } = dp.score;
+        let gap = |len: isize| {
+            let ext = len as i32 - 1;
+            (goe1 + ext * ge1).min(goe2 + ext * ge2)
+        };
+        let excess = dp.prev_h[n] - gap(pad + 1) - gap(pad + 1 + delta.abs());
+        if excess <= 0 {
+            break (shift_lo, band_w);
+        }
+        pad += pad.min((excess / (2 * ge2) + 1) as isize);
+    };
+
+    if dp.prev_h[n] >= DP_INF / 2 {
+        return None;
     }
 
-    let shift_lo = delta.min(0) - pad;
-    let shift_hi = delta.max(0) + pad;
+    if pl > 0 {
+        push_op(out_ops, b'=', pl);
+    }
+    let (mid_e, mid_m) = traceback_gotoh2(qm, rm, m, n, shift_lo, band_w, dp, out_ops);
+    if sl > 0 {
+        push_op(out_ops, b'=', sl);
+    }
+    Some((mid_e, pl + mid_m + sl))
+}
 
+/// Forward pass of the two-piece affine global DP over the diagonals `shift_lo..=shift_hi`
+/// (`band_w` of them). Leaves the last row in `dp.prev_h` and the traceback bits in `dp.bt`.
+fn fill_gotoh2(
+    qm: &[u8],
+    rm: &[u8],
+    shift_lo: isize,
+    shift_hi: isize,
+    band_w: usize,
+    dp: &mut DpScratch,
+) {
+    let (m, n) = (qm.len(), rm.len());
     let need_row = n + 1;
     if dp.prev_h.len() < need_row || dp.prev_f2.len() < need_row {
         dp.prev_h.resize(need_row, DP_INF);
@@ -745,19 +860,6 @@ fn affine_align_global(
         std::mem::swap(&mut dp.prev_f, &mut dp.cur_f);
         std::mem::swap(&mut dp.prev_f2, &mut dp.cur_f2);
     }
-
-    if dp.prev_h[n] >= DP_INF / 2 {
-        return None;
-    }
-
-    if pl > 0 {
-        push_op(out_ops, b'=', pl);
-    }
-    let (mid_e, mid_m) = traceback_gotoh2(qm, rm, m, n, shift_lo, band_w, dp, out_ops);
-    if sl > 0 {
-        push_op(out_ops, b'=', sl);
-    }
-    Some((mid_e, pl + mid_m + sl))
 }
 
 /// Inner banded Z-drop Gotoh tail DP with explicit half-band `pad_req`.
@@ -929,6 +1031,176 @@ fn affine_extend_tail_dp(
     (end_i, end_j, edits, matches, hit_wall)
 }
 
+/// Bit-exact 1-piece Z-drop tail DP solver exported for `src/gpu.rs` CPU/small-chunk path.
+pub(crate) fn extend_tail_dp_exact(
+    q: &[u8],
+    t: &[u8],
+    z_drop: i32,
+    pad_req: isize,
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) -> (usize, usize, usize, usize, bool) {
+    affine_extend_tail_dp(q, t, z_drop, pad_req, dp, out_ops)
+}
+
+/// Peel exact suffix then prefix and verify whether the remaining middle gap qualifies for
+/// GPU banded 2-piece Gotoh (`32..=2048 bp`, `band_w <= 2177`, `<= MAX_DP_CELLS`).
+/// Keeping tiny `<32 bp` gaps in L1 CPU cache (<0.5 us) halves PCIe/sort overhead while keeping
+/// >97% of all DP cells on GPU.
+#[inline]
+pub(crate) fn peel_and_check_gpu_gotoh(
+    q: &[u8],
+    t: &[u8],
+    max_pad: isize,
+) -> Option<(usize, usize)> {
+    if q.is_empty() || t.is_empty() {
+        return None;
+    }
+    let sl = extend_exact_left(q, t);
+    let q_rem = &q[..q.len() - sl];
+    let t_rem = &t[..t.len() - sl];
+    let pl = extend_exact_right(q_rem, t_rem);
+    let m = q_rem.len() - pl;
+    let n = t_rem.len() - pl;
+    if m == 0 || n == 0 || m.max(n) < 32 || m.max(n) > 2048 {
+        return None;
+    }
+    let delta = n as isize - m as isize;
+    let pad = ((m.max(n) / 20) + 16).min(max_pad as usize) as isize;
+    let band_w = (delta.abs() + 2 * pad + 1) as usize;
+    if band_w <= 2177 && (m + 1) * band_w <= MAX_DP_CELLS {
+        Some((pl, sl))
+    } else {
+        None
+    }
+}
+
+/// Pre-peeled tail extension descriptor ready for cross-read GPU Z-drop batching.
+pub struct PreparedTail {
+    pub fast_ops: Vec<(u8, usize)>,
+    pub fast_pos: usize,
+    pub fast_e: usize,
+    pub fast_m: usize,
+    pub rem_q: Vec<u8>,
+    pub rem_t: Vec<u8>,
+    pub z_drop: i32,
+}
+
+/// Run the O(1) 64-bit XOR exact-match + isolated-SNP prefix peel for a tail; if DP is
+/// still needed on the remainder, capture `(rem_q, rem_t)` for batch GPU dispatch.
+fn prepare_tail_fast(q: &[u8], t: &[u8], z_drop: i32) -> PreparedTail {
+    let m = q.len();
+    let n = t.len();
+    let mut fast_ops: Vec<(u8, usize)> = Vec::new();
+    let mut pos = 0usize;
+    let mut fast_m = 0usize;
+    let mut fast_e = 0usize;
+    if m > 0 && n > 0 {
+        loop {
+            let ext = extend_exact_right(&q[pos..], &t[pos..]);
+            if ext > 0 {
+                push_op(&mut fast_ops, b'=', ext);
+                pos += ext;
+                fast_m += ext;
+            }
+            if pos == m || pos == n {
+                return PreparedTail {
+                    fast_ops,
+                    fast_pos: pos,
+                    fast_e,
+                    fast_m,
+                    rem_q: Vec::new(),
+                    rem_t: Vec::new(),
+                    z_drop,
+                };
+            }
+            if pos + 17 <= m && pos + 17 <= n && extend_exact_right(&q[pos + 1..], &t[pos + 1..]) >= 16 {
+                push_op(&mut fast_ops, b'X', 1);
+                pos += 1;
+                fast_e += 1;
+                continue;
+            }
+            break;
+        }
+    }
+    let rem_q = if pos < m && pos < n {
+        q[pos..].to_vec()
+    } else {
+        Vec::new()
+    };
+    let rem_t = if !rem_q.is_empty() {
+        t[pos..].to_vec()
+    } else {
+        Vec::new()
+    };
+    PreparedTail {
+        fast_ops,
+        fast_pos: pos,
+        fast_e,
+        fast_m,
+        rem_q,
+        rem_t,
+        z_drop,
+    }
+}
+
+/// Apply a pre-peeled tail using precomputed GPU `BatchTailOutput` (or exact CPU fallback).
+/// Returns `(q_used, t_used, edit_dist, matches)`.
+fn apply_prepared_tail(
+    pt: &PreparedTail,
+    gpu_res: Option<&crate::gpu::BatchTailOutput>,
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) -> (usize, usize, usize, usize) {
+    for &(op, len) in &pt.fast_ops {
+        push_op(out_ops, op, len);
+    }
+    if pt.rem_q.is_empty() || pt.rem_t.is_empty() {
+        return (pt.fast_pos, pt.fast_pos, pt.fast_e, pt.fast_m);
+    }
+    if let Some(res) = gpu_res {
+        if !res.fallback_cpu {
+            for &(op, len) in &res.ops {
+                push_op(out_ops, op, len);
+            }
+            return (
+                pt.fast_pos + res.q_used,
+                pt.fast_pos + res.t_used,
+                pt.fast_e + res.edits,
+                pt.fast_m + res.matches,
+            );
+        }
+    }
+    let saved_len = out_ops.len();
+    let saved_last = out_ops.last().copied();
+    let pad_lo = dp.score.tail_pad;
+    let pad_hi = dp.score.tail_max_pad;
+    let (qu, tu, ed, ma, hit_wall) =
+        affine_extend_tail_dp(&pt.rem_q, &pt.rem_t, pt.z_drop, pad_lo, dp, out_ops);
+    if hit_wall && pt.rem_q.len() > pad_lo as usize {
+        out_ops.truncate(saved_len);
+        if let Some(last) = saved_last {
+            if let Some(cur_last) = out_ops.last_mut() {
+                *cur_last = last;
+            }
+        }
+        let (qu2, tu2, ed2, ma2, _) =
+            affine_extend_tail_dp(&pt.rem_q, &pt.rem_t, pt.z_drop, pad_hi, dp, out_ops);
+        return (
+            pt.fast_pos + qu2,
+            pt.fast_pos + tu2,
+            pt.fast_e + ed2,
+            pt.fast_m + ma2,
+        );
+    }
+    (
+        pt.fast_pos + qu,
+        pt.fast_pos + tu,
+        pt.fast_e + ed,
+        pt.fast_m + ma,
+    )
+}
+
 /// Zero-allocation Semi-Global Z-Drop Banded Affine-Gap Tail Extension (`+2, -4, -6, -1`).
 /// Fast-paths 64-bit exact matches + isolated SNPs in O(1) ns, then runs tight adaptive banded
 /// Gotoh DP (`pad = 24`, widening to `pad = 160` ONLY if an SV indel touches the band wall).
@@ -992,6 +1264,58 @@ fn affine_extend_tail(
     (pos + qu, pos + tu, fast_e + ed, fast_m + ma)
 }
 
+/// Whether a projected alignment is clean enough to accept without a GRCh38 verification pass.
+/// Normal 15-25 kb polymorphic reads routinely carry 25-45 real SNPs (<0.4% vs GRCh38), whereas
+/// donor-walk paralog teleports inject >45 (>=0.4%) or >65 excess substitutions, >256 bp of
+/// surjection clipping, or non-positive linear alignment scores.
+#[inline]
+fn is_proj_clean(
+    win_hap: usize,
+    excess_sub_x: usize,
+    aligned_qlen: usize,
+    surject_clipped_q: usize,
+    aln_score: i32,
+) -> bool {
+    if win_hap == 0 {
+        return true;
+    }
+    let excess_x_ok =
+        excess_sub_x <= 45 || (excess_sub_x <= 65 && excess_sub_x * 250 < aligned_qlen.max(1));
+    excess_x_ok && surject_clipped_q <= 256 && aln_score > 0
+}
+
+/// Whether a chain warrants symmetric 2,500 bp tail extension (anchored chains or substantial
+/// low-multiplicity segmental-duplication paralog chains, excluding pure alpha-satellite arrays).
+#[inline]
+fn is_substantial_chain(best: &Chain, qlen: usize) -> bool {
+    if best.unique_anchors > 0 {
+        return true;
+    }
+    let chain_q_span = best.q_end.saturating_sub(best.q_start) as usize;
+    let low_mult_anchors = best.anchors.iter().filter(|a| a.multiplicity <= 8).count();
+    low_mult_anchors >= 4 && best.anchors.len() >= 8 && chain_q_span * 2 >= qlen
+}
+
+/// Build deduplicated candidate haplotype list (`top_haps[0..6]` + guaranteed linear ref `hap 0`).
+#[inline]
+fn build_hap_candidates(best: &Chain) -> ([u16; 7], usize) {
+    let mut candidates = [0u16; 7];
+    let mut n_cand = 0usize;
+    for i in 0..(best.num_top_haps as usize).min(6) {
+        let h = best.top_haps[i];
+        if !candidates[..n_cand].contains(&h) {
+            candidates[n_cand] = h;
+            n_cand += 1;
+        }
+    }
+    if !candidates[..n_cand].contains(&0) {
+        candidates[n_cand] = 0;
+        n_cand += 1;
+    }
+    (candidates, n_cand)
+}
+
+
 /// Align a read using its top chain (plus second-best chain score for MAPQ calibration).
 /// Tries top-ranked allele-specific haplotypes with validated forward contig windows (falling back
 /// seamlessly to GRCh38 `hap 0` if a multi-contig assembly has a contig break or reversed contig).
@@ -1015,19 +1339,7 @@ pub fn extend_and_format(
     };
 
     // Build deduplicated candidate list: top_haps[0..num_top_haps] + guaranteed GRCh38 (hap 0)
-    let mut candidates = [0u16; 7];
-    let mut n_cand = 0usize;
-    for i in 0..(best.num_top_haps as usize).min(6) {
-        let h = best.top_haps[i];
-        if !candidates[..n_cand].contains(&h) {
-            candidates[n_cand] = h;
-            n_cand += 1;
-        }
-    }
-    if !candidates[..n_cand].contains(&0) {
-        candidates[n_cand] = 0;
-        n_cand += 1;
-    }
+    let (candidates, n_cand) = build_hap_candidates(best);
 
     let max_nonref_dp = if best.unique_anchors == 0 { 1usize } else { 2usize };
     let mut tried_nonref = 0usize;
@@ -1062,14 +1374,34 @@ pub fn extend_and_format(
                 tried_nonref += 1;
             }
             // Accept immediately if we got high-identity full-length exact-block alignment
-            let cov_ok = (aln.q_end - aln.q_start) * 10 >= qlen * 8;
+            // AND (if on a non-reference haplotype) GRCh38 projection did not inject excessive
+            // non-SV edits (paralog teleportation / collapsed bubble guard). Normal 15-25 kb
+            // polymorphic reads routinely carry 25-45 real SNPs (<0.4% vs GRCh38).
+            let aligned_qlen = (aln.q_end - aln.q_start).max(1);
+            let cov_ok = aligned_qlen * 10 >= qlen * 8;
             let id_ok = aln.num_matches * 10 >= aln.block_len * 9;
-            if cov_ok && id_ok {
+            let excess_sub_x = aln.ref_sub_x.saturating_sub(aln.hap_sub_x);
+            let proj_clean = is_proj_clean(
+                win_hap,
+                excess_sub_x,
+                aligned_qlen,
+                aln.surject_clipped_q,
+                aln.aln_score,
+            );
+            if cov_ok && id_ok && proj_clean {
                 return Some(aln);
+            }
+            // If a donor walk already achieved full-length >=90%-identity alignment and only
+            // tripped the projection guard, skip retrying a 2nd donor walk and verify directly
+            // against GRCh38 (`hap 0`).
+            if win_hap != 0 && cov_ok && id_ok && !proj_clean {
+                tried_nonref = max_nonref_dp;
             }
             let better = match &best_aln {
                 None => true,
-                Some(prev) => aln.num_matches > prev.num_matches,
+                Some(prev) => {
+                    (aln.rank_score(), aln.aln_score) > (prev.rank_score(), prev.aln_score)
+                }
             };
             if better {
                 best_aln = Some(aln);
@@ -1087,18 +1419,18 @@ pub fn extend_and_format(
     None
 }
 
-fn extend_on_hap(
+/// Extract haplotype target window into `scratch.target_buf` and compute collinear non-overlapping
+/// exact anchor blocks (`merged`). Returns `(win_start, merged)` on success.
+fn prepare_hap_window(
     idx: &TagIndex,
-    q_name: &str,
     query: &[u8],
     qlen: usize,
     best: &Chain,
-    second_best_score: i32,
     win_hap: usize,
     h_lo: u32,
     h_hi: u32,
     scratch: &mut ExtendScratch,
-) -> Option<Alignment> {
+) -> Option<(u32, Vec<(usize, usize, usize)>)> {
     let hlen = idx.graph.hap_len(win_hap);
     let max_window = (qlen as u32).saturating_mul(3).saturating_add(32_768);
 
@@ -1205,7 +1537,6 @@ fn extend_on_hap(
             let qej = qsj + lenj;
             let tej = tsj + lenj;
             if qsi < qej || tsi < tej {
-                // Allow small overlap trim if nearly collinear
                 let ov_q = qej.saturating_sub(qsi);
                 let ov_t = tej.saturating_sub(tsi);
                 let ov = ov_q.max(ov_t);
@@ -1274,6 +1605,98 @@ fn extend_on_hap(
             merged.push((qs, ts, len));
         }
     }
+    if merged.is_empty() {
+        return None;
+    }
+    Some((win_start, merged))
+}
+
+fn extend_on_hap(
+    idx: &TagIndex,
+    q_name: &str,
+    query: &[u8],
+    qlen: usize,
+    best: &Chain,
+    second_best_score: i32,
+    win_hap: usize,
+    h_lo: u32,
+    h_hi: u32,
+    scratch: &mut ExtendScratch,
+) -> Option<Alignment> {
+    let (win_start, merged) =
+        prepare_hap_window(idx, query, qlen, best, win_hap, h_lo, h_hi, scratch)?;
+
+    // Optional single-chain GPU fallback for rare chains outside the 2-phase batcher (only >=256 bp).
+    let mut gpu_gap_slots: Vec<Option<(usize, usize, usize)>> = Vec::new();
+    let mut gpu_gap_results: Vec<crate::gpu::BatchGotohOutput> = Vec::new();
+    if scratch.dp.two_piece && merged.len() > 1 {
+        if let Some(broker) = scratch.gpu_broker.as_ref() {
+            let target = &scratch.target_buf;
+            let mut gpu_pairs: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+            let mut slots: Vec<Option<(usize, usize, usize)>> = vec![None; merged.len()];
+            let mut scan_qe = merged[0].0;
+            let mut scan_te = merged[0].1;
+            for (bi, &(qs, ts, len)) in merged.iter().enumerate() {
+                if bi > 0 {
+                    let gq = &query[scan_qe..qs];
+                    let gt = &target[scan_te..ts];
+                    if let Some((pl, sl)) = peel_and_check_gpu_gotoh(gq, gt, 64) {
+                        let qm = &gq[pl..gq.len() - sl];
+                        let rm = &gt[pl..gt.len() - sl];
+                        if qm.len().max(rm.len()) >= 64 {
+                            let idx_out = gpu_pairs.len();
+                            gpu_pairs.push((qm.to_vec(), rm.to_vec()));
+                            slots[bi] = Some((idx_out, pl, sl));
+                        }
+                    }
+                }
+                scan_qe = qs + len;
+                scan_te = ts + len;
+            }
+            if !gpu_pairs.is_empty() {
+                if let Ok(res) = broker.solve(gpu_pairs) {
+                    gpu_gap_slots = slots;
+                    gpu_gap_results = res;
+                }
+            }
+        }
+    }
+
+    finish_hap_ext(
+        idx,
+        q_name,
+        query,
+        qlen,
+        best,
+        second_best_score,
+        win_hap,
+        win_start,
+        &merged,
+        &gpu_gap_slots,
+        &gpu_gap_results,
+        scratch,
+    )
+}
+
+/// Complete haplotype alignment, surjection, polishing, MD tag, and MAPQ using `scratch.target_buf`
+/// and optional precomputed GPU interior gap CIGARs (shared single source of truth for CPU & GPU).
+#[allow(clippy::too_many_arguments)]
+fn finish_hap_ext(
+    idx: &TagIndex,
+    q_name: &str,
+    query: &[u8],
+    qlen: usize,
+    best: &Chain,
+    second_best_score: i32,
+    win_hap: usize,
+    win_start: u32,
+    merged: &[(usize, usize, usize)],
+    gpu_gap_slots: &[Option<(usize, usize, usize)>],
+    gpu_gap_results: &[crate::gpu::BatchGotohOutput],
+    scratch: &mut ExtendScratch,
+) -> Option<Alignment> {
+    let hlen = idx.graph.hap_len(win_hap);
+    let tlen = scratch.target_buf.len();
 
     // 3. Stitch merged exact blocks with Zero-Allocation Banded Affine-Gap Gotoh DP!
     scratch.ops.clear();
@@ -1284,12 +1707,10 @@ fn extend_on_hap(
     let first_t = merged[0].1;
     let mut aln_q_start = first_q;
     let mut aln_t_start = first_t;
-    // Speed-strict tail extension (strictly faster than v2.0.0 on all reads):
-    // - Zero-unique-anchor chains: only extend <= 512 bp (zero satellite DP blowup)
-    // - Anchored chains: only extend <= 2,500 bp with z_drop=300, t_pad<=256
-    let tail_max = if best.unique_anchors == 0 { 512 } else { 2500 };
-    let tail_zdrop = if best.unique_anchors == 0 { 200 } else { 300 };
-    let tail_pad_cap = if best.unique_anchors == 0 { 128 } else { 256 };
+    let substantial_chain = is_substantial_chain(best, qlen);
+    let tail_max = if substantial_chain { 2500 } else { 512 };
+    let tail_zdrop = if substantial_chain { 300 } else { 200 };
+    let tail_pad_cap = if substantial_chain { 256 } else { 128 };
 
     // Left tail extension
     if first_q > 0 && first_q <= tail_max && first_t > 0 {
@@ -1298,7 +1719,9 @@ fn extend_on_hap(
         scratch.rev_q_buf.clear();
         scratch.rev_q_buf.extend(query[..first_q].iter().rev().copied());
         scratch.rev_t_buf.clear();
-        scratch.rev_t_buf.extend(target[t_lo..first_t].iter().rev().copied());
+        scratch
+            .rev_t_buf
+            .extend(scratch.target_buf[t_lo..first_t].iter().rev().copied());
         scratch.tail_ops.clear();
         let (q_used, t_used, ed, m) = affine_extend_tail(
             &scratch.rev_q_buf,
@@ -1318,48 +1741,70 @@ fn extend_on_hap(
         }
     }
 
-    // Interior exact blocks + affine-gap micro/macro-gaps
     let mut prev_qe = first_q;
     let mut prev_te = first_t;
     for (bi, &(qs, ts, len)) in merged.iter().enumerate() {
         if bi > 0 {
-            let gq = &query[prev_qe..qs];
-            let gt = &target[prev_te..ts];
-            if let Some((ed, m)) = affine_align_global(gq, gt, &mut scratch.dp, &mut scratch.ops) {
-                total_edits += ed;
-                total_matches += m;
-            } else {
-                // Giant >2 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
-                let sl = extend_exact_left(gq, gt);
-                let pl = extend_exact_right(&gq[..gq.len() - sl], &gt[..gt.len() - sl]);
-                if pl > 0 {
-                    push_op(&mut scratch.ops, b'=', pl);
-                    total_matches += pl;
-                }
-                let qm = &gq[pl..gq.len() - sl];
-                let tm = &gt[pl..gt.len() - sl];
-                let common = qm.len().min(tm.len());
-                for (&a, &b) in qm[..common].iter().zip(tm[..common].iter()) {
-                    if a == b {
-                        push_op(&mut scratch.ops, b'=', 1);
-                        total_matches += 1;
-                    } else {
-                        push_op(&mut scratch.ops, b'X', 1);
-                        total_edits += 1;
+            let mut solved_on_gpu = false;
+            if let Some(Some((gi, pl, sl))) = gpu_gap_slots.get(bi).copied() {
+                if let Some(res) = gpu_gap_results.get(gi) {
+                    if res.final_cost != DP_INF && !res.ops.is_empty() {
+                        if pl > 0 {
+                            push_op(&mut scratch.ops, b'=', pl);
+                            total_matches += pl;
+                        }
+                        for &(op, l) in &res.ops {
+                            push_op(&mut scratch.ops, op, l);
+                        }
+                        total_edits += res.edits;
+                        total_matches += res.matches;
+                        if sl > 0 {
+                            push_op(&mut scratch.ops, b'=', sl);
+                            total_matches += sl;
+                        }
+                        solved_on_gpu = true;
                     }
                 }
-                if qm.len() > common {
-                    let ins = qm.len() - common;
-                    push_op(&mut scratch.ops, b'I', ins);
-                    total_edits += ins;
-                } else if tm.len() > common {
-                    let del = tm.len() - common;
-                    push_op(&mut scratch.ops, b'D', del);
-                    total_edits += del;
-                }
-                if sl > 0 {
-                    push_op(&mut scratch.ops, b'=', sl);
-                    total_matches += sl;
+            }
+            if !solved_on_gpu {
+                let gq = &query[prev_qe..qs];
+                let gt = &scratch.target_buf[prev_te..ts];
+                if let Some((ed, m)) = affine_align_global(gq, gt, &mut scratch.dp, &mut scratch.ops) {
+                    total_edits += ed;
+                    total_matches += m;
+                } else {
+                    // Giant >2 kb SV/bubble gap: peel exact suffix/prefix then emit exact base-by-base + I/D
+                    let sl = extend_exact_left(gq, gt);
+                    let pl = extend_exact_right(&gq[..gq.len() - sl], &gt[..gt.len() - sl]);
+                    if pl > 0 {
+                        push_op(&mut scratch.ops, b'=', pl);
+                        total_matches += pl;
+                    }
+                    let qm = &gq[pl..gq.len() - sl];
+                    let tm = &gt[pl..gt.len() - sl];
+                    let common = qm.len().min(tm.len());
+                    for (&a, &b) in qm[..common].iter().zip(tm[..common].iter()) {
+                        if a == b {
+                            push_op(&mut scratch.ops, b'=', 1);
+                            total_matches += 1;
+                        } else {
+                            push_op(&mut scratch.ops, b'X', 1);
+                            total_edits += 1;
+                        }
+                    }
+                    if qm.len() > common {
+                        let ins = qm.len() - common;
+                        push_op(&mut scratch.ops, b'I', ins);
+                        total_edits += ins;
+                    } else if tm.len() > common {
+                        let del = tm.len() - common;
+                        push_op(&mut scratch.ops, b'D', del);
+                        total_edits += del;
+                    }
+                    if sl > 0 {
+                        push_op(&mut scratch.ops, b'=', sl);
+                        total_matches += sl;
+                    }
                 }
             }
         }
@@ -1379,7 +1824,7 @@ fn extend_on_hap(
         let t_hi = (aln_t_end + rem_q + t_pad).min(tlen);
         let (q_used, t_used, ed, m) = affine_extend_tail(
             &query[aln_q_end..],
-            &target[aln_t_end..t_hi],
+            &scratch.target_buf[aln_t_end..t_hi],
             tail_zdrop,
             &mut scratch.dp,
             &mut scratch.ops,
@@ -1410,27 +1855,25 @@ fn extend_on_hap(
         aln_t_end - aln_t_start
     );
 
-    // Compute SV-tolerant affine score on the closest haplotype (zero reference bias for Top-2 paralog disambiguation!)
-    let hap_score = ops_affine_score(&scratch.ops);
+    // Compute SV-tolerant affine score on the closest haplotype using preset mismatch penalty
+    let x_cost = scratch.dp.score.x_cost;
+    let x_pen = (x_cost - 2).max(4) as i64;
+    let hap_score = ops_affine_score(&scratch.ops, x_pen);
     let hap_edit_dist = total_edits;
-    let mut non_sv_edits = 0usize;
+    let mut hap_non_sv_edits = 0usize;
+    let mut hap_sub_x = 0usize;
     for &(op, len) in scratch.ops.iter() {
         match op {
-            b'X' => non_sv_edits += len,
-            b'I' | b'D' if len < 30 => non_sv_edits += len,
+            b'X' => {
+                hap_non_sv_edits += len;
+                hap_sub_x += len;
+            }
+            b'I' | b'D' if len < 30 => hap_non_sv_edits += len,
             _ => {}
         }
     }
-    let sub_identity = total_matches as f64 / (total_matches + non_sv_edits).max(1) as f64;
-    let aligned_frac = (aln_q_end - aln_q_start) as f64 / qlen.max(1) as f64;
-    let mapq = compute_mapq(
-        best,
-        second_best_score,
-        sub_identity,
-        aligned_frac,
-        qlen,
-        scratch.dp.score.mq60_id,
-    );
+    let hap_sub_identity =
+        total_matches as f64 / (total_matches + hap_non_sv_edits).max(1) as f64;
 
     let hap_start = win_start + aln_t_start as u32;
     let hap_end = win_start + aln_t_end as u32;
@@ -1525,7 +1968,119 @@ fn extend_on_hap(
         None
     };
 
-    let aln_score = ops_affine_score(final_ops).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+    Some(build_alignment_from_ops(
+        idx,
+        q_name,
+        qlen,
+        best,
+        second_best_score,
+        win_hap,
+        hap_start,
+        hap_end,
+        aln_q_start,
+        aln_q_end,
+        final_q_start,
+        final_q_end,
+        ref_s,
+        ref_e,
+        ref_matches,
+        ref_edits,
+        hap_score,
+        hap_edit_dist,
+        hap_non_sv_edits,
+        hap_sub_x,
+        hap_sub_identity,
+        use_ref_ops,
+        final_ops,
+        md_tag,
+        scratch.dp.score,
+    ))
+}
+
+/// Shared single source of truth for scoring, MAPQ calibration, CIGAR formatting, and
+/// `Alignment` construction (used identically by CPU `finish_hap_ext` and GPU `eval_chains_all_cands_gpu`).
+#[allow(clippy::too_many_arguments)]
+fn build_alignment_from_ops(
+    idx: &TagIndex,
+    q_name: &str,
+    qlen: usize,
+    best: &Chain,
+    second_best_score: i32,
+    win_hap: usize,
+    hap_start: u32,
+    hap_end: u32,
+    aln_q_start: usize,
+    aln_q_end: usize,
+    final_q_start: usize,
+    final_q_end: usize,
+    ref_s: u32,
+    ref_e: u32,
+    ref_matches: usize,
+    ref_edits: usize,
+    hap_score: i64,
+    hap_edit_dist: usize,
+    mut hap_non_sv_edits: usize,
+    mut hap_sub_x: usize,
+    hap_sub_identity: f64,
+    use_ref_ops: bool,
+    final_ops: &[(u8, usize)],
+    md_tag: Option<String>,
+    score_params: ScoreParams,
+) -> Alignment {
+    let x_cost = score_params.x_cost;
+    let x_pen = (x_cost - 2).max(4) as i64;
+    let aln_score =
+        ops_affine_score(final_ops, x_pen).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+
+    let mut ref_non_sv_edits = 0usize;
+    let mut ref_sub_x = 0usize;
+    for &(op, len) in final_ops {
+        match op {
+            b'X' => {
+                ref_non_sv_edits += len;
+                ref_sub_x += len;
+            }
+            b'I' | b'D' if len < 30 => ref_non_sv_edits += len,
+            _ => {}
+        }
+    }
+    if !use_ref_ops {
+        hap_non_sv_edits = ref_non_sv_edits;
+        hap_sub_x = ref_sub_x;
+    }
+    let ref_sub_identity =
+        ref_matches as f64 / (ref_matches + ref_non_sv_edits).max(1) as f64;
+    let hap_aligned_frac = (aln_q_end - aln_q_start) as f64 / qlen.max(1) as f64;
+    let final_aligned_frac = (final_q_end - final_q_start) as f64 / qlen.max(1) as f64;
+    let chain_ratio = if second_best_score <= 0 {
+        1.0
+    } else {
+        ((best.score - second_best_score).max(0) as f64) / (best.score.max(1) as f64)
+    };
+    let unique_high_hap = best.unique_anchors >= 4
+        && chain_ratio >= 0.85
+        && hap_sub_identity >= score_params.mq60_id
+        && hap_aligned_frac >= 0.50
+        && aln_score > 0;
+    let eff_identity = if unique_high_hap {
+        hap_sub_identity
+    } else {
+        hap_sub_identity.min(ref_sub_identity)
+    };
+    let mut mapq = compute_mapq(
+        best,
+        second_best_score,
+        eff_identity,
+        final_aligned_frac,
+        qlen,
+        score_params.mq60_id,
+    );
+    if unique_high_hap && final_aligned_frac < 0.50 {
+        mapq = mapq.min(30);
+    }
+    if aln_score <= 0 {
+        mapq = 0;
+    }
 
     let (orig_qs, orig_qe) = if best.is_rev {
         (qlen - final_q_end, qlen - final_q_start)
@@ -1543,7 +2098,10 @@ fn extend_on_hap(
         let _ = write!(cigar, "{}{}", len, op as char);
     }
 
-    Some(Alignment {
+    let surject_clipped_q =
+        (aln_q_end - aln_q_start).saturating_sub(final_q_end - final_q_start);
+
+    Alignment {
         q_name: q_name.to_string(),
         q_len: qlen,
         q_start: orig_qs,
@@ -1557,6 +2115,12 @@ fn extend_on_hap(
         block_len,
         edit_dist: ref_edits,
         hap_edit_dist,
+        hap_non_sv_edits,
+        ref_non_sv_edits,
+        hap_sub_x,
+        ref_sub_x,
+        surject_clipped_q,
+        x_cost,
         hap_score,
         aln_score,
         mapq,
@@ -1567,7 +2131,887 @@ fn extend_on_hap(
         md_tag,
         left_clip: final_q_start,
         right_clip: qlen - final_q_end,
-    })
+    }
+}
+
+/// Emit exact base-by-base + I/D fallback for giant >2 kb interior gaps exceeding DP budget.
+fn emit_giant_interior_gap(
+    gq: &[u8],
+    gt: &[u8],
+    out_ops: &mut Vec<(u8, usize)>,
+) -> (usize, usize) {
+    let mut edits = 0usize;
+    let mut matches = 0usize;
+    let sl = extend_exact_left(gq, gt);
+    let pl = extend_exact_right(&gq[..gq.len() - sl], &gt[..gt.len() - sl]);
+    if pl > 0 {
+        push_op(out_ops, b'=', pl);
+        matches += pl;
+    }
+    let qm = &gq[pl..gq.len() - sl];
+    let tm = &gt[pl..gt.len() - sl];
+    let common = qm.len().min(tm.len());
+    for (&a, &b) in qm[..common].iter().zip(tm[..common].iter()) {
+        if a == b {
+            push_op(out_ops, b'=', 1);
+            matches += 1;
+        } else {
+            push_op(out_ops, b'X', 1);
+            edits += 1;
+        }
+    }
+    if qm.len() > common {
+        let ins = qm.len() - common;
+        push_op(out_ops, b'I', ins);
+        edits += ins;
+    } else if tm.len() > common {
+        let del = tm.len() - common;
+        push_op(out_ops, b'D', del);
+        edits += del;
+    }
+    if sl > 0 {
+        push_op(out_ops, b'=', sl);
+        matches += sl;
+    }
+    (edits, matches)
+}
+
+/// One chain evaluation job submitted to the Option A++ All-DP-on-GPU cross-read batch evaluator.
+pub struct ChainEvalJob<'a> {
+    pub idx: &'a TagIndex,
+    pub q_name: &'a str,
+    pub read_ascii: &'a [u8],
+    pub best: &'a Chain,
+    pub second_best_score: i32,
+}
+
+/// Option A++ All-DP-on-GPU cross-read chain evaluator:
+/// Offloads EVERY DP hotspot — interior gaps (`12..=2048 bp`, `band_w <= 2177`), left/right
+/// haplotype Z-drop tails, surjection bubbles + leading/trailing tails, and post-surjection
+/// `polish_ref_ops` dirty clusters — across ALL candidate haplotypes (`cand_0`, `cand_1`,
+/// `hap 0`) in giant SM-saturating GPU launches, with 100% bit-exact `extend_and_format` parity.
+pub fn eval_chains_all_cands_gpu(
+    jobs: &[ChainEvalJob<'_>],
+    two_piece: bool,
+    score_params: ScoreParams,
+    polish: bool,
+    emit_md: bool,
+    broker: &crate::gpu::GpuGotohBroker,
+) -> std::io::Result<Vec<Option<Alignment>>> {
+    use rayon::prelude::*;
+
+    if jobs.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    struct ChainEvalState {
+        candidates: [u16; 7],
+        n_cand: usize,
+        next_cand: usize,
+        max_nonref_dp: usize,
+        tried_nonref: usize,
+        best_aln: Option<Alignment>,
+        done: bool,
+        query_rc: Option<Vec<u8>>,
+    }
+
+    struct PreparedHapStep {
+        win_hap: usize,
+        win_start: u32,
+        target_buf: Vec<u8>,
+        merged: Vec<(usize, usize, usize)>,
+        gpu_gap_slots: Vec<Option<(usize, usize, usize)>>,
+        gpu_gap_ranges: Vec<(usize, usize, usize, usize)>,
+        left_tail: Option<PreparedTail>,
+        right_tail: Option<PreparedTail>,
+    }
+
+    struct HapStitchedStep {
+        win_hap: usize,
+        hap_start: u32,
+        hap_end: u32,
+        aln_q_start: usize,
+        aln_q_end: usize,
+        aln_t_start: usize,
+        aln_t_end: usize,
+        total_matches: usize,
+        total_edits: usize,
+        hap_score: i64,
+        hap_edit_dist: usize,
+        hap_non_sv_edits: usize,
+        hap_sub_x: usize,
+        hap_sub_identity: f64,
+        ops: Vec<(u8, usize)>,
+        target_buf: Vec<u8>,
+        surject: Option<PreparedSurject>,
+    }
+
+    struct PrePolishStep {
+        win_hap: usize,
+        hap_start: u32,
+        hap_end: u32,
+        aln_q_start: usize,
+        aln_q_end: usize,
+        aln_t_start: usize,
+        aln_t_end: usize,
+        final_q_start: usize,
+        final_q_end: usize,
+        ref_s: u32,
+        ref_e: u32,
+        ref_matches: usize,
+        ref_edits: usize,
+        hap_score: i64,
+        hap_edit_dist: usize,
+        hap_non_sv_edits: usize,
+        hap_sub_x: usize,
+        hap_sub_identity: f64,
+        use_ref_ops: bool,
+        cur_ops: Vec<(u8, usize)>,
+        target_buf: Vec<u8>,
+        ref_slice: Option<Vec<u8>>,
+        prepared_polish: Option<PreparedPolish>,
+    }
+
+    let n_jobs = jobs.len();
+    let mut states: Vec<ChainEvalState> = jobs
+        .iter()
+        .map(|job| {
+            let (candidates, n_cand) = build_hap_candidates(job.best);
+            let max_nonref_dp = if job.best.unique_anchors == 0 {
+                1usize
+            } else {
+                2usize
+            };
+            ChainEvalState {
+                candidates,
+                n_cand,
+                next_cand: 0,
+                max_nonref_dp,
+                tried_nonref: 0,
+                best_aln: None,
+                done: false,
+                query_rc: None,
+            }
+        })
+        .collect();
+
+    loop {
+        // =====================================================================
+        // Step 1A (Parallel CPU): prepare next viable candidate window, interior
+        // GPU gap slices (12..=2048 bp, band<=2177), and pre-peeled haplotype tails
+        // =====================================================================
+        let step1: Vec<Option<PreparedHapStep>> = states
+            .par_iter_mut()
+            .enumerate()
+            .map_init(
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
+                    es
+                },
+                |scratch, (si, st)| {
+                    if st.done {
+                        return None;
+                    }
+                    let job = &jobs[si];
+                    let qlen = job.read_ascii.len();
+                    if job.best.is_rev && st.query_rc.is_none() {
+                        st.query_rc = Some(revcomp_ascii(job.read_ascii));
+                    }
+                    let query: &[u8] = match st.query_rc.as_deref() {
+                        Some(rc) => rc,
+                        None => job.read_ascii,
+                    };
+
+                    while st.next_cand < st.n_cand {
+                        let cand_idx = st.next_cand;
+                        st.next_cand += 1;
+                        let win_hap = st.candidates[cand_idx] as usize;
+                        if win_hap != 0 && st.tried_nonref >= st.max_nonref_dp {
+                            continue;
+                        }
+                        let Some((h_lo, h_hi, is_contig_rev)) = job
+                            .idx
+                            .graph
+                            .approx_ref_to_hap_window(win_hap, job.best.ref_start, job.best.ref_end)
+                        else {
+                            continue;
+                        };
+                        if is_contig_rev && win_hap != 0 {
+                            continue;
+                        }
+                        if let Some((win_start, merged)) = prepare_hap_window(
+                            job.idx, query, qlen, job.best, win_hap, h_lo, h_hi, scratch,
+                        ) {
+                            let target_buf = std::mem::take(&mut scratch.target_buf);
+                            let tlen = target_buf.len();
+                            let mut gpu_gap_slots: Vec<Option<(usize, usize, usize)>> = Vec::new();
+                            let mut gpu_gap_ranges: Vec<(usize, usize, usize, usize)> = Vec::new();
+                            if two_piece && merged.len() > 1 {
+                                gpu_gap_slots.resize(merged.len(), None);
+                                let mut scan_qe = merged[0].0;
+                                let mut scan_te = merged[0].1;
+                                for (bi, &(qs, ts, len)) in merged.iter().enumerate() {
+                                    if bi > 0 {
+                                        let gq = &query[scan_qe..qs];
+                                        let gt = &target_buf[scan_te..ts];
+                                        if let Some((pl, sl)) =
+                                            peel_and_check_gpu_gotoh(gq, gt, 64)
+                                        {
+                                            let idx_out = gpu_gap_ranges.len();
+                                            gpu_gap_ranges.push((
+                                                scan_qe + pl,
+                                                qs - sl,
+                                                scan_te + pl,
+                                                ts - sl,
+                                            ));
+                                            gpu_gap_slots[bi] = Some((idx_out, pl, sl));
+                                        }
+                                    }
+                                    scan_qe = qs + len;
+                                    scan_te = ts + len;
+                                }
+                            }
+
+                            let substantial_chain = is_substantial_chain(job.best, qlen);
+                            let tail_max = if substantial_chain { 2500 } else { 512 };
+                            let tail_zdrop = if substantial_chain { 300 } else { 200 };
+                            let tail_pad_cap = if substantial_chain { 256 } else { 128 };
+
+                            let first_q = merged[0].0;
+                            let first_t = merged[0].1;
+                            let left_tail = if first_q > 0 && first_q <= tail_max && first_t > 0 {
+                                let t_pad = ((first_q / 12) + 96).min(tail_pad_cap);
+                                let t_lo = first_t.saturating_sub(first_q + t_pad);
+                                scratch.rev_q_buf.clear();
+                                scratch
+                                    .rev_q_buf
+                                    .extend(query[..first_q].iter().rev().copied());
+                                scratch.rev_t_buf.clear();
+                                scratch
+                                    .rev_t_buf
+                                    .extend(target_buf[t_lo..first_t].iter().rev().copied());
+                                Some(prepare_tail_fast(
+                                    &scratch.rev_q_buf,
+                                    &scratch.rev_t_buf,
+                                    tail_zdrop,
+                                ))
+                            } else {
+                                None
+                            };
+
+                            let last_b = *merged.last().unwrap();
+                            let end_q = last_b.0 + last_b.2;
+                            let end_t = last_b.1 + last_b.2;
+                            let rem_q = qlen - end_q;
+                            let right_tail = if rem_q > 0 && rem_q <= tail_max && end_t < tlen {
+                                let t_pad = ((rem_q / 12) + 96).min(tail_pad_cap);
+                                let t_hi = (end_t + rem_q + t_pad).min(tlen);
+                                Some(prepare_tail_fast(
+                                    &query[end_q..],
+                                    &target_buf[end_t..t_hi],
+                                    tail_zdrop,
+                                ))
+                            } else {
+                                None
+                            };
+
+                            return Some(PreparedHapStep {
+                                win_hap,
+                                win_start,
+                                target_buf,
+                                merged,
+                                gpu_gap_slots,
+                                gpu_gap_ranges,
+                                left_tail,
+                                right_tail,
+                            });
+                        }
+                    }
+                    st.done = true;
+                    None
+                },
+            )
+            .collect();
+
+        if !step1.iter().any(|s| s.is_some()) {
+            break;
+        }
+
+        // =====================================================================
+        // Step 1B (GPU Batch): solve ALL interior gaps + ALL haplotype Z-drop tails
+        // =====================================================================
+        let mut flat_gaps: Vec<(&[u8], &[u8])> = Vec::with_capacity(n_jobs * 4);
+        let mut gap_ranges: Vec<(usize, usize)> = Vec::with_capacity(n_jobs);
+        let mut flat_tails: Vec<(&[u8], &[u8], i32)> = Vec::with_capacity(n_jobs);
+        let mut tail_idxs: Vec<(Option<usize>, Option<usize>)> = Vec::with_capacity(n_jobs);
+
+        for (si, s1_opt) in step1.iter().enumerate() {
+            let gs = flat_gaps.len();
+            let mut lt_i = None;
+            let mut rt_i = None;
+            if let Some(s1) = s1_opt {
+                let query: &[u8] = match states[si].query_rc.as_deref() {
+                    Some(rc) => rc,
+                    None => jobs[si].read_ascii,
+                };
+                for &(ql, qh, tl, th) in &s1.gpu_gap_ranges {
+                    flat_gaps.push((&query[ql..qh], &s1.target_buf[tl..th]));
+                }
+                if let Some(ref lt) = s1.left_tail {
+                    if !lt.rem_q.is_empty() && !lt.rem_t.is_empty() {
+                        lt_i = Some(flat_tails.len());
+                        flat_tails.push((lt.rem_q.as_slice(), lt.rem_t.as_slice(), lt.z_drop));
+                    }
+                }
+                if let Some(ref rt) = s1.right_tail {
+                    if !rt.rem_q.is_empty() && !rt.rem_t.is_empty() {
+                        rt_i = Some(flat_tails.len());
+                        flat_tails.push((rt.rem_q.as_slice(), rt.rem_t.as_slice(), rt.z_drop));
+                    }
+                }
+            }
+            gap_ranges.push((gs, flat_gaps.len()));
+            tail_idxs.push((lt_i, rt_i));
+        }
+
+        let gap_out = broker.solve_direct(&flat_gaps)?;
+        let tail_out = broker.solve_tails_direct(&flat_tails)?;
+        drop(flat_gaps);
+        drop(flat_tails);
+
+        // =====================================================================
+        // Step 2A (Parallel CPU): stitch haplotype CIGAR + collect surjection bubbles/tails
+        // =====================================================================
+        let x_pen = (score_params.x_cost - 2).max(4) as i64;
+        let step2: Vec<Option<HapStitchedStep>> = step1
+            .into_par_iter()
+            .enumerate()
+            .map_init(
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
+                    es
+                },
+                |scratch, (si, s1_opt)| {
+                    let s1 = s1_opt?;
+                    let job = &jobs[si];
+                    let qlen = job.read_ascii.len();
+                    let query: &[u8] = match states[si].query_rc.as_deref() {
+                        Some(rc) => rc,
+                        None => job.read_ascii,
+                    };
+                    let (gs, ge) = gap_ranges[si];
+                    let g_res = &gap_out[gs..ge];
+                    let (lt_i, rt_i) = tail_idxs[si];
+
+                    scratch.ops.clear();
+                    let mut total_matches = 0usize;
+                    let mut total_edits = 0usize;
+
+                    let first_q = s1.merged[0].0;
+                    let first_t = s1.merged[0].1;
+                    let mut aln_q_start = first_q;
+                    let mut aln_t_start = first_t;
+
+                    if let Some(ref lt) = s1.left_tail {
+                        scratch.tail_ops.clear();
+                        let lt_gpu = lt_i.map(|k| &tail_out[k]);
+                        let (q_used, t_used, ed, m) = apply_prepared_tail(
+                            lt,
+                            lt_gpu,
+                            &mut scratch.dp,
+                            &mut scratch.tail_ops,
+                        );
+                        if q_used > 0 {
+                            for &(op, len) in scratch.tail_ops.iter().rev() {
+                                push_op(&mut scratch.ops, op, len);
+                            }
+                            aln_q_start = first_q - q_used;
+                            aln_t_start = first_t - t_used;
+                            total_edits += ed;
+                            total_matches += m;
+                        }
+                    }
+
+                    let mut prev_qe = first_q;
+                    let mut prev_te = first_t;
+                    for (bi, &(qs, ts, len)) in s1.merged.iter().enumerate() {
+                        if bi > 0 {
+                            let mut solved_on_gpu = false;
+                            if let Some(Some((gi, pl, sl))) = s1.gpu_gap_slots.get(bi).copied() {
+                                if let Some(res) = g_res.get(gi) {
+                                    if res.final_cost != DP_INF && !res.ops.is_empty() {
+                                        if pl > 0 {
+                                            push_op(&mut scratch.ops, b'=', pl);
+                                            total_matches += pl;
+                                        }
+                                        for &(op, l) in &res.ops {
+                                            push_op(&mut scratch.ops, op, l);
+                                        }
+                                        total_edits += res.edits;
+                                        total_matches += res.matches;
+                                        if sl > 0 {
+                                            push_op(&mut scratch.ops, b'=', sl);
+                                            total_matches += sl;
+                                        }
+                                        solved_on_gpu = true;
+                                    }
+                                }
+                            }
+                            if !solved_on_gpu {
+                                let gq = &query[prev_qe..qs];
+                                let gt = &s1.target_buf[prev_te..ts];
+                                if let Some((ed, m)) =
+                                    affine_align_global(gq, gt, &mut scratch.dp, &mut scratch.ops)
+                                {
+                                    total_edits += ed;
+                                    total_matches += m;
+                                } else {
+                                    let (ed, m) =
+                                        emit_giant_interior_gap(gq, gt, &mut scratch.ops);
+                                    total_edits += ed;
+                                    total_matches += m;
+                                }
+                            }
+                        }
+                        push_op(&mut scratch.ops, b'=', len);
+                        total_matches += len;
+                        prev_qe = qs + len;
+                        prev_te = ts + len;
+                    }
+
+                    let mut aln_q_end = prev_qe;
+                    let mut aln_t_end = prev_te;
+                    if let Some(ref rt) = s1.right_tail {
+                        let rt_gpu = rt_i.map(|k| &tail_out[k]);
+                        let (q_used, t_used, ed, m) =
+                            apply_prepared_tail(rt, rt_gpu, &mut scratch.dp, &mut scratch.ops);
+                        aln_q_end += q_used;
+                        aln_t_end += t_used;
+                        total_edits += ed;
+                        total_matches += m;
+                    }
+
+                    let hap_score = ops_affine_score(&scratch.ops, x_pen);
+                    let hap_edit_dist = total_edits;
+                    let mut hap_non_sv_edits = 0usize;
+                    let mut hap_sub_x = 0usize;
+                    for &(op, len) in scratch.ops.iter() {
+                        match op {
+                            b'X' => {
+                                hap_non_sv_edits += len;
+                                hap_sub_x += len;
+                            }
+                            b'I' | b'D' if len < 30 => hap_non_sv_edits += len,
+                            _ => {}
+                        }
+                    }
+                    let hap_sub_identity =
+                        total_matches as f64 / (total_matches + hap_non_sv_edits).max(1) as f64;
+                    let hap_start = s1.win_start + aln_t_start as u32;
+                    let hap_end = s1.win_start + aln_t_end as u32;
+                    let hlen = job.idx.graph.hap_len(s1.win_hap);
+                    let hit_left_edge = aln_q_start > 0 && hap_start == s1.win_start;
+                    let hit_right_edge = aln_q_end < qlen && hap_end == hlen;
+
+                    if s1.win_hap == 0 {
+                        if hap_end <= hap_start || hap_end > job.idx.graph.ref_len {
+                            return None;
+                        }
+                        Some(HapStitchedStep {
+                            win_hap: 0,
+                            hap_start,
+                            hap_end,
+                            aln_q_start,
+                            aln_q_end,
+                            aln_t_start,
+                            aln_t_end,
+                            total_matches,
+                            total_edits,
+                            hap_score,
+                            hap_edit_dist,
+                            hap_non_sv_edits,
+                            hap_sub_x,
+                            hap_sub_identity,
+                            ops: std::mem::take(&mut scratch.ops),
+                            target_buf: s1.target_buf,
+                            surject: None,
+                        })
+                    } else {
+                        let ps = surject_collect_gpu(
+                            job.idx,
+                            s1.win_hap,
+                            hap_start,
+                            query,
+                            aln_q_start,
+                            aln_q_end,
+                            hit_left_edge,
+                            hit_right_edge,
+                            two_piece,
+                            scratch,
+                        )?;
+                        Some(HapStitchedStep {
+                            win_hap: s1.win_hap,
+                            hap_start,
+                            hap_end,
+                            aln_q_start,
+                            aln_q_end,
+                            aln_t_start,
+                            aln_t_end,
+                            total_matches,
+                            total_edits,
+                            hap_score,
+                            hap_edit_dist,
+                            hap_non_sv_edits,
+                            hap_sub_x,
+                            hap_sub_identity,
+                            ops: Vec::new(),
+                            target_buf: Vec::new(),
+                            surject: Some(ps),
+                        })
+                    }
+                },
+            )
+            .collect();
+
+        // =====================================================================
+        // Step 2B (GPU Batch): solve ALL surjection bubbles + ALL surjection tails
+        // =====================================================================
+        let mut flat_bubs: Vec<(&[u8], &[u8])> = Vec::with_capacity(n_jobs * 4);
+        let mut bub_ranges: Vec<(usize, usize)> = Vec::with_capacity(n_jobs);
+        let mut flat_stails: Vec<(&[u8], &[u8], i32)> = Vec::with_capacity(n_jobs / 4);
+        let mut stail_idxs: Vec<(Option<usize>, Option<usize>)> = Vec::with_capacity(n_jobs);
+
+        for s2_opt in &step2 {
+            let bs = flat_bubs.len();
+            let mut slt_i = None;
+            let mut stt_i = None;
+            if let Some(s2) = s2_opt {
+                if let Some(ref ps) = s2.surject {
+                    for b in &ps.bubbles {
+                        flat_bubs.push((b.q_sub.as_slice(), b.r_sub.as_slice()));
+                    }
+                    if let Some(ref lt) = ps.lead_tail {
+                        if !lt.rem_q.is_empty() && !lt.rem_t.is_empty() {
+                            slt_i = Some(flat_stails.len());
+                            flat_stails.push((lt.rem_q.as_slice(), lt.rem_t.as_slice(), lt.z_drop));
+                        }
+                    }
+                    if let Some(ref tt) = ps.trail_tail {
+                        if !tt.rem_q.is_empty() && !tt.rem_t.is_empty() {
+                            stt_i = Some(flat_stails.len());
+                            flat_stails.push((tt.rem_q.as_slice(), tt.rem_t.as_slice(), tt.z_drop));
+                        }
+                    }
+                }
+            }
+            bub_ranges.push((bs, flat_bubs.len()));
+            stail_idxs.push((slt_i, stt_i));
+        }
+
+        let bub_out = broker.solve_direct(&flat_bubs)?;
+        let stail_out = broker.solve_tails_direct(&flat_stails)?;
+        drop(flat_bubs);
+        drop(flat_stails);
+
+        // =====================================================================
+        // Step 3A (Parallel CPU): finish surjection + collect `polish_ref_ops` clusters
+        // =====================================================================
+        let step3: Vec<Option<PrePolishStep>> = step2
+            .into_par_iter()
+            .enumerate()
+            .map_init(
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
+                    es
+                },
+                |scratch, (si, s2_opt)| {
+                    let s2 = s2_opt?;
+                    let job = &jobs[si];
+                    let query: &[u8] = match states[si].query_rc.as_deref() {
+                        Some(rc) => rc,
+                        None => job.read_ascii,
+                    };
+                    let (bs, be) = bub_ranges[si];
+                    let (slt_i, stt_i) = stail_idxs[si];
+
+                    if let Some(ref ps) = s2.surject {
+                        let slt_gpu = slt_i.map(|k| &stail_out[k]);
+                        let stt_gpu = stt_i.map(|k| &stail_out[k]);
+                        let (final_q_start, final_q_end, ref_s, ref_e, ref_matches, ref_edits) =
+                            surject_finish_gpu(
+                                job.idx,
+                                query,
+                                ps,
+                                &bub_out[bs..be],
+                                slt_gpu,
+                                stt_gpu,
+                                scratch,
+                            );
+                        if ref_e <= ref_s || ref_e > job.idx.graph.ref_len {
+                            return None;
+                        }
+                        let ref_slice = if polish || emit_md {
+                            job.idx.graph.extract_hap_slice(
+                                0,
+                                ref_s,
+                                ref_e,
+                                &mut scratch.ref_slice_buf,
+                            );
+                            Some(std::mem::take(&mut scratch.ref_slice_buf))
+                        } else {
+                            None
+                        };
+                        let (prepared_polish, cur_ops) = if polish {
+                            let r_sl = ref_slice.as_deref().unwrap();
+                            let pp = polish_pass1_collect(
+                                &query[final_q_start..final_q_end],
+                                r_sl,
+                                &scratch.ref_ops,
+                                two_piece,
+                                &mut scratch.dp,
+                                &mut scratch.tail_ops,
+                            );
+                            (Some(pp), Vec::new())
+                        } else {
+                            (None, std::mem::take(&mut scratch.ref_ops))
+                        };
+                        Some(PrePolishStep {
+                            win_hap: s2.win_hap,
+                            hap_start: s2.hap_start,
+                            hap_end: s2.hap_end,
+                            aln_q_start: s2.aln_q_start,
+                            aln_q_end: s2.aln_q_end,
+                            aln_t_start: s2.aln_t_start,
+                            aln_t_end: s2.aln_t_end,
+                            final_q_start,
+                            final_q_end,
+                            ref_s,
+                            ref_e,
+                            ref_matches,
+                            ref_edits,
+                            hap_score: s2.hap_score,
+                            hap_edit_dist: s2.hap_edit_dist,
+                            hap_non_sv_edits: s2.hap_non_sv_edits,
+                            hap_sub_x: s2.hap_sub_x,
+                            hap_sub_identity: s2.hap_sub_identity,
+                            use_ref_ops: true,
+                            cur_ops,
+                            target_buf: Vec::new(),
+                            ref_slice,
+                            prepared_polish,
+                        })
+                    } else {
+                        let final_q_start = s2.aln_q_start;
+                        let final_q_end = s2.aln_q_end;
+                        let ref_s = s2.hap_start;
+                        let ref_e = s2.hap_end;
+                        let (prepared_polish, cur_ops) = if polish {
+                            let r_sl = &s2.target_buf[s2.aln_t_start..s2.aln_t_end];
+                            let pp = polish_pass1_collect(
+                                &query[final_q_start..final_q_end],
+                                r_sl,
+                                &s2.ops,
+                                two_piece,
+                                &mut scratch.dp,
+                                &mut scratch.tail_ops,
+                            );
+                            (Some(pp), Vec::new())
+                        } else {
+                            (None, s2.ops)
+                        };
+                        Some(PrePolishStep {
+                            win_hap: 0,
+                            hap_start: s2.hap_start,
+                            hap_end: s2.hap_end,
+                            aln_q_start: s2.aln_q_start,
+                            aln_q_end: s2.aln_q_end,
+                            aln_t_start: s2.aln_t_start,
+                            aln_t_end: s2.aln_t_end,
+                            final_q_start,
+                            final_q_end,
+                            ref_s,
+                            ref_e,
+                            ref_matches: s2.total_matches,
+                            ref_edits: s2.total_edits,
+                            hap_score: s2.hap_score,
+                            hap_edit_dist: s2.hap_edit_dist,
+                            hap_non_sv_edits: s2.hap_non_sv_edits,
+                            hap_sub_x: s2.hap_sub_x,
+                            hap_sub_identity: s2.hap_sub_identity,
+                            use_ref_ops: false,
+                            cur_ops,
+                            target_buf: s2.target_buf,
+                            ref_slice: None,
+                            prepared_polish,
+                        })
+                    }
+                },
+            )
+            .collect();
+
+        // =====================================================================
+        // Step 3B (GPU Batch): solve ALL `polish_ref_ops` dirty clusters
+        // =====================================================================
+        let mut flat_polish: Vec<(&[u8], &[u8])> = Vec::with_capacity(n_jobs * 4);
+        let mut pol_ranges: Vec<(usize, usize)> = Vec::with_capacity(n_jobs);
+
+        for (si, s3_opt) in step3.iter().enumerate() {
+            let ps = flat_polish.len();
+            if let Some(s3) = s3_opt {
+                if let Some(ref pp) = s3.prepared_polish {
+                    let query: &[u8] = match states[si].query_rc.as_deref() {
+                        Some(rc) => rc,
+                        None => jobs[si].read_ascii,
+                    };
+                    let q_aln = &query[s3.final_q_start..s3.final_q_end];
+                    let r_aln: &[u8] = if s3.use_ref_ops {
+                        s3.ref_slice.as_deref().unwrap()
+                    } else {
+                        &s3.target_buf[s3.aln_t_start..s3.aln_t_end]
+                    };
+                    for &(ql, qh, rl, rh, _, _, _, _, _, _) in &pp.gpu_clusters {
+                        flat_polish.push((&q_aln[ql..qh], &r_aln[rl..rh]));
+                    }
+                }
+            }
+            pol_ranges.push((ps, flat_polish.len()));
+        }
+
+        let pol_out = broker.solve_direct(&flat_polish)?;
+        drop(flat_polish);
+
+        // =====================================================================
+        // Step 3C (Parallel CPU): left-align, compute MD/MAPQ/CIGAR, update candidates
+        // =====================================================================
+        states
+            .par_iter_mut()
+            .zip(step3.into_par_iter())
+            .zip(pol_ranges.par_iter())
+            .enumerate()
+            .for_each_init(
+                || {
+                    let mut es = ExtendScratch::new();
+                    es.dp.two_piece = two_piece;
+                    es.dp.score = score_params;
+                    es
+                },
+                |scratch, (si, ((st, s3_opt), &(ps, pe)))| {
+                    let Some(s3) = s3_opt else {
+                        if !st.done && st.next_cand >= st.n_cand {
+                            st.done = true;
+                        }
+                        return;
+                    };
+                    let job = &jobs[si];
+                    let qlen = job.read_ascii.len();
+                    let query: &[u8] = match st.query_rc.as_deref() {
+                        Some(rc) => rc,
+                        None => job.read_ascii,
+                    };
+                    let q_aln = &query[s3.final_q_start..s3.final_q_end];
+                    let r_aln_opt: Option<&[u8]> = if s3.use_ref_ops {
+                        s3.ref_slice.as_deref()
+                    } else {
+                        Some(&s3.target_buf[s3.aln_t_start..s3.aln_t_end])
+                    };
+
+                    let (ref_matches, ref_edits, final_ops): (usize, usize, &[(u8, usize)]) =
+                        if let Some(ref pp) = s3.prepared_polish {
+                            let r_aln = r_aln_opt.unwrap();
+                            let (pm, pd) = polish_finish_with_gpu(
+                                q_aln,
+                                r_aln,
+                                pp,
+                                &pol_out[ps..pe],
+                                &mut scratch.lead_ops,
+                                &mut scratch.ref_ops,
+                                &mut scratch.tail_ops,
+                                &mut scratch.dp,
+                            );
+                            (pm, pd, scratch.ref_ops.as_slice())
+                        } else {
+                            (s3.ref_matches, s3.ref_edits, s3.cur_ops.as_slice())
+                        };
+
+                    let md_tag = if emit_md {
+                        Some(compute_md_tag(r_aln_opt.unwrap(), final_ops))
+                    } else {
+                        None
+                    };
+
+                    let aln = build_alignment_from_ops(
+                        job.idx,
+                        job.q_name,
+                        qlen,
+                        job.best,
+                        job.second_best_score,
+                        s3.win_hap,
+                        s3.hap_start,
+                        s3.hap_end,
+                        s3.aln_q_start,
+                        s3.aln_q_end,
+                        s3.final_q_start,
+                        s3.final_q_end,
+                        s3.ref_s,
+                        s3.ref_e,
+                        ref_matches,
+                        ref_edits,
+                        s3.hap_score,
+                        s3.hap_edit_dist,
+                        s3.hap_non_sv_edits,
+                        s3.hap_sub_x,
+                        s3.hap_sub_identity,
+                        s3.use_ref_ops,
+                        final_ops,
+                        md_tag,
+                        score_params,
+                    );
+
+                    if s3.win_hap != 0 {
+                        st.tried_nonref += 1;
+                    }
+                    let aligned_qlen = (aln.q_end - aln.q_start).max(1);
+                    let cov_ok = aligned_qlen * 10 >= qlen * 8;
+                    let id_ok = aln.num_matches * 10 >= aln.block_len * 9;
+                    let excess_sub_x = aln.ref_sub_x.saturating_sub(aln.hap_sub_x);
+                    let proj_clean = is_proj_clean(
+                        s3.win_hap,
+                        excess_sub_x,
+                        aligned_qlen,
+                        aln.surject_clipped_q,
+                        aln.aln_score,
+                    );
+                    if cov_ok && id_ok && proj_clean {
+                        st.best_aln = Some(aln);
+                        st.done = true;
+                        return;
+                    }
+                    if s3.win_hap != 0 && cov_ok && id_ok && !proj_clean {
+                        st.tried_nonref = st.max_nonref_dp;
+                    }
+                    let better = match &st.best_aln {
+                        None => true,
+                        Some(prev) => {
+                            (aln.rank_score(), aln.aln_score) > (prev.rank_score(), prev.aln_score)
+                        }
+                    };
+                    if better {
+                        st.best_aln = Some(aln);
+                    }
+                    if st.next_cand >= st.n_cand {
+                        st.done = true;
+                    }
+                },
+            );
+    }
+
+    Ok(states.into_iter().map(|s| s.best_aln).collect())
 }
 
 /// Post-surjection linear GRCh38 CIGAR polish (O(N), ~5 µs/read):
@@ -1736,7 +3180,17 @@ fn polish_ref_ops(
         }
     }
 
-    // Pass 2: Canonical left-alignment of every `I` and `D` across preceding `=` matches
+    left_align_ref_ops(q_aln, r_aln, tmp_ops, in_ops)
+}
+
+/// Pass 2 of GRCh38 CIGAR polishing: canonical left-alignment of every `I` and `D` across
+/// preceding `=` matches (shared single source of truth for CPU and GPU polish paths).
+fn left_align_ref_ops(
+    q_aln: &[u8],
+    r_aln: &[u8],
+    tmp_ops: &[(u8, usize)],
+    in_ops: &mut Vec<(u8, usize)>,
+) -> (usize, usize) {
     in_ops.clear();
     let mut q_pos = 0usize;
     let mut r_pos = 0usize;
@@ -1847,15 +3301,433 @@ fn polish_ref_ops(
     (matches, edits)
 }
 
-/// SV-tolerant affine alignment score computed directly on CIGAR ops.
+enum PolishToken {
+    Op(u8, usize),
+    /// Index into `gpu_clusters`: `(q_lo, q_hi, r_lo, r_hi, pl, sl)`.
+    GpuCluster(usize),
+    /// Rare (<0.5%) cluster whose preceding `=` run was `<16 bp` immediately after a GPU cluster
+    /// so its exact `lflank` depends on the previous GPU cluster's trailing `=`.
+    DepCluster {
+        qi: usize,
+        ri: usize,
+        cq: usize,
+        cr: usize,
+        rflank: usize,
+        raw_start: usize,
+        raw_end: usize,
+    },
+}
+
+struct PreparedPolish {
+    tokens: Vec<PolishToken>,
+    /// Peeled GPU Gotoh slices `(q_lo, q_hi, r_lo, r_hi, pl, sl, full_q_lo, full_q_hi, full_r_lo, full_r_hi)`
+    gpu_clusters: Vec<(usize, usize, usize, usize, usize, usize, usize, usize, usize, usize)>,
+    raw_ops: Vec<(u8, usize)>,
+}
+
+/// Bit-exact GPU-batched Pass 1 scanner for `polish_ref_ops`: collects all independent
+/// `12..=2048 bp` dirty edit clusters across a read into `gpu_clusters` for batch CUDA Gotoh.
+fn polish_pass1_collect(
+    q_aln: &[u8],
+    r_aln: &[u8],
+    in_ops: &[(u8, usize)],
+    two_piece: bool,
+    dp: &mut DpScratch,
+    cluster_ops: &mut Vec<(u8, usize)>,
+) -> PreparedPolish {
+    let mut tokens: Vec<PolishToken> = Vec::with_capacity(in_ops.len());
+    let mut gpu_clusters = Vec::new();
+    let mut raw_ops: Vec<(u8, usize)> = Vec::new();
+    let n_ops = in_ops.len();
+    let mut i = 0usize;
+    let mut qi = 0usize;
+    let mut ri = 0usize;
+    // Track exact trailing `=` length since last token; `tail_eq_known=false` right after a
+    // GpuCluster/DepCluster until at least 16 bp of explicit `=` have been emitted!
+    let mut tail_eq_known = true;
+    let mut tail_eq_len = 0usize;
+
+    let push_tok_op = |tokens: &mut Vec<PolishToken>,
+                       tail_eq_known: &mut bool,
+                       tail_eq_len: &mut usize,
+                       op: u8,
+                       len: usize| {
+        if len == 0 {
+            return;
+        }
+        if let Some(PolishToken::Op(pop, plen)) = tokens.last_mut() {
+            if *pop == op {
+                *plen += len;
+                if op == b'=' {
+                    *tail_eq_len += len;
+                    if *tail_eq_len >= 16 {
+                        *tail_eq_known = true;
+                    }
+                }
+                return;
+            }
+        }
+        tokens.push(PolishToken::Op(op, len));
+        if op == b'=' {
+            *tail_eq_len = len;
+            if len >= 16 {
+                *tail_eq_known = true;
+            }
+        } else {
+            *tail_eq_known = true;
+            *tail_eq_len = 0;
+        }
+    };
+
+    while i < n_ops {
+        let (op, len) = in_ops[i];
+        if op == b'=' || op == b'M' {
+            push_tok_op(&mut tokens, &mut tail_eq_known, &mut tail_eq_len, op, len);
+            qi += len;
+            ri += len;
+            i += 1;
+            continue;
+        }
+
+        let mut j = i;
+        let mut has_sv_indel = matches!(op, b'I' | b'D') && len >= 15;
+        let mut has_tr_indel = matches!(op, b'I' | b'D') && len >= 2;
+        while j + 1 < n_ops {
+            let (nop, nlen) = in_ops[j + 1];
+            if nop != b'=' && nop != b'M' {
+                if matches!(nop, b'I' | b'D') {
+                    if nlen >= 15 {
+                        has_sv_indel = true;
+                    }
+                    if nlen >= 2 {
+                        has_tr_indel = true;
+                    }
+                }
+                j += 1;
+            } else if nop == b'='
+                && j + 2 < n_ops
+                && in_ops[j + 2].0 != b'='
+                && in_ops[j + 2].0 != b'M'
+            {
+                let next_sv = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 15;
+                let next_tr = matches!(in_ops[j + 2].0, b'I' | b'D') && in_ops[j + 2].1 >= 2;
+                let max_sep = if has_sv_indel || next_sv {
+                    96
+                } else if has_tr_indel || next_tr {
+                    64
+                } else {
+                    24
+                };
+                if nlen < max_sep {
+                    if next_sv {
+                        has_sv_indel = true;
+                    }
+                    if next_tr {
+                        has_tr_indel = true;
+                    }
+                    j += 2;
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+
+        if j == i {
+            push_tok_op(&mut tokens, &mut tail_eq_known, &mut tail_eq_len, op, len);
+            if op != b'D' {
+                qi += len;
+            }
+            if op != b'I' {
+                ri += len;
+            }
+            i += 1;
+            continue;
+        }
+
+        let mut cq = 0usize;
+        let mut cr = 0usize;
+        for &(cop, clen) in &in_ops[i..=j] {
+            if cop != b'D' {
+                cq += clen;
+            }
+            if cop != b'I' {
+                cr += clen;
+            }
+        }
+        let rflank = if j + 1 < n_ops && in_ops[j + 1].0 == b'=' {
+            in_ops[j + 1].1.min(16)
+        } else {
+            0
+        };
+        let rem_r = if rflank > 0 {
+            in_ops[j + 1].1 - rflank
+        } else {
+            0
+        };
+
+        if !tail_eq_known {
+            // Rare dependent cluster (<0.5%): exact lflank depends on prior GPU cluster's trailing `=`.
+            let raw_start = raw_ops.len();
+            raw_ops.extend_from_slice(&in_ops[i..=j]);
+            let raw_end = raw_ops.len();
+            tokens.push(PolishToken::DepCluster {
+                qi,
+                ri,
+                cq,
+                cr,
+                rflank,
+                raw_start,
+                raw_end,
+            });
+            tail_eq_known = false;
+            tail_eq_len = 0;
+            qi += cq + rflank;
+            ri += cr + rflank;
+            if rflank > 0 {
+                if rem_r > 0 {
+                    push_tok_op(&mut tokens, &mut tail_eq_known, &mut tail_eq_len, b'=', rem_r);
+                    qi += rem_r;
+                    ri += rem_r;
+                }
+                i = j + 2;
+            } else {
+                i = j + 1;
+            }
+            continue;
+        }
+
+        let lflank = tail_eq_len.min(16);
+        let sq = lflank + cq + rflank;
+        let sr = lflank + cr + rflank;
+        let q_lo = qi - lflank;
+        let q_hi = qi + cq + rflank;
+        let r_lo = ri - lflank;
+        let r_hi = ri + cr + rflank;
+
+        let mut handled = false;
+        if sq.max(sr) <= 2048 {
+            if two_piece {
+                if let Some((pl, sl)) =
+                    peel_and_check_gpu_gotoh(&q_aln[q_lo..q_hi], &r_aln[r_lo..r_hi], 64)
+                {
+                    // Trim `lflank` off the preceding `Op(b'=', ...)` right now!
+                    if lflank > 0 {
+                        if let Some(PolishToken::Op(pop, plen)) = tokens.last_mut() {
+                            debug_assert_eq!(*pop, b'=');
+                            *plen -= lflank;
+                            if *plen == 0 {
+                                tokens.pop();
+                            }
+                        }
+                    }
+                    let cid = gpu_clusters.len();
+                    gpu_clusters.push((
+                        q_lo + pl,
+                        q_hi - sl,
+                        r_lo + pl,
+                        r_hi - sl,
+                        pl,
+                        sl,
+                        q_lo,
+                        q_hi,
+                        r_lo,
+                        r_hi,
+                    ));
+                    tokens.push(PolishToken::GpuCluster(cid));
+                    tail_eq_known = false;
+                    tail_eq_len = 0;
+                    qi += cq + rflank;
+                    ri += cr + rflank;
+                    if rflank > 0 {
+                        if rem_r > 0 {
+                            push_tok_op(
+                                &mut tokens,
+                                &mut tail_eq_known,
+                                &mut tail_eq_len,
+                                b'=',
+                                rem_r,
+                            );
+                            qi += rem_r;
+                            ri += rem_r;
+                        }
+                        i = j + 2;
+                    } else {
+                        i = j + 1;
+                    }
+                    handled = true;
+                }
+            }
+            if !handled {
+                // Tiny (<12 bp) or exact-fast-path cluster: solve in <1 us on CPU!
+                cluster_ops.clear();
+                if affine_align_global(&q_aln[q_lo..q_hi], &r_aln[r_lo..r_hi], dp, cluster_ops)
+                    .is_some()
+                {
+                    if lflank > 0 {
+                        if let Some(PolishToken::Op(pop, plen)) = tokens.last_mut() {
+                            debug_assert_eq!(*pop, b'=');
+                            *plen -= lflank;
+                            if *plen == 0 {
+                                tokens.pop();
+                            }
+                        }
+                    }
+                    tail_eq_known = true;
+                    tail_eq_len = match tokens.last() {
+                        Some(&PolishToken::Op(b'=', l)) => l,
+                        _ => 0,
+                    };
+                    for &(cop, clen) in cluster_ops.iter() {
+                        push_tok_op(&mut tokens, &mut tail_eq_known, &mut tail_eq_len, cop, clen);
+                    }
+                    qi += cq + rflank;
+                    ri += cr + rflank;
+                    if rflank > 0 {
+                        if rem_r > 0 {
+                            push_tok_op(
+                                &mut tokens,
+                                &mut tail_eq_known,
+                                &mut tail_eq_len,
+                                b'=',
+                                rem_r,
+                            );
+                            qi += rem_r;
+                            ri += rem_r;
+                        }
+                        i = j + 2;
+                    } else {
+                        i = j + 1;
+                    }
+                    handled = true;
+                }
+            }
+        }
+        if !handled {
+            for &(cop, clen) in &in_ops[i..=j] {
+                push_tok_op(&mut tokens, &mut tail_eq_known, &mut tail_eq_len, cop, clen);
+            }
+            qi += cq;
+            ri += cr;
+            i = j + 1;
+        }
+    }
+
+    PreparedPolish {
+        tokens,
+        gpu_clusters,
+        raw_ops,
+    }
+}
+
+/// Expand GPU-solved `polish_ref_ops` clusters and run canonical left-alignment (Pass 2).
+#[allow(clippy::too_many_arguments)]
+fn polish_finish_with_gpu(
+    q_aln: &[u8],
+    r_aln: &[u8],
+    prep: &PreparedPolish,
+    gpu_res: &[crate::gpu::BatchGotohOutput],
+    tmp_ops: &mut Vec<(u8, usize)>,
+    in_ops: &mut Vec<(u8, usize)>,
+    cluster_ops: &mut Vec<(u8, usize)>,
+    dp: &mut DpScratch,
+) -> (usize, usize) {
+    tmp_ops.clear();
+    for tok in &prep.tokens {
+        match *tok {
+            PolishToken::Op(op, len) => push_op(tmp_ops, op, len),
+            PolishToken::GpuCluster(cid) => {
+                let (_, _, _, _, pl, sl, full_q_lo, full_q_hi, full_r_lo, full_r_hi) =
+                    prep.gpu_clusters[cid];
+                let res = &gpu_res[cid];
+                if res.final_cost != DP_INF && !res.ops.is_empty() {
+                    if pl > 0 {
+                        push_op(tmp_ops, b'=', pl);
+                    }
+                    for &(op, len) in &res.ops {
+                        push_op(tmp_ops, op, len);
+                    }
+                    if sl > 0 {
+                        push_op(tmp_ops, b'=', sl);
+                    }
+                } else {
+                    cluster_ops.clear();
+                    let _ = affine_align_global(
+                        &q_aln[full_q_lo..full_q_hi],
+                        &r_aln[full_r_lo..full_r_hi],
+                        dp,
+                        cluster_ops,
+                    );
+                    for &(op, len) in cluster_ops.iter() {
+                        push_op(tmp_ops, op, len);
+                    }
+                }
+            }
+            PolishToken::DepCluster {
+                qi,
+                ri,
+                cq,
+                cr,
+                rflank,
+                raw_start,
+                raw_end,
+            } => {
+                let lflank = match tmp_ops.last() {
+                    Some(&(b'=', l)) => l.min(16),
+                    _ => 0,
+                };
+                let sq = lflank + cq + rflank;
+                let sr = lflank + cr + rflank;
+                let mut realigned = false;
+                if sq.max(sr) <= 2048 {
+                    cluster_ops.clear();
+                    if affine_align_global(
+                        &q_aln[qi - lflank..qi + cq + rflank],
+                        &r_aln[ri - lflank..ri + cr + rflank],
+                        dp,
+                        cluster_ops,
+                    )
+                    .is_some()
+                    {
+                        if lflank > 0 {
+                            if let Some(last) = tmp_ops.last_mut() {
+                                last.1 -= lflank;
+                                if last.1 == 0 {
+                                    tmp_ops.pop();
+                                }
+                            }
+                        }
+                        for &(cop, clen) in cluster_ops.iter() {
+                            push_op(tmp_ops, cop, clen);
+                        }
+                        realigned = true;
+                    }
+                }
+                if !realigned {
+                    for &(cop, clen) in &prep.raw_ops[raw_start..raw_end] {
+                        push_op(tmp_ops, cop, clen);
+                    }
+                    if rflank > 0 {
+                        push_op(tmp_ops, b'=', rflank);
+                    }
+                }
+            }
+        }
+    }
+    left_align_ref_ops(q_aln, r_aln, tmp_ops, in_ops)
+}
+
+/// SV-tolerant affine alignment score computed directly on CIGAR ops using preset mismatch
+/// penalty (`HiFi`: +2/-8, `OntDuplex`: +2/-6, `Ont`: +2/-4) while capping large SV penalties.
 #[inline]
-fn ops_affine_score(ops: &[(u8, usize)]) -> i64 {
+fn ops_affine_score(ops: &[(u8, usize)], x_pen: i64) -> i64 {
     let mut score = 0i64;
     for &(op, len) in ops {
         let l = len as i64;
         match op {
             b'=' => score += l * 2,
-            b'X' => score -= l * 4,
+            b'X' => score -= l * x_pen,
             b'I' | b'D' => score -= 6 + l.min(20),
             b'M' => score -= l,
             _ => {}
@@ -1890,17 +3762,330 @@ fn align_bubble_to_ref(
     debug_assert_eq!(r_bub.len(), dr);
 
     if affine_align_global(q_bub, r_bub, dp, out_ops).is_none() {
-        // Giant >2 kb divergent bubble: peel exact suffix & prefix before linear fallback
+        // Giant compound bubble (>1.5M DP cells): peel exact prefix/suffix, then use exact
+        // k=15 anchor-guided chaining + local affine DP so shared internal segments and phased
+        // SNPs flanking large insertions land at their exact linear coordinates!
         let sl = extend_exact_left(q_bub, r_bub);
         let pl = extend_exact_right(&q_bub[..dq - sl], &r_bub[..dr - sl]);
         if pl > 0 {
             push_op(out_ops, b'=', pl);
         }
-        emit_linear_fallback(&q_bub[pl..dq - sl], &r_bub[pl..dr - sl], out_ops);
+        align_large_gap_anchored(&q_bub[pl..dq - sl], &r_bub[pl..dr - sl], dp, out_ops);
         if sl > 0 {
             push_op(out_ops, b'=', sl);
         }
     }
+}
+
+/// Align a polished diploid haplotype consensus sequence `cons` globally against a reference
+/// window `ref_seq` using exact two-piece convex Gotoh DP (or k=15 anchor-guided compound-bubble
+/// alignment for giant >1.5M-cell windows), followed by canonical cluster polishing & left-alignment.
+/// Consumes exactly `cons.len()` query bases and `ref_seq.len()` reference bases in `out_ops`.
+pub(crate) fn align_consensus_to_ref(
+    cons: &[u8],
+    ref_seq: &[u8],
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) {
+    out_ops.clear();
+    let dq = cons.len();
+    let dr = ref_seq.len();
+    if dr == 0 {
+        if dq > 0 {
+            push_op(out_ops, b'I', dq);
+        }
+        return;
+    }
+    if dq == 0 {
+        push_op(out_ops, b'D', dr);
+        return;
+    }
+    let sl = extend_exact_left(cons, ref_seq);
+    let pl = extend_exact_right(&cons[..dq - sl], &ref_seq[..dr - sl]);
+    if pl > 0 {
+        push_op(out_ops, b'=', pl);
+    }
+    let qm = &cons[pl..dq - sl];
+    let rm = &ref_seq[pl..dr - sl];
+    if !qm.is_empty() || !rm.is_empty() {
+        if qm.is_empty() {
+            push_op(out_ops, b'D', rm.len());
+        } else if rm.is_empty() {
+            push_op(out_ops, b'I', qm.len());
+        } else if affine_align_global_with_limits(qm, rm, dp, out_ops, 8_192, 16_000_000, 192)
+            .is_none()
+        {
+            align_large_gap_anchored(qm, rm, dp, out_ops);
+        }
+    }
+    if sl > 0 {
+        push_op(out_ops, b'=', sl);
+    }
+    let mut tmp_ops = Vec::with_capacity(out_ops.len() + 8);
+    let mut cluster_ops = Vec::with_capacity(32);
+    polish_ref_ops(cons, ref_seq, out_ops, &mut tmp_ops, &mut cluster_ops, dp);
+}
+
+/// Fast read-to-contig wide-SV / VNTR gap aligner (`1.5M`-cell cap, no `polish_ref_ops` pass):
+/// handles giant asymmetric deletions/insertions up to `12 kb` (`min(q, r) <= 512`) in `O(1)` via
+/// `split_align_giant_sv` and `2-8 kb` compound VNTRs in `< 0.5 ms` via `align_large_gap_anchored`.
+pub(crate) fn align_read_wide_sv_fast(
+    cons: &[u8],
+    ref_seq: &[u8],
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) {
+    out_ops.clear();
+    let dq = cons.len();
+    let dr = ref_seq.len();
+    if dr == 0 {
+        if dq > 0 {
+            push_op(out_ops, b'I', dq);
+        }
+        return;
+    }
+    if dq == 0 {
+        push_op(out_ops, b'D', dr);
+        return;
+    }
+    let sl = extend_exact_left(cons, ref_seq);
+    let pl = extend_exact_right(&cons[..dq - sl], &ref_seq[..dr - sl]);
+    if pl > 0 {
+        push_op(out_ops, b'=', pl);
+    }
+    let qm = &cons[pl..dq - sl];
+    let rm = &ref_seq[pl..dr - sl];
+    if !qm.is_empty() || !rm.is_empty() {
+        if qm.is_empty() {
+            push_op(out_ops, b'D', rm.len());
+        } else if rm.is_empty() {
+            push_op(out_ops, b'I', qm.len());
+        } else if affine_align_global_with_limits(qm, rm, dp, out_ops, 4_096, 1_500_000, 128)
+            .is_none()
+        {
+            align_large_gap_anchored(qm, rm, dp, out_ops);
+        }
+    }
+    if sl > 0 {
+        push_op(out_ops, b'=', sl);
+    }
+}
+
+/// Anchor-guided alignment for giant compound bubbles where full global banded DP is skipped.
+/// Consumes exactly `qm.len()` query bases and `rm.len()` reference bases in `out_ops`.
+fn align_large_gap_anchored(
+    qm: &[u8],
+    rm: &[u8],
+    dp: &mut DpScratch,
+    out_ops: &mut Vec<(u8, usize)>,
+) {
+    const K: usize = 15;
+    let ql = qm.len();
+    let rl = rm.len();
+    if ql == 0 {
+        if rl > 0 {
+            push_op(out_ops, b'D', rl);
+        }
+        return;
+    }
+    if rl == 0 {
+        push_op(out_ops, b'I', ql);
+        return;
+    }
+
+    #[inline]
+    fn pack_kmer15(s: &[u8]) -> Option<u32> {
+        let mut v = 0u32;
+        for &b in &s[..K] {
+            let c = match b {
+                b'A' | b'a' => 0u32,
+                b'C' | b'c' => 1u32,
+                b'G' | b'g' => 2u32,
+                b'T' | b't' => 3u32,
+                _ => return None,
+            };
+            v = (v << 2) | c;
+        }
+        Some(v)
+    }
+
+    let mut blocks: Vec<(usize, usize, usize)> = Vec::new();
+    if ql >= K && rl >= K {
+        let r_step = if rl <= 4096 { 1usize } else { (rl / 2048).max(1) };
+        let q_step = if ql <= 4096 { 1usize } else { (ql / 2048).max(1) };
+        let mut r_kmers: Vec<(u32, u32)> = Vec::with_capacity((rl - K) / r_step + 1);
+        let mut rp = 0usize;
+        while rp + K <= rl {
+            if let Some(code) = pack_kmer15(&rm[rp..]) {
+                r_kmers.push((code, rp as u32));
+            }
+            rp += r_step;
+        }
+        r_kmers.sort_unstable();
+
+        const MAX_OCC: usize = 8;
+        const MAX_BLOCKS: usize = 128;
+        let mut qp = 0usize;
+        while qp + K <= ql && blocks.len() < MAX_BLOCKS {
+            if let Some(code) = pack_kmer15(&qm[qp..]) {
+                let lo = r_kmers.partition_point(|&(c, _)| c < code);
+                if lo < r_kmers.len() && r_kmers[lo].0 == code {
+                    let mut hi = lo + 1;
+                    while hi < r_kmers.len() && r_kmers[hi].0 == code {
+                        hi += 1;
+                    }
+                    if hi - lo <= MAX_OCC {
+                        let mut uniq_jump = 0usize;
+                        for &(_, rp32) in &r_kmers[lo..hi] {
+                            let rp_u = rp32 as usize;
+                            let ext_l = extend_exact_left(&qm[..qp], &rm[..rp_u]);
+                            let ext_r = extend_exact_right(&qm[qp..], &rm[rp_u..]);
+                            let blen = ext_l + ext_r;
+                            if blen >= 19 {
+                                blocks.push((qp - ext_l, rp_u - ext_l, blen));
+                                if hi - lo == 1 {
+                                    uniq_jump = uniq_jump.max(ext_r);
+                                }
+                            }
+                        }
+                        if uniq_jump >= K {
+                            qp += uniq_jump;
+                            continue;
+                        }
+                    }
+                }
+            }
+            qp += q_step;
+        }
+    }
+
+    let mut chosen: Vec<(usize, usize, usize)> = Vec::new();
+    if !blocks.is_empty() {
+        blocks.sort_unstable_by_key(|&(qs, rs, len)| (qs, rs, std::cmp::Reverse(len)));
+        let mut dedup: Vec<(usize, usize, usize)> = Vec::with_capacity(blocks.len());
+        for &(qs, rs, len) in &blocks {
+            if let Some(last) = dedup.last_mut() {
+                if (qs as i64 - rs as i64) == (last.0 as i64 - last.1 as i64)
+                    && qs <= last.0 + last.2
+                {
+                    let new_end = (last.0 + last.2).max(qs + len);
+                    last.2 = new_end - last.0;
+                    continue;
+                }
+            }
+            dedup.push((qs, rs, len));
+        }
+
+        let nb = dedup.len();
+        let mut b_dp = vec![0i64; nb];
+        let mut b_par = vec![-1i32; nb];
+        let mut best_bi = 0usize;
+        for i in 0..nb {
+            let (qsi, rsi, leni) = dedup[i];
+            let mut best_s = leni as i64;
+            let mut best_p = -1i32;
+            let lo = i.saturating_sub(32);
+            for j in lo..i {
+                let (qsj, rsj, lenj) = dedup[j];
+                let qej = qsj + lenj;
+                let rej = rsj + lenj;
+                let cut = qej.saturating_sub(qsi).max(rej.saturating_sub(rsi));
+                if cut >= leni || (leni - cut) < 12 {
+                    continue;
+                }
+                let nqs = qsi + cut;
+                let nrs = rsi + cut;
+                if nqs < qej || nrs < rej {
+                    continue;
+                }
+                let dq = nqs - qej;
+                let dr = nrs - rej;
+                let dd = dq.abs_diff(dr);
+                let gap_pen = if dd == 0 {
+                    0
+                } else {
+                    (12 + (dd.min(64) / 4)) as i64
+                };
+                let cand = b_dp[j] + (leni - cut) as i64 - gap_pen;
+                if cand > best_s {
+                    best_s = cand;
+                    best_p = j as i32;
+                }
+            }
+            b_dp[i] = best_s;
+            b_par[i] = best_p;
+            if b_dp[i] > b_dp[best_bi] {
+                best_bi = i;
+            }
+        }
+
+        if b_dp[best_bi] >= 40 {
+            let mut rev_chain = Vec::new();
+            let mut cur = best_bi as i32;
+            while cur >= 0 {
+                rev_chain.push(dedup[cur as usize]);
+                cur = b_par[cur as usize];
+            }
+            rev_chain.reverse();
+            for (qs, rs, len) in rev_chain {
+                if let Some(&(lqs, lrs, llen)) = chosen.last() {
+                    let cut = (lqs + llen)
+                        .saturating_sub(qs)
+                        .max((lrs + llen).saturating_sub(rs));
+                    if cut >= len {
+                        continue;
+                    }
+                    chosen.push((qs + cut, rs + cut, len - cut));
+                } else {
+                    chosen.push((qs, rs, len));
+                }
+            }
+        }
+    }
+
+    let emit_subgap = |gq: &[u8], gr: &[u8], dp: &mut DpScratch, out_ops: &mut Vec<(u8, usize)>| {
+        if gq.is_empty() {
+            if !gr.is_empty() {
+                push_op(out_ops, b'D', gr.len());
+            }
+            return;
+        }
+        if gr.is_empty() {
+            push_op(out_ops, b'I', gq.len());
+            return;
+        }
+        if gq.len().max(gr.len()) < ql.max(rl)
+            && affine_align_global(gq, gr, dp, out_ops).is_some()
+        {
+            return;
+        }
+        let s2 = extend_exact_left(gq, gr);
+        let p2 = extend_exact_right(&gq[..gq.len() - s2], &gr[..gr.len() - s2]);
+        if p2 > 0 {
+            push_op(out_ops, b'=', p2);
+        }
+        let cq = &gq[p2..gq.len() - s2];
+        let cr = &gr[p2..gr.len() - s2];
+        if cq.len().min(cr.len()) >= 64 {
+            push_op(out_ops, b'I', cq.len());
+            push_op(out_ops, b'D', cr.len());
+        } else {
+            emit_linear_fallback(cq, cr, out_ops);
+        }
+        if s2 > 0 {
+            push_op(out_ops, b'=', s2);
+        }
+    };
+
+    let mut pq = 0usize;
+    let mut pr = 0usize;
+    for &(qs, rs, len) in &chosen {
+        emit_subgap(&qm[pq..qs], &rm[pr..rs], dp, out_ops);
+        push_op(out_ops, b'=', len);
+        pq = qs + len;
+        pr = rs + len;
+    }
+    emit_subgap(&qm[pq..], &rm[pr..], dp, out_ops);
 }
 
 #[inline]
@@ -1932,12 +4117,7 @@ fn surject_to_ref(
 ) -> Option<(usize, usize, u32, u32, usize, usize)> {
     const MAX_BUBBLE_REF_JUMP: u32 = 250_000;
 
-    let walk = idx.graph.hap_walk(win_hap);
-    let offsets = idx.graph.hap_offsets(win_hap);
-    let mut step = match offsets.binary_search(&hap_start) {
-        Ok(i) => i.min(walk.len().saturating_sub(1)),
-        Err(i) => i.saturating_sub(1).min(walk.len().saturating_sub(1)),
-    };
+    let mut cursor = idx.graph.walk_cursor_at(win_hap, hap_start);
 
     scratch.ref_ops.clear();
     let mut q_cur = aln_q_start;
@@ -1959,11 +4139,8 @@ fn surject_to_ref(
             // Query insertion: if synchronized inside a forward-ref node, emit verbatim;
             // otherwise it will be swept into the enclosing bubble alignment!
             if have_anchor && last_q == q_cur {
-                while step + 1 < offsets.len() && offsets[step + 1] <= h_cur {
-                    step += 1;
-                }
-                if step < walk.len() {
-                    let oriented = unsafe { *walk.get_unchecked(step) };
+                cursor.advance_to(h_cur);
+                if let Some((oriented, step_start, _)) = cursor.current() {
                     if oriented == crate::gfa::FRAG_BREAK_STEP {
                         break 'outer;
                     }
@@ -1971,7 +4148,7 @@ fn surject_to_ref(
                     let is_rev = (oriented & 1) != 0;
                     let is_fwd_ref = (meta.flags & 1) != 0 && (is_rev == ((meta.flags & 2) != 0));
                     if is_fwd_ref {
-                        let r_pos = meta.ref_pos + (h_cur - unsafe { *offsets.get_unchecked(step) });
+                        let r_pos = meta.ref_pos + (h_cur - step_start);
                         if r_pos == last_r {
                             push_op(ref_ops, b'I', len);
                             last_q += len;
@@ -1985,17 +4162,12 @@ fn surject_to_ref(
 
         let mut rem = len;
         while rem > 0 {
-            while step + 1 < offsets.len() && offsets[step + 1] <= h_cur {
-                step += 1;
-            }
-            if step >= walk.len() {
+            cursor.advance_to(h_cur);
+            let Some((oriented, step_start, step_end)) = cursor.current() else {
                 break 'outer;
-            }
-            let step_start = unsafe { *offsets.get_unchecked(step) };
-            let step_end = unsafe { *offsets.get_unchecked(step + 1) };
+            };
             let take = rem.min((step_end - h_cur) as usize);
 
-            let oriented = unsafe { *walk.get_unchecked(step) };
             if oriented == crate::gfa::FRAG_BREAK_STEP {
                 break 'outer;
             }
@@ -2154,6 +4326,360 @@ fn surject_to_ref(
     );
 
     Some((final_q_start, final_q_end, ref_s, ref_e, ref_matches, ref_edits))
+}
+
+struct SurjectBubble {
+    q_sub: Vec<u8>,
+    r_sub: Vec<u8>,
+    pl: usize,
+    sl: usize,
+    q_lo: usize,
+    q_hi: usize,
+    r0: u32,
+    r1: u32,
+}
+
+enum SurjectToken {
+    Op(u8, usize),
+    GpuBubble(usize),
+}
+
+struct PreparedSurject {
+    tokens: Vec<SurjectToken>,
+    bubbles: Vec<SurjectBubble>,
+    first_q: usize,
+    last_q: usize,
+    first_r: u32,
+    last_r: u32,
+    lead_tail: Option<PreparedTail>,
+    trail_tail: Option<PreparedTail>,
+}
+
+/// GPU-batched surjection collector: exact mirror of `surject_to_ref`, collecting all
+/// `12..=2048 bp` graph bubbles and leading/trailing tails for cross-read GPU dispatch.
+#[allow(clippy::too_many_arguments)]
+fn surject_collect_gpu(
+    idx: &TagIndex,
+    win_hap: usize,
+    hap_start: u32,
+    query: &[u8],
+    aln_q_start: usize,
+    aln_q_end: usize,
+    hit_left_edge: bool,
+    hit_right_edge: bool,
+    two_piece: bool,
+    scratch: &mut ExtendScratch,
+) -> Option<PreparedSurject> {
+    const MAX_BUBBLE_REF_JUMP: u32 = 250_000;
+    let mut cursor = idx.graph.walk_cursor_at(win_hap, hap_start);
+    let mut tokens: Vec<SurjectToken> = Vec::with_capacity(scratch.ops.len() + 16);
+    let mut bubbles: Vec<SurjectBubble> = Vec::new();
+    let mut q_cur = aln_q_start;
+    let mut h_cur = hap_start;
+    let mut have_anchor = false;
+    let mut first_q = aln_q_start;
+    let mut first_r = 0u32;
+    let mut last_q = aln_q_start;
+    let mut last_r = 0u32;
+
+    let push_st = |tokens: &mut Vec<SurjectToken>, op: u8, len: usize| {
+        if len == 0 {
+            return;
+        }
+        if let Some(SurjectToken::Op(pop, plen)) = tokens.last_mut() {
+            if *pop == op {
+                *plen += len;
+                return;
+            }
+        }
+        tokens.push(SurjectToken::Op(op, len));
+    };
+
+    let ops_slice = scratch.ops.as_slice();
+    let ref_slice_buf = &mut scratch.ref_slice_buf;
+    let dp = &mut scratch.dp;
+    let tmp_bub_ops = &mut scratch.lead_ops;
+
+    'outer: for &(op, len) in ops_slice {
+        if op == b'I' {
+            if have_anchor && last_q == q_cur {
+                cursor.advance_to(h_cur);
+                if let Some((oriented, step_start, _)) = cursor.current() {
+                    if oriented == crate::gfa::FRAG_BREAK_STEP {
+                        break 'outer;
+                    }
+                    let meta = unsafe { *idx.graph.nodes.get_unchecked((oriented >> 1) as usize) };
+                    let is_rev = (oriented & 1) != 0;
+                    let is_fwd_ref = (meta.flags & 1) != 0 && (is_rev == ((meta.flags & 2) != 0));
+                    if is_fwd_ref {
+                        let r_pos = meta.ref_pos + (h_cur - step_start);
+                        if r_pos == last_r {
+                            push_st(&mut tokens, b'I', len);
+                            last_q += len;
+                        }
+                    }
+                }
+            }
+            q_cur += len;
+            continue;
+        }
+
+        let mut rem = len;
+        while rem > 0 {
+            cursor.advance_to(h_cur);
+            let Some((oriented, step_start, step_end)) = cursor.current() else {
+                break 'outer;
+            };
+            let take = rem.min((step_end - h_cur) as usize);
+            if oriented == crate::gfa::FRAG_BREAK_STEP {
+                break 'outer;
+            }
+            let cid = (oriented >> 1) as usize;
+            let is_rev = (oriented & 1) != 0;
+            let meta = unsafe { *idx.graph.nodes.get_unchecked(cid) };
+            let is_fwd_ref = (meta.flags & 1) != 0 && (is_rev == ((meta.flags & 2) != 0));
+
+            if is_fwd_ref {
+                let r_pos = meta.ref_pos + (h_cur - step_start);
+                if !have_anchor {
+                    first_q = q_cur;
+                    first_r = r_pos;
+                    last_q = q_cur;
+                    last_r = r_pos;
+                    have_anchor = true;
+                } else if r_pos < last_r {
+                    h_cur += take as u32;
+                    if op != b'D' {
+                        q_cur += take;
+                    }
+                    rem -= take;
+                    continue;
+                } else if r_pos - last_r > MAX_BUBBLE_REF_JUMP {
+                    break 'outer;
+                } else if r_pos > last_r || q_cur > last_q {
+                    let dr = (r_pos - last_r) as usize;
+                    let dq = q_cur - last_q;
+                    if dr == 0 {
+                        push_st(&mut tokens, b'I', dq);
+                    } else if dq == 0 {
+                        push_st(&mut tokens, b'D', dr);
+                    } else {
+                        idx.graph.extract_hap_slice(0, last_r, r_pos, ref_slice_buf);
+                        let q_bub = &query[last_q..q_cur];
+                        let r_bub = ref_slice_buf.as_slice();
+                        if two_piece {
+                            if let Some((pl, sl)) = peel_and_check_gpu_gotoh(q_bub, r_bub, 64) {
+                                let bid = bubbles.len();
+                                bubbles.push(SurjectBubble {
+                                    q_sub: q_bub[pl..dq - sl].to_vec(),
+                                    r_sub: r_bub[pl..dr - sl].to_vec(),
+                                    pl,
+                                    sl,
+                                    q_lo: last_q,
+                                    q_hi: q_cur,
+                                    r0: last_r,
+                                    r1: r_pos,
+                                });
+                                tokens.push(SurjectToken::GpuBubble(bid));
+                            } else {
+                                tmp_bub_ops.clear();
+                                align_bubble_to_ref(
+                                    idx,
+                                    q_bub,
+                                    last_r,
+                                    r_pos,
+                                    ref_slice_buf,
+                                    dp,
+                                    tmp_bub_ops,
+                                );
+                                for &(bop, blen) in tmp_bub_ops.iter() {
+                                    push_st(&mut tokens, bop, blen);
+                                }
+                            }
+                        } else {
+                            tmp_bub_ops.clear();
+                            align_bubble_to_ref(
+                                idx,
+                                q_bub,
+                                last_r,
+                                r_pos,
+                                ref_slice_buf,
+                                dp,
+                                tmp_bub_ops,
+                            );
+                            for &(bop, blen) in tmp_bub_ops.iter() {
+                                push_st(&mut tokens, bop, blen);
+                            }
+                        }
+                    }
+                    last_q = q_cur;
+                    last_r = r_pos;
+                }
+
+                if op == b'M' {
+                    let s0 = meta.seq_offset as usize + (h_cur - step_start) as usize;
+                    let rseq = &idx.graph.node_seqs[s0..s0 + take];
+                    for (&a, &b) in query[q_cur..q_cur + take].iter().zip(rseq.iter()) {
+                        push_st(&mut tokens, if a == b { b'=' } else { b'X' }, 1);
+                    }
+                } else {
+                    push_st(&mut tokens, op, take);
+                }
+                last_r += take as u32;
+                if op != b'D' {
+                    last_q += take;
+                }
+            }
+
+            h_cur += take as u32;
+            if op != b'D' {
+                q_cur += take;
+            }
+            rem -= take;
+        }
+    }
+
+    if !have_anchor || last_r <= first_r {
+        return None;
+    }
+
+    // Collect leading & trailing surjection tails for batch GPU Z-drop dispatch
+    let mut lead_tail: Option<PreparedTail> = None;
+    let lead_lo = if hit_left_edge { 0 } else { aln_q_start };
+    if first_q > lead_lo && first_r > 0 {
+        let lead_q = first_q - lead_lo;
+        if lead_q <= 3000 {
+            let t_pad = ((lead_q / 10) + 128).min(384) as u32;
+            let r_lo = first_r.saturating_sub(lead_q as u32 + t_pad);
+            idx.graph.extract_hap_slice(0, r_lo, first_r, ref_slice_buf);
+            scratch.rev_q_buf.clear();
+            scratch
+                .rev_q_buf
+                .extend(query[lead_lo..first_q].iter().rev().copied());
+            scratch.rev_t_buf.clear();
+            scratch
+                .rev_t_buf
+                .extend(ref_slice_buf.iter().rev().copied());
+            lead_tail = Some(prepare_tail_fast(
+                &scratch.rev_q_buf,
+                &scratch.rev_t_buf,
+                400,
+            ));
+        }
+    }
+
+    let mut trail_tail: Option<PreparedTail> = None;
+    let tail_hi = if hit_right_edge { query.len() } else { aln_q_end };
+    if tail_hi > last_q && last_r < idx.graph.ref_len {
+        let rem_q = tail_hi - last_q;
+        if rem_q <= 3000 {
+            let t_pad = ((rem_q / 10) + 128).min(384) as u32;
+            let r_hi = (last_r + rem_q as u32 + t_pad).min(idx.graph.ref_len);
+            idx.graph.extract_hap_slice(0, last_r, r_hi, ref_slice_buf);
+            trail_tail = Some(prepare_tail_fast(
+                &query[last_q..tail_hi],
+                ref_slice_buf.as_slice(),
+                400,
+            ));
+        }
+    }
+
+    Some(PreparedSurject {
+        tokens,
+        bubbles,
+        first_q,
+        last_q,
+        first_r,
+        last_r,
+        lead_tail,
+        trail_tail,
+    })
+}
+
+/// Complete surjection using GPU-solved bubbles and leading/trailing tails into `scratch.ref_ops`.
+fn surject_finish_gpu(
+    idx: &TagIndex,
+    query: &[u8],
+    ps: &PreparedSurject,
+    bub_res: &[crate::gpu::BatchGotohOutput],
+    lead_res: Option<&crate::gpu::BatchTailOutput>,
+    trail_res: Option<&crate::gpu::BatchTailOutput>,
+    scratch: &mut ExtendScratch,
+) -> (usize, usize, u32, u32, usize, usize) {
+    let mut final_q_start = ps.first_q;
+    let mut final_q_end = ps.last_q;
+    let mut ref_s = ps.first_r;
+    let mut ref_e = ps.last_r;
+
+    scratch.ref_ops.clear();
+    if let Some(ref lt) = ps.lead_tail {
+        scratch.tail_ops.clear();
+        let (q_used, t_used, _, _) =
+            apply_prepared_tail(lt, lead_res, &mut scratch.dp, &mut scratch.tail_ops);
+        if q_used > 0 {
+            for &(op, len) in scratch.tail_ops.iter().rev() {
+                push_op(&mut scratch.ref_ops, op, len);
+            }
+            final_q_start = ps.first_q - q_used;
+            ref_s = ps.first_r - t_used as u32;
+        }
+    }
+
+    for tok in &ps.tokens {
+        match *tok {
+            SurjectToken::Op(op, len) => push_op(&mut scratch.ref_ops, op, len),
+            SurjectToken::GpuBubble(bid) => {
+                let b = &ps.bubbles[bid];
+                let res = &bub_res[bid];
+                if res.final_cost != DP_INF && !res.ops.is_empty() {
+                    if b.pl > 0 {
+                        push_op(&mut scratch.ref_ops, b'=', b.pl);
+                    }
+                    for &(op, len) in &res.ops {
+                        push_op(&mut scratch.ref_ops, op, len);
+                    }
+                    if b.sl > 0 {
+                        push_op(&mut scratch.ref_ops, b'=', b.sl);
+                    }
+                } else {
+                    align_bubble_to_ref(
+                        idx,
+                        &query[b.q_lo..b.q_hi],
+                        b.r0,
+                        b.r1,
+                        &mut scratch.ref_slice_buf,
+                        &mut scratch.dp,
+                        &mut scratch.ref_ops,
+                    );
+                }
+            }
+        }
+    }
+
+    if let Some(ref tt) = ps.trail_tail {
+        let (q_used, t_used, _, _) =
+            apply_prepared_tail(tt, trail_res, &mut scratch.dp, &mut scratch.ref_ops);
+        final_q_end = ps.last_q + q_used;
+        ref_e = ps.last_r + t_used as u32;
+    }
+
+    let mut ref_matches = 0usize;
+    let mut ref_edits = 0usize;
+    for &(op, len) in scratch.ref_ops.iter() {
+        match op {
+            b'=' => ref_matches += len,
+            b'X' | b'I' | b'D' => ref_edits += len,
+            _ => {}
+        }
+    }
+    (
+        final_q_start,
+        final_q_end,
+        ref_s,
+        ref_e,
+        ref_matches,
+        ref_edits,
+    )
 }
 
 /// Calibrated MAPQ model using (best_score - second_best_score), anchor uniqueness, SV-safe identity, and aligned fraction.
@@ -2365,14 +4891,14 @@ pub fn format_sam_header_with_rg(
         let _ = writeln!(
             out,
             "@PG\tID:tagalign\tPN:tagalign\tVN:{}\tCL:{}",
-            env!("CARGO_PKG_VERSION"),
+            env!("TAGALIGN_VERSION"),
             cl
         );
     } else {
         let _ = writeln!(
             out,
             "@PG\tID:tagalign\tPN:tagalign\tVN:{}",
-            env!("CARGO_PKG_VERSION")
+            env!("TAGALIGN_VERSION")
         );
     }
     out
@@ -2856,6 +5382,201 @@ W\tREF\t0\tchr1\t0\t76\t>1
             assert_eq!(scratch.ext_attempts, 1);
             assert_eq!(scratch.ext_failed, 1);
         }
+    }
+
+    #[test]
+    fn test_rank_score_penalizes_paralog_teleport_preserves_large_sv() {
+        let mk = |hap_score: i64,
+                  aln_score: i32,
+                  hap_non_sv: usize,
+                  ref_non_sv: usize,
+                  surject_clipped_q: usize| Alignment {
+            q_name: "r".to_string(),
+            q_len: 15_000,
+            q_start: 0,
+            q_end: 15_000 - surject_clipped_q,
+            strand: '+',
+            t_name: "chr20".to_string(),
+            t_len: 64_000_000,
+            t_start: 25_770_000,
+            t_end: 25_785_000,
+            num_matches: 14_900,
+            block_len: 15_000,
+            edit_dist: ref_non_sv,
+            hap_edit_dist: hap_non_sv,
+            hap_non_sv_edits: hap_non_sv,
+            ref_non_sv_edits: ref_non_sv,
+            hap_sub_x: hap_non_sv,
+            ref_sub_x: ref_non_sv,
+            surject_clipped_q,
+            x_cost: DP2_X_COST,
+            hap_score,
+            aln_score,
+            mapq: 60,
+            hap_id: 0,
+            hap_start: 0,
+            hap_end: 15_000,
+            cigar: String::new(),
+            md_tag: None,
+            left_clip: 0,
+            right_clip: surject_clipped_q,
+        };
+
+        // 1. Real 8.4 kb SV insertion on donor haplotype: zero excess non-SV edits -> full hap_score preserved!
+        let real_sv_donor = mk(29_800, 29_774, 5, 5, 0);
+        assert_eq!(real_sv_donor.rank_score(), 29_800);
+
+        // 2. Teleported donor walk at wrong paralog (+100 higher hap_score, but +120 excess PSVs on GRCh38)
+        let true_paralog = mk(25_100, 25_100, 8, 8, 0);
+        let teleport_paralog = mk(25_200, 24_000, 4, 124, 0);
+        assert!(
+            true_paralog.rank_score() > teleport_paralog.rank_score() + 900,
+            "true paralog ({}) must decisively beat teleported donor walk ({})",
+            true_paralog.rank_score(),
+            teleport_paralog.rank_score()
+        );
+
+        // 3. Collapsed/heavily clipped surjection cannot tie full-length alignment
+        let full_aln = mk(30_000, 30_000, 10, 10, 0);
+        let clipped_surj = mk(30_000, 6_000, 10, 10, 12_000);
+        assert!(
+            full_aln.rank_score() > clipped_surj.rank_score() + 20_000,
+            "full alignment must beat heavily clipped surjection"
+        );
+    }
+
+    #[test]
+    fn test_align_large_gap_anchored_compound_bubble_and_unrelated_replacement() {
+        // Deterministic pseudo-random DNA generator (non-repetitive)
+        let gen_dna = |len: usize, mut seed: u64| -> Vec<u8> {
+            const BASES: [u8; 4] = [b'A', b'C', b'G', b'T'];
+            let mut out = Vec::with_capacity(len);
+            for _ in 0..len {
+                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                out.push(BASES[((seed >> 62) & 3) as usize]);
+            }
+            out
+        };
+
+        // Case A: compound bubble [2,400 bp INS] + [180 bp shared segment w/ 1 phased SNP at offset 90] + [2,600 bp INS]
+        let shared = gen_dna(180, 0x1234_5678);
+        let mut shared_with_snp = shared.clone();
+        shared_with_snp[90] = if shared[90] == b'G' { b'T' } else { b'G' };
+        let ins1 = gen_dna(2400, 0xAAAA_1111);
+        let ins2 = gen_dna(2600, 0xBBBB_2222);
+
+        let mut q = Vec::new();
+        q.extend_from_slice(&ins1);
+        q.extend_from_slice(&shared_with_snp);
+        q.extend_from_slice(&ins2);
+
+        let mut dp = DpScratch::new();
+        let mut ops = Vec::new();
+        let (_, m) = split_align_giant_sv(&q, &shared, &mut dp, &mut ops);
+        verify_ops(&q, &shared, &ops);
+        let x_cnt: usize = ops.iter().filter(|&&(o, _)| o == b'X').map(|&(_, l)| l).sum();
+        assert!(
+            m >= 175 && x_cnt <= 2,
+            "compound bubble must align internal shared segment & phased SNP cleanly: matches={} X={} ops={:?}",
+            m,
+            x_cnt,
+            ops
+        );
+
+        // Case B: unrelated 400 bp x 400 bp replacement (0 shared 15-mers) -> clean I + D with 0 fake X!
+        let uq = gen_dna(400, 0xCAFE_0001);
+        let ur = gen_dna(400, 0xDEAD_0002);
+        let mut ops2 = Vec::new();
+        align_large_gap_anchored(&uq, &ur, &mut dp, &mut ops2);
+        verify_ops(&uq, &ur, &ops2);
+        let x_cnt2: usize = ops2.iter().filter(|&&(o, _)| o == b'X').map(|&(_, l)| l).sum();
+        assert_eq!(x_cnt2, 0, "unrelated >=64 bp replacement must emit clean I+D, got {:?}", ops2);
+    }
+
+    #[test]
+    fn test_proj_clean_and_satellite_chain_guards() {
+        use crate::seed::Anchor;
+
+        // 1. Reference walk (hap 0) is always projection-clean
+        assert!(is_proj_clean(0, 200, 10_000, 1_000, -50));
+
+        // 2. Normal 15-25 kb polymorphic donor reads (30-55 real SNPs, <0.4%) skip unnecessary GRCh38 retry
+        assert!(is_proj_clean(3, 35, 15_000, 0, 28_000));
+        assert!(is_proj_clean(3, 55, 20_000, 0, 38_000));
+
+        // 3. Paralog teleports (>=0.4% excess PSVs, >65 excess X, >256 bp surjection clip, or AS<=0) must retry
+        assert!(!is_proj_clean(3, 55, 10_000, 0, 18_000));
+        assert!(!is_proj_clean(3, 70, 25_000, 0, 48_000));
+        assert!(!is_proj_clean(3, 10, 15_000, 300, 28_000));
+        assert!(!is_proj_clean(3, 10, 15_000, 0, 0));
+
+        let mk_chain = |unique_anchors: u32, mults: &[u16]| Chain {
+            is_rev: false,
+            score: 500,
+            anchors: mults
+                .iter()
+                .enumerate()
+                .map(|(i, &m)| Anchor {
+                    q_pos: (i as u32) * 1000,
+                    pan_tag: 0,
+                    ref_pos: (i as u32) * 1000,
+                    node_idx: 0,
+                    hap_id: 0,
+                    hap_pos: 0,
+                    match_len: 19,
+                    multiplicity: m,
+                    flags: 1,
+                })
+                .collect(),
+            q_start: 500,
+            q_end: 12_500,
+            ref_start: 1000,
+            ref_end: 13_000,
+            dominant_hap: 0,
+            top_haps: [0; 6],
+            num_top_haps: 1,
+            unique_anchors,
+        };
+
+        // Anchored chain -> substantial (2500 bp tail)
+        assert!(is_substantial_chain(&mk_chain(2, &[1, 1, 12, 12]), 15_000));
+        // Zero-unique-anchor low-multiplicity SegDup paralog chain -> substantial (symmetric 2500 bp tail)
+        assert!(is_substantial_chain(&mk_chain(0, &[2, 2, 3, 4, 8, 9, 10, 12]), 15_000));
+        // Pure high-copy alpha-satellite centromere chain -> NOT substantial (fast 512 bp tail)
+        assert!(!is_substantial_chain(&mk_chain(0, &[10, 12, 14, 16, 16, 12, 11, 15]), 15_000));
+    }
+
+    #[test]
+    fn test_unique_hyperpolymorphic_mhc_mapq_preserved() {
+        use crate::seed::Anchor;
+        let chain = Chain {
+            is_rev: false,
+            score: 800,
+            anchors: vec![
+                Anchor {
+                    q_pos: 0, pan_tag: 0, ref_pos: 0, node_idx: 0,
+                    hap_id: 3, hap_pos: 0, match_len: 30, multiplicity: 1, flags: 1,
+                };
+                12
+            ],
+            q_start: 0,
+            q_end: 14_000,
+            ref_start: 32_500_000,
+            ref_end: 32_514_000,
+            dominant_hap: 3,
+            top_haps: [3, 0, 0, 0, 0, 0],
+            num_top_haps: 1,
+            unique_anchors: 12,
+        };
+        // Uniquely-anchored MHC Class II read: 99.7% hap identity, 0.90 linear ref identity
+        // Using hap_sub_identity (0.997) yields MAPQ 60 instead of crushing to MAPQ 9.
+        let mq_hap = compute_mapq(&chain, 0, 0.997, 0.95, 14_500, 0.96);
+        assert_eq!(mq_hap, 60, "unique high-identity MHC haplotype read must keep MAPQ 60");
+        // Conversely, an ambiguous zero-unique-anchor SegDup read with low ref identity stays low
+        let mut ambig = chain.clone();
+        ambig.unique_anchors = 0;
+        let mq_ambig = compute_mapq(&ambig, 700, 0.90, 0.95, 14_500, 0.96);
+        assert!(mq_ambig < 10, "ambiguous low-identity SegDup chain must keep low MAPQ, got {}", mq_ambig);
     }
 }
 

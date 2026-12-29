@@ -129,6 +129,17 @@ impl SeedScratch {
             seeded_rev: false,
         }
     }
+
+    /// Re-populate encoded forward/reverse read buffers and strand-seeded flags before invoking
+    /// `rescue_other_strand` in Phase 3 of cross-read GPU batching.
+    pub fn prepare_rescue_seq(&mut self, seq_ascii: &[u8], seeded_fwd: bool, seeded_rev: bool) {
+        self.anchors_fwd.clear();
+        self.anchors_rev.clear();
+        self.seeded_fwd = seeded_fwd;
+        self.seeded_rev = seeded_rev;
+        crate::dna::encode_seq_into(seq_ascii, &mut self.enc_fwd);
+        crate::dna::revcomp_encoded_into(&self.enc_fwd, &mut self.enc_rev);
+    }
 }
 
 /// Active probe state for 16-way interleaved Memory-Level Parallelism (MLP).
@@ -346,7 +357,7 @@ pub fn seed_probes_batched(
 }
 
 #[inline(always)]
-fn emit_anchor(
+pub(crate) fn emit_anchor(
     idx: &TagIndex,
     q_pos: u32,
     pan_tag: u32,
@@ -383,7 +394,7 @@ fn emit_anchor(
 }
 
 /// Build the full Leapfrog probe list for a read of length `qlen`.
-fn build_full_probes(qlen: usize, kmer_k: usize, stride: usize, probes: &mut Vec<usize>) {
+pub(crate) fn build_full_probes(qlen: usize, kmer_k: usize, stride: usize, probes: &mut Vec<usize>) {
     probes.clear();
     let mut p = 45usize;
     while p + kmer_k <= qlen {
@@ -458,13 +469,16 @@ pub fn seed_read(
     let rev_uniq = scratch.anchors_rev.iter().filter(|a| a.multiplicity == 1).count();
     let fwd_tot = scratch.anchors_fwd.len();
     let rev_tot = scratch.anchors_rev.len();
+    let fwd_probes = count_distinct_low_mult_probes(&scratch.anchors_fwd);
+    let rev_probes = count_distinct_low_mult_probes(&scratch.anchors_rev);
 
-    let run_fwd = fwd_uniq + 2 >= rev_uniq || fwd_tot >= rev_tot || rev_uniq < 4;
-    let run_rev = rev_uniq + 2 >= fwd_uniq || rev_tot >= fwd_tot || fwd_uniq < 4;
-
-    build_full_probes(qlen, kmer_k, params.stride, &mut scratch.probes);
+    let run_fwd =
+        fwd_uniq + 2 >= rev_uniq || fwd_tot >= rev_tot || rev_uniq < 4 || fwd_probes >= 3;
+    let run_rev =
+        rev_uniq + 2 >= fwd_uniq || rev_tot >= fwd_tot || fwd_uniq < 4 || rev_probes >= 3;
 
     if run_fwd {
+        build_full_probes(qlen, kmer_k, params.stride, &mut scratch.probes);
         scratch.anchors_fwd.clear();
         seed_probes_batched(
             idx,
@@ -490,6 +504,7 @@ pub fn seed_read(
     }
 
     if run_rev {
+        build_full_probes(qlen, kmer_k, params.stride, &mut scratch.probes);
         scratch.anchors_rev.clear();
         seed_probes_batched(
             idx,
@@ -574,17 +589,15 @@ pub fn rescue_other_strand(
     false
 }
 
-/// Adaptive local densification: if any gap > `params.densify_gap` lacks anchors, probe densely inside that gap ONLY!
-fn densify_if_sparse(
-    idx: &TagIndex,
-    enc: &[u8],
+/// Compute exact gap-densification probe coordinates for an already-seeded read strand.
+pub(crate) fn collect_densify_probes(
+    qlen: usize,
+    kmer_k: usize,
     params: &SeedParams,
+    anchors: &[Anchor],
     probes: &mut Vec<usize>,
-    tmp_tags: &mut Vec<(u32, u8)>,
-    anchors: &mut Vec<Anchor>,
 ) {
-    let qlen = enc.len();
-    let kmer_k = idx.kmer_k;
+    probes.clear();
     let gap_thresh = params.densify_gap;
     let step = params.densify_step.max(20);
     if qlen < gap_thresh + 200 {
@@ -594,7 +607,6 @@ fn densify_if_sparse(
     q_hits.sort_unstable();
     q_hits.dedup();
 
-    probes.clear();
     let mut prev = 0usize;
     for &qh in &q_hits {
         if qh > prev + gap_thresh {
@@ -613,7 +625,18 @@ fn densify_if_sparse(
             p += step;
         }
     }
+}
 
+/// Adaptive local densification: if any gap > `params.densify_gap` lacks anchors, probe densely inside that gap ONLY!
+fn densify_if_sparse(
+    idx: &TagIndex,
+    enc: &[u8],
+    params: &SeedParams,
+    probes: &mut Vec<usize>,
+    tmp_tags: &mut Vec<(u32, u8)>,
+    anchors: &mut Vec<Anchor>,
+) {
+    collect_densify_probes(enc.len(), idx.kmer_k, params, anchors, probes);
     if !probes.is_empty() {
         seed_probes_batched(
             idx,
@@ -624,6 +647,122 @@ fn densify_if_sparse(
             params.max_multi * 2,
             tmp_tags,
             anchors,
+        );
+    }
+}
+
+/// Count distinct query probe positions carrying low-multiplicity (`<= 8`) paralog anchors.
+#[inline]
+pub(crate) fn count_distinct_low_mult_probes(anchors: &[Anchor]) -> usize {
+    let mut seen = [u32::MAX; 32];
+    let mut n = 0usize;
+    for a in anchors {
+        if a.multiplicity <= 8 && !seen[..n].contains(&a.q_pos) {
+            if n < 32 {
+                seen[n] = a.q_pos;
+                n += 1;
+            } else {
+                return n;
+            }
+        }
+    }
+    n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dna::revcomp_ascii;
+    use crate::gfa::PangenomeGraph;
+    use std::io::Write;
+
+    #[test]
+    fn test_count_distinct_low_mult_probes_ignores_high_copy_repeats() {
+        let mk = |q_pos: u32, multiplicity: u16| Anchor {
+            q_pos,
+            pan_tag: 0,
+            ref_pos: 0,
+            node_idx: 0,
+            hap_id: 0,
+            hap_pos: 0,
+            match_len: 19,
+            multiplicity,
+            flags: 1,
+        };
+        // High-copy Alu/LINE/satellite hits (multiplicity > 8) must not count toward inverted-paralog screen
+        let high_copy = [mk(100, 9), mk(1000, 12), mk(2000, 16), mk(3000, 24)];
+        assert_eq!(count_distinct_low_mult_probes(&high_copy), 0);
+
+        // Low-multiplicity SegDup paralog hits (multiplicity <= 8) count by distinct q_pos
+        let segdup = [mk(100, 2), mk(100, 2), mk(1500, 4), mk(3000, 8), mk(4500, 12)];
+        assert_eq!(count_distinct_low_mult_probes(&segdup), 3);
+    }
+
+    #[test]
+    fn test_seed_read_inverted_paralog_no_probe_clobber() {
+        // Build a synthetic reference containing two 2 kb inverted paralogs (~1.5% divergent)
+        let gen_dna = |len: usize, mut seed: u64| -> Vec<u8> {
+            const BASES: [u8; 4] = [b'A', b'C', b'G', b'T'];
+            let mut out = Vec::with_capacity(len);
+            for _ in 0..len {
+                seed = seed
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                out.push(BASES[((seed >> 62) & 3) as usize]);
+            }
+            out
+        };
+
+        let copy_a = gen_dna(2400, 0x1111_2222);
+        let mut copy_b_fwd = copy_a.clone();
+        // Mutate every 65 bp (~1.5% PSV divergence) so both copies have unique k-mers
+        for i in (30..copy_b_fwd.len()).step_by(65) {
+            copy_b_fwd[i] = match copy_b_fwd[i] {
+                b'A' => b'C',
+                b'C' => b'G',
+                b'G' => b'T',
+                _ => b'A',
+            };
+        }
+        let copy_b_inv = revcomp_ascii(&copy_b_fwd);
+        let spacer = gen_dna(600, 0x9999_8888);
+
+        let mut ref_seq = Vec::new();
+        ref_seq.extend_from_slice(&copy_a);
+        ref_seq.extend_from_slice(&spacer);
+        ref_seq.extend_from_slice(&copy_b_inv);
+
+        let tmp_gfa = std::env::temp_dir().join(format!(
+            "tagalign_inv_paralog_{}.gfa",
+            std::process::id()
+        ));
+        {
+            let mut f = std::fs::File::create(&tmp_gfa).unwrap();
+            writeln!(f, "H\tVN:Z:1.1").unwrap();
+            writeln!(f, "S\t1\t{}", String::from_utf8_lossy(&ref_seq)).unwrap();
+            writeln!(f, "W\tREF\t0\tchr1\t0\t{}\t>1", ref_seq.len()).unwrap();
+        }
+        let g = PangenomeGraph::from_gfa(&tmp_gfa, "REF", None).unwrap();
+        let idx = TagIndex::build(g);
+        let _ = std::fs::remove_file(&tmp_gfa);
+
+        let params = SeedParams::from_preset(Preset::Hifi);
+        let mut s_orig = SeedScratch::new();
+        let mut s_rc = SeedScratch::new();
+
+        // Feed copy_b_fwd (matches copy_a on + strand and copy_b_inv on - strand!)
+        seed_read(&idx, &copy_b_fwd, &params, &mut s_orig);
+        seed_read(&idx, &copy_b_inv, &params, &mut s_rc);
+
+        assert!(s_orig.seeded_fwd && s_orig.seeded_rev, "both strands must be seeded on inverted paralog");
+        assert!(
+            s_orig.anchors_rev.len() >= 5,
+            "reverse-strand anchors must not be clobbered by forward densify_if_sparse, got {}",
+            s_orig.anchors_rev.len()
+        );
+        assert!(
+            s_rc.anchors_fwd.len() >= 5 && s_rc.anchors_rev.len() >= 5,
+            "rc orientation must also seed both inverted paralogs cleanly"
         );
     }
 }

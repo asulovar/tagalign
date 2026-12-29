@@ -1,1 +1,0 @@
-2040207560 /workspace/scaling_work/idx/chr20_tagalign_h90.tidx

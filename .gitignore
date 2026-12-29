@@ -37,9 +37,6 @@
 # Allow small bundled test data and compact verified benchmark summaries/logs
 !testdata/
 !testdata/**
-!benchmarks/
-!benchmarks/**
-/autoresearch/work/
 
 # Always ignore Python bytecode, OS clutter, editor swaps, and local secrets everywhere
 **/__pycache__/
@@ -49,4 +46,5 @@
 *.swo
 .env
 .env.*
+
 
