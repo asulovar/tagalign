@@ -3,6 +3,7 @@
 
 use crate::index::PodBuf;
 use bytemuck::{Pod, Zeroable};
+use rayon::prelude::*;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
@@ -98,6 +99,43 @@ pub struct RefHapCkpt {
     pub hap_pos: u32,
 }
 
+/// Random-access block checkpoint inside a compressed haplotype walk stream (`TAGIDX07`, 8 bytes).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, Pod, Zeroable)]
+pub struct WalkBlock {
+    /// Cumulative base offset (`hap_pos`) at the first step of this block.
+    pub hap_pos: u32,
+    /// Relative byte offset into this haplotype's compressed stream (`stream_data[stream_starts[h]..]`).
+    pub byte_off: u32,
+}
+
+/// Target base span per compressed walk random-access checkpoint block (16 kb => ~8 kb avg skip).
+pub const WALK_BLOCK_TARGET_BP: u32 = 16_384;
+
+/// Storage backend for per-haplotype oriented node walks and cumulative base offsets.
+pub enum WalkStorage {
+    /// Uncompressed CSR arrays (used during GFA parsing + PFP/SA-IS build, and legacy `TAGIDX03`–`TAGIDX06`).
+    Raw {
+        hap_walk_data: PodBuf<u32>,
+        hap_walk_starts: Vec<u64>,
+        hap_offset_data: PodBuf<u32>,
+        hap_offset_starts: Vec<u64>,
+    },
+    /// Zero-copy mmap-backed compressed storage (`TAGIDX07`):
+    /// - `hap 0` (reference walk) stays uncompressed (`ref_walk`, `ref_offsets`) for O(1) GRCh38 slicing
+    ///   and O(1) `COPY_REF` span arithmetic (`ref_offsets[rs + len] - ref_offsets[rs]`).
+    /// - `hap 1..H` are stored as 16 kb block-checkpointed `COPY_REF` + delta-varint byte streams.
+    Compressed {
+        ref_walk: PodBuf<u32>,
+        ref_offsets: PodBuf<u32>,
+        hap_lens: Vec<u32>,
+        stream_data: PodBuf<u8>,
+        stream_starts: Vec<u64>,
+        block_data: PodBuf<WalkBlock>,
+        block_starts: Vec<u64>,
+    },
+}
+
 /// Parsed pangenome graph backed by zero-copy mmap-capable `PodBuf`s.
 pub struct PangenomeGraph {
     pub ref_name: String,
@@ -108,15 +146,8 @@ pub struct PangenomeGraph {
     pub nodes: PodBuf<NodeMeta>,
     /// Logical haplotype names (`sample#hap_idx#first_contig` or `P` path name).
     pub hap_names: Vec<String>,
-    /// Flat CSR array of compact oriented node walks across all haplotypes: `(node_idx << 1) | is_rev`,
-    /// with `FRAG_BREAK_STEP` sentinels separating discontiguous `W` fragments within one haplotype.
-    pub hap_walk_data: PodBuf<u32>,
-    /// Start indices into `hap_walk_data` (len = num_haps + 1).
-    pub hap_walk_starts: Vec<u64>,
-    /// Flat CSR array of cumulative base offsets per haplotype walk step.
-    pub hap_offset_data: PodBuf<u32>,
-    /// Start indices into `hap_offset_data` (len = num_haps + 1).
-    pub hap_offset_starts: Vec<u64>,
+    /// Haplotype walk & offset storage (uncompressed during build / legacy load, compressed in `TAGIDX07`).
+    pub walks: WalkStorage,
     /// Flat CSR array of sparse sorted `(ref_pos, hap_pos)` checkpoints per haplotype.
     pub hap_ckpt_data: PodBuf<RefHapCkpt>,
     /// Start indices into `hap_ckpt_data` (len = num_haps + 1).
@@ -599,10 +630,12 @@ impl PangenomeGraph {
             node_seqs: PodBuf::Owned(node_seqs),
             nodes: PodBuf::Owned(nodes),
             hap_names,
-            hap_walk_data: PodBuf::Owned(hap_walk_data),
-            hap_walk_starts,
-            hap_offset_data: PodBuf::Owned(hap_offset_data),
-            hap_offset_starts,
+            walks: WalkStorage::Raw {
+                hap_walk_data: PodBuf::Owned(hap_walk_data),
+                hap_walk_starts,
+                hap_offset_data: PodBuf::Owned(hap_offset_data),
+                hap_offset_starts,
+            },
             hap_ckpt_data: PodBuf::Owned(hap_ckpt_data),
             hap_ckpt_starts,
             frag_meta,
@@ -616,17 +649,80 @@ impl PangenomeGraph {
     }
 
     #[inline(always)]
-    pub fn hap_walk(&self, h: usize) -> &[u32] {
-        let s = self.hap_walk_starts[h] as usize;
-        let e = self.hap_walk_starts[h + 1] as usize;
-        &self.hap_walk_data[s..e]
+    pub fn is_walks_compressed(&self) -> bool {
+        matches!(self.walks, WalkStorage::Compressed { .. })
     }
 
+    /// Bytes occupied by walk node storage (`hap_walk_data` in Raw, `ref_walk + stream_data` in Compressed).
+    #[inline]
+    pub fn walk_bytes(&self) -> u64 {
+        match &self.walks {
+            WalkStorage::Raw { hap_walk_data, .. } => {
+                (hap_walk_data.len() * std::mem::size_of::<u32>()) as u64
+            }
+            WalkStorage::Compressed {
+                ref_walk,
+                stream_data,
+                ..
+            } => (ref_walk.len() * std::mem::size_of::<u32>() + stream_data.len()) as u64,
+        }
+    }
+
+    /// Bytes occupied by offset / block index storage (`hap_offset_data` in Raw, `ref_offsets + block_data` in Compressed).
+    #[inline]
+    pub fn offset_bytes(&self) -> u64 {
+        match &self.walks {
+            WalkStorage::Raw { hap_offset_data, .. } => {
+                (hap_offset_data.len() * std::mem::size_of::<u32>()) as u64
+            }
+            WalkStorage::Compressed {
+                ref_offsets,
+                block_data,
+                ..
+            } => (ref_offsets.len() * std::mem::size_of::<u32>()
+                + block_data.len() * std::mem::size_of::<WalkBlock>()) as u64,
+        }
+    }
+
+    /// Raw uncompressed walk slice (available during GFA parsing + PFP build and on legacy `TAGIDX03`–`TAGIDX06`).
     #[inline(always)]
+    pub fn hap_walk(&self, h: usize) -> &[u32] {
+        match &self.walks {
+            WalkStorage::Raw {
+                hap_walk_data,
+                hap_walk_starts,
+                ..
+            } => {
+                let s = hap_walk_starts[h] as usize;
+                let e = hap_walk_starts[h + 1] as usize;
+                &hap_walk_data[s..e]
+            }
+            WalkStorage::Compressed { ref_walk, .. } if h == 0 => ref_walk,
+            WalkStorage::Compressed { .. } => {
+                panic!("hap_walk({h}) called on compressed WalkStorage; use walk_cursor_at()")
+            }
+        }
+    }
+
+    /// Raw uncompressed offset slice (available during build, on `hap 0`, or on legacy `TAGIDX03`–`TAGIDX06`).
+    #[inline(always)]
+    #[allow(dead_code)]
     pub fn hap_offsets(&self, h: usize) -> &[u32] {
-        let s = self.hap_offset_starts[h] as usize;
-        let e = self.hap_offset_starts[h + 1] as usize;
-        &self.hap_offset_data[s..e]
+        match &self.walks {
+            WalkStorage::Raw {
+                hap_offset_data,
+                hap_offset_starts,
+                ..
+            } => {
+                let s = hap_offset_starts[h] as usize;
+                let e = hap_offset_starts[h + 1] as usize;
+                &hap_offset_data[s..e]
+            }
+            WalkStorage::Compressed { ref_offsets, .. } if h == 0 => ref_offsets,
+            WalkStorage::Compressed { .. } => {
+                panic!("hap_offsets({h}) called on compressed WalkStorage; use walk_cursor_at()")
+            }
+        }
     }
 
     #[inline(always)]
@@ -691,10 +787,127 @@ impl PangenomeGraph {
 
     #[inline(always)]
     pub fn hap_len(&self, h: usize) -> u32 {
-        *self.hap_offsets(h).last().unwrap()
+        match &self.walks {
+            WalkStorage::Raw {
+                hap_offset_data,
+                hap_offset_starts,
+                ..
+            } => {
+                let e = hap_offset_starts[h + 1] as usize;
+                hap_offset_data[e - 1]
+            }
+            WalkStorage::Compressed { hap_lens, .. } => hap_lens[h],
+        }
     }
 
-    /// Rebuild dense 2 kb `(ref_pos, hap_pos)` checkpoints from `hap_walk`s (used only when upgrading
+    /// Losslessly compress all non-reference haplotype walks & offsets (`h >= 1`) into `WalkStorage::Compressed`
+    /// (`TAGIDX07`: 16 kb block-checkpointed `COPY_REF` + delta-varint streams), freeing the raw arrays immediately.
+    pub fn compress_walks(&mut self) {
+        let WalkStorage::Raw {
+            hap_walk_data,
+            hap_walk_starts,
+            hap_offset_data,
+            hap_offset_starts,
+        } = &self.walks
+        else {
+            return;
+        };
+
+        let t0 = std::time::Instant::now();
+        let nh = self.num_haps();
+        let raw_bytes = (hap_walk_data.len() + hap_offset_data.len()) * std::mem::size_of::<u32>();
+
+        let ref_walk_vec: Vec<u32> =
+            hap_walk_data[hap_walk_starts[0] as usize..hap_walk_starts[1] as usize].to_vec();
+        let ref_offsets_vec: Vec<u32> =
+            hap_offset_data[hap_offset_starts[0] as usize..hap_offset_starts[1] as usize].to_vec();
+
+        // Build flat lookup: oriented -> first step index in `ref_walk` (`u32::MAX` if non-ref).
+        let mut ref_step_of = vec![u32::MAX; self.nodes.len().saturating_mul(2).max(1)];
+        for (s, &v) in ref_walk_vec.iter().enumerate().rev() {
+            if v != FRAG_BREAK_STEP && (v as usize) < ref_step_of.len() {
+                ref_step_of[v as usize] = s as u32;
+            }
+        }
+
+        let mut hap_lens = Vec::with_capacity(nh);
+        hap_lens.push(*ref_offsets_vec.last().unwrap_or(&0));
+        for h in 1..nh {
+            let oe = hap_offset_starts[h + 1] as usize;
+            hap_lens.push(hap_offset_data[oe - 1]);
+        }
+
+        let encoded: Vec<(Vec<u8>, Vec<WalkBlock>)> = (1..nh)
+            .into_par_iter()
+            .map(|h| {
+                let ws = hap_walk_starts[h] as usize;
+                let we = hap_walk_starts[h + 1] as usize;
+                let os = hap_offset_starts[h] as usize;
+                let oe = hap_offset_starts[h + 1] as usize;
+                encode_hap_walk_compressed(
+                    &hap_walk_data[ws..we],
+                    &hap_offset_data[os..oe],
+                    &ref_walk_vec,
+                    &ref_step_of,
+                )
+            })
+            .collect();
+
+        let total_stream: usize = encoded.iter().map(|(s, _)| s.len()).sum();
+        let total_blocks: usize = encoded.iter().map(|(_, b)| b.len()).sum();
+        let mut stream_data = Vec::with_capacity(total_stream);
+        let mut stream_starts = Vec::with_capacity(nh + 1);
+        let mut block_data = Vec::with_capacity(total_blocks);
+        let mut block_starts = Vec::with_capacity(nh + 1);
+
+        // hap 0 uses uncompressed `ref_walk` / `ref_offsets` directly (empty compressed stream/blocks)
+        stream_starts.push(0u64);
+        stream_starts.push(0u64);
+        block_starts.push(0u64);
+        block_starts.push(0u64);
+
+        for (st, blks) in encoded {
+            stream_data.extend_from_slice(&st);
+            block_data.extend_from_slice(&blks);
+            stream_starts.push(stream_data.len() as u64);
+            block_starts.push(block_data.len() as u64);
+        }
+
+        let comp_bytes = ref_walk_vec.len() * std::mem::size_of::<u32>()
+            + ref_offsets_vec.len() * std::mem::size_of::<u32>()
+            + stream_data.len()
+            + block_data.len() * std::mem::size_of::<WalkBlock>();
+
+        self.walks = WalkStorage::Compressed {
+            ref_walk: PodBuf::Owned(ref_walk_vec),
+            ref_offsets: PodBuf::Owned(ref_offsets_vec),
+            hap_lens,
+            stream_data: PodBuf::Owned(stream_data),
+            stream_starts,
+            block_data: PodBuf::Owned(block_data),
+            block_starts,
+        };
+
+        if nh > 1 && raw_bytes > 0 {
+            eprintln!(
+                "[tagalign walks] Compressed {} haplotypes: {:.2} MB -> {:.2} MB ({:.1}x smaller) in {:.2}s",
+                nh,
+                raw_bytes as f64 / 1e6,
+                comp_bytes as f64 / 1e6,
+                raw_bytes as f64 / comp_bytes.max(1) as f64,
+                t0.elapsed().as_secs_f64(),
+            );
+        }
+    }
+
+    /// Create a zero-allocation cursor positioned at the step containing `target_pos` on haplotype `h_idx`
+    /// (or at EOF if `target_pos >= hap_len(h_idx)`). Works seamlessly on both `Raw` and `Compressed` storage.
+    #[inline]
+    pub fn walk_cursor_at(&self, h_idx: usize, target_pos: u32) -> WalkCursor<'_> {
+        WalkCursor::new(self, h_idx, target_pos)
+    }
+
+    /// Rebuild dense 2 kb `(ref_pos, hap_pos)` checkpoints from walks (used only when upgrading
     /// legacy `.tidx` v0.3 files; `.tidx` v0.4+ files already have zero-copy mmap checkpoints!).
     pub fn rebuild_ckpts(&mut self) {
         let n_haps = self.num_haps();
@@ -702,14 +915,14 @@ impl PangenomeGraph {
         let mut flat_starts: Vec<u64> = Vec::with_capacity(n_haps + 1);
         flat_starts.push(0);
         for h_idx in 0..n_haps {
-            let walk = self.hap_walk(h_idx);
-            let offsets = self.hap_offsets(h_idx);
-            let mut ckpts: Vec<RefHapCkpt> = Vec::with_capacity(walk.len() / 64 + 16);
+            let mut ckpts: Vec<RefHapCkpt> = Vec::with_capacity(1024);
             let mut last_ckpt_ref = 0u32;
             let mut have_ckpt = false;
-            for (s, &oriented) in walk.iter().enumerate() {
+            let mut cur = self.walk_cursor_at(h_idx, 0);
+            while let Some((oriented, step_start, _)) = cur.current() {
                 if oriented == FRAG_BREAK_STEP {
                     have_ckpt = false;
+                    cur.bump();
                     continue;
                 }
                 let cid = (oriented >> 1) as usize;
@@ -719,11 +932,12 @@ impl PangenomeGraph {
                 {
                     ckpts.push(RefHapCkpt {
                         ref_pos: meta.ref_pos,
-                        hap_pos: unsafe { *offsets.get_unchecked(s) },
+                        hap_pos: step_start,
                     });
                     last_ckpt_ref = meta.ref_pos;
                     have_ckpt = true;
                 }
+                cur.bump();
             }
             ckpts.sort_unstable_by_key(|c| c.ref_pos);
             flat_ckpts.extend_from_slice(&ckpts);
@@ -819,9 +1033,11 @@ impl PangenomeGraph {
     /// Append encoded DNA symbols (2..=6) of haplotype `h_idx` directly into `out`,
     /// emitting `SYM_SEP` (`1u8`) at every `FRAG_BREAK_STEP` boundary!
     pub fn append_haplotype_encoded(&self, h_idx: usize, out: &mut Vec<u8>) {
-        for &oriented in self.hap_walk(h_idx) {
+        let mut cur = self.walk_cursor_at(h_idx, 0);
+        while let Some((oriented, _, _)) = cur.current() {
             if oriented == FRAG_BREAK_STEP {
                 out.push(crate::dna::SYM_SEP);
+                cur.bump();
                 continue;
             }
             let cid = (oriented >> 1) as usize;
@@ -839,24 +1055,21 @@ impl PangenomeGraph {
                     out.push(crate::dna::encode_base(crate::dna::comp_ascii(b)));
                 }
             }
+            cur.bump();
         }
     }
 
-    /// Look up `(pan_tag, strand)` on-the-fly for position `hap_pos` on haplotype `h_idx` in O(log(walk)).
+    /// Look up `(pan_tag, strand)` on-the-fly for position `hap_pos` on haplotype `h_idx`.
     #[allow(dead_code)]
     #[inline]
     pub fn hap_pos_to_tag(&self, h_idx: usize, hap_pos: u32) -> (u32, u8) {
-        let offsets = self.hap_offsets(h_idx);
-        let walk = self.hap_walk(h_idx);
-        let step = match offsets.binary_search(&hap_pos) {
-            Ok(i) => i,
-            Err(i) => i.saturating_sub(1),
+        let Some((oriented, step_start, _)) = self.walk_cursor_at(h_idx, hap_pos).current() else {
+            return (crate::index::NO_TAG, 0);
         };
-        let local_off = hap_pos - offsets[step];
-        let oriented = walk[step];
         if oriented == FRAG_BREAK_STEP {
             return (crate::index::NO_TAG, 0);
         }
+        let local_off = hap_pos - step_start;
         let cid = (oriented >> 1) as usize;
         let is_rev = (oriented & 1) as u8;
         let meta = unsafe { *self.nodes.get_unchecked(cid) };
@@ -876,20 +1089,11 @@ impl PangenomeGraph {
         hap_pos: u32,
         sample_rate: u32,
     ) -> Option<(u32, u8)> {
-        let offsets = self.hap_offsets(h_idx);
-        let walk = self.hap_walk(h_idx);
-        let step = match offsets.binary_search(&hap_pos) {
-            Ok(i) => i,
-            Err(i) => i.saturating_sub(1),
-        };
-        if step >= walk.len() {
-            return None;
-        }
-        let oriented = walk[step];
+        let (oriented, step_start, _) = self.walk_cursor_at(h_idx, hap_pos).current()?;
         if oriented == FRAG_BREAK_STEP {
             return None;
         }
-        let local_off = hap_pos - offsets[step];
+        let local_off = hap_pos - step_start;
         if local_off % sample_rate != 0 {
             return None;
         }
@@ -907,9 +1111,7 @@ impl PangenomeGraph {
     /// Extract DNA slice `[start..end)` of haplotype `h_idx` into `out` (stops cleanly at fragment boundaries).
     pub fn extract_hap_slice(&self, h_idx: usize, start: u32, end: u32, out: &mut Vec<u8>) {
         out.clear();
-        let offsets = self.hap_offsets(h_idx);
-        let walk = self.hap_walk(h_idx);
-        let hlen = *offsets.last().unwrap();
+        let hlen = self.hap_len(h_idx);
         let start = start.min(hlen);
         let end = end.min(hlen);
         if start >= end {
@@ -917,17 +1119,11 @@ impl PangenomeGraph {
         }
         out.reserve((end - start) as usize);
 
-        let mut step = match offsets.binary_search(&start) {
-            Ok(i) => i,
-            Err(i) => i.saturating_sub(1),
-        };
-        while step < walk.len() && offsets[step] < end {
-            let oriented = walk[step];
-            if oriented == FRAG_BREAK_STEP {
+        let mut cur = self.walk_cursor_at(h_idx, start);
+        while let Some((oriented, step_start, step_end)) = cur.current() {
+            if step_start >= end || oriented == FRAG_BREAK_STEP {
                 break;
             }
-            let step_start = offsets[step];
-            let step_end = offsets[step + 1];
             let lo = start.max(step_start) - step_start;
             let hi = end.min(step_end) - step_start;
             let cid = (oriented >> 1) as usize;
@@ -944,7 +1140,7 @@ impl PangenomeGraph {
                     out.push(crate::dna::comp_ascii(orig_b));
                 }
             }
-            step += 1;
+            cur.bump();
         }
     }
 
@@ -961,9 +1157,7 @@ impl PangenomeGraph {
     ) {
         out.clear();
         node_map.clear();
-        let offsets = self.hap_offsets(h_idx);
-        let walk = self.hap_walk(h_idx);
-        let hlen = *offsets.last().unwrap();
+        let hlen = self.hap_len(h_idx);
         let start = start.min(hlen);
         let end = end.min(hlen);
         if start >= end {
@@ -971,23 +1165,16 @@ impl PangenomeGraph {
         }
         out.reserve((end - start) as usize);
 
-        let mut step = match offsets.binary_search(&start) {
-            Ok(i) => i,
-            Err(i) => i.saturating_sub(1),
-        };
-
-        while step < walk.len() && offsets[step] < end {
-            let oriented = walk[step];
-            if oriented == FRAG_BREAK_STEP {
+        let mut cur = self.walk_cursor_at(h_idx, start);
+        while let Some((oriented, step_start, step_end)) = cur.current() {
+            if step_start >= end || oriented == FRAG_BREAK_STEP {
                 break;
             }
-            let step_start = offsets[step];
-            let step_end = offsets[step + 1];
             let lo = start.max(step_start) - step_start;
             let hi = end.min(step_end) - step_start;
             let cid = (oriented >> 1) as usize;
             let is_rev = (oriented & 1) != 0;
-            let meta = &self.nodes[cid];
+            let meta = unsafe { *self.nodes.get_unchecked(cid) };
             let s0 = meta.seq_offset as usize;
             let len = meta.len as usize;
 
@@ -1003,28 +1190,27 @@ impl PangenomeGraph {
                     out.push(crate::dna::comp_ascii(orig_b));
                 }
             }
-            step += 1;
+            cur.bump();
         }
         node_map.sort_unstable_by_key(|&(cid, _, _)| cid);
     }
 
-    /// Project a `(h_idx, hap_pos)` coordinate onto linear reference coordinates via binary search.
+    /// Project a `(h_idx, hap_pos)` coordinate onto linear reference coordinates.
     #[inline]
     #[allow(dead_code)]
     pub fn project_hap_to_ref(&self, h_idx: usize, hap_pos: u32) -> (u32, bool) {
-        let offsets = self.hap_offsets(h_idx);
-        let walk = self.hap_walk(h_idx);
-        let hlen = *offsets.last().unwrap();
-        let hap_pos = hap_pos.min(hlen.saturating_sub(1));
-        let step = match offsets.binary_search(&hap_pos) {
-            Ok(i) => i.min(walk.len() - 1),
-            Err(i) => i.saturating_sub(1).min(walk.len() - 1),
+        let hlen = self.hap_len(h_idx);
+        if hlen == 0 {
+            return (0, false);
+        }
+        let hap_pos = hap_pos.min(hlen - 1);
+        let Some((oriented, step_start, _)) = self.walk_cursor_at(h_idx, hap_pos).current() else {
+            return (0, false);
         };
-        let local_off = hap_pos - offsets[step];
-        let oriented = walk[step];
         if oriented == FRAG_BREAK_STEP {
             return (0, false);
         }
+        let local_off = hap_pos - step_start;
         let cid = (oriented >> 1) as usize;
         let is_rev = (oriented & 1) != 0;
         let meta = &self.nodes[cid];
@@ -1051,6 +1237,631 @@ impl PangenomeGraph {
             .saturating_sub(1);
         let off = pan_tag - self.nodes[idx].seq_offset;
         (idx as u32, off)
+    }
+}
+
+// ==============================================================================
+// TAGIDX07 Block-Checkpointed COPY_REF + Delta-Varint Walk Codec & Zero-Alloc Cursor
+// ==============================================================================
+
+const OP_COPY_DR1_BASE: u8 = 0x00; // 0x00..=0x3F: dr=+1, len=(tag)+1 (1..=64)
+const OP_COPY_DR0_BASE: u8 = 0x40; // 0x40..=0x5F: dr= 0, len=(tag-0x40)+1 (1..=32)
+const OP_COPY_DR2_BASE: u8 = 0x60; // 0x60..=0x7F: dr=+2, len=(tag-0x60)+1 (1..=32)
+const OP_LIT_SMALL_BASE: u8 = 0x80; // 0x80..=0xBF: delta=(tag-0x80)-32 (-32..=+31)
+const OP_COPY_GEN: u8 = 0xC0; // zigzag(dr) + uleb128(len-1)
+const OP_COPY_LONG_DR1: u8 = 0xC1; // dr=+1, uleb128(len-1)
+const OP_COPY_LONG_DR0: u8 = 0xC2; // dr= 0, uleb128(len-1)
+const OP_COPY_LONG_DR2: u8 = 0xC3; // dr=+2, uleb128(len-1)
+const OP_LIT_GEN: u8 = 0xC4; // zigzag(delta)
+const OP_FRAG_BREAK: u8 = 0xFF; // FRAG_BREAK_STEP (+1 virtual bp)
+
+#[inline(always)]
+fn write_uleb(out: &mut Vec<u8>, mut v: u64) {
+    loop {
+        let mut b = (v & 0x7F) as u8;
+        v >>= 7;
+        if v != 0 {
+            b |= 0x80;
+        }
+        out.push(b);
+        if v == 0 {
+            break;
+        }
+    }
+}
+
+#[inline(always)]
+fn write_zleb(out: &mut Vec<u8>, d: i64) {
+    let zz = ((d << 1) ^ (d >> 63)) as u64;
+    write_uleb(out, zz);
+}
+
+#[inline(always)]
+fn read_uleb(stream: &[u8], pos: &mut usize) -> u64 {
+    let mut val = 0u64;
+    let mut shift = 0u32;
+    loop {
+        let b = unsafe { *stream.get_unchecked(*pos) };
+        *pos += 1;
+        val |= ((b & 0x7F) as u64) << shift;
+        if (b & 0x80) == 0 {
+            return val;
+        }
+        shift += 7;
+    }
+}
+
+#[inline(always)]
+fn read_zleb(stream: &[u8], pos: &mut usize) -> i64 {
+    let z = read_uleb(stream, pos);
+    ((z >> 1) as i64) ^ -((z & 1) as i64)
+}
+
+fn encode_hap_walk_compressed(
+    walk_h: &[u32],
+    offs_h: &[u32],
+    ref_walk: &[u32],
+    ref_step_of: &[u32],
+) -> (Vec<u8>, Vec<WalkBlock>) {
+    let n = walk_h.len();
+    if n == 0 {
+        return (Vec::new(), Vec::new());
+    }
+    let mut stream = Vec::with_capacity(n / 3 + 64);
+    let mut blocks = Vec::with_capacity((offs_h[n] / WALK_BLOCK_TARGET_BP) as usize + 2);
+    blocks.push(WalkBlock {
+        hap_pos: offs_h[0],
+        byte_off: 0,
+    });
+    let mut blk_start_pos = offs_h[0];
+    let mut prev_ref: i64 = 0;
+    let mut prev_ori: i64 = 0;
+    let mut i = 0usize;
+
+    while i < n {
+        if i > 0 && offs_h[i].saturating_sub(blk_start_pos) >= WALK_BLOCK_TARGET_BP {
+            blocks.push(WalkBlock {
+                hap_pos: offs_h[i],
+                byte_off: u32::try_from(stream.len())
+                    .expect("compressed haplotype walk stream exceeds 4 GiB"),
+            });
+            blk_start_pos = offs_h[i];
+            prev_ref = 0;
+            prev_ori = 0;
+        }
+
+        let v = walk_h[i];
+        if v == FRAG_BREAK_STEP {
+            stream.push(OP_FRAG_BREAK);
+            i += 1;
+            continue;
+        }
+
+        // Prefer a local match continuing right after `prev_ref` (handles GFA cycles cleanly),
+        // otherwise fall back to `ref_step_of[v]`.
+        let mut rs_opt: Option<usize> = None;
+        if prev_ref > 0 {
+            for cand_dr in [1i64, 0, 2] {
+                let c = prev_ref + cand_dr;
+                if c >= 0 && (c as usize) < ref_walk.len() && ref_walk[c as usize] == v {
+                    rs_opt = Some(c as usize);
+                    break;
+                }
+            }
+        }
+        if rs_opt.is_none() && (v as usize) < ref_step_of.len() {
+            let r = ref_step_of[v as usize];
+            if r != u32::MAX {
+                rs_opt = Some(r as usize);
+            }
+        }
+
+        if let Some(rs) = rs_opt {
+            let mut rlen = 1usize;
+            while i + rlen < n && rs + rlen < ref_walk.len() {
+                let wv = walk_h[i + rlen];
+                if wv == FRAG_BREAK_STEP || wv != ref_walk[rs + rlen] {
+                    break;
+                }
+                if offs_h[i + rlen].saturating_sub(blk_start_pos) >= WALK_BLOCK_TARGET_BP {
+                    break;
+                }
+                rlen += 1;
+            }
+            let dr = (rs as i64) - prev_ref;
+            if rlen >= 2 || (0..=2).contains(&dr) {
+                if dr == 1 && rlen <= 64 {
+                    stream.push(OP_COPY_DR1_BASE + (rlen as u8 - 1));
+                } else if dr == 0 && rlen <= 32 {
+                    stream.push(OP_COPY_DR0_BASE + (rlen as u8 - 1));
+                } else if dr == 2 && rlen <= 32 {
+                    stream.push(OP_COPY_DR2_BASE + (rlen as u8 - 1));
+                } else if dr == 1 {
+                    stream.push(OP_COPY_LONG_DR1);
+                    write_uleb(&mut stream, (rlen - 1) as u64);
+                } else if dr == 0 {
+                    stream.push(OP_COPY_LONG_DR0);
+                    write_uleb(&mut stream, (rlen - 1) as u64);
+                } else if dr == 2 {
+                    stream.push(OP_COPY_LONG_DR2);
+                    write_uleb(&mut stream, (rlen - 1) as u64);
+                } else {
+                    stream.push(OP_COPY_GEN);
+                    write_zleb(&mut stream, dr);
+                    write_uleb(&mut stream, (rlen - 1) as u64);
+                }
+                prev_ref = (rs + rlen) as i64;
+                prev_ori = ref_walk[rs + rlen - 1] as i64;
+                i += rlen;
+                continue;
+            }
+        }
+
+        // Literal non-ref (or 1-step remote) node delta
+        let d = (v as i64) - prev_ori;
+        if (-32..=31).contains(&d) {
+            stream.push(OP_LIT_SMALL_BASE + (d + 32) as u8);
+        } else {
+            stream.push(OP_LIT_GEN);
+            write_zleb(&mut stream, d);
+        }
+        prev_ori = v as i64;
+        i += 1;
+    }
+
+    (stream, blocks)
+}
+
+/// Zero-allocation stack cursor yielding `(oriented_node, step_start_bp, step_end_bp)` over any haplotype walk.
+pub struct WalkCursor<'a> {
+    nodes: &'a [NodeMeta],
+    mode: WalkCursorMode<'a>,
+}
+
+enum WalkCursorMode<'a> {
+    Slice {
+        walk: &'a [u32],
+        offsets: &'a [u32],
+        step: usize,
+    },
+    Compressed {
+        stream: &'a [u8],
+        blocks: &'a [WalkBlock],
+        ref_walk: &'a [u32],
+        ref_offsets: &'a [u32],
+        blk_idx: usize,
+        byte_pos: usize,
+        next_blk_byte: usize,
+        prev_ref: i64,
+        prev_ori: i64,
+        cur_pos: u32,
+        ref_cur: usize,
+        ref_end: usize,
+        lit_cur: Option<(u32, u32, u32)>,
+    },
+}
+
+enum DecodedTok {
+    RefCopy(usize, usize),
+    Lit(u32),
+}
+
+impl<'a> WalkCursor<'a> {
+    #[inline]
+    fn new(graph: &'a PangenomeGraph, h_idx: usize, target_pos: u32) -> Self {
+        let nodes = &graph.nodes[..];
+        match &graph.walks {
+            WalkStorage::Raw {
+                hap_walk_data,
+                hap_walk_starts,
+                hap_offset_data,
+                hap_offset_starts,
+            } => {
+                let walk = &hap_walk_data[hap_walk_starts[h_idx] as usize..hap_walk_starts[h_idx + 1] as usize];
+                let offsets = &hap_offset_data[hap_offset_starts[h_idx] as usize..hap_offset_starts[h_idx + 1] as usize];
+                let step = if walk.is_empty() || target_pos >= *offsets.last().unwrap_or(&0) {
+                    walk.len()
+                } else {
+                    match offsets.binary_search(&target_pos) {
+                        Ok(mut i) => {
+                            while i + 1 < offsets.len() && offsets[i + 1] <= target_pos {
+                                i += 1;
+                            }
+                            i.min(walk.len())
+                        }
+                        Err(i) => i.saturating_sub(1).min(walk.len()),
+                    }
+                };
+                Self {
+                    nodes,
+                    mode: WalkCursorMode::Slice { walk, offsets, step },
+                }
+            }
+            WalkStorage::Compressed {
+                ref_walk,
+                ref_offsets,
+                hap_lens,
+                stream_data,
+                stream_starts,
+                block_data,
+                block_starts,
+            } => {
+                if h_idx == 0 {
+                    let walk = &ref_walk[..];
+                    let offsets = &ref_offsets[..];
+                    let step = if walk.is_empty() || target_pos >= *offsets.last().unwrap_or(&0) {
+                        walk.len()
+                    } else {
+                        match offsets.binary_search(&target_pos) {
+                            Ok(mut i) => {
+                                while i + 1 < offsets.len() && offsets[i + 1] <= target_pos {
+                                    i += 1;
+                                }
+                                i.min(walk.len())
+                            }
+                            Err(i) => i.saturating_sub(1).min(walk.len()),
+                        }
+                    };
+                    return Self {
+                        nodes,
+                        mode: WalkCursorMode::Slice { walk, offsets, step },
+                    };
+                }
+                let blocks = &block_data[block_starts[h_idx] as usize..block_starts[h_idx + 1] as usize];
+                let stream = &stream_data[stream_starts[h_idx] as usize..stream_starts[h_idx + 1] as usize];
+                if blocks.is_empty() || target_pos >= hap_lens[h_idx] {
+                    return Self {
+                        nodes,
+                        mode: WalkCursorMode::Slice {
+                            walk: &[],
+                            offsets: &[],
+                            step: 0,
+                        },
+                    };
+                }
+                let blk_idx = blocks
+                    .partition_point(|b| b.hap_pos <= target_pos)
+                    .saturating_sub(1);
+                let byte_pos = blocks[blk_idx].byte_off as usize;
+                let next_blk_byte = if blk_idx + 1 < blocks.len() {
+                    blocks[blk_idx + 1].byte_off as usize
+                } else {
+                    stream.len()
+                };
+                let cur_pos = blocks[blk_idx].hap_pos;
+                let mut cur = Self {
+                    nodes,
+                    mode: WalkCursorMode::Compressed {
+                        stream,
+                        blocks,
+                        ref_walk: &ref_walk[..],
+                        ref_offsets: &ref_offsets[..],
+                        blk_idx,
+                        byte_pos,
+                        next_blk_byte,
+                        prev_ref: 0,
+                        prev_ori: 0,
+                        cur_pos,
+                        ref_cur: 0,
+                        ref_end: 0,
+                        lit_cur: None,
+                    },
+                };
+                cur.seek_compressed(target_pos);
+                cur
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn decode_next_token(
+        stream: &[u8],
+        blocks: &[WalkBlock],
+        ref_walk: &[u32],
+        blk_idx: &mut usize,
+        byte_pos: &mut usize,
+        next_blk_byte: &mut usize,
+        prev_ref: &mut i64,
+        prev_ori: &mut i64,
+        cur_pos: u32,
+    ) -> Option<DecodedTok> {
+        if *byte_pos >= stream.len() {
+            return None;
+        }
+        if *byte_pos == *next_blk_byte {
+            *blk_idx += 1;
+            debug_assert!(*blk_idx < blocks.len());
+            debug_assert_eq!(cur_pos, blocks[*blk_idx].hap_pos);
+            *next_blk_byte = if *blk_idx + 1 < blocks.len() {
+                blocks[*blk_idx + 1].byte_off as usize
+            } else {
+                stream.len()
+            };
+            *prev_ref = 0;
+            *prev_ori = 0;
+        }
+        let tag = unsafe { *stream.get_unchecked(*byte_pos) };
+        *byte_pos += 1;
+        if tag < 0x80 {
+            let (dr, len) = if tag < 0x40 {
+                (1i64, (tag as usize) + 1)
+            } else if tag < 0x60 {
+                (0i64, ((tag - 0x40) as usize) + 1)
+            } else {
+                (2i64, ((tag - 0x60) as usize) + 1)
+            };
+            let rs = (*prev_ref + dr) as usize;
+            *prev_ref = (rs + len) as i64;
+            *prev_ori = unsafe { *ref_walk.get_unchecked(rs + len - 1) } as i64;
+            Some(DecodedTok::RefCopy(rs, len))
+        } else if tag < 0xC0 {
+            let d = (tag - OP_LIT_SMALL_BASE) as i64 - 32;
+            let v = (*prev_ori + d) as u32;
+            *prev_ori = v as i64;
+            Some(DecodedTok::Lit(v))
+        } else {
+            match tag {
+                OP_COPY_GEN => {
+                    let dr = read_zleb(stream, byte_pos);
+                    let len = (read_uleb(stream, byte_pos) as usize) + 1;
+                    let rs = (*prev_ref + dr) as usize;
+                    *prev_ref = (rs + len) as i64;
+                    *prev_ori = unsafe { *ref_walk.get_unchecked(rs + len - 1) } as i64;
+                    Some(DecodedTok::RefCopy(rs, len))
+                }
+                OP_COPY_LONG_DR1 => {
+                    let len = (read_uleb(stream, byte_pos) as usize) + 1;
+                    let rs = (*prev_ref + 1) as usize;
+                    *prev_ref = (rs + len) as i64;
+                    *prev_ori = unsafe { *ref_walk.get_unchecked(rs + len - 1) } as i64;
+                    Some(DecodedTok::RefCopy(rs, len))
+                }
+                OP_COPY_LONG_DR0 => {
+                    let len = (read_uleb(stream, byte_pos) as usize) + 1;
+                    let rs = *prev_ref as usize;
+                    *prev_ref = (rs + len) as i64;
+                    *prev_ori = unsafe { *ref_walk.get_unchecked(rs + len - 1) } as i64;
+                    Some(DecodedTok::RefCopy(rs, len))
+                }
+                OP_COPY_LONG_DR2 => {
+                    let len = (read_uleb(stream, byte_pos) as usize) + 1;
+                    let rs = (*prev_ref + 2) as usize;
+                    *prev_ref = (rs + len) as i64;
+                    *prev_ori = unsafe { *ref_walk.get_unchecked(rs + len - 1) } as i64;
+                    Some(DecodedTok::RefCopy(rs, len))
+                }
+                OP_LIT_GEN => {
+                    let d = read_zleb(stream, byte_pos);
+                    let v = (*prev_ori + d) as u32;
+                    *prev_ori = v as i64;
+                    Some(DecodedTok::Lit(v))
+                }
+                OP_FRAG_BREAK => Some(DecodedTok::Lit(FRAG_BREAK_STEP)),
+                _ => unreachable!("invalid TAGIDX07 walk opcode 0x{:02x}", tag),
+            }
+        }
+    }
+
+    #[inline]
+    fn seek_compressed(&mut self, target_pos: u32) {
+        let nodes = self.nodes;
+        let WalkCursorMode::Compressed {
+            stream,
+            blocks,
+            ref_walk,
+            ref_offsets,
+            blk_idx,
+            byte_pos,
+            next_blk_byte,
+            prev_ref,
+            prev_ori,
+            cur_pos,
+            ref_cur,
+            ref_end,
+            lit_cur,
+        } = &mut self.mode
+        else {
+            return;
+        };
+
+        while let Some(tok) = Self::decode_next_token(
+            stream,
+            blocks,
+            ref_walk,
+            blk_idx,
+            byte_pos,
+            next_blk_byte,
+            prev_ref,
+            prev_ori,
+            *cur_pos,
+        ) {
+            match tok {
+                DecodedTok::RefCopy(rs, len) => {
+                    let r_bp0 = unsafe { *ref_offsets.get_unchecked(rs) };
+                    let r_bp1 = unsafe { *ref_offsets.get_unchecked(rs + len) };
+                    let run_bp = r_bp1 - r_bp0;
+                    if *cur_pos + run_bp <= target_pos {
+                        *cur_pos += run_bp;
+                        continue;
+                    }
+                    let want_ref_bp = r_bp0 + (target_pos - *cur_pos);
+                    let sub = &ref_offsets[rs..=rs + len];
+                    let rel = match sub.binary_search(&want_ref_bp) {
+                        Ok(mut k) => {
+                            while k + 1 < len && sub[k + 1] <= want_ref_bp {
+                                k += 1;
+                            }
+                            k.min(len - 1)
+                        }
+                        Err(k) => k.saturating_sub(1).min(len - 1),
+                    };
+                    *cur_pos += sub[rel] - r_bp0;
+                    *ref_cur = rs + rel;
+                    *ref_end = rs + len;
+                    *lit_cur = None;
+                    return;
+                }
+                DecodedTok::Lit(v) => {
+                    let slen = if v == FRAG_BREAK_STEP {
+                        1
+                    } else {
+                        unsafe { nodes.get_unchecked((v >> 1) as usize).len }
+                    };
+                    if *cur_pos + slen <= target_pos {
+                        *cur_pos += slen;
+                        continue;
+                    }
+                    *lit_cur = Some((v, *cur_pos, *cur_pos + slen));
+                    *ref_cur = 0;
+                    *ref_end = 0;
+                    return;
+                }
+            }
+        }
+        *ref_cur = 0;
+        *ref_end = 0;
+        *lit_cur = None;
+    }
+
+    #[inline(always)]
+    fn load_next_compressed(&mut self) {
+        let nodes = self.nodes;
+        let WalkCursorMode::Compressed {
+            stream,
+            blocks,
+            ref_walk,
+            blk_idx,
+            byte_pos,
+            next_blk_byte,
+            prev_ref,
+            prev_ori,
+            cur_pos,
+            ref_cur,
+            ref_end,
+            lit_cur,
+            ..
+        } = &mut self.mode
+        else {
+            return;
+        };
+
+        if let Some(tok) = Self::decode_next_token(
+            stream,
+            blocks,
+            ref_walk,
+            blk_idx,
+            byte_pos,
+            next_blk_byte,
+            prev_ref,
+            prev_ori,
+            *cur_pos,
+        ) {
+            match tok {
+                DecodedTok::RefCopy(rs, len) => {
+                    *ref_cur = rs;
+                    *ref_end = rs + len;
+                    *lit_cur = None;
+                }
+                DecodedTok::Lit(v) => {
+                    let slen = if v == FRAG_BREAK_STEP {
+                        1
+                    } else {
+                        unsafe { nodes.get_unchecked((v >> 1) as usize).len }
+                    };
+                    *lit_cur = Some((v, *cur_pos, *cur_pos + slen));
+                    *ref_cur = 0;
+                    *ref_end = 0;
+                }
+            }
+        } else {
+            *ref_cur = 0;
+            *ref_end = 0;
+            *lit_cur = None;
+        }
+    }
+
+    /// Return current `(oriented, step_start_bp, step_end_bp)`, or `None` at end of walk.
+    #[inline(always)]
+    pub fn current(&self) -> Option<(u32, u32, u32)> {
+        match &self.mode {
+            WalkCursorMode::Slice { walk, offsets, step } => {
+                if *step < walk.len() {
+                    let s = *step;
+                    Some((
+                        unsafe { *walk.get_unchecked(s) },
+                        unsafe { *offsets.get_unchecked(s) },
+                        unsafe { *offsets.get_unchecked(s + 1) },
+                    ))
+                } else {
+                    None
+                }
+            }
+            WalkCursorMode::Compressed {
+                ref_walk,
+                ref_offsets,
+                cur_pos,
+                ref_cur,
+                ref_end,
+                lit_cur,
+                ..
+            } => {
+                if *ref_cur < *ref_end {
+                    let s = *ref_cur;
+                    let slen = unsafe {
+                        *ref_offsets.get_unchecked(s + 1) - *ref_offsets.get_unchecked(s)
+                    };
+                    Some((unsafe { *ref_walk.get_unchecked(s) }, *cur_pos, *cur_pos + slen))
+                } else {
+                    *lit_cur
+                }
+            }
+        }
+    }
+
+    /// Advance cursor by exactly one walk step.
+    #[inline(always)]
+    pub fn bump(&mut self) {
+        match &mut self.mode {
+            WalkCursorMode::Slice { walk, step, .. } => {
+                if *step < walk.len() {
+                    *step += 1;
+                }
+            }
+            WalkCursorMode::Compressed {
+                ref_offsets,
+                cur_pos,
+                ref_cur,
+                ref_end,
+                lit_cur,
+                ..
+            } => {
+                if *ref_cur < *ref_end {
+                    let s = *ref_cur;
+                    *cur_pos += unsafe {
+                        *ref_offsets.get_unchecked(s + 1) - *ref_offsets.get_unchecked(s)
+                    };
+                    *ref_cur += 1;
+                    if *ref_cur == *ref_end {
+                        self.load_next_compressed();
+                    }
+                } else if let Some((_, _, step_end)) = *lit_cur {
+                    *cur_pos = step_end;
+                    *lit_cur = None;
+                    self.load_next_compressed();
+                }
+            }
+        }
+    }
+
+    /// Advance monotonically until `current().step_end > target_pos` (or EOF).
+    #[inline(always)]
+    pub fn advance_to(&mut self, target_pos: u32) {
+        while let Some((_, _, step_end)) = self.current() {
+            if step_end > target_pos {
+                break;
+            }
+            self.bump();
+        }
     }
 }
 
@@ -1193,6 +2004,164 @@ mod tests {
             let _ = std::fs::remove_file(&tmp_gfa);
             let _ = std::fs::remove_file(&tmp_idx);
         }
+    }
+
+    #[test]
+    fn test_compressed_walks_exact_roundtrip_all_opcodes() {
+        // Build a synthetic multi-block (>45 kb, spanning 3+ 16 kb WalkBlocks) GFA graph that hits
+        // EVERY TAGIDX07 opcode: dr=1 short & long (>70 steps), dr=0 (insertion), dr=2 (2-node bubble),
+        // dr>2 (large deletion), dr<0 (tandem duplication / backward ref jump), small & large literal
+        // deltas, reversed inversion steps, and multiple FRAG_BREAK_STEP sentinels!
+        let mut gfa = String::from("H\tVN:Z:1.1\n");
+        let n_ref_nodes = 220usize; // 220 * 220 bp = 48,400 bp (> 3 * 16,384 bp!)
+        let bases = [b'A', b'C', b'G', b'T'];
+        for id in 1..=n_ref_nodes {
+            let mut seq = String::with_capacity(220);
+            for j in 0..220 {
+                seq.push(bases[(id * 7 + j * 13 + (j / 11)) & 3] as char);
+            }
+            gfa.push_str(&format!("S\t{}\t{}\n", id, seq));
+        }
+        // Add 100 non-ref ALT / insertion / distant-ID nodes (1001..=1100) to force both LIT_SMALL & LIT_GEN
+        for k in 0..100usize {
+            let id = 1001 + k;
+            let mut seq = String::with_capacity(60);
+            for j in 0..60 {
+                seq.push(bases[(id * 5 + j * 17) & 3] as char);
+            }
+            gfa.push_str(&format!("S\t{}\t{}\n", id, seq));
+        }
+
+        // REF walk: >1>2>...>220
+        let mut ref_w = String::new();
+        for id in 1..=n_ref_nodes {
+            ref_w.push_str(&format!(">{}", id));
+        }
+        gfa.push_str(&format!("W\tREF\t0\tchr1\t0\t48400\t{}\n", ref_w));
+
+        // HAP1: 2 discontiguous fragments covering all opcodes
+        // Fragment 1:
+        //   - >1..>75 (75-step COPY_REF > 64 -> hits COPY_LONG)
+        //   - >1001 (insertion, next ref >76 -> dr=0!)
+        //   - >76..>85 (dr=0 short copy)
+        //   - >1002 (SNP replacing 86 -> next ref >87 -> dr=1!)
+        //   - >87..>95 (dr=1 short copy)
+        //   - >1003 (2-node bubble replacing 96,97 -> next ref >98 -> dr=2!)
+        //   - >98..>105 (dr=2 short copy)
+        //   - >125..>135 (large deletion skipping 106..124 -> dr=+19 COPY_GEN!)
+        //   - >125..>135 (tandem duplication jumping backward -> dr=-10 COPY_GEN!)
+        //   - <138<137<136 (small inversion -> reversed literals!)
+        //   - >1050>1099>1010 (distant non-ref jumps -> LIT_GEN + LIT_SMALL!)
+        let mut f1 = String::new();
+        for id in 1..=75 { f1.push_str(&format!(">{}", id)); }
+        f1.push_str(">1001");
+        for id in 76..=85 { f1.push_str(&format!(">{}", id)); }
+        f1.push_str(">1002");
+        for id in 87..=95 { f1.push_str(&format!(">{}", id)); }
+        f1.push_str(">1003");
+        for id in 98..=105 { f1.push_str(&format!(">{}", id)); }
+        for id in 125..=135 { f1.push_str(&format!(">{}", id)); }
+        for id in 125..=135 { f1.push_str(&format!(">{}", id)); }
+        f1.push_str("<138<137<136>1050>1099>1010");
+        // Fragment 2 (after FRAG_BREAK_STEP): >140..>220 (81 steps across block boundaries!)
+        let mut f2 = String::new();
+        for id in 140..=220 { f2.push_str(&format!(">{}", id)); }
+
+        gfa.push_str(&format!("W\tHAP1\t1\tctg1\t0\t30000\t{}\n", f1));
+        gfa.push_str(&format!("W\tHAP1\t1\tctg2\t0\t18000\t{}\n", f2));
+
+        let tmp_gfa = std::env::temp_dir().join(format!(
+            "tagalign_v7_codec_{}.gfa",
+            std::process::id()
+        ));
+        {
+            let mut f = File::create(&tmp_gfa).unwrap();
+            f.write_all(gfa.as_bytes()).unwrap();
+        }
+
+        let g_raw = PangenomeGraph::from_gfa(&tmp_gfa, "REF", None).unwrap();
+        let mut g_cmp = PangenomeGraph::from_gfa(&tmp_gfa, "REF", None).unwrap();
+        g_cmp.compress_walks();
+        assert!(g_cmp.is_walks_compressed());
+        assert!(g_cmp.walk_bytes() + g_cmp.offset_bytes() < g_raw.walk_bytes() + g_raw.offset_bytes());
+
+        for h in 0..g_raw.num_haps() {
+            assert_eq!(g_raw.hap_len(h), g_cmp.hap_len(h));
+            // 1. Exact full sequential walk step-by-step equality
+            let mut c_raw = g_raw.walk_cursor_at(h, 0);
+            let mut c_cmp = g_cmp.walk_cursor_at(h, 0);
+            let mut steps = 0usize;
+            loop {
+                let a = c_raw.current();
+                let b = c_cmp.current();
+                assert_eq!(a, b, "step mismatch on hap {} at step {}", h, steps);
+                if a.is_none() {
+                    break;
+                }
+                c_raw.bump();
+                c_cmp.bump();
+                steps += 1;
+            }
+            assert!(steps > 100);
+
+            // 2. Exact append_haplotype_encoded equality
+            let mut enc_raw = Vec::new();
+            let mut enc_cmp = Vec::new();
+            g_raw.append_haplotype_encoded(h, &mut enc_raw);
+            g_cmp.append_haplotype_encoded(h, &mut enc_cmp);
+            assert_eq!(enc_raw, enc_cmp);
+
+            // 3. Exhaustive random-access seek checks across block boundaries, step boundaries, and FRAG_BREAK!
+            let hlen = g_raw.hap_len(h);
+            let mut s_raw = Vec::new();
+            let mut s_cmp = Vec::new();
+            let mut nm_raw = Vec::new();
+            let mut nm_cmp = Vec::new();
+            let mut pos = 0u32;
+            while pos <= hlen + 5 {
+                assert_eq!(
+                    g_raw.walk_cursor_at(h, pos).current(),
+                    g_cmp.walk_cursor_at(h, pos).current(),
+                    "seek mismatch on hap {} at pos {}",
+                    h,
+                    pos
+                );
+                assert_eq!(
+                    g_raw.hap_pos_to_tag(h, pos),
+                    g_cmp.hap_pos_to_tag(h, pos),
+                    "tag mismatch on hap {} at pos {}",
+                    h,
+                    pos
+                );
+                assert_eq!(
+                    g_raw.hap_pos_to_sampled_tag(h, pos, 16),
+                    g_cmp.hap_pos_to_sampled_tag(h, pos, 16),
+                    "sampled tag mismatch on hap {} at pos {}",
+                    h,
+                    pos
+                );
+                assert_eq!(
+                    g_raw.project_hap_to_ref(h, pos),
+                    g_cmp.project_hap_to_ref(h, pos),
+                    "project_hap_to_ref mismatch on hap {} at pos {}",
+                    h,
+                    pos
+                );
+                let end = (pos + 2500).min(hlen);
+                g_raw.extract_hap_slice(h, pos, end, &mut s_raw);
+                g_cmp.extract_hap_slice(h, pos, end, &mut s_cmp);
+                assert_eq!(s_raw, s_cmp, "slice mismatch on hap {} at {}..{}", h, pos, end);
+
+                g_raw.extract_hap_slice_with_nodes(h, pos, end, &mut s_raw, &mut nm_raw);
+                g_cmp.extract_hap_slice_with_nodes(h, pos, end, &mut s_cmp, &mut nm_cmp);
+                assert_eq!(s_raw, s_cmp);
+                assert_eq!(nm_raw, nm_cmp);
+
+                pos += 97; // prime stride hits block boundaries, mid-nodes, and fragment breaks!
+            }
+        }
+
+        let _ = std::fs::remove_file(&tmp_gfa);
     }
 }
 

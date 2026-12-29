@@ -42,38 +42,35 @@ pub fn comp_ascii(b: u8) -> u8 {
     }
 }
 
+// The three converters below run over every base several times, so they are written without
+// branches: a `match` per base mispredicts on random sequence and stops the compiler from
+// using SIMD. Unit tests hold them to `encode_base` and `comp_ascii` for all 256 bytes.
+
 /// Reverse-complement an ASCII DNA sequence.
 pub fn revcomp_ascii(seq: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(seq.len());
-    for &b in seq.iter().rev() {
-        out.push(comp_ascii(b));
-    }
-    out
+    let swap = |upper: u8, from: u8, to: u8| ((upper == from) as u8) * (b'N' ^ to);
+    seq.iter()
+        .rev()
+        .map(|&b| {
+            let u = b & 0xDF;
+            b'N' ^ swap(u, b'A', b'T') ^ swap(u, b'C', b'G') ^ swap(u, b'G', b'C') ^ swap(u, b'T', b'A')
+        })
+        .collect()
 }
 
 /// Encode an ASCII DNA slice into 2..=6 symbols into `out`.
 pub fn encode_seq_into(seq: &[u8], out: &mut Vec<u8>) {
     out.clear();
-    out.reserve(seq.len());
-    for &b in seq {
-        out.push(encode_base(b));
-    }
+    out.extend(seq.iter().map(|&b| {
+        let u = b & 0xDF;
+        6 - 4 * (u == b'A') as u8 - 3 * (u == b'C') as u8 - 2 * (u == b'G') as u8 - (u == b'T') as u8
+    }));
 }
 
 /// Reverse-complement an already-encoded (2..=6) sequence into `out`.
 pub fn revcomp_encoded_into(enc: &[u8], out: &mut Vec<u8>) {
     out.clear();
-    out.reserve(enc.len());
-    for &c in enc.iter().rev() {
-        let rc = match c {
-            2 => 5,
-            3 => 4,
-            4 => 3,
-            5 => 2,
-            other => other,
-        };
-        out.push(rc);
-    }
+    out.extend(enc.iter().rev().map(|&c| if (2..=5).contains(&c) { 7 - c } else { c }));
 }
 
 #[derive(Clone, Debug)]
@@ -208,16 +205,23 @@ impl FastqReader {
         }
     }
 
+    /// Read from standard input or the network, unzipping if the first bytes are those of gzip.
+    fn from_unnamed(input: impl Read + Send + 'static) -> io::Result<Self> {
+        let mut input = BufReader::with_capacity(1 << 16, input);
+        let is_gz = input.fill_buf()?.starts_with(&GZ_MAGIC);
+        Ok(if is_gz {
+            Self::from_stream(Box::new(flate2::bufread::MultiGzDecoder::new(input)), None)
+        } else {
+            Self::from_stream(Box::new(input), None)
+        })
+    }
+
     pub fn open(path: &Path) -> io::Result<Self> {
         if path == Path::new("-") {
-            // Sniff standard input for gzip so `cat reads.fq.gz | tagalign align --reads -` works.
-            let mut stdin = BufReader::with_capacity(1 << 16, io::stdin());
-            let is_gz = stdin.fill_buf()?.starts_with(&GZ_MAGIC);
-            return Ok(if is_gz {
-                Self::from_stream(Box::new(flate2::bufread::MultiGzDecoder::new(stdin)), None)
-            } else {
-                Self::from_stream(Box::new(stdin), None)
-            });
+            return Self::from_unnamed(io::stdin());
+        }
+        if let Some(input) = path.to_str().map(crate::remote::open).transpose()?.flatten() {
+            return Self::from_unnamed(input);
         }
         let mut f = File::open(path).map_err(|e| {
             io::Error::new(e.kind(), format!("cannot open reads '{}': {}", path.display(), e))
@@ -430,6 +434,18 @@ impl FastqReader {
         Ok(batch)
     }
 
+    /// Next line of the FASTQ record `name`, without its line ending.
+    fn fastq_line(&mut self, name: &str, what: &str) -> io::Result<&[u8]> {
+        self.line_buf.clear();
+        if self.reader.read_until(b'\n', &mut self.line_buf)? == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                format!("Truncated FASTQ record '{}' (missing {} line)", name, what),
+            ));
+        }
+        Ok(trim_eol(&self.line_buf))
+    }
+
     fn next_batch_fastq(&mut self, max_records: usize) -> io::Result<Vec<FastqRecord>> {
         let mut batch = Vec::with_capacity(max_records);
         while batch.len() < max_records {
@@ -454,37 +470,17 @@ impl FastqReader {
             self.saw_any_record = true;
             let (name, comment) = split_name_comment(&name_bytes[1..]);
 
-            // Line 2: sequence
-            self.line_buf.clear();
-            let n2 = self.reader.read_until(b'\n', &mut self.line_buf)?;
-            if n2 == 0 {
-                return Err(io::Error::new(
-                    io::ErrorKind::UnexpectedEof,
-                    format!("Truncated FASTQ record '{}' (missing sequence line)", name),
-                ));
+            let seq = self.fastq_line(&name, "sequence")?.to_ascii_uppercase();
+            self.fastq_line(&name, "'+' separator")?;
+            let qual = self.fastq_line(&name, "quality")?.to_vec();
+            if qual.len() != seq.len() {
+                return Err(bad_data(format!(
+                    "FASTQ record '{}' has {} bases but {} qualities (truncated or damaged file?)",
+                    name,
+                    seq.len(),
+                    qual.len()
+                )));
             }
-            let seq = trim_eol(&self.line_buf).to_ascii_uppercase();
-
-            // Line 3: '+'
-            self.line_buf.clear();
-            let n3 = self.reader.read_until(b'\n', &mut self.line_buf)?;
-            if n3 == 0 {
-                return Err(io::Error::new(
-                    io::ErrorKind::UnexpectedEof,
-                    format!("Truncated FASTQ record '{}' (missing '+' separator)", name),
-                ));
-            }
-
-            // Line 4: qual
-            self.line_buf.clear();
-            let n4 = self.reader.read_until(b'\n', &mut self.line_buf)?;
-            if n4 == 0 {
-                return Err(io::Error::new(
-                    io::ErrorKind::UnexpectedEof,
-                    format!("Truncated FASTQ record '{}' (missing quality line)", name),
-                ));
-            }
-            let qual = trim_eol(&self.line_buf).to_vec();
 
             batch.push(FastqRecord {
                 name,
@@ -526,4 +522,24 @@ fn trim_eol(mut s: &[u8]) -> &[u8] {
         }
     }
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_branchless_converters_match_per_base_functions() {
+        let all: Vec<u8> = (0..=255).collect();
+        let mut enc = Vec::new();
+        encode_seq_into(&all, &mut enc);
+        assert_eq!(enc, all.iter().map(|&b| encode_base(b)).collect::<Vec<_>>());
+        assert_eq!(
+            revcomp_ascii(&all),
+            all.iter().rev().map(|&b| comp_ascii(b)).collect::<Vec<_>>()
+        );
+        let mut rc = Vec::new();
+        revcomp_encoded_into(&[2, 3, 4, 5, 6, 0, 1, 7, 255], &mut rc);
+        assert_eq!(rc, [255, 7, 1, 0, 6, 2, 3, 4, 5]);
+    }
 }

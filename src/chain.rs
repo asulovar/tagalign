@@ -168,6 +168,9 @@ pub fn chain_anchors(
         // than universally shared backbone nodes!).
         let mut hap_votes = [0u32; crate::gfa::MAX_SUPPORTED_HAPS];
         let mut uniq_cnt = 0u32;
+        // A node on most haplotypes votes for all of them here and is taken back from the few
+        // that lack it, so the loop below visits the shorter side of every mask.
+        let mut votes_for_all = 0u32;
         let vote_scale = if num_haps > 128 { 512u32 } else { 128u32 };
         for a in &chain_anchors {
             if a.multiplicity == 1 {
@@ -181,19 +184,28 @@ pub fn chain_anchors(
             } else {
                 1 // universally shared node still keeps valid haplotypes in play
             };
-            let words_needed = (num_haps + 63) / 64;
-            for word in 0..words_needed.min(crate::gfa::MAX_HAP_MASK_WORDS) {
+            let mostly_shared = hc as usize * 2 > num_haps;
+            let delta = if mostly_shared { w.wrapping_neg() } else { w };
+            if mostly_shared {
+                votes_for_all = votes_for_all.wrapping_add(w);
+            }
+            for (word, votes) in hap_votes[..num_haps].chunks_mut(64).enumerate() {
                 let mut m = meta.hap_mask[word];
-                let base_h = word * 64;
+                if mostly_shared {
+                    m = !m;
+                }
+                if votes.len() < 64 {
+                    m &= (1u64 << votes.len()) - 1;
+                }
                 while m != 0 {
-                    let tz = m.trailing_zeros() as usize;
-                    let h = base_h + tz;
-                    if h < num_haps {
-                        hap_votes[h] += w;
-                    }
+                    let v = &mut votes[m.trailing_zeros() as usize];
+                    *v = v.wrapping_add(delta);
                     m &= m - 1;
                 }
             }
+        }
+        for v in &mut hap_votes[..num_haps] {
+            *v = v.wrapping_add(votes_for_all);
         }
 
         let mut ranked: [(u32, u16); 6] = [(0, 0); 6];

@@ -1,110 +1,73 @@
-# From FASTQ to a sorted BAM
+# Usage guide
 
-[TagAlign](../README.md) · [Benchmark conditions](benchmarks.md) · [CLI options](#command-reference)
+[TagAlign](../README.md) · [Changes](../CHANGELOG.md)
 
-Run these commands from a TagAlign checkout after `cargo build --release --locked`. The [small example](../README.md#try-the-example) works without a human reference download.
+Every command prints its options with `--help`. This page covers three subjects the README points to: the GPU for variant calling, the classes of structural variant in the VCF file, and a whole-genome index built from your own graphs.
 
-## Build the human pangenome index once
+## Run the SNP and indel networks on an NVIDIA GPU
 
-The [HPRC builder](../scripts/build_hprc_wgs_index.sh) downloads the 24 HPRC v1.1 Minigraph–Cactus graphs for chr1–22, X and Y. It converts each graph to GFA, builds one index per chromosome and creates a chromosome router. A sample can reuse this index without a new graph build.
+`tagalign call` and `tagalign run` take `--device gpu`, `--device cpu` or `--device auto` (the default). With `auto`, TagAlign uses an NVIDIA GPU when it finds one together with ONNX Runtime, and the CPU otherwise. On HG005 chr20 the GPU and the CPU gave the same genotype at every record (112,917 HiFi, 109,341 ONT); QUAL differed by 0.1 at about ten records per run.
 
-Plan for about **110 GiB of free disk** and **20–21 GiB of RAM per concurrent build worker**. The script uses Bash, curl and vg. If vg is missing, it downloads v1.68.0 into the output directory. Python 3 is required for the optional decoy step.
-
-```bash
-bash scripts/build_hprc_wgs_index.sh \
-  --out-dir ./hprc_v1.1_tagalign --parallel 2 \
-  --ref-fa /path/to/GRCh38.fa
-```
-
-Replace the FASTA path with your reference. Passing `--ref-fa` adds a 25th index for decoys, as in the whole-genome benchmark. Omit that line and the preceding backslash for a primary-chromosome build.
-
-**Mitochondrial reads.** The primary graphs exclude chrM. If the decoy index includes chrM, reads assigned to it are reported as unmapped (FLAG 4). This setup does not support mitochondrial variant calling.
-
-The builder writes `hprc_v1.1.wgs`, `hprc_v1.1.wgs.router` and `shards/*.tidx` under the output directory. Keep their relative paths together when moving the index. The script skips existing nonempty chromosome indexes. Use a fresh directory when changing inputs or index parameters.
-
-## Align each sample
-
-The following Bash example assumes you have `samtools` on your path. Replace the FASTQ and read-group fields with your own. In the 90-haplotype benchmark, peak memory for the aligner alone was 82.69 GiB. Allow additional memory and disk for sorting.
+The GPU route needs ONNX Runtime 1.17 or newer with CUDA on the machine. TagAlign loads it when it starts and does not ship it.
 
 ```bash
-set -o pipefail
-./target/release/tagalign align-wgs \
-  --wgs ./hprc_v1.1_tagalign/hprc_v1.1.wgs \
-  --reads sample.fastq.gz -x hifi -t 24 --format sam --MD \
-  -R '@RG\tID:sample_hifi\tSM:sample\tPL:PACBIO' \
-  | samtools sort -@ 4 -o sample.bam - &&
-samtools index sample.bam
+pip install --target ort 'onnxruntime-gpu[cuda,cudnn]'
+export ORT_DYLIB_PATH=$PWD/ort/onnxruntime/capi
+tagalign call --bam sample.bam --ref GRCh38.fa -x hifi --device gpu -o sample.vcf.gz
 ```
 
-| Reads | Preset | Example read-group platform |
-| :--- | :--- | :--- |
-| PacBio HiFi / CCS | `-x hifi` | `PL:PACBIO` |
-| Oxford Nanopore R10.4.1 simplex | `-x ont` | `PL:ONT` |
-| Oxford Nanopore R10.4.1 duplex | `-x ont-duplex` | `PL:ONT` |
+`ORT_DYLIB_PATH` names the ONNX Runtime library or the folder that holds it. At the start of a GPU run TagAlign scores a few sites on the GPU and on the CPU and compares the two. With `--device auto` it uses the CPU and says so when no GPU can be used.
 
-Reads can be FASTQ, FASTA or BAM (unaligned or aligned), gzipped or not. TagAlign detects the format from the content. Gzip is decoded in-process; if bgzip or pigz is on your `PATH`, TagAlign uses it for faster parallel decompression. From a BAM, secondary and supplementary records are skipped and reverse-strand records are restored to the sequenced orientation, but tags such as `MM`/`ML` are not carried over. CRAM is not supported. To read from standard input, use `--reads -`. `align` and `align-wgs` are interchangeable: each accepts a `.tidx` or a `.wgs` index. Without `-t`, TagAlign uses every available core. Use `--format paf` for PAF output without the BAM pipeline.
+`--gpu` on `align` is separate: it moves the alignment step to the GPU and needs a build with `cargo build --release --features cuda` and the CUDA toolkit.
 
-## Interpret a record
+## Classes of structural variant
 
-| Field or option | Meaning |
+Each structural variant carries `SVTYPE` and a finer `SVCLASS` in its INFO field.
+
+| `SVCLASS` | Meaning |
 | :--- | :--- |
-| `ph:Z:` | Indexed haplotype path or fragment and interval selected for this read. It does not assign the read to a phased sample haplotype. |
-| `hn:i:` | Edit count on the selected haplotype before projection. |
-| `--MD` | Request the SAM MD tag for the projected alignment. |
-| `--no-supplementary` | Disable split-read supplementary records. By default these carry FLAG 2048 and reciprocal SA tags. |
-| `--secondary N` | Emit up to N alternative alignments with FLAG 256. The default is zero. |
+| `DEL` | Deletion |
+| `NOVEL_INS` | Insertion of sequence that is not a copy of the flanking reference |
+| `DUP_TANDEM` | Tandem duplication |
+| `STR_EXP`, `STR_CON` | Expansion or contraction of a short tandem repeat |
+| `VNTR_EXP`, `VNTR_CON` | Expansion or contraction of a tandem repeat with a longer unit |
+| `INV` | Inversion |
+| `SPLIT_DEL` | Deletion found from reads that align in two parts |
+| `BND` | Breakend: a junction to another position, with `MATECHROM` and `MATEPOS` |
+| `COMPLEX` | More than one of the above at one site |
 
-In the [bundled example](../README.md#try-the-example), `read_09_hap2_fwd` has a `120I` in its reference CIGAR. With the beta defaults, its `ph` tag identifies the REF walk. The CIGAR describes the insertion relative to the reference, regardless of the selected walk.
+`bcftools view -i 'SVCLASS~"VNTR"' sample.vcf.gz` lists one class. `HAP_SUPPORT` gives the supporting reads on the two haplotypes.
 
-TagAlign reports linear coordinates. Inspect the [two-SNP example](../benchmarks/bubble_locus/snp_evidence) for a case where the underlying read sequence and the bases displayed on GRCh38 differ after projection.
+## Join chromosomes into a whole-genome index
 
-## Use your own GFA
-
-For one chromosome, provide the appropriate reference prefix and use `align` with its `.tidx` file. The example assumes the GFA contains GRCh38 and named haplotype walks.
+Build one index per chromosome from its GFA file, with the same reference prefix:
 
 ```bash
 mkdir -p shards
-bin=./target/release/tagalign
-"$bin" index --gfa chr20.gfa --ref-prefix GRCh38 \
-  --tag-rate 16 --pfp --out shards/chr20.tidx
-
-"$bin" align --index shards/chr20.tidx --reads chr20.fastq.gz \
-  --ref-name chr20 -x hifi -t 8 --format sam --MD > chr20.sam
+for chrom in chr{1..22} chrX chrY; do
+  tagalign index --gfa $chrom.gfa --ref-prefix GRCh38 --out shards/$chrom.tidx
+done
 ```
 
-For a custom whole-genome panel, build the other chromosome indexes the same way. To add a decoy index, run the [decoy builder](../scripts/build_decoy_shard.py) before assembling the manifest.
+Then list them in a tab-separated file, one chromosome name and one index path per line, and join them. A relative path is read from the folder of the list.
 
 ```bash
-python3 scripts/build_decoy_shard.py \
-  --ref GRCh38.fa --out-gfa shards/chrUn_decoys.gfa
-./target/release/tagalign index --gfa shards/chrUn_decoys.gfa \
-  --ref-prefix GRCh38 --out shards/chrUn_decoys.tidx
+for chrom in chr{1..22} chrX chrY; do
+  printf '%s\t%s.tidx\n' "$chrom" "$chrom"
+done > shards/chroms.tsv
+
+tagalign build-wgs --manifest shards/chroms.tsv --out shards/custom.wgs
+tagalign run --reads reads.fastq.gz --index shards/custom.wgs --ref GRCh38.fa --out results
 ```
 
-Use a tab-separated manifest with one chromosome name and one index path per line. The following Bash snippet assumes all 24 primary indexes are in `shards/`. Each relative path is resolved from the manifest directory.
+Keep `custom.wgs`, its `.router` file and the `.tidx` files together when you move the index. A graph may hold up to 512 haplotypes.
 
-```bash
-(
-  for chrom in chr{1..22} chrX chrY; do
-    printf '%s\t%s.tidx\n' "$chrom" "$chrom"
-  done
-  if [[ -s shards/chrUn_decoys.tidx ]]; then
-    printf 'chrUn_decoys\tchrUn_decoys.tidx\n'
-  fi
-) > shards/chroms.tsv
+## Read formats
 
-./target/release/tagalign build-wgs --manifest shards/chroms.tsv \
-  --out shards/custom.wgs --window 61
-```
+Reads can be FASTQ, FASTA or BAM, gzipped or not; TagAlign tells the format from the content. From a BAM file, secondary and supplementary records are skipped and methylation tags are not carried over. CRAM is not supported. `--reads -` reads standard input.
 
-Use `--wgs shards/custom.wgs` in the alignment example above.
-
-## Command reference
-
-```bash
-./target/release/tagalign --help
-./target/release/tagalign --version
-cargo test --release --locked
-```
-
-The cloud benchmark scripts keep uploads and shutdown disabled by default. Review `--gcs-out`, `--include-reads` and `--poweroff` before running them. See the [release notes](../CHANGELOG.md) for version-specific behavior.
+| Reads | Preset |
+| :--- | :--- |
+| PacBio HiFi | `-x hifi` |
+| Oxford Nanopore R10.4.1 simplex | `-x ont` |
+| Oxford Nanopore R10.4.1 duplex | `-x ont-duplex` |

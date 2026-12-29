@@ -31,6 +31,13 @@ fn test_cli_help_version_and_missing_args_no_panic() {
         ("align-wgs", "--wgs"),
         ("build-wgs", "--manifest"),
         ("upgrade", "--in"),
+        ("call", "--emit-nested-small"),
+        ("call", "--only"),
+        ("call", "--sex"),
+        ("assemble", "--switch-penalty"),
+        ("pileup", "--truth-vcf"),
+        ("pileup2d", "--max-reads"),
+        ("phase", "--father"),
     ] {
         for argv in [vec![cmd, "--help"], vec!["help", cmd]] {
             let o = Command::new(&bin).args(&argv).output().unwrap();
@@ -851,5 +858,372 @@ fn test_e2e_new_user_paths() {
     let via_wgs = run_ok(&mut align(&idx, &reads_gz, "align-wgs", "--wgs")).stdout;
     assert_eq!(sam_core(&via_wgs, 11), base11);
 
+    // 3-phase cross-read `--gpu` (GPU Move-TAG seeding + GPU Gotoh) must produce 0-byte SAM parity vs CPU!
+    for (cmd, flag, target, expected) in [
+        ("align", "--index", &idx, &base11),
+        ("align-wgs", "--wgs", &wgs, &wgs_ref),
+    ] {
+        let mut c = align(target, &reads_gz, cmd, flag);
+        c.arg("--gpu");
+        let gpu_out = run_ok(&mut c);
+        assert_eq!(
+            sam_core(&gpu_out.stdout, 11),
+            *expected,
+            "GPU Move-TAG seed + Gotoh diverged from CPU on `{}`",
+            cmd
+        );
+        let err = String::from_utf8_lossy(&gpu_out.stderr);
+        assert!(
+            err.contains("GPU Gotoh stats:")
+                && err.contains("gpu_secs=")
+                && err.contains("GPU Move-TAG Seed stats:")
+                && err.contains("gpu_seed=true"),
+            "missing GPU seed/Gotoh telemetry on `{}`: {}",
+            cmd,
+            err
+        );
+
+        let mut c_ns = align(target, &reads_gz, cmd, flag);
+        c_ns.args(["--gpu", "--no-gpu-seed"]);
+        let ns_out = run_ok(&mut c_ns);
+        assert_eq!(
+            sam_core(&ns_out.stdout, 11),
+            *expected,
+            "`--gpu --no-gpu-seed` diverged from CPU on `{}`",
+            cmd
+        );
+        let err_ns = String::from_utf8_lossy(&ns_out.stderr);
+        assert!(
+            err_ns.contains("gpu_seed=false") && !err_ns.contains("GPU Move-TAG Seed stats:"),
+            "unexpected GPU seed activation with --no-gpu-seed on `{}`: {}",
+            cmd,
+            err_ns
+        );
+    }
+
     let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn test_wave6c_chrom_grouped_wgs_zero_byte_parity() {
+    let bin = bin_path();
+    let tmp = std::env::temp_dir().join(format!("tagalign_w6c_parity_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).unwrap();
+
+    // Synthesize 3 distinct chromosome shards sharing a 2.5 kb segmental duplication block
+    let mut rng: u64 = 0x9e37_79b9_7f4a_7c15;
+    let bases = [b'A', b'C', b'G', b'T'];
+    let mut gen_seq = |len: usize| -> String {
+        let mut s = String::with_capacity(len);
+        for _ in 0..len {
+            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            s.push(bases[((rng >> 33) & 3) as usize] as char);
+        }
+        s
+    };
+
+    let shared_segdup = gen_seq(2500);
+    let mut shard_seqs = Vec::new();
+    let mut manifest = String::new();
+    for ci in 0..3 {
+        let cname = format!("chr{}", ci + 1);
+        let left = gen_seq(4000);
+        let right = gen_seq(4000);
+        // Slightly diverge the shared segdup on chr2 so cross-chrom disambiguation is exercised
+        let mut dup = shared_segdup.as_bytes().to_vec();
+        if ci == 1 {
+            for p in (100..2400).step_by(80) {
+                dup[p] = match dup[p] {
+                    b'A' => b'G',
+                    b'G' => b'A',
+                    b'C' => b'T',
+                    _ => b'C',
+                };
+            }
+        }
+        let full = format!("{}{}{}", left, String::from_utf8(dup).unwrap(), right);
+        let gfa = tmp.join(format!("{}.gfa", cname));
+        let tidx = tmp.join(format!("{}.tidx", cname));
+        fs::write(
+            &gfa,
+            format!("H\tVN:Z:1.1\nS\t1\t{full}\nW\tREF\t0\t{cname}\t0\t{}\t>1\n", full.len()),
+        )
+        .unwrap();
+        let st = Command::new(&bin)
+            .args(["index", "--gfa"])
+            .arg(&gfa)
+            .args(["--out"])
+            .arg(&tidx)
+            .args(["--ref-prefix", "REF"])
+            .output()
+            .unwrap();
+        assert!(st.status.success(), "index failed: {}", String::from_utf8_lossy(&st.stderr));
+        manifest.push_str(&format!("{}\t{}.tidx\n", cname, cname));
+        shard_seqs.push(full);
+    }
+
+    let manifest_p = tmp.join("chroms.tsv");
+    let wgs_p = tmp.join("three_chrom.wgs");
+    fs::write(&manifest_p, &manifest).unwrap();
+    let bw = Command::new(&bin)
+        .args(["build-wgs", "--manifest"])
+        .arg(&manifest_p)
+        .args(["--out"])
+        .arg(&wgs_p)
+        .args(["--window", "15"])
+        .output()
+        .unwrap();
+    assert!(bw.status.success(), "build-wgs failed: {}", String::from_utf8_lossy(&bw.stderr));
+
+    // Build interleaved reads spanning all 3 chroms, shared segdups, revcomp, and an unmapped read
+    let mut fq = String::new();
+    for i in 0..30 {
+        let ci = i % 3;
+        let start = if i % 5 == 0 { 4100 } else { 500 + (i * 210) % 7000 };
+        let mut r = shard_seqs[ci].as_bytes()[start..start + 1500].to_vec();
+        if i % 2 == 1 {
+            r = revcomp(&r);
+        }
+        fq.push_str(&format!("@r{i:02}\n{}\n+\n{}\n", String::from_utf8(r).unwrap(), "I".repeat(1500)));
+    }
+    fq.push_str(&format!("@r_unmapped\n{}\n+\n{}\n", "A".repeat(1200), "I".repeat(1200)));
+    let fq_p = tmp.join("reads.fq");
+    let fq_text = fq;
+    fs::write(&fq_p, &fq_text).unwrap();
+
+    let run_reads = |reads: &std::path::Path, extra: &[&str]| {
+        let mut c = Command::new(&bin);
+        c.args(["align-wgs", "--wgs"])
+            .arg(&wgs_p)
+            .arg("--reads")
+            .arg(reads)
+            .args(["--format", "sam", "--MD", "-t", "2"])
+            .args(extra);
+        c
+    };
+    let run_sam = |extra: &[&str]| -> (Vec<String>, String) {
+        let mut c = run_reads(&fq_p, extra);
+        let o = c.output().unwrap();
+        assert!(o.status.success(), "align-wgs failed: {}", String::from_utf8_lossy(&o.stderr));
+        let lines: Vec<String> = String::from_utf8(o.stdout)
+            .unwrap()
+            .lines()
+            .filter(|l| !l.starts_with('@') && !l.is_empty())
+            .map(String::from)
+            .collect();
+        (lines, String::from_utf8_lossy(&o.stderr).into_owned())
+    };
+
+    let (cpu_legacy, _) = run_sam(&["--no-chrom-grouped"]);
+    let (cpu_grouped, err_cpu) = run_sam(&["--chrom-grouped", "--super-batch", "256"]);
+    let (gpu_legacy, _) = run_sam(&["--gpu", "--no-chrom-grouped"]);
+    let (gpu_grouped_noseed, err_gpu_ns) =
+        run_sam(&["--gpu", "--no-gpu-seed", "--chrom-grouped", "--super-batch", "256"]);
+    let (gpu_grouped, err_gpu) = run_sam(&["--gpu", "--chrom-grouped", "--super-batch", "256"]);
+
+    assert_eq!(cpu_legacy.len(), 31);
+    assert!(err_cpu.contains("chrom_grouped=true"), "expected chrom_grouped=true: {}", err_cpu);
+    assert!(
+        err_gpu_ns.contains("chrom_grouped=true") && err_gpu_ns.contains("gpu_seed=false"),
+        "expected chrom_grouped=true gpu_seed=false: {}",
+        err_gpu_ns
+    );
+    assert!(
+        err_gpu.contains("chrom_grouped=true")
+            && err_gpu.contains("gpu_seed=true")
+            && err_gpu.contains("GPU Move-TAG Seed stats:"),
+        "expected chrom_grouped=true gpu_seed=true + stats: {}",
+        err_gpu
+    );
+    assert_eq!(cpu_grouped, cpu_legacy, "CPU --chrom-grouped diverged from legacy align-wgs!");
+    assert_eq!(gpu_grouped_noseed, cpu_legacy, "GPU --no-gpu-seed diverged from CPU legacy!");
+    assert_eq!(gpu_grouped, gpu_legacy, "GPU Move-TAG seed + chrom-grouped diverged from GPU legacy!");
+    assert_eq!(gpu_grouped, cpu_legacy, "GPU Move-TAG seed + chrom-grouped diverged from CPU legacy!");
+
+    // Several super-batches overlap in the GPU lanes, and must still come out in input order.
+    let copies: String = (0..30).map(|i| fq_text.replace("@r", &format!("@c{i}_r"))).collect();
+    let many_p = tmp.join("many.fq");
+    fs::write(&many_p, &copies).unwrap();
+    let records = |c: &mut Command| -> Vec<String> {
+        let out = String::from_utf8(run_ok(c).stdout).unwrap();
+        out.lines().filter(|l| !l.starts_with('@')).map(String::from).collect()
+    };
+    let cpu_many = records(&mut run_reads(&many_p, &[]));
+    assert_eq!(cpu_many.len(), 30 * cpu_legacy.len());
+    for lanes in ["1", "3"] {
+        let args = ["--gpu", "--super-batch", "256", "--gpu-lanes", lanes];
+        assert_eq!(records(&mut run_reads(&many_p, &args)), cpu_many, "{lanes} lanes");
+    }
+
+    // Bad input after good batches ends the run with an error instead of a hang or a short file.
+    fs::write(&many_p, copies + "@broken\nACGT\n+\nII\n").unwrap();
+    let o = run_reads(&many_p, &["--gpu", "--super-batch", "256"]).output().unwrap();
+    assert_eq!(o.status.code(), Some(1), "{}", String::from_utf8_lossy(&o.stderr));
+
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+
+/// `call` refuses a reference that does not match the reads instead of writing an empty VCF, asks
+/// for a BAM index when it needs one, and writes structural variants from the bundled reads.
+#[test]
+fn test_e2e_call_reference_index_and_only() {
+    let bin = bin_path();
+    let data = manifest_dir().join("testdata");
+    let tmp = std::env::temp_dir().join(format!("tagalign_e2e_call_{}", std::process::id()));
+    fs::create_dir_all(&tmp).unwrap();
+    let (idx, sam, vcf) = (tmp.join("mini.tidx"), tmp.join("mini.sam"), tmp.join("mini.vcf"));
+    run_ok(Command::new(&bin)
+        .args(["index", "--ref-prefix", "REF", "--gfa"])
+        .arg(data.join("mini_pangenome.gfa"))
+        .arg("--out")
+        .arg(&idx));
+    let aln = run_ok(Command::new(&bin)
+        .args(["align", "-f", "sam", "--index"])
+        .arg(&idx)
+        .arg("--reads")
+        .arg(data.join("mini_reads.fastq.gz")));
+    fs::write(&sam, &aln.stdout).unwrap();
+
+    let call = |reference: &std::path::Path, extra: &[&str]| {
+        Command::new(&bin)
+            .args(["call", "--min-support", "1", "--bam"])
+            .arg(&sam)
+            .arg("--ref")
+            .arg(reference)
+            .arg("-o")
+            .arg(&vcf)
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let reference = data.join("mini_ref.fa");
+    let ok = call(&reference, &["--only", "sv"]);
+    assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stderr));
+    let text = fs::read_to_string(&vcf).unwrap();
+    assert!(text.contains("SVTYPE=INS;SVLEN=120;"), "the 120 bp insertion is missing: {}", text);
+
+    let no_index = call(&reference, &[]);
+    assert_eq!(no_index.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&no_index.stderr).contains("samtools index"));
+
+    let renamed = tmp.join("renamed.fa");
+    let fasta = fs::read_to_string(&reference).unwrap();
+    fs::write(&renamed, fasta.replacen('>', ">other_", 1)).unwrap();
+    let wrong = call(&renamed, &["--only", "sv"]);
+    assert_eq!(wrong.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&wrong.stderr).contains("the reads were aligned to"));
+
+    assert_eq!(call(&reference, &["--only", "snps"]).status.code(), Some(2));
+
+    let no_x = call(&reference, &["--only", "sv", "--sex", "male"]);
+    assert_eq!(no_x.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&no_x.stderr).contains("--sex needs a reference with X and Y"));
+    assert_eq!(call(&reference, &["--sex", "m"]).status.code(), Some(2));
+    assert_eq!(call(&reference, &["--device", "tpu"]).status.code(), Some(2));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+/// `align -o`, `run` and `download`: reads to a sorted BAM file and a VCF file with no other tool.
+#[test]
+fn test_e2e_sorted_bam_run_and_download() {
+    let bin = bin_path();
+    for (cmd, flag) in [("run", "--region"), ("run", "--sex"), ("run", "--device"), ("download", "--from"), ("align", "--sample")] {
+        let o = run_ok(Command::new(&bin).args([cmd, "--help"]));
+        let text = String::from_utf8_lossy(&o.stdout);
+        assert!(text.contains(&format!("tagalign {cmd}")) && text.contains(flag), "{cmd}: {text}");
+    }
+    let data = manifest_dir().join("testdata");
+    let dir = std::env::temp_dir().join(format!("tagalign_e2e_run_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("set")).unwrap();
+    let idx = dir.join("set/mini.tidx");
+    let reference = dir.join("set/mini_ref.fa");
+    fs::copy(data.join("mini_ref.fa"), &reference).unwrap();
+    run_ok(Command::new(&bin).args(["index", "--ref-prefix", "REF", "--gfa"]).arg(data.join("mini_pangenome.gfa")).arg("--out").arg(&idx));
+    let reads = data.join("mini_reads.fastq.gz");
+
+    // A sorted BAM file with an index, and the same records as text when the name ends in .sam.
+    let bam = dir.join("mini.bam");
+    run_ok(Command::new(&bin).args(["align", "--sample", "S1", "--index"]).arg(&idx).arg("--reads").arg(&reads).arg("-o").arg(&bam));
+    assert_eq!(&fs::read(&bam).unwrap()[..4], [0x1f, 0x8b, 8, 4]);
+    assert_eq!(&fs::read(dir.join("mini.bam.bai")).unwrap()[..4], b"BAI\x01");
+    assert!(!dir.join("mini.bam.part").exists());
+    let sam = dir.join("mini.sam");
+    run_ok(Command::new(&bin).args(["align", "--sample", "S1", "--index"]).arg(&idx).arg("--reads").arg(&reads).arg("-o").arg(&sam));
+    let sam = fs::read_to_string(sam).unwrap();
+    assert!(sam.contains("@RG\tID:S1\tSM:S1\tPL:PACBIO\n") && sam.contains("\tRG:Z:S1"));
+    let call = |input: &std::path::Path| {
+        let o = run_ok(Command::new(&bin).args(["call", "--only", "sv", "--ref"]).arg(&reference).arg("--bam").arg(input));
+        String::from_utf8(o.stdout).unwrap().lines().filter(|l| !l.starts_with('#')).map(str::to_string).collect::<Vec<_>>()
+    };
+    let from_bam = call(&bam);
+    assert!(from_bam.len() == 1 && from_bam[0].contains("SVLEN=120"), "{from_bam:?}");
+
+    let unknown = Command::new(&bin).args(["align", "--index"]).arg(&idx).arg("--reads").arg(&reads).args(["-o", "x.out"]).output().unwrap();
+    assert_eq!(unknown.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&unknown.stderr).contains("cannot tell the format"));
+
+    // A reference that is not the one of the index stops the run before the alignment.
+    let other = dir.join("other.fa");
+    fs::write(&other, ">chrOther\nACGT\n").unwrap();
+    let wrong = Command::new(&bin).args(["run", "--index"]).arg(&idx).arg("--ref").arg(&other).arg("--reads").arg(&reads).arg("--out").arg(dir.join("wrong")).output().unwrap();
+    assert_eq!(wrong.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&wrong.stderr).contains("no sequence of the index"));
+    assert!(!dir.join("wrong/wrong.bam").exists());
+    // `pileup` with that reference is an error too, and writes no files.
+    let wrong = Command::new(&bin).args(["pileup", "--bam"]).arg(&bam).arg("--ref").arg(&other).arg("-o").arg(dir.join("pw")).output().unwrap();
+    assert_eq!(wrong.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&wrong.stderr).contains("the reads were aligned to"));
+    assert!(!dir.join("pw.cand.tsv").exists());
+    run_ok(Command::new(&bin).args(["pileup", "--bam"]).arg(&bam).arg("--ref").arg(&reference).arg("-o").arg(dir.join("pr")));
+    assert!(dir.join("pr.cand.tsv").exists());
+
+    // `run` hands --sex and --device to the caller: this reference has no X and Y.
+    let no_x = Command::new(&bin).args(["run", "--sex", "male", "--device", "cpu", "--index"]).arg(&idx).arg("--ref").arg(&reference).arg("--reads").arg(&reads).arg("--out").arg(dir.join("male")).output().unwrap();
+    assert_eq!(no_x.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&no_x.stderr).contains("--sex needs a reference with X and Y"));
+    let bad = Command::new(&bin).args(["run", "--device", "tpu"]).output().unwrap();
+    assert_eq!(bad.status.code(), Some(2));
+
+    // Download the index and its reference from a list, then use them by name.
+    let sha = |path: &std::path::Path| {
+        use sha2::Digest;
+        let digest = sha2::Sha256::digest(fs::read(path).unwrap());
+        digest.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    };
+    let line = |kind: &str, path: &std::path::Path| {
+        let name = path.file_name().unwrap().to_str().unwrap();
+        format!("{kind}\t{}\t{}\t{name}\n", sha(path), fs::metadata(path).unwrap().len())
+    };
+    let list = dir.join("set/manifest.tsv");
+    fs::write(&list, line("index", &idx) + &line("reference", &reference)).unwrap();
+    let store = dir.join("store");
+    let tagalign = || {
+        let mut c = Command::new(&bin);
+        c.env("TAGALIGN_DATA", &store).env_remove("TAGALIGN_DATA_URL");
+        c
+    };
+    run_ok(tagalign().args(["download", "mini", "--from"]).arg(&list));
+    assert!(store.join("mini/manifest.tsv").exists() && !store.join("mini/mini.tidx.part").exists());
+    // A name that the source does not hold (a local folder here, so that the test needs no network).
+    let no_source = tagalign().args(["download", "other"]).env("TAGALIGN_DATA_URL", &dir).output().unwrap();
+    assert_eq!(no_source.status.code(), Some(1));
+    let not_there = tagalign().args(["align", "--index", "grch38", "--reads"]).arg(&reads).output().unwrap();
+    assert!(String::from_utf8_lossy(&not_there.stderr).contains("tagalign download grch38"));
+
+    let out = dir.join("NA1");
+    run_ok(tagalign().args(["run", "--index", "mini", "-t", "2", "--reads"]).arg(&reads).arg("--out").arg(&out));
+    for name in ["NA1.bam", "NA1.bam.bai", "NA1.vcf.gz", "NA1.vcf.gz.tbi", "NA1.summary.json"] {
+        assert!(out.join(name).exists(), "{name} is missing");
+    }
+    let summary = fs::read_to_string(out.join("NA1.summary.json")).unwrap();
+    assert!(summary.contains("\"reads\": {\"total\": 13, \"aligned\": 12, \"bases\": 75000}"), "{summary}");
+    assert!(summary.contains("\"insertions\": 1") && summary.contains("\"snps\": "), "{summary}");
+    // The alignment is kept when the command is run again.
+    let again = run_ok(tagalign().args(["run", "--index", "mini", "-t", "2", "--reads"]).arg(&reads).arg("--out").arg(&out));
+    assert!(String::from_utf8_lossy(&again.stderr).contains("not aligning again"));
+    assert_eq!(call(&out.join("NA1.bam")), from_bam);
+    fs::remove_dir_all(&dir).unwrap();
 }

@@ -1,7 +1,9 @@
 [package]
 name = "tagalign"
-version = "2.2.0-beta"
+version = "3.5.0"
 edition = "2024"
+rust-version = "1.91"
+license = "PolyForm-Noncommercial-1.0.0"
 description = "CPU-first compressed pangenome long-read WGS aligner (PacBio HiFi & ONT) indexing graph-derived haplotype walks via Sampled Move-TAG, exact PFP, sparse chaining, and two-piece convex Gotoh extension"
 
 [profile.release]
@@ -15,4 +17,17 @@ debug = false
 rayon = "1.10"
 memmap2 = "0.9"
 bytemuck = { version = "1.19", features = ["derive"] }
-flate2 = "1"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+# Runs the SNP and indel networks (models/*.onnx) without Python
+tract-onnx = "0.23.12"
+# Runs them on an NVIDIA GPU; ONNX Runtime 1.17 or newer is loaded at run time if present
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "cuda", "api-17"] }
+
+# Streams reads from web and cloud addresses (`--reads https://...`)
+ureq = { version = "3.6.1", default-features = false, features = ["rustls", "platform-verifier"] }
+# Checks downloaded indexes (`tagalign download`)
+sha2 = "0.10"
+
+[features]
+default = []
+cuda = []
