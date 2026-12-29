@@ -4,6 +4,12 @@
 
 TagAlign aligns PacBio HiFi and Oxford Nanopore reads to 458 human haplotypes and calls SNPs, indels, tandem repeats and structural variants. A second command, `tagalign phase`, phases them using the physical phasing information of the long reads. Results are in GRCh38 coordinates; a T2T-CHM13 index is coming soon. It is a single program: no Python, and nothing else to install for alignment and calling. Some vignettes use `samtools` and `bcftools` to look at the results.
 
+<p align="center">
+<img src="docs/assets/F13A1-repeat.png" alt="Lengths of a 37 bp tandem repeat in F13A1: one copy in chimpanzee, gorilla and orangutan, 19 in GRCh38, and 17 to 168 in seven people" width="720">
+</p>
+
+<sub>**A 37 bp tandem repeat in *F13A1*, resolved on both haplotypes of seven people.** Chimpanzee, gorilla and orangutan carry one copy and GRCh38 carries 19. TagAlign called 17 to 168 copies in the seven people (HiFi), so the longest allele spans 6.2 kb. Check marks: at all six haplotypes of the three people with their own assembly (HG002, HG005, NA19240), the called length equals the assembled length to the base, and the four alleles that HG002 and HG005 inherited (blue, from the father; orange, from the mother) have the same length in the parent, called separately. NA19240 contributed neither to training nor to the index; the 168-copy allele rests on 6 of her 21 reads at the site (`GQ` 8), and her Nanopore call agrees within 6 bp. Numbers are copies; colour shows how often each 12-mer occurs in the repeat, so pale stripes mark units that differ. GRCh38, CHM13 and the apes are assemblies. The locus is one of 1,584 in Dataset S9 of Sulovari et al., PNAS 2019.</sub>
+
 ## What you get
 
 | | |
@@ -95,6 +101,10 @@ Reads can be FASTQ, FASTA or BAM, on disk or at a [web address](#10-public-reads
 
 TagAlign genotypes SNPs and indels with two neural networks. We release all four sets of trained weights, two for HiFi and two for Oxford Nanopore, under the same [noncommercial licence](#who-may-use-it) as the program. They are built into the program, so a noncommercial user has nothing to request or sign up for, and can [fine-tune them on other data](#9-networks-trained-on-your-own-chemistry).
 
+<img src="docs/assets/two-networks.png" alt="The two neural networks, from the counts and the reads at one heterozygous deletion to ten genotype scores" width="100%">
+
+<sub>**The two networks at one heterozygous deletion.** The first, TagPolisher1D, reads base and gap counts in a 65 bp window at every candidate site. The second, TagReadSetNet, reads the individual reads at ambiguous sites, here 29 Nanopore reads. Each scores the same ten diploid genotypes, and the two sets of scores are combined. Pairing a pileup network with a read-level network follows Clair3 (Zheng et al., Nature Computational Science 2022).</sub>
+
 The networks were trained on HG002, a Genome in a Bottle sample, on chromosomes 1 to 19, 21 and 22. Judge their accuracy on [held-out samples](#accuracy). The training scripts are in [`scripts/`](scripts).
 
 ## Vignettes
@@ -134,6 +144,10 @@ A long-read genome is usually aligned once and then called several times, by one
 tagalign align --index grch38 --reads hifi.fastq.gz -x hifi --sample NA12345 -o NA12345.bam
 tagalign call  --bam NA12345.bam --ref grch38 -x hifi -o NA12345.vcf.gz
 ```
+
+<img src="docs/assets/read-support-by-class.png" alt="HiFi reads of PAN027 on the paternal and maternal haplotypes at nine loci: SNV and indel, STR, VNTR, Alu, L1, SVA, two deletions and an inversion" width="100%">
+
+<sub>**Reads behind nine sets of calls in one VCF.** PAN027, HiFi, 42.6x. Up to nine reads are drawn per haplotype, with the number of supporting reads in brackets. Parental origin comes from flanking SNPs of both parents; the order of alleles in `GT` does not encode it. `NOVEL_INS` labels an insertion that is not a copy of the flanking reference, here an Alu, an L1 and two SVA alleles; it does not mean unreported. Described before: *TP53BP1*, *SUPT3H*, *DENND2B* and *RHOH* (gnomAD v4.1), *OR51A4*–*OR51A2* (Korbel et al., Science 2007; Hasin et al., PLoS Genetics 2008) and *SIGLEC14*–*SIGLEC5* (Yamanaka et al., Glycobiology 2009).</sub>
 
 `--region chr20:25000000-26000000` restricts the calls to one region.
 
@@ -263,6 +277,10 @@ tagalign phase --vcf child.vcf.gz --father father.vcf.gz --mother mother.vcf.gz 
 
 In `0|1`, the first allele came from the father. `PM=FAMILY` marks a genotype whose parent of origin is known, and `PM=READS` one that reads link to its neighbours without a parent. Without parents, `--bam` and `--ref` alone phase the calls in blocks that reads connect.
 
+<img src="docs/assets/crossovers-in-single-reads.png" alt="HiFi reads across three crossovers: reads of the parents stay on one haplotype, reads of the child switch from one to the other" width="100%">
+
+<sub>**Three crossovers seen within single reads.** Each read is coloured by the parental haplotype it matches. Every read of the parent stays on one haplotype. Every read of the haplotype the child received switches from one to the other, within 222, 216 and 56 bp (**a** to **c**). The crossovers were mapped before by [Cechova et al., bioRxiv 2025](https://doi.org/10.64898/2025.12.14.693655) and [Dong et al., Cell 2026](https://doi.org/10.1016/j.cell.2026.11.010). These pictures show the reads and were not made with `tagalign phase`.</sub>
+
 We compared the phase of HG002 with the T2T-Q100 v1.1 assembly-based phasing. With the calls of HG003 and HG004 alone, 79.3% of heterozygous HiFi calls genome-wide were phased, and 0.22% of those were assigned to the wrong parent. Adding the reads on chr20 raised the phased share to 97.8%, with 0.39% assigned to the wrong parent. With the HiFi reads alone on chr20, 97.9% were phased in 356 blocks with an N50 of 436 kb. In a second family, at 39 de novo mutations found earlier, the parent of origin was correct for 33 of 33 SNVs and 6 of 6 indels.
 
 Tested scope: phasing with reads was measured on chr20 and on test regions. Phasing with parents alone was measured genome-wide.
@@ -282,6 +300,26 @@ Structural variants were scored on NA19240, who also did not contribute, against
 |---|---:|---:|---:|
 | PacBio HiFi | 30.7x | 80.00% | 85.71% |
 | Oxford Nanopore R10.4.1 | 23.7x | 75.73% | 81.96% |
+
+<p align="center">
+<img src="docs/assets/snp-f1.png" alt="SNP F1 of HG002 to HG007 from HiFi and Nanopore reads" width="400">
+<img src="docs/assets/indel-f1.png" alt="Indel F1 of HG002 to HG007 from HiFi and Nanopore reads" width="400">
+<img src="docs/assets/sv-f1.png" alt="Structural variant F1 of TagAlign and of public pbsv and Sniffles2 calls in HG005" width="300">
+</p>
+
+<sub>**Accuracy across individuals, and beside public call sets.** **a**, **b**, SNP and indel F1 on the autosomes. Lines are means of the five individuals held out from training: 99.88% and 98.79% from HiFi, 99.80% and 90.94% from Nanopore. HG003 and HG004 are the parents of HG002, the training genome. **e**, F1 for alleles of 50 bp or more in HG005, where a match must have the right length, against his HPRC assembly. This truth set and rule differ from those of the tables above. The public pbsv calls come from other HiFi reads (about 47x, against 27.7x for TagAlign) and an older version, 2.3.0; the Sniffles2 2.0.7 calls come from the same Nanopore flow cell. Against public Clair3 1.0.8 calls from the same flow cells, Nanopore indel F1 was higher in three of the five individuals (by 0.34 to 0.74 points) and lower in two (by 0.53 and 1.49), both of which we had sampled down to 30x.</sub>
+
+<p align="center">
+<img src="docs/assets/benchmarks-snps-indels.png" alt="False positives, false negatives and F1 for SNPs and indels: all TagAlign calls, calls at genotype quality 20 or higher, and published tools" width="640">
+</p>
+
+<sub>**Errors and F1 for SNPs and indels, with and without a genotype-quality filter.** HiFi, autosomes, mean ± s.d. of the five individuals held out from training, HG003 to HG007, at 27.7x to 30x against GIAB v4.2.1. Keeping calls at `GQ` 20 or higher lowers false positives per 1,000 calls from 1.1 to 0.15 for SNPs and from 11.3 to 0.38 for indels. It raises missed variants per 1,000 from 1.4 to 8.8 and from 13.0 to 104. Gray marks are published scores of other tools on other reads.</sub>
+
+<p align="center">
+<img src="docs/assets/benchmarks-svs-repeats.png" alt="False positives, false negatives and F1 for structural variants, and allele-length agreement for repeats: all TagAlign calls, calls at genotype quality 20 or higher, and published tools" width="640">
+</p>
+
+<sub>**The same comparison for structural variants and repeats, in HG002.** HG002 trained the SNP and indel networks; we show this genome because the published structural variant and repeat callers were scored on it. Error bars are 95% confidence intervals from 2,000 resamples of 10 Mb blocks. Structural variants are matched to the draft Q100 set with the permissive overlap settings of Sawfish, so the F1 of 98.40% is not comparable with the NA19240 table above, which uses another truth set and other matching settings. At `GQ` 20 or higher, false calls per 1,000 fall from 17.7 to 12.6 and missed variants rise from 14.4 to 250. Among repeats, discordant alleles fall from 12.5 to 4.4 per 1,000 and unreported alleles rise from 0 to 54. Gray marks are published scores on other reads.</sub>
 
 Genotypes on X and Y are less accurate than on the autosomes, and calls in the repeated parts of Y are marked `UnreliableY`. `tagalign call` phases repeats and structural variants within a window; [`tagalign phase`](#11-parent-of-origin-from-parents-local-phase-from-reads) phases all variants together.
 
